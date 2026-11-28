@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Form by script</title>
+<script src="_clicks.js"></script>
+<script>
+// The page's own submit listener stops the event before any later one on the document.
+document.addEventListener('submit', function (e) { e.stopImmediatePropagation(); }, true);
+</script></head>
+<body>
+<form id="f" action="submitted.html" method="get"><input type="hidden" name="q" value="1"></form>
+<div class="contact">
+  <button type="button" onclick="sjMark('submit');document.getElementById('f').submit()">Show phone</button>
+  <button type="button" onclick="sjMark('request');document.getElementById('f').requestSubmit()">View email</button>
+</div>
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "_comment": "Words of a request that say how to collect, not what it is about (collect, find, with, their, ...): left out when a search result's title and snippet are screened against the request's subject before the result is read (Discovery\\ResultScreen). Folded like names. Data, not code: add languages here.",
+  "words": ["collect", "find", "list", "lists", "get", "gather", "search", "show", "give", "want", "need", "looking", "please",
+    "with", "without", "their", "them", "they", "this", "that", "these", "those", "each", "every", "all", "any", "some", "more", "most", "over", "under",
+    "from", "into", "onto", "about", "including", "include", "includes", "and", "the", "for", "per", "plus", "also", "only", "such", "like", "than",
+    "name", "names", "column", "columns", "field", "fields", "details", "detail", "data", "information", "info", "link", "links", "url", "urls",
+    "least", "less", "much", "many", "number", "numbers", "count", "total", "year", "years", "date", "dates", "month", "months", "day", "days", "last", "next", "recent",
+    "avec", "pour", "dans", "leur", "leurs", "les", "des", "une", "sur", "con", "para", "los", "las", "una", "mit", "und", "der", "die", "das"]
+}

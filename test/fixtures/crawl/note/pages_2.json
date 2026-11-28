@@ -1,0 +1,50 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "GET",
+    "path": "/crawl/c_note0001/pages?after=2&limit=2&content=true"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "job_id": "c_note0001",
+    "status": "completed",
+    "finished": true,
+    "pages": [
+      {
+        "seq": 3,
+        "url": "https://books.example.test/catalogue/a-light-in-the-attic_1000/index.html",
+        "depth": 1,
+        "discovered_from": "https://books.example.test/",
+        "state": "done",
+        "http_status": 200,
+        "final_url": "https://books.example.test/catalogue/a-light-in-the-attic_1000/",
+        "canonical_url": "https://books.example.test/catalogue/a-light-in-the-attic_1000/",
+        "credits": 10,
+        "elapsed_ms": 1720,
+        "bytes": 21004,
+        "title": "A Light in the Attic | Books Example",
+        "links": [],
+        "links_total": 0,
+        "sha256": "a300000000000000000000000000000000000000000000000000000000000000",
+        "markdown": "# A Light in the Attic\n\n£51.77 In stock"
+      },
+      {
+        "seq": 4,
+        "url": "https://books.example.test/catalogue/page-3.html",
+        "depth": 2,
+        "discovered_from": "https://books.example.test/catalogue/page-2.html",
+        "state": "failed",
+        "http_status": 403,
+        "error_class": "blocked",
+        "error": "HTTP 403 from the site",
+        "credits": 0,
+        "elapsed_ms": 950
+      }
+    ],
+    "next_after": 4,
+    "has_more": false
+  }
+}

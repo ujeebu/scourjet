@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "about": "How pages write that they cut a list short (\"A, B et al.\", \"A, B … Z\", \"+3 more\", \"and 4 others\"): regular expressions, matched case-insensitively on a list value (Read\\ListCompleteness). Keyed by language (Language\\Vocabulary): 'any' holds the marks no language owns; data, not code: add languages here.",
+  "categories": {
+    "markers": {
+      "en": [
+        "\\bet\\s+al\\b",
+        "\\band\\s+\\d+\\s+(more|others)\\b"
+      ],
+      "any": [
+        "…",
+        "\\.\\.\\.",
+        "\\+\\s*\\d+\\s*(more|others)?\\b"
+      ],
+      "fr": [
+        "\\bet\\s+al\\.?(?!\\w)",
+        "\\bet\\s+\\d+\\s+autres\\b",
+        "\\bet\\s+autres\\b"
+      ],
+      "es": [
+        "\\by\\s+otros\\b",
+        "\\by\\s+\\d+\\s+m[aá]s\\b"
+      ],
+      "de": [
+        "\\bu\\.\\s*a\\.(?!\\w)",
+        "\\bund\\s+\\d+\\s+weitere\\b",
+        "\\bund\\s+weitere\\b"
+      ],
+      "ar": [
+        "وآخرون",
+        "وآخرين",
+        "وغيرهم"
+      ],
+      "ja": [
+        "ほか\\d*名",
+        "他\\d+名",
+        "など"
+      ]
+    }
+  }
+}

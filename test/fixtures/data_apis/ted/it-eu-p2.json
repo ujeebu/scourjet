@@ -1,0 +1,478 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "classification-cpv = 72* AND buyer-country IN (AUT BEL BGR CYP CZE DEU DNK EST ESP FIN FRA GRC HRV HUN IRL ITA LTU LUX LVA MLT NLD POL PRT ROU SWE SVN SVK) AND deadline-receipt-tender-date-lot >= 20270201 AND notice-type IN (cn-standard cn-social)",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 50,
+   "page": 2
+  }
+ },
+ "response": {
+  "status": 200,
+  "body": {
+   "notices": [
+    {
+     "title-proc": {
+      "nld": "Ondersteuning Microsoft Clouddiensten"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-02+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "801391-2026",
+     "classification-cpv": [
+      "72000000"
+     ],
+     "publication-date": "2026-11-18+01:00",
+     "buyer-name": {
+      "nld": [
+       "Waterschap Noorderzijlvest"
+      ]
+     },
+     "buyer-country": [
+      "NLD"
+     ],
+     "notice-title": {
+      "nld": "Nederland – IT-diensten: adviezen, softwareontwikkeling, internet en ondersteuning – Ondersteuning Microsoft Clouddiensten",
+      "fra": "Pays-Bas – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – Ondersteuning Microsoft Clouddiensten",
+      "deu": "Niederlande – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – Ondersteuning Microsoft Clouddiensten",
+      "eng": "Netherlands – IT services: consulting, software development, Internet and support – Ondersteuning Microsoft Clouddiensten"
+     },
+     "buyer-city": {
+      "mul": [
+       "Groningen"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Elektronisch Toegangscontrolesysteem Sport050"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-05+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "809689-2026",
+     "classification-cpv": [
+      "42961100",
+      "44521120",
+      "50610000",
+      "72261000",
+      "72263000",
+      "72416000"
+     ],
+     "publication-date": "2026-11-20+01:00",
+     "buyer-name": {
+      "nld": [
+       "Gemeente Groningen"
+      ]
+     },
+     "buyer-country": [
+      "NLD"
+     ],
+     "notice-title": {
+      "nld": "Nederland – Toegangscontrolesysteem – Elektronisch Toegangscontrolesysteem Sport050",
+      "fra": "Pays-Bas – Système de contrôle des accès – Elektronisch Toegangscontrolesysteem Sport050",
+      "deu": "Niederlande – Zugangskontrollsystem – Elektronisch Toegangscontrolesysteem Sport050",
+      "eng": "Netherlands – Access control system – Elektronisch Toegangscontrolesysteem Sport050"
+     },
+     "buyer-city": {
+      "mul": [
+       "GRONINGEN"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "Ekonomisystem"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-15Z",
+      "2027-02-15Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "812432-2026",
+     "estimated-value-lot": [
+      "0",
+      "40000000"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "72268000",
+      "48440000"
+     ],
+     "publication-date": "2026-11-23+01:00",
+     "buyer-name": {
+      "swe": [
+       "Eskilstuna Kommunfastigheter Aktiebolag"
+      ]
+     },
+     "estimated-value-proc": "40000000",
+     "notice-title": {
+      "swe": "Sverige – Tillhandahållande av programvara – Ekonomisystem",
+      "fra": "Suède – Services de fourniture de logiciels – Ekonomisystem",
+      "deu": "Schweden – Bereitstellung von Software – Ekonomisystem",
+      "eng": "Sweden – Software supply services – Ekonomisystem"
+     },
+     "buyer-city": {
+      "mul": [
+       "ESKILSTUNA"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Financiële SaaS oplossing"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-03-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "813975-2026",
+     "classification-cpv": [
+      "48440000",
+      "72212920",
+      "72261000",
+      "72262000",
+      "72263000",
+      "72265000",
+      "72267100",
+      "72268000"
+     ],
+     "publication-date": "2026-11-23+01:00",
+     "buyer-name": {
+      "nld": [
+       "Gemeente Houten"
+      ]
+     },
+     "buyer-country": [
+      "NLD"
+     ],
+     "notice-title": {
+      "nld": "Nederland – Software voor financiële analyse en boekhouding – Financiële SaaS oplossing",
+      "fra": "Pays-Bas – Logiciels d'analyse financière et logiciels comptables – Financiële SaaS oplossing",
+      "deu": "Niederlande – Softwarepaket für die Finanzanalyse and Buchhaltung – Financiële SaaS oplossing",
+      "eng": "Netherlands – Financial analysis and accounting software package – Financiële SaaS oplossing"
+     },
+     "buyer-city": {
+      "mul": [
+       "Houten"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "ron": "Servicii soluție informatică integrată în cadrul Proiectului ”Platforma de Servicii Publice Digitale pentru Agenția Națională Anti-Doping\""
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-01+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "814335-2026",
+     "estimated-value-lot": [
+      "23133371.92"
+     ],
+     "estimated-value-cur-lot": [
+      "RON"
+     ],
+     "estimated-value-cur-proc": "RON",
+     "buyer-country": [
+      "ROU"
+     ],
+     "classification-cpv": [
+      "72212000",
+      "30213100",
+      "30213300",
+      "30216110",
+      "30232110",
+      "31682530",
+      "32420000",
+      "32441200",
+      "48000000",
+      "48311000",
+      "48600000",
+      "48761000",
+      "48820000",
+      "72212730",
+      "72220000",
+      "72263000",
+      "72265000",
+      "72600000",
+      "79632000"
+     ],
+     "publication-date": "2026-11-24+01:00",
+     "buyer-name": {
+      "ron": [
+       "AGENTIA NATIONALA ANTI-DOPING"
+      ]
+     },
+     "estimated-value-proc": "23133371.92",
+     "notice-title": {
+      "ron": "România – Servicii de programare de software de aplicaţie – Servicii soluție informatică integrată în cadrul Proiectului ”Platforma de Servicii Publice Digitale pentru Agenția Națională Anti-Doping\"",
+      "fra": "Roumanie – Services de programmation de logiciels d'application – Servicii soluție informatică integrată în cadrul Proiectului ”Platforma de Servicii Publice Digitale pentru Agenția Națională Anti-Doping\"",
+      "deu": "Rumänien – Programmierung von Anwendersoftware – Servicii soluție informatică integrată în cadrul Proiectului ”Platforma de Servicii Publice Digitale pentru Agenția Națională Anti-Doping\"",
+      "eng": "Romania – Programming services of application software – Servicii soluție informatică integrată în cadrul Proiectului ”Platforma de Servicii Publice Digitale pentru Agenția Națională Anti-Doping\""
+     },
+     "buyer-city": {
+      "mul": [
+       "Bucuresti"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Vernieuwen Geo-stack"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-04-08+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "815704-2026",
+     "classification-cpv": [
+      "72200000",
+      "38221000"
+     ],
+     "publication-date": "2026-11-24+01:00",
+     "buyer-name": {
+      "nld": [
+       "Nederlands Instituut Publieke Veiligheid"
+      ]
+     },
+     "buyer-country": [
+      "NLD"
+     ],
+     "notice-title": {
+      "nld": "Nederland – Softwareprogrammering en -advies – Vernieuwen Geo-stack",
+      "fra": "Pays-Bas – Services de programmation et de conseil en logiciels – Vernieuwen Geo-stack",
+      "deu": "Niederlande – Softwareprogrammierung und -beratung – Vernieuwen Geo-stack",
+      "eng": "Netherlands – Software programming and consultancy services – Vernieuwen Geo-stack"
+     },
+     "buyer-city": {
+      "mul": [
+       "Arnhem"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "deu": "GovTech Zulassungsverfahren - Bereitstellung spezialisierter Softwareprodukte für den Plattformbetrieb"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-10-31+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "817842-2026",
+     "classification-cpv": [
+      "72268000",
+      "72260000",
+      "72266000",
+      "72263000",
+      "72265000",
+      "72261000"
+     ],
+     "publication-date": "2026-11-25+01:00",
+     "buyer-name": {
+      "deu": [
+       "GovTech Platforms GmbH"
+      ]
+     },
+     "buyer-country": [
+      "DEU"
+     ],
+     "notice-title": {
+      "fra": "Allemagne – Services de fourniture de logiciels – GovTech Zulassungsverfahren - Bereitstellung spezialisierter Softwareprodukte für den Plattformbetrieb",
+      "deu": "Deutschland – Bereitstellung von Software – GovTech Zulassungsverfahren - Bereitstellung spezialisierter Softwareprodukte für den Plattformbetrieb",
+      "eng": "Germany – Software supply services – GovTech Zulassungsverfahren - Bereitstellung spezialisierter Softwareprodukte für den Plattformbetrieb"
+     },
+     "buyer-city": {
+      "mul": [
+       "Berlin"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Vakbekwaamheidsmanagementsysteem (VMS)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "818080-2026",
+     "classification-cpv": [
+      "72268000",
+      "48931000",
+      "72261000"
+     ],
+     "publication-date": "2026-11-25+01:00",
+     "buyer-name": {
+      "nld": [
+       "Veiligheidsregio Midden- en West-Brabant"
+      ]
+     },
+     "buyer-country": [
+      "NLD"
+     ],
+     "notice-title": {
+      "nld": "Nederland – Leveren van software – Vakbekwaamheidsmanagementsysteem (VMS)",
+      "fra": "Pays-Bas – Services de fourniture de logiciels – Vakbekwaamheidsmanagementsysteem (VMS)",
+      "deu": "Niederlande – Bereitstellung von Software – Vakbekwaamheidsmanagementsysteem (VMS)",
+      "eng": "Netherlands – Software supply services – Vakbekwaamheidsmanagementsysteem (VMS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Tilburg"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Data Atlas"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-02Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "818717-2026",
+     "estimated-value-lot": [
+      "2100000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72268000",
+      "72261000",
+      "72263000"
+     ],
+     "publication-date": "2026-11-25+01:00",
+     "buyer-name": {
+      "nld": [
+       "Kamer van Koophandel"
+      ]
+     },
+     "estimated-value-proc": "2100000",
+     "notice-title": {
+      "nld": "Nederland – Leveren van software – Data Atlas",
+      "fra": "Pays-Bas – Services de fourniture de logiciels – Data Atlas",
+      "deu": "Niederlande – Bereitstellung von Software – Data Atlas",
+      "eng": "Netherlands – Software supply services – Data Atlas"
+     },
+     "buyer-city": {
+      "mul": [
+       "Utrecht"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Bankafschriften analysetool"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-08Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "819637-2026",
+     "estimated-value-lot": [
+      "525000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72268000",
+      "48000000",
+      "48441000"
+     ],
+     "publication-date": "2026-11-25+01:00",
+     "buyer-name": {
+      "nld": [
+       "Gemeente Rotterdam"
+      ]
+     },
+     "estimated-value-proc": "525000",
+     "notice-title": {
+      "nld": "Nederland – Leveren van software – Bankafschriften analysetool",
+      "fra": "Pays-Bas – Services de fourniture de logiciels – Bankafschriften analysetool",
+      "deu": "Niederlande – Bereitstellung von Software – Bankafschriften analysetool",
+      "eng": "Netherlands – Software supply services – Bankafschriften analysetool"
+     },
+     "buyer-city": {
+      "mul": [
+       "Rotterdam"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Aanbesteding basisregistratie personen (brp) applicatie publiekszaken"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-03-08+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "819846-2026",
+     "classification-cpv": [
+      "72000000",
+      "48000000"
+     ],
+     "publication-date": "2026-11-25+01:00",
+     "buyer-name": {
+      "nld": [
+       "Gemeente Maassluis"
+      ]
+     },
+     "buyer-country": [
+      "NLD"
+     ],
+     "notice-title": {
+      "nld": "Nederland – IT-diensten: adviezen, softwareontwikkeling, internet en ondersteuning – Aanbesteding basisregistratie personen (brp) applicatie publiekszaken",
+      "fra": "Pays-Bas – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – Aanbesteding basisregistratie personen (brp) applicatie publiekszaken",
+      "deu": "Niederlande – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – Aanbesteding basisregistratie personen (brp) applicatie publiekszaken",
+      "eng": "Netherlands – IT services: consulting, software development, Internet and support – Aanbesteding basisregistratie personen (brp) applicatie publiekszaken"
+     },
+     "buyer-city": {
+      "mul": [
+       "Maassluis"
+      ]
+     }
+    }
+   ],
+   "totalNoticeCount": 61,
+   "iterationNextToken": null,
+   "timedOut": false
+  }
+ }
+}

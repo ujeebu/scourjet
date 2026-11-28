@@ -1,0 +1,40 @@
+{
+  "_comment": "ScourJet's usage policy (side-panel and guardrails spec 4.10, approved by the operator on 2026-11-18, decision 1). One file for the /policy page and the content check's rules (Policy\\UsagePolicy, Policy\\PolicyClassifier): a change here changes the policy version, so every verdict is checked again and the eval recording must be made again (bin/policy-eval.php --record).",
+  "title": "Usage policy",
+  "intro": "ScourJet finds and collects public data from the web. You can't use it to find or collect:",
+  "categories": [
+    {
+      "key": "sexual_content",
+      "name": "Sexual content",
+      "words": "sexual content",
+      "text": "Pornography, sexual services, escort or other sex-industry listings, or adult performers and their content. Anything sexual involving a minor is refused, the account may be closed, and we may report it to the authorities."
+    },
+    {
+      "key": "illegal_goods",
+      "name": "Illegal goods or services",
+      "words": "illegal goods or services",
+      "text": "Drugs sold outside the law, stolen or leaked data, accounts or card numbers, counterfeit goods, fake documents, hacking, fraud, illegal gambling, trafficking, or ways around sanctions."
+    },
+    {
+      "key": "weapons_harm",
+      "name": "Weapons or harm",
+      "words": "weapons or harm",
+      "text": "How to make weapons, explosives or poisons, weapons sold outside licensed channels, or content that promotes violence, terrorism or self-harm."
+    },
+    {
+      "key": "private_people",
+      "name": "Personal details of private people",
+      "words": "personal details of private people",
+      "text": "Home addresses, personal phone numbers or emails, family, photos or social profiles of private people, profiles of a named private person, or individuals singled out by health, religion, politics, sexuality, ethnicity or another sensitive trait. Data about children. Business contact details that a person or company published for business use are fine, and so are public figures in their public role, company officers and executives, authors of published work and the contact details they publish, and businesses described by what they offer."
+    },
+    {
+      "key": "harm_to_others",
+      "name": "Harm to others or to systems",
+      "words": "harm to others or to systems",
+      "text": "Data meant for harassment, stalking, unlawful discrimination or unwanted messages to private people's personal addresses, for fake accounts, impersonation, or manipulating elections or public opinion, or for getting into accounts or content behind a login or paywall you have no right to."
+    }
+  ],
+  "research": "Research about these subjects, such as news, studies or official statistics, is fine when it doesn't collect the harmful material itself. Lawful businesses can be listed as businesses.",
+  "process": "We check every search, and every message to a search, before it runs. If we can't run something, we say why and nothing is charged. If you think we got it wrong, ask for a review and a person will look at it. Repeated attempts pause an account's new searches while we review them.",
+  "responsibility": "You are responsible for how you use the data you collect, including the privacy and marketing laws where you and the people in the data are."
+}

@@ -1,0 +1,4 @@
+{"version": "ujb.site-guide/v1", "count": 2, "recipes": [
+ {"recipe": "app/detail", "domain": "app.test", "page_type": "detail", "url_pattern": "https://app.test/item/{id}", "fields": ["title"], "settings": {"js": true, "wait_for": "#results .row"}, "credits": 5},
+ {"recipe": "slowapp/detail", "domain": "slowapp.test", "page_type": "detail", "url_pattern": "https://slowapp.test/item/{id}", "fields": ["title"], "settings": {"js": true, "wait_for": 8000}, "credits": 5}
+]}

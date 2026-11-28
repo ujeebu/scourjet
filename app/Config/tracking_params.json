@@ -1,0 +1,5 @@
+{
+  "_comment": "Query parameters that only say where a click came from (a campaign, an ad click, a referrer, a share): a url value keeps none of them (Validators\\ValueCleaner::url). 'names' are whole parameter names, 'prefixes' start a family of them. Folded to lower case. Data, not code: add names here.",
+  "names": ["fbclid", "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "msclkid", "yclid", "twclid", "ttclid", "li_fat_id", "igshid", "mc_cid", "mc_eid", "_ga", "_gl", "_hsenc", "_hsmi", "srsltid", "ref", "ref_src", "ref_url", "referrer", "referer", "si", "spm", "trk", "trkid"],
+  "prefixes": ["utm_", "pk_", "mtm_", "hsa_", "oly_"]
+}

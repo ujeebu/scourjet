@@ -1,0 +1,52 @@
+{
+ "about": "phase 5's iPhone canary, run 3 (2026-11-17, understand_first and kind_net on, dataset fab1cd4ff356233e): the reading the search was held on, as the search stored it (sources.understanding). The lookup's results were not kept; its facts quote two of them (AT&T's page and an Amazon renewed listing). Kept for the offline test of when a reading may ask: a question about a price's basis on a request that names no recurring price.",
+ "request": "Collect prices of the iPhone 17 Pro 256 GB from major US and UK retailers, including retailer name, price, currency, and product link",
+ "stored": {
+  "kind": "price listing",
+  "kind_plural": "price listings",
+  "kind_synonyms": [
+   "price offer",
+   "retail price"
+  ],
+  "criteria": "iPhone 17 Pro 256 GB offered by a major US or UK retailer, with price and product link",
+  "relation": "prices from",
+  "subject": "iPhone 17 Pro 256 GB",
+  "facts": [
+   {
+    "name": "iPhone 17 Pro 256 GB at AT&T",
+    "fact": "iPhone 17 Pro 256GB available for $14.99/mo. or full retail price $1,099.99 for entry storage configuration",
+    "url": "https://www.att.com/buy/phones/apple-iphone-17-pro.html?source=EPC593026008&tfn=homesolutions&WT.srch=1&wtExtndSource=&ds_eid=6413205939&ds_cid=22936513382&ds_agid=&ds_kids=&gclsrc=aw.ds&gad_source=1&gad_campaignid=22952312153"
+   },
+   {
+    "name": "iPhone 17 Pro 256 GB at Amazon",
+    "fact": "iPhone 17 Pro 256GB, Black Titanium - Unlocked (Renewed) available",
+    "url": "https://www.amazon.com/Apple-Version-Orange-Unlocked-Renewed/dp/B0FSB48W61"
+   }
+  ],
+  "confidence": "low",
+  "reason": "The FACTS show partial pricing data from only two retailers (AT&T and Amazon), with AT&T showing monthly payment options rather than clear upfront pricing for the 256GB model, and no UK retailers are ",
+  "readings": [
+   "upfront purchase price only",
+   "monthly payment plans included",
+   "all retailers including carriers and unlocked resellers"
+  ],
+  "question": {
+   "text": "For the iPhone 17 Pro 256 GB price collection, which reading applies?",
+   "options": [
+    "Upfront purchase prices only (one-time payment)",
+    "Monthly payment plans from carriers included",
+    "All retailers: carriers, unlocked resellers, and major chains"
+   ]
+  },
+  "lookups": [
+   "iPhone 17 Pro 256 GB"
+  ],
+  "cost": {
+   "ai_calls": 2,
+   "lookups": 1,
+   "reads": 0,
+   "credits": 5,
+   "llm_usd": 0
+  }
+ }
+}

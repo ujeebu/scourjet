@@ -1,0 +1,28 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account) by bin/crawl-smoke.php, scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "POST",
+        "path": "/crawl",
+        "body": {
+            "urls": [
+                "https://ujeebu.com/"
+            ],
+            "scope": {
+                "include": [
+                    "/docs/**"
+                ],
+                "max_depth": 3,
+                "max_pages": 50
+            },
+            "mode": "sitemap"
+        }
+    },
+    "status": 202,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "job_id": "c_6c355d8a-b7e7-46fa-9744-e6d60f7e5578",
+        "status": "pending"
+    }
+}

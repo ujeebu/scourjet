@@ -1,0 +1,20 @@
+objective: "Extract all members from a chamber directory as a clean table"
+schema:
+  - {name: name,     type: string, required: true,  priority: high}
+  - {name: phone,    type: phone,  required: false, priority: high}
+  - {name: category, type: string, required: false, priority: med}
+sources:
+  mode: site
+  seed_urls: ["https://example-chamber.org/directory"]
+dedup_key: [name, "name+phone"]
+budget:
+  max_credits: 2000
+  max_iterations: 8
+  target_rows: 0
+  plateau_patience: 2
+  plateau_min_new_pct: 5
+output:
+  sqlite: storage/runs/chamber.db
+  csv: storage/out/chamber.csv
+  csv_columns: [name, phone, category]
+plan_mode: confirm

@@ -1,0 +1,1497 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"subject\":[\"stoicism\"],\"first_published\":{\"from\":1900}}, page 2.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim).",
+    "request": {
+        "method": "GET",
+        "url": "https://openlibrary.org/search.json?q=subject%3A%22stoicism%22%20AND%20first_publish_year%3A%5B1900%20TO%20%2A%5D&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Csubject%2Cedition_count%2Cisbn%2Cratings_average%2Cratings_count%2Clanguage%2Cpublisher%2Cnumber_of_pages_median&limit=50&page=2",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "numFound": 96,
+            "start": 50,
+            "numFoundExact": true,
+            "num_found": 96,
+            "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+            "q": "subject:\"stoicism\" AND first_publish_year:[1900 TO *]",
+            "offset": null,
+            "docs": [
+                {
+                    "author_name": [
+                        "Aiste Celkyte"
+                    ],
+                    "edition_count": 3,
+                    "first_publish_year": 2020,
+                    "isbn": [
+                        "147446162X",
+                        "1474461611",
+                        "9781474461641",
+                        "9781474461627",
+                        "9781474461610",
+                        "1474461646"
+                    ],
+                    "key": "/works/OL22141265W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 224,
+                    "publisher": [
+                        "Edinburgh University Press"
+                    ],
+                    "title": "Stoic Theory of Beauty",
+                    "subject": [
+                        "Philosophy",
+                        "Stoics",
+                        "Aesthetics",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "Biography & Autobiography",
+                        "Philosophy / Aesthetics",
+                        "History / Ancient / Greece",
+                        "Philosophy / History & Surveys / Ancient & Classical",
+                        "Esthétique"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Lucian of Samosata"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1945,
+                    "key": "/works/OL15550007W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 306,
+                    "publisher": [
+                        "Pub. for the Classics Club by W. J. Black"
+                    ],
+                    "title": "Marcus Aurelius and his times",
+                    "subject": [
+                        "Morale pratique",
+                        "Philosophie ancienne",
+                        "Ancient Philosophy",
+                        "Ouvrages avant 1800",
+                        "Stoïcisme",
+                        "Morale ancienne"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Robert Muller"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2006,
+                    "isbn": [
+                        "9782711618132",
+                        "2711618137"
+                    ],
+                    "key": "/works/OL8050792W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 290,
+                    "publisher": [
+                        "Vrin"
+                    ],
+                    "title": "Les stoiciens",
+                    "subject": [
+                        "Stoa",
+                        "Stoics",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Edwyn Robert Bevan"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1927,
+                    "key": "/works/OL2604483W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 154,
+                    "publisher": [
+                        "Les Belles lettres"
+                    ],
+                    "title": "Stoiciens et sceptiques",
+                    "subject": [
+                        "Scepticisme grec",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Phil Van Treuren"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2025,
+                    "isbn": [
+                        "9798218292843"
+                    ],
+                    "key": "/works/OL36859097W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 95,
+                    "publisher": [
+                        "Stoic Simple"
+                    ],
+                    "title": "Stoic Fable Book",
+                    "subject": [
+                        "Philosophy",
+                        "Stoicism",
+                        "Fables"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Friedrich Ernst Bismarck"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1921,
+                    "key": "/works/OL16873073W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 169,
+                    "publisher": [
+                        "Missions-druckerei"
+                    ],
+                    "title": "Die freiheit des Christen nach Paulus und die freiheit des weisens nach der jüngeren Stoa",
+                    "subject": [
+                        "Bible",
+                        "Stoicism",
+                        "Liberty"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Phil Van Treuren"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2024,
+                    "isbn": [
+                        "9798218161699"
+                    ],
+                    "key": "/works/OL44320261W",
+                    "number_of_pages_median": 28,
+                    "publisher": [
+                        "Stoic Simple"
+                    ],
+                    "title": "A Dog Who Follows Gladly",
+                    "subject": [
+                        "Philosophy",
+                        "Stoicism",
+                        "Fables"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Phil Van Treuren"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2024,
+                    "isbn": [
+                        "9798218387525"
+                    ],
+                    "key": "/works/OL44320216W",
+                    "publisher": [
+                        "Stoic Simple"
+                    ],
+                    "title": "The Little Book of Stoic Quotes",
+                    "subject": [
+                        "Philosophy",
+                        "Stoicism",
+                        "Nonfiction"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Georges Pire"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1958,
+                    "key": "/works/OL6750977W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 219,
+                    "publisher": [
+                        "H. Dessain",
+                        "Dessain",
+                        "Vrin"
+                    ],
+                    "title": "Stoicisme et pédagogie",
+                    "subject": [
+                        "Education",
+                        "Philosophie",
+                        "Philosophy",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Éducation"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "A. A. Long"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1974,
+                    "isbn": [
+                        "9780684136677",
+                        "9780520058071",
+                        "9780520058088",
+                        "0520058070",
+                        "0520058089",
+                        "0684136678"
+                    ],
+                    "key": "/works/OL2959444W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 268,
+                    "publisher": [
+                        "University of California Press",
+                        "Scribner"
+                    ],
+                    "title": "Hellenistic philosophy",
+                    "subject": [
+                        "Philosophy, Ancient",
+                        "Stoics",
+                        "Stoïcs",
+                        "Ancient Philosophy",
+                        "Epicureans (Greek philosophy)",
+                        "Epicurus",
+                        "Skeptics (Greek philosophy)",
+                        "Stoizismus",
+                        "Epikureismus",
+                        "Europäisches Parlament",
+                        "Stoïcisme",
+                        "Skeptizismus",
+                        "Europäisches Parlament Generaldirektion Wissenschaft Abteilung Industrie, Forschung, Energie und Umwelt",
+                        "Sceptiques (Philosophie grecque)",
+                        "Philosophie",
+                        "Hellenismus",
+                        "Hellenism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Arthur Armaingaud"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1907,
+                    "key": "/works/OL15423145W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 20,
+                    "publisher": [
+                        "Bureaux de la Revue politique et parlementaire"
+                    ],
+                    "title": "Le Prétendu stoïcisme de Montaigne",
+                    "subject": [
+                        "Stoïcisme dans la littérature"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Kurt Deissner"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1930,
+                    "key": "/works/OL20965039W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 15,
+                    "publisher": [
+                        "Bamberg"
+                    ],
+                    "title": "Das Idealbild des stoischen Weisen",
+                    "subject": [
+                        "Stoïciens",
+                        "Stoics",
+                        "Ancient Ethics",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Marcus Aurelius"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1906,
+                    "key": "/works/OL39418466W",
+                    "language": [
+                        "und",
+                        "eng"
+                    ],
+                    "number_of_pages_median": 135,
+                    "publisher": [
+                        "H. Milford",
+                        "Oxford University Press"
+                    ],
+                    "title": "The thoughts of Marcus Aurelius Antoninus",
+                    "subject": [
+                        "Life",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "Ethics",
+                        "Early works to 1800",
+                        "Morale",
+                        "Ouvrages avant 1800"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Mary-Anne Zagdoun"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2000,
+                    "isbn": [
+                        "2271058120",
+                        "9782271058126"
+                    ],
+                    "key": "/works/OL4846946W",
+                    "language": [
+                        "fre",
+                        "grc"
+                    ],
+                    "number_of_pages_median": 308,
+                    "publisher": [
+                        "CNRS"
+                    ],
+                    "title": "La philosophie stoïcienne de l'art",
+                    "subject": [
+                        "Ancient Aesthetics",
+                        "Stoics",
+                        "Esthétique ancienne",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Antoinette Virieux-Reymond"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1950,
+                    "key": "/works/OL1331663W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 331,
+                    "publisher": [
+                        "Édition Lire"
+                    ],
+                    "title": "La logique et l'épistémologie des Stoiciens",
+                    "subject": [
+                        "Connaissance, Théorie de la",
+                        "Stoïcisme",
+                        "Logique"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Valéry Laurand"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2002,
+                    "isbn": [
+                        "2729809848",
+                        "9782729809843"
+                    ],
+                    "key": "/works/OL12732382W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 70,
+                    "publisher": [
+                        "Ellipses"
+                    ],
+                    "title": "Le vocabulaire des stoïciens",
+                    "subject": [
+                        "Glossaires",
+                        "Langage",
+                        "Terminologie",
+                        "Langue",
+                        "Stoïcisme",
+                        "Philosophes"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "R. W. Sharples"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1996,
+                    "isbn": [
+                        "0415110351",
+                        "0415110343",
+                        "9780415110358",
+                        "9780415110341"
+                    ],
+                    "key": "/works/OL1852839W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 154,
+                    "publisher": [
+                        "Routledge"
+                    ],
+                    "title": "Stoics, Epicureans, and sceptics",
+                    "subject": [
+                        "Ancient Philosophy",
+                        "Epicureans (Greek philosophy)",
+                        "Philosophy, Ancient",
+                        "Skeptics (Greek philosophy)",
+                        "Stoics",
+                        "Epicurus",
+                        "Philosophie ancienne",
+                        "Stoïcisme",
+                        "Sceptiques (Philosophie grecque)",
+                        "Épicuriens",
+                        "Stoicism",
+                        "PHILOSOPHY",
+                        "History & Surveys",
+                        "Ancient & Classical",
+                        "Filosofia antiga"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Jean-Baptiste Gourinat"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1993,
+                    "isbn": [
+                        "2711613224",
+                        "9782711613229"
+                    ],
+                    "key": "/works/OL9939801W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 386,
+                    "publisher": [
+                        "A.N.R.T. Université de Lille III",
+                        "Librairie Philosophique J. Vrin"
+                    ],
+                    "title": "La dialectique des stoïciens",
+                    "subject": [
+                        "Contributions in logic",
+                        "Criticism and interpretation",
+                        "Reasoning",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Dialética"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Gabriel Germain"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1964,
+                    "key": "/works/OL1390025W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 189,
+                    "publisher": [
+                        "Éditions du Seuil"
+                    ],
+                    "title": "Épictète et la spiritualité stoĭcienne",
+                    "subject": [
+                        "Stoics",
+                        "Critique et interprétation",
+                        "Stoïcisme",
+                        "Stoa",
+                        "Spiritualiteit"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Seneca the Younger"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2003,
+                    "isbn": [
+                        "9780521588065",
+                        "0521588065",
+                        "0521582237",
+                        "9780521582230"
+                    ],
+                    "key": "/works/OL15222849W",
+                    "language": [
+                        "lat",
+                        "eng"
+                    ],
+                    "number_of_pages_median": 271,
+                    "publisher": [
+                        "Cambridge University Press"
+                    ],
+                    "title": "De otio ; De brevitate vitae",
+                    "subject": [
+                        "Early works to 1800",
+                        "Conduct of life",
+                        "Leisure",
+                        "Philosophy",
+                        "De otio (Seneca)",
+                        "De brevitate vitae (Seneca)",
+                        "Loisir",
+                        "Ouvrages avant 1800",
+                        "Morale pratique",
+                        "Stoicisme",
+                        "Vie",
+                        "Philosophie",
+                        "Stoics"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Valéry Laurand"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2005,
+                    "isbn": [
+                        "9782130541509",
+                        "213054150X"
+                    ],
+                    "key": "/works/OL12732381W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 153,
+                    "publisher": [
+                        "Presses universitaires de France"
+                    ],
+                    "title": "La politique stoïcienne",
+                    "subject": [
+                        "Stoics",
+                        "Political science",
+                        "Philosophy",
+                        "Stoïcisme",
+                        "Idées politiques",
+                        "Philosophie"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Troels Engberg-Pedersen"
+                    ],
+                    "edition_count": 3,
+                    "first_publish_year": 2000,
+                    "isbn": [
+                        "066422234X",
+                        "0567087123",
+                        "9780664222345",
+                        "9780567087126"
+                    ],
+                    "key": "/works/OL105352W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 448,
+                    "publisher": [
+                        "T. & T. Clark Publishers",
+                        "T&T Clark",
+                        "Westminster John Knox Press"
+                    ],
+                    "title": "Paul and the Stoics",
+                    "subject": [
+                        "Criticism, interpretation",
+                        "Bible",
+                        "Stoics",
+                        "Critique, interprétation",
+                        "Stoïcisme",
+                        "Morale ancienne",
+                        "Théologie",
+                        "Relations with Stoics",
+                        "Paul, the apostle, saint",
+                        "Paganism",
+                        "Relations",
+                        "Christianity",
+                        "Christianity and other religions"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "James Orr"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2017,
+                    "isbn": [
+                        "9781912128396",
+                        "9781912303083",
+                        "191212839X",
+                        "1912303086"
+                    ],
+                    "key": "/works/OL25189571W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 101,
+                    "publisher": [
+                        "Taylor & Francis Group"
+                    ],
+                    "title": "Meditations",
+                    "subject": [
+                        "Marcus aurelius, emperor of rome, 121-180",
+                        "Meditations",
+                        "Ethics",
+                        "Stoics",
+                        "Life",
+                        "Critical Thinking",
+                        "Critical Thinking & Study Skills",
+                        "Literary/Critical Theory",
+                        "Philosophy",
+                        "Méditations",
+                        "Morale",
+                        "Stoïcisme",
+                        "Ethics (philosophy)",
+                        "Stoicism",
+                        "Study skills",
+                        "Critical theory"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Rieth, Otto"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1933,
+                    "key": "/works/OL7563757W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 209,
+                    "publisher": [
+                        "Weidmann"
+                    ],
+                    "title": "Grundbegriffe der stoischen Ethik",
+                    "subject": [
+                        "Ancient Philosophy",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Philosophie ancienne",
+                        "Stoa",
+                        "Ethiek",
+                        "Ethik",
+                        "Stoizismus"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Sénèque"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2003,
+                    "isbn": [
+                        "2070302504",
+                        "9782070302505",
+                        "9782070455959",
+                        "2070455955"
+                    ],
+                    "key": "/works/OL24259925W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 118,
+                    "publisher": [
+                        "Gallimard"
+                    ],
+                    "title": "De la constance du sage",
+                    "subject": [
+                        "Stoïcisme",
+                        "Ouvrages avant 1800",
+                        "Vie",
+                        "Philosophie",
+                        "Morale pratique",
+                        "Sérénité",
+                        "Âme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Giorgio Armato"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2005,
+                    "isbn": [
+                        "9783832507312",
+                        "3832507310"
+                    ],
+                    "key": "/works/OL13407419W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 249,
+                    "publisher": [
+                        "Logos Verlag Berlin"
+                    ],
+                    "title": "Der stoische Immanenz-Begriff:  uber die Teil-Ganzes- und Einheit-Mannigfaltigkeit-Relation im stoischen System",
+                    "subject": [
+                        "Philosophy",
+                        "OUR Brockhaus selection",
+                        "Stoicism",
+                        "Microcosm and macrocosm",
+                        "Immanence (Philosophy)"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Max Pohlenz"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1964,
+                    "key": "/works/OL1273455W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 47,
+                    "publisher": [
+                        "Wissenschaftliche Buchgesellschaft"
+                    ],
+                    "title": "Paulus und die Stoa",
+                    "subject": [
+                        "Bible",
+                        "Greek philosophy",
+                        "New Testament",
+                        "Paul the Apostle",
+                        "Stoicism",
+                        "Stoics"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Gretchen J. Reydams-Schils"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1999,
+                    "isbn": [
+                        "2503506569",
+                        "9782503506562"
+                    ],
+                    "key": "/works/OL493835W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 297,
+                    "publisher": [
+                        "Brepols"
+                    ],
+                    "title": "Demiurge and Providence",
+                    "subject": [
+                        "Platonists",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Platoniciens",
+                        "Plato",
+                        "Greek literature, history and criticism"
+                    ],
+                    "ratings_average": 0,
+                    "ratings_count": 0
+                },
+                {
+                    "author_name": [
+                        "Didymos ho Areios"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1999,
+                    "isbn": [
+                        "0884140016",
+                        "9780884140016"
+                    ],
+                    "key": "/works/OL11988094W",
+                    "language": [
+                        "eng",
+                        "grc"
+                    ],
+                    "number_of_pages_median": 160,
+                    "publisher": [
+                        "Society of Biblical Literature"
+                    ],
+                    "title": "Epitome of Stoic ethics",
+                    "subject": [
+                        "Ancient Ethics",
+                        "Stoics",
+                        "Ethiek",
+                        "Stoïcisme",
+                        "Morale ancienne",
+                        "Stoa",
+                        "Ethics, ancient"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "David L. Balch"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1975,
+                    "isbn": [
+                        "0891304290",
+                        "9780891304289",
+                        "0891304282",
+                        "9780891304296"
+                    ],
+                    "key": "/works/OL6332647W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 245,
+                    "publisher": [
+                        "Scholars Press"
+                    ],
+                    "title": "Let wives be submissive",
+                    "subject": [
+                        "Bible",
+                        "Stoics",
+                        "Family",
+                        "Ancient Philosophy",
+                        "Criticism, interpretation",
+                        "Domestic relations",
+                        "Biblical teaching",
+                        "Families",
+                        "Critique, interprétation",
+                        "Haustafel",
+                        "New Testament",
+                        "I Petrus (bijbelboek)",
+                        "Petrusbrief <I.>",
+                        "Philosophie ancienne",
+                        "Enseignement biblique",
+                        "Haustafeln",
+                        "Stoïcisme",
+                        "Famille",
+                        "Droit",
+                        "Femme (Théologie)"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Hugh Kenner"
+                    ],
+                    "edition_count": 5,
+                    "first_publish_year": 1962,
+                    "isbn": [
+                        "1564783804",
+                        "9781564783806"
+                    ],
+                    "key": "/works/OL2206229W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 106,
+                    "publisher": [
+                        "Dalkey Archive Press",
+                        "Beacon Press",
+                        "W.H. Allen"
+                    ],
+                    "title": "Flaubert, Joyce, and Beckett",
+                    "subject": [
+                        "Criticism and interpretation",
+                        "Comic, The, in literature",
+                        "Intellectual life",
+                        "English literature",
+                        "History and criticism",
+                        "Irish authors",
+                        "Stoics in literature",
+                        "Stoicisme dans la littérature",
+                        "Histoire et critique",
+                        "Comique dans la littérature",
+                        "Critique et interprétation",
+                        "Littérature irlandaise (anglaise)",
+                        "Vie intellectuelle",
+                        "Joyce, james, 1882-1941",
+                        "Beckett, samuel, 1906-1989",
+                        "Flaubert, gustave, 1821-1880"
+                    ],
+                    "ratings_average": 4,
+                    "ratings_count": 1
+                },
+                {
+                    "author_name": [
+                        "Pierre Maréchaux"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1998,
+                    "isbn": [
+                        "9782130495369",
+                        "2130495362"
+                    ],
+                    "key": "/works/OL26180957W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 149,
+                    "publisher": [
+                        "Presses Universitaires de France"
+                    ],
+                    "title": "Premières leçons sur la Deuxième Tusculane de Cicéron",
+                    "subject": [
+                        "Manuel",
+                        "Epicurisme",
+                        "Scepticisme",
+                        "Stoïcisme",
+                        "Grammaire latine",
+                        "Tusculanae disputationes (Cicero, Marcus Tullius)"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Paolo Togni"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2010,
+                    "isbn": [
+                        "9788870885996",
+                        "8870885992"
+                    ],
+                    "key": "/works/OL15954462W",
+                    "language": [
+                        "ita"
+                    ],
+                    "number_of_pages_median": 305,
+                    "publisher": [
+                        "Bibliopolis"
+                    ],
+                    "title": "Conoscenza e virtù nella dialettica stoica",
+                    "subject": [
+                        "Theory of Knowledge",
+                        "Stoics",
+                        "History",
+                        "Knowledge",
+                        "Virtue",
+                        "Connaissance",
+                        "Dialectique",
+                        "Stoïcisme",
+                        "Vertu"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Jacqueline Lagrée"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1994,
+                    "isbn": [
+                        "2711612074",
+                        "9782711612079"
+                    ],
+                    "key": "/works/OL3119827W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 268,
+                    "publisher": [
+                        "J. Vrin"
+                    ],
+                    "title": "Juste Lipse et la restauration du stoïcisme",
+                    "subject": [
+                        "Stoics",
+                        "Influence",
+                        "Critique et interprétation",
+                        "Stoïcisme",
+                        "Lipsius, justus, 1547-1606",
+                        "Criticism and interpretation"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Chaeremon of Alexandria."
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1984,
+                    "isbn": [
+                        "9004071113",
+                        "9789004071117"
+                    ],
+                    "key": "/works/OL4968727W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 80,
+                    "publisher": [
+                        "E.J. Brill"
+                    ],
+                    "title": "Chaeremon, Egyptian priest and Stoic philosopher",
+                    "subject": [
+                        "Egyptian Astrology",
+                        "Religion",
+                        "Stoics",
+                        "Stoïcisme",
+                        "History",
+                        "Stoa",
+                        "Egyptische godsdienst",
+                        "Astrology",
+                        "Astronomy, egyptian",
+                        "Egypt, religion"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Frank Lestringant"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2006,
+                    "isbn": [
+                        "9782728803545",
+                        "2728803544"
+                    ],
+                    "key": "/works/OL18411042W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 256,
+                    "publisher": [
+                        "Rue d'Ulm Editions"
+                    ],
+                    "title": "Stoïcisme et christianisme à la Renaissance",
+                    "subject": [
+                        "Stoics",
+                        "Histoire",
+                        "Renaissance Philosophy",
+                        "Stoïcisme",
+                        "Philosophie de la Renaissance",
+                        "Église",
+                        "Congresses",
+                        "Church history",
+                        "Congrès"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Pratesh John Mathew"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2026,
+                    "isbn": [
+                        "9798171032265"
+                    ],
+                    "key": "/works/OL46054510W",
+                    "publisher": [
+                        "Independently published"
+                    ],
+                    "title": "Diabolos Bible",
+                    "subject": [
+                        "philosophy",
+                        "aphorisms",
+                        "individual sovereignty",
+                        "free thinking",
+                        "self-examination",
+                        "conditioning",
+                        "autonomy",
+                        "Nietzsche",
+                        "stoicism",
+                        "Existentialism in literature"
+                    ],
+                    "ratings_average": 0,
+                    "ratings_count": 0
+                },
+                {
+                    "author_name": [
+                        "William W. Fortenbaugh"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1983,
+                    "isbn": [
+                        "9780878554621",
+                        "0878554629"
+                    ],
+                    "key": "/works/OL19519901W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 258,
+                    "publisher": [
+                        "Transaction Books",
+                        "Routledge"
+                    ],
+                    "title": "On Stoic and Peripatetic ethics",
+                    "subject": [
+                        "Congresses",
+                        "Stoizismus",
+                        "Ethiek",
+                        "Péripatéticiens",
+                        "Ethik",
+                        "Critique et interprétation",
+                        "Stoïcisme",
+                        "Kongress",
+                        "Congrès",
+                        "Peripatos",
+                        "Aufsatzsammlung",
+                        "Stoa",
+                        "Morale ancienne",
+                        "Morale antique",
+                        "Ethics"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Damianos Tsekourakis"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1974,
+                    "isbn": [
+                        "9783515019149",
+                        "3515019146"
+                    ],
+                    "key": "/works/OL7110011W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 140,
+                    "publisher": [
+                        "Steiner"
+                    ],
+                    "title": "Studies in the terminology of early Stoic ethics",
+                    "subject": [
+                        "Ancient Ethics",
+                        "Stoics",
+                        "Terminology",
+                        "Ethics",
+                        "Stoïcisme",
+                        "Morale",
+                        "Terminologie",
+                        "Ethik",
+                        "Stoa",
+                        "Europäisches Parlament Generaldirektion Wissenschaft Abteilung Industrie, Forschung, Energie und Umwelt",
+                        "Europäisches Parlament"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Theodor Ebert"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1991,
+                    "isbn": [
+                        "3525251947",
+                        "9783525251942"
+                    ],
+                    "key": "/works/OL3175084W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 347,
+                    "publisher": [
+                        "Vandenhoeck & Ruprecht"
+                    ],
+                    "title": "Dialektiker und frühe Stoiker bei Sextus Empiricus",
+                    "subject": [
+                        "Ancient Logic",
+                        "Stoics",
+                        "Dialektiker",
+                        "Europäisches Parlament",
+                        "Critique et interprétation",
+                        "Stoïciens",
+                        "Stoïcisme",
+                        "Aussagenlogik",
+                        "Europäisches Parlament Generaldirektion Wissenschaft Abteilung Industrie, Forschung, Energie und Umwelt",
+                        "Stoa",
+                        "Logic",
+                        "Dialectic",
+                        "Skepticism",
+                        "History",
+                        "Logic, ancient"
+                    ]
+                },
+                {
+                    "edition_count": 1,
+                    "first_publish_year": 2025,
+                    "isbn": [
+                        "6060339514",
+                        "9786060339519"
+                    ],
+                    "key": "/works/OL44413818W",
+                    "publisher": [
+                        "MultiMedia Publishing"
+                    ],
+                    "title": "Meditations (Annotated",
+                    "subject": [
+                        "Marcus Aurelius",
+                        "Meditations",
+                        "philosophy",
+                        "reflections",
+                        "Roman emperor Stoicism",
+                        "Stoic principles",
+                        "virtue",
+                        "reason",
+                        "acceptance of fate",
+                        "transience of life",
+                        "preparation for death",
+                        "social duty",
+                        "ethic of governance",
+                        "Stoic wisdom",
+                        "Essay"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Andreas Schubert"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1994,
+                    "isbn": [
+                        "9783525252031",
+                        "352525203X"
+                    ],
+                    "key": "/works/OL3028401W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 284,
+                    "publisher": [
+                        "Vandenhoeck & Ruprecht"
+                    ],
+                    "title": "Untersuchungen zur stoischen Bedeutungslehre",
+                    "subject": [
+                        "Ancient Logic",
+                        "Ancient Philosophy",
+                        "Stoics",
+                        "Logique ancienne",
+                        "Lekton",
+                        "Stoïciens",
+                        "Semantiek",
+                        "Thèses et écrits académiques",
+                        "Philosophie ancienne",
+                        "Semantik",
+                        "Stoïcisme",
+                        "Stoa",
+                        "Signification (philosophie)",
+                        "Logique antique",
+                        "Logik",
+                        "Logique",
+                        "Philosophy",
+                        "Logic, ancient",
+                        "Philosophy, ancient"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Marcia L. Colish"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1985,
+                    "isbn": [
+                        "9004072675",
+                        "9789004093300",
+                        "9004072683",
+                        "9789004072671",
+                        "9004093281",
+                        "9004093273",
+                        "9789004093270",
+                        "9789004072688",
+                        "9789004093287",
+                        "9004093303"
+                    ],
+                    "key": "/works/OL2686863W",
+                    "language": [
+                        "eng"
+                    ],
+                    "publisher": [
+                        "Brill",
+                        "E.J. Brill"
+                    ],
+                    "title": "The Stoic tradition from antiquity to the early Middle Ages",
+                    "subject": [
+                        "Philosophy, Ancient",
+                        "Philosophy, Medieval",
+                        "Latin Fathers of the church",
+                        "Stoics",
+                        "Ancient Philosophy",
+                        "Theology, Doctrinal",
+                        "Religious thought",
+                        "Fathers of the church, Latin",
+                        "Doctrinal Theology",
+                        "Medieval Philosophy",
+                        "History",
+                        "Sztoicizmus",
+                        "Vroege middeleeuwen",
+                        "Stoïciens",
+                        "Stoïcisme",
+                        "Dans la littérature",
+                        "Littérature médiévale",
+                        "Pères latins",
+                        "Philosophie ancienne",
+                        "Influence",
+                        "Théologie",
+                        "Oudheid",
+                        "Early church",
+                        "Littérature antique",
+                        "Thèmes, motifs",
+                        "Histoire",
+                        "Stoa",
+                        "Middle Ages",
+                        "Latin literature, history and criticism",
+                        "Christian literature, early, history and criticism",
+                        "Fathers of the church",
+                        "Theology, doctrinal, history, early church, ca. 30-600",
+                        "Théologie dogmatique",
+                        "Stoics in literature",
+                        "Latin literature",
+                        "History and criticism",
+                        "Christian literature, Latin (Medieval and modern)",
+                        "Criticism and interpretation",
+                        "Knowledge and learning"
+                    ],
+                    "ratings_average": 5,
+                    "ratings_count": 1
+                },
+                {
+                    "author_name": [
+                        "Will Deming"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1995,
+                    "isbn": [
+                        "9780521472845",
+                        "0802839894",
+                        "9780802839893",
+                        "0521472849"
+                    ],
+                    "key": "/works/OL3478778W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 268,
+                    "publisher": [
+                        "Wm. B. Eerdmans Publishing Company",
+                        "Cambridge University Press"
+                    ],
+                    "title": "Paul on Marriage and Celibacy",
+                    "subject": [
+                        "Bible",
+                        "Biblical teaching",
+                        "Celibacy",
+                        "Criticism, interpretation",
+                        "Cynics (Greek philosophy)",
+                        "Marriage",
+                        "Stoics",
+                        "Ensen anza bi blica",
+                        "Celibato",
+                        "Cri tica e interpretacio n.",
+                        "Matrimonio",
+                        "Biblia",
+                        "Commentaires",
+                        "Cyniques (Philosophie grecque)",
+                        "I Corinthiërs (bijbelboek)",
+                        "Huwelijk",
+                        "Ehe",
+                        "Korintherbrief <I.> 7.",
+                        "Mariage",
+                        "Cynici (stroming)",
+                        "Zölibat",
+                        "Enseignement biblique",
+                        "Critique, interprétation",
+                        "Stoïcisme",
+                        "Stoa",
+                        "Celibaat",
+                        "Célibat",
+                        "Bible, criticism, interpretation, etc., n. t. epistles",
+                        "Marriage, biblical teaching",
+                        "Cynicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Takashi Onuki"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1989,
+                    "isbn": [
+                        "9783727806063",
+                        "3727806060",
+                        "3525539096",
+                        "9783525539095"
+                    ],
+                    "key": "/works/OL2847004W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 196,
+                    "publisher": [
+                        "Vandenhoeck & Ruprecht GmbH & Company KG",
+                        "Editions Universitaires Fribourg Suisse",
+                        "Universitätsverlag",
+                        "Vandenhoeck & Ruprecht"
+                    ],
+                    "title": "Gnosis und Stoa",
+                    "subject": [
+                        "Apocryphon of John",
+                        "Criticism, interpretation",
+                        "Gnosticism",
+                        "Nag Hammadi codices",
+                        "Stoics",
+                        "Apokryphon Johannis (apocrief)",
+                        "Manuscrits de Nag Hammadi",
+                        "Critique, interprétation",
+                        "Stoïcisme",
+                        "Apocryphe de Jean (Nag Hammadi)",
+                        "Manuscrits coptes",
+                        "Manuscrits grecs",
+                        "Antiquités",
+                        "Stoa",
+                        "Gnosticisme",
+                        "Bible, criticism, interpretation, etc., n. t.",
+                        "Church history",
+                        "Early Christian literature",
+                        "Apocryphon of John (Nag Hammadi)"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Ursel Wicke-Reuter"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2000,
+                    "isbn": [
+                        "3110168634",
+                        "9783110168631"
+                    ],
+                    "key": "/works/OL9268924W",
+                    "language": [
+                        "ger",
+                        "eng"
+                    ],
+                    "number_of_pages_median": 339,
+                    "publisher": [
+                        "Walter De Gruyter Inc"
+                    ],
+                    "title": "Gottliche Providenz Und Menschliche Verantwortung Bei Ben Sira Und in Der Fruhen Stoa (Beihefte Zur Zeitschrift Fuer Die Alttestamentliche Wissenschaft)",
+                    "subject": [
+                        "Bible",
+                        "Critique, interprétation",
+                        "Wijsheid van Jezus Sirach (bijbelboek)",
+                        "Providence divine",
+                        "Responsibility in literature",
+                        "Bibel",
+                        "Providence and government of God in literature",
+                        "Vorsehung",
+                        "Providence and government of God",
+                        "Providence divine dans la littérature",
+                        "Stoics",
+                        "Willensfreiheit",
+                        "Verantwoordelijkheid",
+                        "Criticism, interpretation",
+                        "Anthropologie",
+                        "Stoïcisme",
+                        "Voorzienigheid",
+                        "Theodizee",
+                        "Verantwortung",
+                        "Stoa",
+                        "Responsabilité dans la littérature",
+                        "Judaism",
+                        "History of doctrines"
+                    ]
+                }
+            ]
+        }
+    }
+}

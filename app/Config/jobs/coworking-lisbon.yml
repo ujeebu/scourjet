@@ -1,0 +1,48 @@
+objective: "Find co-working spaces in Lisbon, Portugal with their contact and pricing details"
+schema:
+  - {name: name,        type: string, required: true,  priority: high, role: identity}
+  - {name: address,     type: string, required: false, priority: med,  role: contact}
+  - {name: phone,       type: phone,  required: false, priority: med,  role: contact, validator: phone}
+  - {name: email,       type: email,  required: false, priority: low,  role: contact, validator: email}
+  - {name: price_info,  type: string, required: false, priority: med,  role: value}
+  - {name: website,     type: url,    required: false, priority: low,  role: meta,    validator: url}
+sources:
+  mode: search
+  serp_location: pt          # Portugal results
+  serp_lang: en              # English-language pages (Lisbon coworking sites are largely EN)
+  single_record: true        # each coworking space's own page -> one lead (scrape + structured-data/LLM)
+  # NO serp_search_type: Ujeebu PROD serp rejects search_type=text/web (capability discrepancy);
+  # omitting it uses PROD's default web search, which works.
+  search_terms:
+    - "coworking spaces Lisbon"
+    - "espaços coworking Lisboa preços"
+    - "shared office Lisbon monthly price"
+    - "coworking Lisbon hot desk membership"
+  # Real Lisbon coworking sites — walked directly (resilient to PROD SERP being intermittently
+  # empty/CAPTCHA). Each non-directory page -> one lead via single-record (scrape + structured data).
+  seed_urls:
+    - "https://avila-spaces.com/"
+    - "https://www.cowork-central.com/"
+    - "https://ideaspaces.pt/"
+    - "https://www.heden.pt/"
+    - "https://lacs.pt/"
+    - "https://impacthub.pt/"
+    - "https://outsite.co/lisbon"
+    - "https://secondhome.io/location/lisboa/"
+# PROD-only: QA gateway /serp is 503 (down); PROD has no auto-extract, so directory extraction
+# will no-op gracefully and single_record (scrape-based) carries the run.
+providers:
+  serp:    [ujeebu-qa, ujeebu-prod]
+  scrape:  [ujeebu-qa, ujeebu-prod]
+dedup_key: [name, website]
+budget:
+  max_credits: 1500          # ~$1.50 hard data cap
+  max_iterations: 8
+  target_rows: 30
+  plateau_patience: 10        # walk all seed_urls even if several are dry/excluded (mixed-quality seeds)
+  warn_credits_at: 1000
+output:
+  csv: storage/out/coworking-lisbon.csv
+  csv_columns: [name, address, phone, email, price_info, website]
+  export_partials: false
+plan_mode: confirm

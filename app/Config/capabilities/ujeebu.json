@@ -1,0 +1,11 @@
+{
+  "serp":    {
+    "params": {"search_type": ["search","news","maps","videos","images","jobs"], "location": "ISO2 country", "lang": "ISO2 language", "num": "int"},
+    "maps": {
+      "description": "search_type=maps returns maps_results[] where each item is a direct record {title, address, category, rating, reviews, opening_hours, cid, position}. No phone or website fields are provided; cid is the Google Place ID and can be used for a future details lookup. Records are emitted as rows directly by the Discoverer — no page walk needed. Suits local-business and professional-directory lead use cases."
+    }
+  },
+  "scrape":  {"params": {"js": [0,1], "auto_proxy": [0,1], "recipe": "site recipe name"}},
+  "markdown": {"params": {"js": [0,1]}},
+  "notes":   {}
+}

@@ -1,0 +1,49 @@
+{
+    "guidance": "Focus on cafes and restaurants that buy roasted coffee wholesale (the customers), not the roasters, importers or equipment sellers themselves. Prefer places that name their roaster or serve speciality coffee. Collect the business name, website, a contact email, the city and the source page. Exclude coffee roasters, green coffee importers, espresso machine sellers, coffee subscription services and chains of more than 50 shops.",
+    "exclude_rules": [
+        {
+            "field": "business_type",
+            "equals": "coffee roaster"
+        },
+        {
+            "field": "business_type",
+            "equals": "green coffee importer"
+        },
+        {
+            "field": "business_type",
+            "equals": "equipment seller"
+        },
+        {
+            "field": "business_description",
+            "contains": "espresso machines"
+        },
+        {
+            "field": "business_description",
+            "contains": "coffee subscription"
+        },
+        {
+            "field": "business_description",
+            "contains": "we roast"
+        }
+    ],
+    "positives": [],
+    "negatives": [
+        {
+            "company_name": "Beanline Roasters",
+            "reason": "a coffee roaster, not a wholesale customer"
+        },
+        {
+            "company_name": "Crema Supply Co",
+            "reason": "an espresso machine seller, not a wholesale customer"
+        },
+        {
+            "company_name": "Greenleaf Imports",
+            "reason": "a green coffee importer, not a wholesale customer"
+        },
+        {
+            "company_name": "Monthly Mug",
+            "reason": "a coffee subscription service, out of scope"
+        }
+    ],
+    "reextract_rules": []
+}

@@ -1,0 +1,1546 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"subject\":[\"stoicism\"],\"first_published\":{\"from\":1900}}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim).",
+    "request": {
+        "method": "GET",
+        "url": "https://openlibrary.org/search.json?q=subject%3A%22stoicism%22%20AND%20first_publish_year%3A%5B1900%20TO%20%2A%5D&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Csubject%2Cedition_count%2Cisbn%2Cratings_average%2Cratings_count%2Clanguage%2Cpublisher%2Cnumber_of_pages_median&limit=50&page=1",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "numFound": 96,
+            "start": 0,
+            "numFoundExact": true,
+            "num_found": 96,
+            "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+            "q": "subject:\"stoicism\" AND first_publish_year:[1900 TO *]",
+            "offset": null,
+            "docs": [
+                {
+                    "author_name": [
+                        "Ryan Holiday",
+                        "Stephen Hanselman"
+                    ],
+                    "edition_count": 6,
+                    "first_publish_year": 2017,
+                    "isbn": [
+                        "9788417963637",
+                        "8417963820",
+                        "9788417963323",
+                        "9788410121072",
+                        "9788417963828",
+                        "9780525534396",
+                        "0525534393",
+                        "8410121077",
+                        "9781788160230",
+                        "8417963634",
+                        "1788160231",
+                        "8417963324"
+                    ],
+                    "key": "/works/OL20934912W",
+                    "language": [
+                        "spa",
+                        "eng"
+                    ],
+                    "number_of_pages_median": 368,
+                    "publisher": [
+                        "Editorial Reverté",
+                        "Reverte, Editorial S.A.",
+                        "Reverté Management (REM)",
+                        "Penguin Publishing Group",
+                        "Profile Books",
+                        "Profile Books Ltd"
+                    ],
+                    "title": "The Daily Stoic Journal",
+                    "subject": [
+                        "Stoics",
+                        "Authorship",
+                        "Diaries -- Authorship",
+                        "Stoïcisme",
+                        "Art d'écrire",
+                        "Journaux intimes -- Art d'écrire",
+                        "stoicism"
+                    ],
+                    "ratings_average": 5,
+                    "ratings_count": 1
+                },
+                {
+                    "author_name": [
+                        "Epictetus",
+                        "Hastings Crossley"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2022,
+                    "isbn": [
+                        "1250803780",
+                        "9781250803788",
+                        "1250803799",
+                        "9781250803795"
+                    ],
+                    "key": "/works/OL25957996W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 176,
+                    "publisher": [
+                        "St. Martin's Press",
+                        "St. Martin's Essentials"
+                    ],
+                    "title": "Stoic Path",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "John Sellars"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2006,
+                    "isbn": [
+                        "0520249089",
+                        "9780520249073",
+                        "9780520249080",
+                        "1844650537",
+                        "9781844650538",
+                        "0520249070"
+                    ],
+                    "key": "/works/OL13757127W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 213,
+                    "publisher": [
+                        "University of California Press",
+                        "Acumen Publishing Ltd / University of California Press"
+                    ],
+                    "title": "Stoicism",
+                    "subject": [
+                        "Stoicism",
+                        "Stoics",
+                        "PHILOSOPHY",
+                        "History & Surveys",
+                        "Ancient & Classical",
+                        "Stoïcisme",
+                        "Stoicisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Massimo Pigliucci"
+                    ],
+                    "edition_count": 7,
+                    "first_publish_year": 2017,
+                    "isbn": [
+                        "9783492058056",
+                        "9781478922292",
+                        "9781541644533",
+                        "0465097960",
+                        "9780465097951",
+                        "147892229X",
+                        "0465097952",
+                        "184604507X",
+                        "147352976X",
+                        "3492058051",
+                        "9781846045073",
+                        "9781473529762",
+                        "9780465097968",
+                        "1541644530"
+                    ],
+                    "key": "/works/OL17756868W",
+                    "language": [
+                        "eng",
+                        "ger"
+                    ],
+                    "number_of_pages_median": 288,
+                    "publisher": [
+                        "Basic Books",
+                        "Hachette Audio and Blackstone Audio",
+                        "Ebury Publishing",
+                        "Penguin Random House",
+                        "Piper",
+                        "Piper Verlag GmbH"
+                    ],
+                    "title": "How to Be a Stoic",
+                    "subject": [
+                        "Stoic",
+                        "stoicism",
+                        "Stoics",
+                        "Philosophy",
+                        "PHILOSOPHY / History & Surveys / Ancient & Classical",
+                        "PHILOSOPHY / Social",
+                        "Philosphy",
+                        "Self-Help / General"
+                    ],
+                    "ratings_average": 2.4285715,
+                    "ratings_count": 7
+                },
+                {
+                    "author_name": [
+                        "Ryan Holiday",
+                        "Stephen Hanselman"
+                    ],
+                    "edition_count": 5,
+                    "first_publish_year": 2020,
+                    "isbn": [
+                        "9781788166010",
+                        "9781788162609",
+                        "9780525541882",
+                        "9780525541875",
+                        "9786075575773",
+                        "0525541888",
+                        "6075575774",
+                        "1788166019",
+                        "052554187X",
+                        "1788162609"
+                    ],
+                    "key": "/works/OL21690596W",
+                    "language": [
+                        "spa",
+                        "eng"
+                    ],
+                    "number_of_pages_median": 352,
+                    "publisher": [
+                        "Editorial Oceano de Mexico",
+                        "Penguin Publishing Group",
+                        "Profile Books Limited"
+                    ],
+                    "title": "Lives of the Stoics",
+                    "subject": [
+                        "Philosophy",
+                        "nyt:business-books=2020-10-11",
+                        "New York Times bestseller",
+                        "Stoics",
+                        "Philosophy, ancient",
+                        "Happiness",
+                        "Success",
+                        "Conduct of life",
+                        "Stoïcisme",
+                        "Stoicism"
+                    ],
+                    "ratings_average": 4.5,
+                    "ratings_count": 2
+                },
+                {
+                    "author_name": [
+                        "Marcus Aurelius",
+                        "Robin Waterfield"
+                    ],
+                    "edition_count": 24,
+                    "first_publish_year": 2015,
+                    "isbn": [
+                        "9781093553253",
+                        "9781951652340",
+                        "9798527424836",
+                        "9781435172388",
+                        "9798664959772",
+                        "9798746983442",
+                        "9781541673854",
+                        "9798537229698",
+                        "9781945186288",
+                        "0994898908",
+                        "9780486848532",
+                        "9780785839989",
+                        "1329845730",
+                        "9798727921562",
+                        "1093553251",
+                        "9781329845732",
+                        "0785839984",
+                        "1435172388",
+                        "9781970184013",
+                        "9781613823033",
+                        "1951652347",
+                        "9798536911129",
+                        "9798533496292",
+                        "9781541673861",
+                        "0486848531",
+                        "1945186283",
+                        "9780994898906",
+                        "9798528659282",
+                        "1541673859",
+                        "1970184019",
+                        "1541673867",
+                        "9781548281304",
+                        "9798542022000",
+                        "9798459396584",
+                        "9798459185409",
+                        "1548281301",
+                        "1613823037"
+                    ],
+                    "key": "/works/OL24348156W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 172,
+                    "publisher": [
+                        "Independently Published",
+                        "Lulu.com",
+                        "Orissiah Publishing Inc.",
+                        "Clydesdale Press, LLC",
+                        "Simon & Brown",
+                        "Independently published",
+                        "Basic Books",
+                        "Dover Publications, Incorporated",
+                        "Book Sales, Incorporated",
+                        "Hanley Media",
+                        "Createspace Independent Publishing Platform",
+                        "1828 Press",
+                        "Sterling Publishing Co., Inc.",
+                        "CreateSpace Independent Publishing Platform"
+                    ],
+                    "title": "Meditations",
+                    "subject": [
+                        "Philosophy",
+                        "Ethics",
+                        "Conduct of life",
+                        "Stoics",
+                        "Life",
+                        "Morale",
+                        "Stoïcisme",
+                        "Ethics (philosophy)",
+                        "Stoicism",
+                        "PHILOSOPHY / General",
+                        "Early works to 1800"
+                    ],
+                    "ratings_average": 4,
+                    "ratings_count": 2
+                },
+                {
+                    "author_name": [
+                        "John M. Rist"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1969,
+                    "isbn": [
+                        "052107620X",
+                        "9780521076203"
+                    ],
+                    "key": "/works/OL94417W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 300,
+                    "publisher": [
+                        "Cambridge U.P.",
+                        "University Press"
+                    ],
+                    "title": "Stoic philosophy",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoïciens",
+                        "Stoa"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Patrick Ussher"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2014,
+                    "isbn": [
+                        "1502401924",
+                        "9781502401922"
+                    ],
+                    "key": "/works/OL17203164W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 202,
+                    "publisher": [
+                        "Stoicism Today"
+                    ],
+                    "title": "Stoicism Today",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Seneca the Younger"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2004,
+                    "isbn": [
+                        "014101881X",
+                        "9780141018812"
+                    ],
+                    "key": "/works/OL7982451W",
+                    "number_of_pages_median": 112,
+                    "publisher": [
+                        "Penguin Books Ltd"
+                    ],
+                    "title": "On the Shortness of Life",
+                    "subject": [
+                        "lifestyle",
+                        "Stoicism",
+                        "Philosophy",
+                        "Roman Empire",
+                        "Life",
+                        "Stoics"
+                    ],
+                    "ratings_average": 3.6666667,
+                    "ratings_count": 3
+                },
+                {
+                    "author_name": [
+                        "Jean Brun"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1958,
+                    "isbn": [
+                        "9782130531081",
+                        "2130531083"
+                    ],
+                    "key": "/works/OL1478850W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 126,
+                    "publisher": [
+                        "Presses Univ.",
+                        "Presses Universitaires de France",
+                        "Presses universitaires de France",
+                        "Presses Universitaires de France - PUF"
+                    ],
+                    "title": "Le stoïcisme",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme"
+                    ],
+                    "ratings_average": 5,
+                    "ratings_count": 1
+                },
+                {
+                    "author_name": [
+                        "Max Pohlenz"
+                    ],
+                    "edition_count": 9,
+                    "first_publish_year": 1948,
+                    "isbn": [
+                        "3525257112",
+                        "9783525257111",
+                        "3525257120",
+                        "9783525257128"
+                    ],
+                    "key": "/works/OL1273461W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 490,
+                    "publisher": [
+                        "Vandenhoeck & Ruprecht",
+                        "Vandenhoeck & Ruprecht GmbH & Company KG",
+                        "Vandenhoeck and Ruprecht"
+                    ],
+                    "title": "Die Stoa",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoa",
+                        "Estoicismo"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Epictetus",
+                        "Anthony Long"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 2018,
+                    "isbn": [
+                        "9780691183909",
+                        "0691183902",
+                        "9780691177717",
+                        "1684414784",
+                        "9781684414789",
+                        "0691177716"
+                    ],
+                    "key": "/works/OL21185239W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 232,
+                    "publisher": [
+                        "Princeton University Press",
+                        "HighBridge Audio"
+                    ],
+                    "title": "How to Be Free",
+                    "subject": [
+                        "Stoicism",
+                        "Philosophy",
+                        "Philosophy, Ancient",
+                        "Epictetus",
+                        "Selectionsepictetus",
+                        "Stoics",
+                        "Pa3969 .e54 2018",
+                        "188"
+                    ],
+                    "ratings_average": 4.6666665,
+                    "ratings_count": 3
+                },
+                {
+                    "author_name": [
+                        "Jeff Traylor"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2004,
+                    "isbn": [
+                        "9780941467094",
+                        "0941467090"
+                    ],
+                    "key": "/works/OL2560819W",
+                    "number_of_pages_median": 156,
+                    "publisher": [
+                        "Papillon Press"
+                    ],
+                    "title": "The Epictetus Club",
+                    "subject": [
+                        "Prisoners",
+                        "Fiction",
+                        "Stoics",
+                        "Prisonniers",
+                        "Romans, nouvelles",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Wenley, Robert Mark"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1924,
+                    "key": "/works/OL1103835W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 194,
+                    "publisher": [
+                        "G. Harrap",
+                        "Cooper Square Publishers",
+                        "Marshall Jones company"
+                    ],
+                    "title": "Stoicism and its influence",
+                    "subject": [
+                        "Stoics",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Ludwig Edelstein"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1966,
+                    "key": "/works/OL1287187W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 108,
+                    "publisher": [
+                        "Published for OberlinCollege by Harvard U.P. Oxford U.P",
+                        "Published for Oberlin College by Harvard University Press"
+                    ],
+                    "title": "The meaning of stoicism",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcs",
+                        "Griekse oudheid",
+                        "Stoa",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "R. M. Wenley"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1924,
+                    "isbn": [
+                        "9781169907775",
+                        "1169907776"
+                    ],
+                    "key": "/works/OL18527152W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 194,
+                    "publisher": [
+                        "Longmans, Green",
+                        "Cooper Square Publishers",
+                        "Longmans, Green and Co.",
+                        "Kessinger Publishing"
+                    ],
+                    "title": "Stoicism and its influence",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "John Sellars"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2003,
+                    "isbn": [
+                        "1853997242",
+                        "9781853997242",
+                        "0754636674",
+                        "9780754636670"
+                    ],
+                    "key": "/works/OL13757126W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 240,
+                    "publisher": [
+                        "Ashgate",
+                        "Duckworth"
+                    ],
+                    "title": "The Art of Living",
+                    "subject": [
+                        "Stoicism",
+                        "Metaphilosophy",
+                        "Conduct of life",
+                        "Philosophy, ancient",
+                        "Stoics",
+                        "Ancient Philosophy",
+                        "Philosophers"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Edward Vernon Arnold"
+                    ],
+                    "edition_count": 6,
+                    "first_publish_year": 2013,
+                    "isbn": [
+                        "1138016063",
+                        "9781317743217",
+                        "9781138016033",
+                        "9781317743194",
+                        "1317743210",
+                        "9781315794006",
+                        "1138016039",
+                        "1317743202",
+                        "9781317743200",
+                        "1315794004",
+                        "9781138016064",
+                        "1317743199"
+                    ],
+                    "key": "/works/OL21260952W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 468,
+                    "publisher": [
+                        "Routledge",
+                        "Taylor & Francis Group"
+                    ],
+                    "title": "Roman Stoicism (Routledge Revivals)",
+                    "subject": [
+                        "Stoics",
+                        "Philosophy, ancient",
+                        "Philosophy",
+                        "Stoïcisme",
+                        "Philosophie",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Bernard Collette"
+                    ],
+                    "edition_count": 6,
+                    "first_publish_year": 2021,
+                    "isbn": [
+                        "9781317298700",
+                        "1138125164",
+                        "1032049081",
+                        "9781138125162",
+                        "9781317298724",
+                        "9781032049083",
+                        "1315647672",
+                        "9781317298717",
+                        "1317298721",
+                        "1317298713",
+                        "1317298705",
+                        "9781315647678"
+                    ],
+                    "key": "/works/OL25317197W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 370,
+                    "publisher": [
+                        "Routledge",
+                        "Taylor & Francis Group"
+                    ],
+                    "title": "Stoic Doctrine of Providence",
+                    "subject": [
+                        "Stoics",
+                        "Providence and government of God",
+                        "Stoïcisme",
+                        "Providence divine",
+                        "Stoicism",
+                        "HISTORY / Ancient / General"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Seneca the Younger"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1996,
+                    "isbn": [
+                        "8424910338",
+                        "9788424910334"
+                    ],
+                    "key": "/works/OL9106720W",
+                    "language": [
+                        "spa"
+                    ],
+                    "publisher": [
+                        "Gredos"
+                    ],
+                    "title": "Epistolas Morales a Lucilio I",
+                    "subject": [
+                        "Stoicism",
+                        "Ethics & Moral Philosophy"
+                    ],
+                    "ratings_average": 5,
+                    "ratings_count": 1
+                },
+                {
+                    "author_name": [
+                        "Geneviève Rodis-Lewis"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1970,
+                    "key": "/works/OL8983741W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 136,
+                    "publisher": [
+                        "Presses Universitaires de France"
+                    ],
+                    "title": "La morale stoïcisme",
+                    "subject": [
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Donovan Sherman"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2019,
+                    "isbn": [
+                        "9781108707299",
+                        "1108707297"
+                    ],
+                    "key": "/works/OL21216738W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 75,
+                    "publisher": [
+                        "Cambridge University Press"
+                    ],
+                    "title": "Stocism as Performance in 'Much Ado about Nothing'",
+                    "subject": [
+                        "Knowledge",
+                        "Stoicism",
+                        "Stoics in literature",
+                        "Much ado about nothing (Shakespeare, William)"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Justus Lipsius",
+                        "John Sellars"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2006,
+                    "isbn": [
+                        "1904675158",
+                        "9781904675150"
+                    ],
+                    "key": "/works/OL13757125W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 160,
+                    "publisher": [
+                        "Bristol Phoenix Press"
+                    ],
+                    "title": "On Constancy",
+                    "subject": [
+                        "Neostoicism",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Michael Frede"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1974,
+                    "isbn": [
+                        "9783525823545",
+                        "3525823541"
+                    ],
+                    "key": "/works/OL5071929W",
+                    "language": [
+                        "ger"
+                    ],
+                    "number_of_pages_median": 224,
+                    "publisher": [
+                        "Vandenhoeck & Ruprecht",
+                        "Vandenhoeck und Ruprecht"
+                    ],
+                    "title": "Die stoische Logik",
+                    "subject": [
+                        "Ancient Logic",
+                        "Stoics",
+                        "Syllogism",
+                        "Stoïcisme",
+                        "Syllogisme",
+                        "Logique ancienne"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Richard Sorabji"
+                    ],
+                    "edition_count": 3,
+                    "first_publish_year": 2000,
+                    "isbn": [
+                        "0199256608",
+                        "9780199256600",
+                        "9780198250050",
+                        "0198250053"
+                    ],
+                    "key": "/works/OL2317193W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 506,
+                    "publisher": [
+                        "Oxford University Press, USA",
+                        "Oxford University Press"
+                    ],
+                    "title": "Emotion and peace of mind",
+                    "subject": [
+                        "History",
+                        "Fathers of the church",
+                        "Stoics",
+                        "Peace of mind",
+                        "Emotions (Philosophy)",
+                        "Theology",
+                        "Émotions (Philosophie)",
+                        "Histoire",
+                        "Tranquillité d'esprit",
+                        "Stoïcisme",
+                        "Pères de l'Église",
+                        "Théologie"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Robert Drew Hicks"
+                    ],
+                    "edition_count": 3,
+                    "first_publish_year": 1910,
+                    "key": "/works/OL184031W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 412,
+                    "publisher": [
+                        "C. Scribner",
+                        "Russell & Russell",
+                        "Longmans Green"
+                    ],
+                    "title": "Stoic and epicurean",
+                    "subject": [
+                        "Ancient Philosophy",
+                        "Philosophy, Ancient",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Épicuriens"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Épictète"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2005,
+                    "isbn": [
+                        "9782070307944",
+                        "2070307948"
+                    ],
+                    "key": "/works/OL24155513W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 90,
+                    "publisher": [
+                        "Gallimard"
+                    ],
+                    "title": "De la liberté",
+                    "subject": [
+                        "Liberté",
+                        "Stoïcisme",
+                        "Ouvrages avant 1800",
+                        "Morale ancienne",
+                        "Morale pratique"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "John Sellars"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2016,
+                    "isbn": [
+                        "9780415660754",
+                        "0415660750"
+                    ],
+                    "key": "/works/OL17319057W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 407,
+                    "publisher": [
+                        "Routledge"
+                    ],
+                    "title": "The Routledge Handbook of the Stoic Tradition",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "PHILOSOPHY",
+                        "History & Surveys",
+                        "Ancient & Classical",
+                        "Stoa"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Jane W. Albrecht"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2015,
+                    "isbn": [
+                        "188252859X",
+                        "9781882528592"
+                    ],
+                    "key": "/works/OL20391977W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 272,
+                    "publisher": [
+                        "Scripta Humanistica"
+                    ],
+                    "title": "Stoicism, Seneca, and Seventeenth- Century Spanish Tragedy",
+                    "subject": [
+                        "Spanish drama",
+                        "History and criticism",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "Classical period"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Erlend D. MacGillivray"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2020,
+                    "isbn": [
+                        "9781793618238",
+                        "1793618232",
+                        "9781793618252",
+                        "1793618259"
+                    ],
+                    "key": "/works/OL21686790W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 246,
+                    "publisher": [
+                        "Lexington Books",
+                        "Lexington Books/Fortress Academic",
+                        "Rowman & Littlefield Publishers, Incorporated"
+                    ],
+                    "title": "Epictetus and Laypeople",
+                    "subject": [
+                        "Philosophy",
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "History: Ancient",
+                        "Greece"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Gilbert Murray"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1918,
+                    "key": "/works/OL39433126W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 48,
+                    "publisher": [
+                        "Watts",
+                        "G. Allen & Unwin"
+                    ],
+                    "title": "The stoic philosophy",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Brad Inwood"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2021,
+                    "isbn": [
+                        "9781107664593",
+                        "1107664594",
+                        "1107029791",
+                        "9781107029798"
+                    ],
+                    "key": "/works/OL26769216W",
+                    "language": [
+                        "eng"
+                    ],
+                    "publisher": [
+                        "Cambridge University Press"
+                    ],
+                    "title": "Later Stoicism 155 BC to AD 200",
+                    "subject": [
+                        "Stoics",
+                        "History",
+                        "Early works to 1800",
+                        "Stoïcisme",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Keith Seddon"
+                    ],
+                    "edition_count": 6,
+                    "first_publish_year": 2005,
+                    "isbn": [
+                        "1134346042",
+                        "9781134346059",
+                        "0415324521",
+                        "9780415324526",
+                        "1134346026",
+                        "9781134346042",
+                        "9781134346028",
+                        "113434600X",
+                        "9781134346004",
+                        "9780203357002",
+                        "0203357000",
+                        "1134346050"
+                    ],
+                    "key": "/works/OL15437646W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 296,
+                    "publisher": [
+                        "Taylor & Francis Group",
+                        "Routledge"
+                    ],
+                    "title": "Epictetus' Handbook and the Tablet of Cebes",
+                    "subject": [
+                        "Conduct of life",
+                        "Epictetus",
+                        "Stoics",
+                        "Kebētos Thēbaiou pinax",
+                        "Morale pratique",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "PHILOSOPHY",
+                        "History & Surveys",
+                        "Ancient & Classical",
+                        "Pinax of Cebes",
+                        "Manual (Epictetus)"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Gilbert Murray"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2013,
+                    "isbn": [
+                        "1138996505",
+                        "9781138996502",
+                        "0415822351",
+                        "9780415822350"
+                    ],
+                    "key": "/works/OL21254252W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 192,
+                    "publisher": [
+                        "Taylor & Francis Group"
+                    ],
+                    "title": "Stoic, Christian and Humanist",
+                    "subject": [
+                        "Religion, philosophy",
+                        "Stoics",
+                        "Religion",
+                        "Philosophy",
+                        "Philosophie",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "RELIGION"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Emile Bréhier"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1970,
+                    "key": "/works/OL9236024W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 63,
+                    "publisher": [
+                        "Vrin"
+                    ],
+                    "title": "La théorie des incorporels dans l'ancien stoïcisme",
+                    "subject": [
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Geneviève Rodis-Lewis"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1970,
+                    "key": "/works/OL8983740W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 136,
+                    "publisher": [
+                        "Presses universitaires de France"
+                    ],
+                    "title": "La morale stoïcienne",
+                    "subject": [
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "edition_count": 1,
+                    "first_publish_year": 1957,
+                    "key": "/works/OL19840302M",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 180,
+                    "publisher": [
+                        "Presses universitaires de France"
+                    ],
+                    "title": "Les stoïciens",
+                    "subject": [
+                        "Stoïcisme."
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Marcus Aurelius"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1960,
+                    "key": "/works/OL13549207W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 298,
+                    "publisher": [
+                        "Garnier"
+                    ],
+                    "title": "Pensées pour moi-même, suivies du Manuel d'Epictète et du Tableau de Cébès",
+                    "subject": [
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Peter Robert Lamont Brown"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1980,
+                    "isbn": [
+                        "0892420359",
+                        "9780892420353"
+                    ],
+                    "key": "/works/OL15011072W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 41,
+                    "publisher": [
+                        "Center for Hermeneutical Studies"
+                    ],
+                    "title": "Soul and Body in Stoicism",
+                    "subject": [
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Emile Bréhier"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1910,
+                    "key": "/works/OL15597321W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 295,
+                    "publisher": [
+                        "F. Alcan"
+                    ],
+                    "title": "Chrysippe",
+                    "subject": [
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Jean Brun"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1962,
+                    "key": "/works/OL1478840W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 180,
+                    "publisher": [
+                        "Presses Universitaires de France"
+                    ],
+                    "title": "Les stoïciens",
+                    "subject": [
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Emile Bréhier"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1928,
+                    "key": "/works/OL1197291W",
+                    "language": [
+                        "eng",
+                        "fre"
+                    ],
+                    "number_of_pages_median": 63,
+                    "publisher": [
+                        "J. Vrin",
+                        "Librairie philosophique J. Vrin"
+                    ],
+                    "title": "La théorie des incorporels dans l'ancien stoïcisme",
+                    "subject": [
+                        "Stoics",
+                        "Stoïciens",
+                        "Stoïcisme",
+                        "Incorporels"
+                    ],
+                    "ratings_average": 0,
+                    "ratings_count": 0
+                },
+                {
+                    "author_name": [
+                        "William DeWitt Hyde"
+                    ],
+                    "edition_count": 4,
+                    "first_publish_year": 1966,
+                    "isbn": [
+                        "1511844795",
+                        "9781511844796",
+                        "9781976260124",
+                        "1976260124",
+                        "9798670956567"
+                    ],
+                    "key": "/works/OL13549112W",
+                    "language": [
+                        "eng",
+                        "fre"
+                    ],
+                    "number_of_pages_median": 184,
+                    "publisher": [
+                        "Collier Books",
+                        "Independently Published",
+                        "CreateSpace Independent Publishing Platform",
+                        "The Perfect Library"
+                    ],
+                    "title": "The five great philosophies of life",
+                    "subject": [
+                        "Morale",
+                        "Epicure 341?-270 av. J.",
+                        "Stoicisme",
+                        "C."
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Jonathan D. Church"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 2022,
+                    "isbn": [
+                        "9781475863154",
+                        "9781475863147",
+                        "1475863152",
+                        "1475863144"
+                    ],
+                    "key": "/works/OL27138891W",
+                    "language": [
+                        "eng"
+                    ],
+                    "publisher": [
+                        "Rowman & Littlefield Publishers, Incorporated"
+                    ],
+                    "title": "Virtue in an Age of Identity Politics",
+                    "subject": [
+                        "Social justice",
+                        "Identity politics",
+                        "Stoics",
+                        "Justice sociale",
+                        "Politique identitaire",
+                        "Stoïcisme",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Phil Van Treuren"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2022,
+                    "isbn": [
+                        "9798218050948"
+                    ],
+                    "key": "/works/OL28910264W",
+                    "language": [
+                        "eng"
+                    ],
+                    "publisher": [
+                        "Stoic Simple"
+                    ],
+                    "title": "Stock Horse and the Stable Cat",
+                    "subject": [
+                        "Fables",
+                        "Stoicism"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Emile Bréhier"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1962,
+                    "key": "/works/OL10347405W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 63,
+                    "publisher": [
+                        "J. Vrin"
+                    ],
+                    "title": "La théorie des incorporels dans l'Ancien Stoicisme",
+                    "subject": [
+                        "Stoïciens",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Frédérique Ildefonse"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 2000,
+                    "isbn": [
+                        "9782251760339",
+                        "2251760334"
+                    ],
+                    "key": "/works/OL8975291W",
+                    "language": [
+                        "fre"
+                    ],
+                    "publisher": [
+                        "Les Belles Lettres"
+                    ],
+                    "title": "Les Stoïciens",
+                    "subject": [
+                        "Stoics",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "A. A. Long",
+                        "D. N. Sedley"
+                    ],
+                    "edition_count": 5,
+                    "first_publish_year": 1987,
+                    "isbn": [
+                        "0521255619",
+                        "9780521255615",
+                        "9780521275569",
+                        "9782080706416",
+                        "0521255627",
+                        "208070642X",
+                        "0521275563",
+                        "9782080706430",
+                        "9782080706423",
+                        "9780521255622",
+                        "2080706438",
+                        "2080706411"
+                    ],
+                    "key": "/works/OL2959440W",
+                    "language": [
+                        "grc",
+                        "fre",
+                        "lat",
+                        "eng"
+                    ],
+                    "number_of_pages_median": 412,
+                    "publisher": [
+                        "Flammarion",
+                        "FLAMMARION",
+                        "Cambridge University Press"
+                    ],
+                    "title": "The Hellenistic philosophers",
+                    "subject": [
+                        "Ancient Philosophy",
+                        "Connaissance, Théorie de la",
+                        "Histoire",
+                        "Logique",
+                        "Morale ancienne",
+                        "Ontologie",
+                        "Philosophie ancienne",
+                        "Philosophy, Ancient",
+                        "Physique",
+                        "Scepticisme",
+                        "Stoïcisme",
+                        "Épicuriens",
+                        "Griechenland (Altertum)",
+                        "Volkswagen-Aktiengesellschaft",
+                        "Philosophie antique",
+                        "Klassieke oudheid",
+                        "Philosophie hellénistique",
+                        "Filosofía antigua",
+                        "Filosofia antiga",
+                        "Filosofie",
+                        "Philosophie grecque",
+                        "B505 .l66 1987",
+                        "186"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Christian Boissinot",
+                        "Martin Godon",
+                        "Isabelle Rivard"
+                    ],
+                    "edition_count": 1,
+                    "first_publish_year": 1998,
+                    "isbn": [
+                        "2761715098",
+                        "9782761715096"
+                    ],
+                    "key": "/works/OL20810380W",
+                    "language": [
+                        "fre"
+                    ],
+                    "number_of_pages_median": 215,
+                    "publisher": [
+                        "Éditions CEC",
+                        "ONISEP"
+                    ],
+                    "title": "L'art de vivre",
+                    "subject": [
+                        "Problèmes et exercices",
+                        "Épicuriens",
+                        "Philosophie ancienne",
+                        "Stoïcisme"
+                    ]
+                },
+                {
+                    "author_name": [
+                        "Julia Annas"
+                    ],
+                    "edition_count": 2,
+                    "first_publish_year": 1992,
+                    "isbn": [
+                        "0520075544",
+                        "0520076591",
+                        "9780520076594",
+                        "9780520075542"
+                    ],
+                    "key": "/works/OL1927656W",
+                    "language": [
+                        "eng"
+                    ],
+                    "number_of_pages_median": 245,
+                    "publisher": [
+                        "Univ of California Pr",
+                        "University of California Press"
+                    ],
+                    "title": "Hellenistic philosophy of mind",
+                    "subject": [
+                        "Ancient Philosophy",
+                        "Epicurus",
+                        "History",
+                        "Philosophy of mind",
+                        "Philosophy, Ancient",
+                        "Stoics",
+                        "Stoïcs",
+                        "Philosophie de l'esprit",
+                        "Histoire",
+                        "Philosophie ancienne",
+                        "Stoïcisme",
+                        "Stoicism",
+                        "PHILOSOPHY",
+                        "Mind & Body"
+                    ]
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Icon-only control</title>
+<script src="_clicks.js"></script></head>
+<body>
+<div class="card"><span class="ctl ctl-phone" data-phone-reveal="1" role="button" tabindex="0" onclick="go(this)">☎</span>
+<button type="button" onclick="sjMark('other')">View phone</button></div>
+<script>
+function go(el) { sjMark('recipe'); setTimeout(function () { var p = document.createElement('p'); p.className = 'shown-number'; p.textContent = '+44 20 0000 0000'; el.after(p); }, 2000); }
+</script>
+</body></html>

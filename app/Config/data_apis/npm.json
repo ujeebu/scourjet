@@ -1,0 +1,160 @@
+{
+    "format": 1,
+    "id": "npm",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is npm's (GitHub, npm registry search)",
+    "name": "npm",
+    "title": "the npm registry's package search, the public JavaScript and TypeScript packages of npmjs.com",
+    "docs": [
+        "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
+        "https://docs.npmjs.com/policies/open-source-terms",
+        "https://docs.npmjs.com/policies/terms"
+    ],
+    "checked": "2026-11-26: the registry API's documentation and npm's open-source terms, and anonymous calls (test/fixtures/data_apis/npm)",
+    "record": {
+        "kind": "a public npm package (a JavaScript or TypeScript library, framework, CLI or plugin), with its version, licence, keywords, weekly and monthly downloads and dependents",
+        "id": "package.name",
+        "page": "https://www.npmjs.com/package/{package.name}",
+        "page_readable": true,
+        "identity": "name",
+        "derive": {
+            "repository_url": {"from": ["package.links.repository"], "extract": "^(?:git\\+)?(https://[^#]+?)(?:\\.git)?(?:#.*)?$"}
+        },
+        "keys": [{"template": "npm:{package.name}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are npm packages or JavaScript/TypeScript libraries (any language).",
+        "words": [
+            "npm", "npm package", "npm packages", "npm module", "npm modules", "node package", "node packages", "node module", "node modules",
+            "node.js package", "node.js packages", "node.js library", "node.js libraries", "nodejs package", "nodejs packages", "nodejs library", "nodejs libraries",
+            "javascript library", "javascript libraries", "javascript package", "javascript packages", "js library", "js libraries",
+            "typescript library", "typescript libraries", "typescript package", "typescript packages", "react library", "react libraries", "vue library", "vue libraries",
+            "paquete npm", "paquetes npm", "libreria javascript", "librerias javascript", "biblioteca javascript", "bibliotecas javascript",
+            "paquet npm", "paquets npm", "bibliotheque javascript", "bibliotheques javascript", "npm-paket", "npm-pakete", "javascript-bibliothek", "javascript-bibliotheken",
+            "libreria javascript", "librerie javascript", "pacchetto npm", "pacchetti npm"
+        ]
+    },
+    "coverage": {
+        "about": "every public package of the npm registry, worldwide (its publisher's place is not said)",
+        "period": "packages as they are now: their latest version, last week's and month's downloads",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://registry.npmjs.org/-/v1/search",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"text": "{query}", "size": "{limit}", "from": "{offset}"},
+        "query": {"join": " ", "needs_one_of": ["text", "keyword"]}
+    },
+    "response": {"records": "objects", "total": "total", "error": ["error", "message"]},
+    "paging": {"style": "offset", "page_size": 50, "max_page_size": 250, "max_records": 1000},
+    "limits": {
+        "min_interval_ms": 1000,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 30},
+        "about": "no published rate; npm's terms ban unreasonable volume (5 million requests a month named as excessive): ScourJet keeps a second between calls; at most 250 packages a call"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: npm's open-source terms and terms of use, the registry API's documentation",
+        "docs": ["https://docs.npmjs.com/policies/open-source-terms", "https://docs.npmjs.com/policies/terms"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Package metadata is public and may be stored, each row linking its package's page; its licence is the package's own, as its publisher gives it. No publisher's or maintainer's e-mail or account is mapped (people's data). Unreasonable volume is banned: a second between calls, a search's few pages only."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "what": "words every package found holds in its name, description or keywords (what it does: pdf parser, date picker)",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "keyword": {
+            "type": "terms",
+            "what": "npm keywords every package found is tagged with (lower-case words joined by hyphens: pdf, react, cli)",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,49}$",
+            "space": "-",
+            "max": 3,
+            "each": "keywords:{value}",
+            "join": " ",
+            "brackets": false,
+            "none": "no npm keyword"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["package.name"],
+            "type": "text",
+            "what": "the package's name (scoped packages with their @scope/)",
+            "columns": ["name", "package", "package name", "library", "libraries", "module", "tool", "plugin", "framework", "sdk", "nombre", "paquete", "libreria", "nom", "paquet", "bibliotheque", "paket", "bibliothek", "pacchetto"]
+        },
+        "link": {
+            "from": ["package.links.npm"],
+            "type": "url",
+            "what": "its page on npmjs.com",
+            "columns": ["link", "url", "npm", "npm link", "npm page", "package page", "registry", "source", "enlace", "lien"]
+        },
+        "version": {
+            "from": ["package.version"],
+            "type": "text",
+            "what": "its latest version",
+            "columns": ["version", "latest version", "current version", "version actual", "version actuelle", "aktuelle version", "versione"]
+        },
+        "description": {
+            "from": ["package.description"],
+            "type": "text",
+            "what": "its description, as its publisher wrote it",
+            "columns": ["description", "summary", "about", "what it does", "descripcion", "beschreibung", "descrizione"]
+        },
+        "keywords": {
+            "from": ["package.keywords"],
+            "type": "text",
+            "list": "all",
+            "what": "its npm keywords",
+            "columns": ["keywords", "tags", "topics", "palabras clave", "mots cles", "schlagworter"]
+        },
+        "license": {
+            "from": ["package.license"],
+            "none": ["UNLICENSED", "SEE LICENSE IN LICENSE"],
+            "type": "text",
+            "what": "its licence (an SPDX id: MIT, Apache-2.0), as its publisher gives it",
+            "columns": ["licence", "license", "licencia", "lizenz", "licenza", "licenca"]
+        },
+        "published": {
+            "from": ["package.date"],
+            "type": "date",
+            "what": "the day its latest version was published",
+            "columns": ["published", "last published", "latest release", "last release", "release date", "updated", "last updated", "date", "fecha", "derniere version", "letzte version"]
+        },
+        "homepage": {
+            "from": ["package.links.homepage"],
+            "type": "url",
+            "what": "its homepage (documentation, project site)",
+            "columns": ["homepage", "website", "site", "documentation", "docs", "sitio web", "site web", "webseite"]
+        },
+        "repository": {
+            "from": ["repository_url"],
+            "type": "url",
+            "what": "its source repository (GitHub, GitLab), its https address (npm writes git+https://...git)",
+            "columns": ["repository", "repo", "github", "source code", "code", "repositorio", "depot", "quellcode"]
+        },
+        "weekly_downloads": {
+            "from": ["downloads.weekly"],
+            "type": "number",
+            "what": "its downloads last week",
+            "columns": ["weekly downloads", "downloads per week", "downloads", "popularity", "descargas", "telechargements", "downloads pro woche"]
+        },
+        "monthly_downloads": {
+            "from": ["downloads.monthly"],
+            "type": "number",
+            "what": "its downloads last month",
+            "columns": ["monthly downloads", "downloads per month", "descargas mensuales", "telechargements mensuels"]
+        },
+        "dependents": {
+            "from": ["dependents"],
+            "type": "number",
+            "what": "how many packages depend on it",
+            "columns": ["dependents", "used by", "dependent packages", "dependientes"]
+        }
+    }
+}

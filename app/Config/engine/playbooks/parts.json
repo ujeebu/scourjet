@@ -1,0 +1,206 @@
+{
+  "about": "Playbook parts (Engine\\Plan\\Playbook\\Playbooks; the parked playbook_parts): curated, reviewable defaults for kinds of requests, composed by the patterns in patterns.json. Each part is one concern (what one row is and what identifies it, what qualifies a row, how rows are found, read in detail and checked, the place, language and period, how sources are reached) with an owner, a version, the cases that support it and what should trigger its review. Parts give defaults and preferences; a prohibition needs a justification and its evidence, and none is set today. Generic only: no site, no country, no use case's own list here; named sources come from the arsenal, the memory and the read facts. A change bumps the part's version in a commit that says why.",
+  "version": 1,
+  "parts": {
+    "entity.place": {
+      "type": "entity",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "One row is a place people visit; it is identified by its name and street address (a chain's branches are rows of their own).",
+      "identity": ["name", "street address"],
+      "supporting_cases": ["yoga-barcelona", "ramen-shibuya", "hotels-marrakech-medina"],
+      "review_triggers": ["duplicates above 5% on a place case", "a place case whose rows come mostly from listing articles"]
+    },
+    "entity.organisation": {
+      "type": "entity",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "One row is an organisation (a company, a shop, a nonprofit, a product's maker); it is identified by its own website's domain, else its name and city; a mention in a list is a candidate, not the row.",
+      "identity": ["own domain", "name and city"],
+      "supporting_cases": ["startups-paris-ai", "saas-free-plan-europe", "tea-shops-germany", "refugee-legal-aid-germany", "airtable-alternatives"],
+      "review_triggers": ["an organisation case with duplicates above 5%", "rows kept with no website"]
+    },
+    "entity.event_edition": {
+      "type": "entity",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "One row is one edition of an event or programme (its name and its year or cohort); two editions are two rows, an edition without a year is not yet a row.",
+      "identity": ["name", "edition year or cohort"],
+      "supporting_cases": ["festivals-portugal-2027", "accelerators-europe-2027"],
+      "review_triggers": ["rows kept with no year", "years outside the requested period"]
+    },
+    "entity.member_of_named_source": {
+      "type": "entity",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "One row is an entry of the source the request names (an exhibitor list, a ranking, a guide's selection); it is identified by its name within that source, with its rank or edition when the source has one.",
+      "identity": ["name within the named source", "rank or edition"],
+      "supporting_cases": ["exposants-ces-2027-france", "fifty-best-restaurants-2025", "michelin-copenhagen"],
+      "review_triggers": ["the named source not read in a run", "rows mostly from a mirror of the named source"]
+    },
+    "entity.posting": {
+      "type": "entity",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "One row is one open posting (a job, a tender, a call); it is identified by its own address, else its title, its issuer and its place.",
+      "identity": ["posting address", "title, issuer and place"],
+      "supporting_cases": ["remote-go-jobs-eu", "licitaciones-limpieza-espana"],
+      "review_triggers": ["requirements or deadlines filled under half", "postings kept that are closed"]
+    },
+    "qualify.attribute_on_own_page": {
+      "type": "qualification",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "An attribute the request asks about (a plan, a price, a founding year, a stage, a service, a language) is evidence only from the row's own site or an official record; a list article that names it is a lead to check there.",
+      "supporting_cases": ["saas-free-plan-europe", "startups-paris-ai", "tea-shops-germany", "refugee-legal-aid-germany"],
+      "review_triggers": ["an attribute column filled under half on kept rows"]
+    },
+    "qualify.in_period": {
+      "type": "qualification",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "A row qualifies only when its own page dates it inside the requested period; an aggregator's date is a lead to check there.",
+      "supporting_cases": ["festivals-portugal-2027", "accelerators-europe-2027"],
+      "review_triggers": ["rows cut outside the period above a fifth of those stored"]
+    },
+    "qualify.listed_by_named_source": {
+      "type": "qualification",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Membership is evidenced by the named source itself (its directory, its list, its guide); another site's copy is a fallback only when the named source cannot be read.",
+      "supporting_cases": ["exposants-ces-2027-france", "fifty-best-restaurants-2025", "michelin-copenhagen"],
+      "review_triggers": ["rows mostly from one mirror while the named source read"]
+    },
+    "discover.maps_and_local_listings": {
+      "type": "discovery",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Maps searches find places as rows: one per district or neighbourhood in a large city, in the place's languages; add web searches for the place's own directories and guides.",
+      "families": {"maps_search": {"role": "discovery", "prior_factor": 1.0}, "web_search": {"role": "discovery", "prior_factor": 1.0}},
+      "supporting_cases": ["yoga-barcelona", "ramen-shibuya"],
+      "review_triggers": ["a place case whose Maps rows are cut as another kind"]
+    },
+    "discover.lists_then_own_sites": {
+      "type": "discovery",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Find organisations through web searches for directories, member lists, ecosystem and programme pages and funding news, then read each one's own site; Maps confirms an address, it does not find organisations by what they do or sell, so plan it, if at all, after the discovery sources.",
+      "families": {"web_search": {"role": "discovery", "prior_factor": 1.0}, "news_search": {"role": "discovery", "prior_factor": 1.0}, "maps_search": {"role": "verification", "prior_factor": 0.25}},
+      "supporting_cases": ["startups-paris-ai", "tea-shops-germany", "refugee-legal-aid-germany", "saas-free-plan-europe"],
+      "review_triggers": ["an organisation case where Maps gives most kept rows", "an organisation case with Maps rows cut as another kind"]
+    },
+    "discover.own_sites_and_official_calendars": {
+      "type": "discovery",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Find editions through the events' own sites and official calendars (a city's, a tourism board's, a venue's, an organiser's); listing sites and aggregators give candidates to confirm on each event's own page, never the only source.",
+      "families": {"web_search": {"role": "discovery", "prior_factor": 1.0}, "news_search": {"role": "discovery", "prior_factor": 1.0}, "maps_search": {"role": "verification", "prior_factor": 0.25}},
+      "supporting_cases": ["festivals-portugal-2027", "accelerators-europe-2027"],
+      "review_triggers": ["most kept rows from one listing site"]
+    },
+    "discover.named_source_first": {
+      "type": "discovery",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Read the named source first and plan it as its own action: its own search when the tool list has it, else a web search limited to its site to find the listing pages; other sites are fallbacks for what it cannot give.",
+      "families": {"site_search": {"role": "discovery", "prior_factor": 1.5}, "site_web_search": {"role": "discovery", "prior_factor": 1.25}},
+      "supporting_cases": ["exposants-ces-2027-france", "fifty-best-restaurants-2025", "michelin-copenhagen"],
+      "review_triggers": ["the named source planned but never read", "the named source read and empty"]
+    },
+    "discover.postings_search_and_boards": {
+      "type": "discovery",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Find postings through the search type whose results are postings, the issuers' own boards and the official portals; list articles about postings are no source.",
+      "families": {"jobs_search": {"role": "discovery", "prior_factor": 1.0}, "web_search": {"role": "discovery", "prior_factor": 1.0}},
+      "supporting_cases": ["remote-go-jobs-eu", "licitaciones-limpieza-espana"],
+      "review_triggers": ["postings kept from list articles"]
+    },
+    "discover.generic": {
+      "type": "discovery",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "For a request no pattern fits: web searches in every language the rows' own pages are written in, from the most specific words to the broadest; pages that list rows of this kind, then each row's own page; keep a few actions for sources no earlier search used.",
+      "families": {},
+      "supporting_cases": [],
+      "review_triggers": ["any request planned on the generic path: review whether a pattern should cover it"]
+    },
+    "detail.own_site_pages": {
+      "type": "detail",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "The columns a listing lacks are read on each row's own site: its pricing, about, contact or product pages, whichever holds the column.",
+      "supporting_cases": ["saas-free-plan-europe", "tea-shops-germany", "startups-paris-ai"],
+      "review_triggers": ["a column filled under half with detail pages never read"]
+    },
+    "detail.posting_page": {
+      "type": "detail",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Requirements, pay, deadline and budget are read on each posting's own page.",
+      "supporting_cases": ["remote-go-jobs-eu", "licitaciones-limpieza-espana"],
+      "review_triggers": ["requirements filled under half"]
+    },
+    "detail.event_page": {
+      "type": "detail",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Dates, town and website are read on each edition's own page.",
+      "supporting_cases": ["festivals-portugal-2027"],
+      "review_triggers": ["dates filled under half"]
+    },
+    "verify.address_in_place": {
+      "type": "verification",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "A row's address is checked against the requested place, down to the district when the request names one.",
+      "supporting_cases": ["hotels-marrakech-medina", "yoga-barcelona"],
+      "review_triggers": ["rows outside the place above 5%"]
+    },
+    "locale.place_languages": {
+      "type": "locale",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Search in the place's own languages and the request's; one entity named in two languages is one row.",
+      "supporting_cases": ["yoga-barcelona", "data-science-masters-nl", "exposants-ces-2027-france"],
+      "review_triggers": ["duplicates across languages"]
+    },
+    "locale.period_in_words": {
+      "type": "locale",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Put the requested year or edition in the search words.",
+      "supporting_cases": ["festivals-portugal-2027", "fifty-best-restaurants-2025"],
+      "review_triggers": ["rows with no year"]
+    },
+    "access.no_guessed_addresses": {
+      "type": "access",
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "guidance": "Give a listing's exact address only when it is known; otherwise reach the site through its own search or a web search on it, which finds the listing pages that exist.",
+      "supporting_cases": ["fifty-best-restaurants-2025", "exposants-ces-2027-france"],
+      "review_triggers": ["a planned listing address answered not found"]
+    }
+  }
+}

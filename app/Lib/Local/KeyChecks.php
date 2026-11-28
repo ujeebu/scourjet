@@ -1,0 +1,187 @@
+<?php
+namespace App\Lib\Local;
+
+use App\Lib\Harvester\Http\{CurlHttpTransport, HttpResponse, HttpTransport};
+
+/**
+ * The setup's free checks, run only when the person clicks Check, once (never retried), within 5 seconds:
+ *  - Anthropic: GET /v1/models?limit=1, the models list. It runs no model and costs nothing; it says the key is accepted.
+ *  - OpenAI: GET /v1/models, the models list: the same, and whether the default models are among them.
+ *  - Ujeebu: GET /account. Free; it says the key is accepted and how many credits are left.
+ *  - An OpenAI-compatible endpoint: GET <address>/models, the models it has: whether it answers and has the models named.
+ *  - Serper: no free endpoint checks a key: its check runs one search, which uses one of the person's credits (said first). A rate limit is named as one; a timeout or an
+ * outage says nothing about the key. No answer ever carries the key: it is cut out of the provider's message before the
+ * message is shown.
+ */
+final class KeyChecks
+{
+    public const ANTHROPIC = 'https://api.anthropic.com/v1/models?limit=1';
+    public const OPENAI = 'https://api.openai.com/v1/models';
+    public const UJEEBU = 'https://api.ujeebu.com/account';
+    public const TIMEOUT = 5;
+
+    private static ?HttpTransport $transport = null;
+
+    /** Test seam: the transport the checks use (null: curl, 5 seconds). */
+    public static function useTransport(?HttpTransport $t): void
+    {
+        self::$transport = $t;
+    }
+
+    private static function http(): HttpTransport
+    {
+        return self::$transport ?? new CurlHttpTransport(self::TIMEOUT, self::TIMEOUT);
+    }
+
+    /**
+     * The address a check asks. Only while the test suite's network guard is on (SJ_NO_NETWORK), SJ_TEST_KEYCHECK_BASE
+     * points both checks at a stand-in on this machine (the browser test's server cannot be handed a transport); anywhere
+     * else the providers' own addresses, always.
+     */
+    private static function url(string $real): string
+    {
+        $base = rtrim((string) getenv('SJ_TEST_KEYCHECK_BASE'), '/');
+        if ($base === '' || !\App\Lib\Net\NoNetwork::active() || preg_match('#^http://127\.0\.0\.1:\d+$#', $base) !== 1) { return $real; }
+        return $base . (string) parse_url($real, PHP_URL_PATH) . (($q = parse_url($real, PHP_URL_QUERY)) ? '?' . $q : '');
+    }
+
+    /** @return array{ok: ?bool, text: string} ok null: no verdict (unreachable, rate limited, an outage) */
+    public static function anthropic(string $key): array
+    {
+        $key = trim($key);
+        if ($key === '') { return ['ok' => false, 'text' => 'Paste your Anthropic key first.']; }
+        $r = self::get(self::url(self::ANTHROPIC), ['x-api-key' => $key, 'anthropic-version' => '2023-06-01']);
+        if ($r === null) { return ['ok' => null, 'text' => 'Could not reach Anthropic within ' . self::TIMEOUT . ' seconds. Check this machine\'s connection, then check again.']; }
+        if ($r->status >= 200 && $r->status < 300) { return ['ok' => true, 'text' => 'Anthropic accepts this key.']; }
+        $msg = self::scrub((string) ($r->json()['error']['message'] ?? ''), $key);
+        return match (true) {
+            $r->status === 429 => ['ok' => null, 'text' => 'Anthropic\'s rate limit answered, which says nothing about the key. Wait a minute and check again.'],
+            $r->status >= 500 => ['ok' => null, 'text' => 'Anthropic did not answer properly (' . $r->status . '). Try again in a few minutes.'],
+            default => ['ok' => false, 'text' => 'Anthropic refused this key' . ($msg !== '' ? ': ' . rtrim($msg, '.') . '.' : '.')],
+        };
+    }
+
+    /** @return array{ok: ?bool, text: string, credits?: int} */
+    public static function ujeebu(string $key): array
+    {
+        $key = trim($key);
+        if ($key === '') { return ['ok' => false, 'text' => 'Paste your Ujeebu key first.']; }
+        $r = self::get(self::url(self::UJEEBU), ['ApiKey' => $key]);
+        if ($r === null) { return ['ok' => null, 'text' => 'Could not reach Ujeebu within ' . self::TIMEOUT . ' seconds. Check this machine\'s connection, then check again.']; }
+        if ($r->status >= 200 && $r->status < 300) {
+            $j = $r->json() ?? [];
+            if (!is_numeric($j['quota'] ?? null)) { return ['ok' => true, 'text' => 'Ujeebu accepts this key.']; }
+            $left = max(0, (int) $j['quota'] - (int) ($j['used'] ?? 0));
+            return ['ok' => true, 'text' => 'Ujeebu accepts this key: ' . number_format($left) . ' credits left.', 'credits' => $left];
+        }
+        return match (true) {
+            $r->status === 429 => ['ok' => null, 'text' => 'Ujeebu\'s rate limit answered, which says nothing about the key. Wait a minute and check again.'],
+            $r->status >= 500 => ['ok' => null, 'text' => 'Ujeebu did not answer properly (' . $r->status . '). Try again in a few minutes.'],
+            default => ['ok' => false, 'text' => 'Ujeebu refused this key. Copy it again from your Ujeebu dashboard.'],
+        };
+    }
+
+    /** @return array{ok: ?bool, text: string} */
+    public static function openai(string $key): array
+    {
+        $key = trim($key);
+        if ($key === '') { return ['ok' => false, 'text' => 'Paste your OpenAI key first.']; }
+        $r = self::get(self::url(self::OPENAI), ['Authorization' => 'Bearer ' . $key]);
+        if ($r === null) { return ['ok' => null, 'text' => 'Could not reach OpenAI within ' . self::TIMEOUT . ' seconds. Check this machine\'s connection, then check again.']; }
+        if ($r->status >= 200 && $r->status < 300) {
+            $ids = array_map(static fn($m): string => is_array($m) ? (string) ($m['id'] ?? '') : '', (array) ($r->json()['data'] ?? []));
+            $wanted = [\App\Lib\Settings\Adapters::defaultModel('openai', 'reader'), \App\Lib\Settings\Adapters::defaultModel('openai', 'planner')];
+            $lacks = array_values(array_diff($wanted, $ids));
+            return ['ok' => true, 'text' => 'OpenAI accepts this key.' . ($ids !== [] && $lacks !== []
+                ? ' It does not list ' . implode(' or ', $lacks) . ': choose models it has in Settings, LLM.' : '')];
+        }
+        $msg = self::scrub((string) ($r->json()['error']['message'] ?? ''), $key);
+        return match (true) {
+            $r->status === 429 => ['ok' => null, 'text' => 'OpenAI\'s rate limit answered, which says nothing about the key. Wait a minute and check again.'],
+            $r->status >= 500 => ['ok' => null, 'text' => 'OpenAI did not answer properly (' . $r->status . '). Try again in a few minutes.'],
+            default => ['ok' => false, 'text' => 'OpenAI refused this key' . ($msg !== '' ? ': ' . rtrim($msg, '.') . '.' : '.')],
+        };
+    }
+
+    /**
+     * Serper: no free endpoint checks a key, so this check runs one search ("test", one result), which uses one of the
+     * person's Serper credits: the button says so before it is clicked. @return array{ok: ?bool, text: string}
+     */
+    public static function serper(string $key, string $base = ''): array
+    {
+        $key = trim($key);
+        if ($key === '') { return ['ok' => false, 'text' => 'Paste your Serper key first.']; }
+        $url = self::url(rtrim($base !== '' ? $base : \App\Lib\Harvester\Provider\SerperProvider::BASE, '/') . '/search');
+        try {
+            $r = self::http()->post($url, ['X-API-KEY' => $key, 'Content-Type' => 'application/json'], (string) json_encode(['q' => 'test', 'num' => 1]));
+        } catch (\Throwable) {
+            $r = null;
+        }
+        if ($r === null || $r->status === 0) { return ['ok' => null, 'text' => 'Could not reach Serper within ' . self::TIMEOUT . ' seconds. Check this machine\'s connection, then check again.']; }
+        if ($r->status >= 200 && $r->status < 300) { return ['ok' => true, 'text' => 'Serper accepts this key (the check used one search credit).']; }
+        return match (true) {
+            $r->status === 429 => ['ok' => null, 'text' => 'Serper\'s rate limit answered, which says nothing about the key. Wait a minute and check again.'],
+            $r->status >= 500 => ['ok' => null, 'text' => 'Serper did not answer properly (' . $r->status . '). Try again in a few minutes.'],
+            default => ['ok' => false, 'text' => 'Serper refused this key. Copy it again from your Serper dashboard.'],
+        };
+    }
+
+    /**
+     * An OpenAI-compatible endpoint: whether it answers its models list (GET <address>/models, free: it runs no model) with
+     * the key when there is one, and whether it lists the planner's and the reader's models. The address may be on this
+     * machine or its network (never a cloud metadata service). @return array{ok: ?bool, text: string}
+     */
+    public static function compatible(string $address, string $key, string $planner, string $reader): array
+    {
+        $address = rtrim(trim($address), '/');
+        if ($address === '' || preg_match('#^https?://#i', $address) !== 1) { return ['ok' => false, 'text' => 'Type the endpoint\'s address first, like http://localhost:11434/v1.']; }
+        $checked = \App\Lib\Net\OutboundUrl::inspect($address . '/models', true);
+        if ($checked['why'] !== null) { return ['ok' => false, 'text' => 'That address cannot be checked: ' . $checked['why']]; }
+        $r = self::get($address . '/models', trim($key) !== '' ? ['Authorization' => 'Bearer ' . trim($key)] : []);
+        if ($r === null) { return ['ok' => false, 'text' => 'Nothing answers at ' . $address . ' within ' . self::TIMEOUT . ' seconds. Start the server (Ollama: ollama serve), then check again.']; }
+        if (in_array($r->status, [401, 403], true)) { return ['ok' => false, 'text' => 'The endpoint refused this key.']; }
+        $ids = array_map(static fn($m): string => is_array($m) ? (string) ($m['id'] ?? ($m['name'] ?? '')) : '', (array) ($r->json()['data'] ?? []));
+        if ($r->status < 200 || $r->status >= 300 || !is_array($r->json()['data'] ?? null)) {
+            return ['ok' => false, 'text' => 'The server at ' . $address . ' answered, but not as an OpenAI-compatible API does (' . $r->status . '). Check the address (it ends in /v1 for most).'];
+        }
+        $lacks = array_values(array_unique(array_filter([$planner, $reader], static fn(string $m): bool => $m !== '' && !in_array($m, $ids, true)
+            && !(!str_contains($m, ':') && in_array($m . ':latest', $ids, true)))));
+        return $lacks === [] ? ['ok' => true, 'text' => 'The endpoint answers' . ($planner . $reader !== '' ? ' and has ' . implode(' and ', array_unique(array_filter([$planner, $reader]))) : '') . '.']
+            : ['ok' => false, 'text' => 'The endpoint answers, but does not list ' . implode(' or ', $lacks) . '. Pull or enable it there (Ollama: ollama pull ' . $lacks[0] . ').'];
+    }
+
+    /** A connection's check (Settings, Providers), by its provider: free, or Serper's one search. @return array{ok: ?bool, text: string} */
+    public static function connection(\App\Lib\Settings\Connection $c): array
+    {
+        return match ($c->adapter) {
+            'anthropic' => self::anthropic($c->key),
+            'openai' => self::openai($c->key),
+            'ujeebu' => self::ujeebu($c->key),
+            'serper' => self::serper($c->key, $c->baseUrl),
+            'compatible' => self::compatible($c->address(), $c->key, (string) ($c->options['planner_model'] ?? ''), (string) ($c->options['reader_model'] ?? '')),
+            default => ['ok' => true, 'text' => 'Nothing to check: it needs no key.'],
+        };
+    }
+
+    /** @param array<string,string> $headers */
+    private static function get(string $url, array $headers): ?HttpResponse
+    {
+        try {
+            $r = self::http()->get($url, $headers);
+        } catch (\Throwable) {
+            return null;
+        }
+        return $r->status === 0 ? null : $r;
+    }
+
+    /** $text without the key (a provider may echo part of it), one line, at most 200 characters. */
+    private static function scrub(string $text, string $key): string
+    {
+        if ($key !== '') {
+            $text = str_replace($key, '[your key]', $text);
+            if (strlen($key) > 12) { $text = str_replace([substr($key, 0, 12), substr($key, -12)], '[your key]', $text); }
+        }
+        $text = (string) preg_replace('/sk-ant-[A-Za-z0-9_-]+/', '[a key]', $text);
+        return mb_substr(trim((string) preg_replace('/\s+/', ' ', $text)), 0, 200);
+    }
+}

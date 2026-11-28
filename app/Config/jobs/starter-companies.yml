@@ -1,0 +1,13 @@
+name: "Companies"
+description: "Organisations with firmographics — website, industry, location, size."
+objective: "A list of companies with firmographic details"
+schema:
+  - {name: name,     type: string, required: true,  priority: high, role: identity}
+  - {name: website,  type: url,    required: true,  priority: high, role: meta}
+  - {name: industry, type: string, required: false, priority: med,  role: value}
+  - {name: location, type: string, required: false, priority: med,  role: contact}
+  - {name: size,     type: string, required: false, priority: low,  role: value}
+  - {name: email,    type: email,  required: false, priority: low,  role: contact, validator: email}
+sources: {mode: search, single_record: true}
+providers: {serp: [ujeebu-qa, ujeebu-prod], scrape: [ujeebu-qa, ujeebu-prod], extract: [ujeebu-qa, ujeebu-prod]}
+dedup_key: [website, name]

@@ -1,0 +1,204 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account) by bin/crawl-smoke.php, scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "GET",
+        "path": "/crawl/c_6c355d8a-b7e7-46fa-9744-e6d60f7e5578/pages?after=0&limit=50"
+    },
+    "status": 200,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "finished": true,
+        "has_more": false,
+        "job_id": "c_6c355d8a-b7e7-46fa-9744-e6d60f7e5578",
+        "next_after": 23,
+        "pages": [
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 1,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 2,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 3,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 4,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape/auto-proxy"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 5,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape/extract-rules"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 6,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape/recipes"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 7,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape/pdf"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 8,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape/raw"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 9,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/scrape/screenshot"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 10,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/extract"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 11,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/extract/article-extractor"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 12,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/extract/card"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 13,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/serp"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 14,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/serp/search-types"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 15,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/markdown"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 16,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/chatgpt"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 17,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/gemini"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 18,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/apis/account"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 19,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/mcp"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 20,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/sdks"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 21,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/sdks/python"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 22,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/sdks/nodejs"
+            },
+            {
+                "credits": 0,
+                "depth": 0,
+                "discovered_from": "https://ujeebu.com/sitemap.xml",
+                "seq": 23,
+                "state": "listed",
+                "url": "https://ujeebu.com/docs/sdks/golang"
+            }
+        ],
+        "status": "completed"
+    }
+}

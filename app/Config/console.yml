@@ -1,0 +1,8 @@
+commands:
+  - App\Console\HarvestInitCommand
+  - App\Console\HarvestRunCommand
+  - App\Console\HarvestCampaignCommand
+  - App\Console\HarvestExportCommand
+  - App\Console\HarvestFeedbackCommand
+  - App\Console\HarvestUpdateCapsCommand
+  - App\Console\HarvestReviewCommand

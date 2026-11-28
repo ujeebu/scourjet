@@ -1,0 +1,41 @@
+objective: "Find dentists in Lisbon, Portugal with contact details"
+schema:
+  - {name: name,     type: string, required: true,  priority: high, role: identity}
+  - {name: phone,    type: phone,  required: true,  priority: high, role: contact, validator: "phone:PT"}
+  - {name: address,  type: string, required: false, priority: med,  role: contact}
+  - {name: category, type: string, required: false, priority: med,  role: value}
+  - {name: email,    type: email,  required: false, priority: low,  role: contact, validator: email}
+  - {name: url,      type: url,    required: false, priority: low,  role: meta}
+sources:
+  mode: search
+  location: "Lisbon, Portugal"
+  serp_location: pt
+  serp_lang: pt
+  languages: [Portuguese, English]
+  single_record: true
+  # Lisbon dentists across MULTIPLE directories and clinic sites, in the local language and in English.
+  # Directory pages are read by the LLM listing fallback, then each practice is enriched for contacts.
+  search_terms:
+    - "dentista Lisboa"
+    - "clínica dentária Lisboa"
+    - "médico dentista Lisboa contacto"
+    - "ortodontista Lisboa"
+    - "implantes dentários Lisboa"
+    - "dentist Lisbon English speaking"
+providers:
+  serp:    [ujeebu-qa, ujeebu-prod]
+  scrape:  [ujeebu-qa, ujeebu-prod]
+dedup_key: [phone, "name+address"]
+budget:
+  max_credits: 20000
+  max_iterations: 40
+  target_rows: 700
+  plateau_patience: 6
+  plateau_min_new_pct: 3
+  warn_credits_at: 15000
+output:
+  sqlite: storage/runs/dentists.db
+  csv: storage/out/dentists.csv
+  csv_columns: [name, phone, address, category, email, url]
+  export_partials: false
+plan_mode: confirm

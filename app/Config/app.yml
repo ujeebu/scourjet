@@ -1,0 +1,25 @@
+app_name: scourjet
+
+all:
+  # No salt or secret is ever committed. The salt is SCOURJET_HASH_SALT in the environment (or in
+  # the file outside the repository that SCOURJET_ENV_FILE names); production refuses to start
+  # without it. See docs/launch/beta-launch-plan.md, "Environment variables".
+  hash_salt: ''
+  default_controller: "home"
+  default_action: "index"
+  caching:
+    method: file
+  logging:
+    method: file
+  session:
+    method: file
+
+dev:
+  display_errors: 0
+  protocol: http
+  domain: localhost:8080
+
+prod:
+  display_errors: 0
+  protocol: https
+  domain: api.scourjet.com

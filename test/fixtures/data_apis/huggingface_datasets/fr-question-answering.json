@@ -1,0 +1,2161 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"task\":[\"question-answering\"],\"language\":[\"fr\"],\"sort\":[\"downloads\"]}, page 1. Nested objects (cardData) trimmed to the keys the description reads; each record's tags cut to their first 12 and card lists to their first 8; the answer cut to its first 50 datasets (of 200).",
+    "request": {
+        "method": "GET",
+        "url": "https://huggingface.co/api/datasets?expand%5B%5D=author&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=tags&expand%5B%5D=createdAt&expand%5B%5D=lastModified&expand%5B%5D=gated&expand%5B%5D=cardData&filter=task_categories%3Aquestion-answering%2Clanguage%3Afr&sort=downloads&direction=-1&limit=200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": [
+            {
+                "id": "facebook/belebele",
+                "author": "facebook",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "zero-shot-classification",
+                        "text-classification",
+                        "multiple-choice"
+                    ],
+                    "language": [
+                        "af",
+                        "am",
+                        "ar",
+                        "az",
+                        "as",
+                        "bm",
+                        "bn",
+                        "bo"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-08-12T22:18:08.000Z",
+                "likes": 146,
+                "downloads": 55000,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:zero-shot-classification",
+                    "task_categories:text-classification",
+                    "task_categories:multiple-choice",
+                    "language:af",
+                    "language:am",
+                    "language:ar",
+                    "language:az",
+                    "language:as",
+                    "language:bm",
+                    "language:bn",
+                    "language:bo"
+                ],
+                "createdAt": "2023-09-01T18:27:13.000Z"
+            },
+            {
+                "id": "hltcoe/megawika",
+                "author": "hltcoe",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "summarization",
+                        "question-answering",
+                        "text-generation",
+                        "text2text-generation"
+                    ],
+                    "language": [
+                        "af",
+                        "ar",
+                        "az",
+                        "bn",
+                        "cs",
+                        "de",
+                        "en",
+                        "es"
+                    ],
+                    "size_categories": [
+                        "10M<n<100M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-01-31T15:32:11.000Z",
+                "likes": 47,
+                "downloads": 41617,
+                "tags": [
+                    "task_categories:summarization",
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "language:af",
+                    "language:ar",
+                    "language:az",
+                    "language:bn",
+                    "language:cs",
+                    "language:de",
+                    "language:en",
+                    "language:es",
+                    "language:et"
+                ],
+                "createdAt": "2023-05-17T02:07:50.000Z"
+            },
+            {
+                "id": "voilaj/swiss-caselaw",
+                "author": "voilaj",
+                "cardData": {
+                    "license": "cc0-1.0",
+                    "language": [
+                        "de",
+                        "fr",
+                        "it"
+                    ],
+                    "size_categories": [
+                        "1M<n<10M"
+                    ],
+                    "task_categories": [
+                        "text-classification",
+                        "summarization",
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-26T19:21:08.000Z",
+                "likes": 15,
+                "downloads": 34572,
+                "tags": [
+                    "task_categories:text-classification",
+                    "task_categories:summarization",
+                    "task_categories:question-answering",
+                    "language:de",
+                    "language:fr",
+                    "language:it",
+                    "license:cc0-1.0",
+                    "size_categories:1M<n<10M",
+                    "format:parquet",
+                    "modality:text",
+                    "library:datasets",
+                    "library:dask"
+                ],
+                "createdAt": "2026-01-27T18:33:51.000Z"
+            },
+            {
+                "id": "henrikhoffmanndk/50-first-facts",
+                "author": "henrikhoffmanndk",
+                "cardData": {
+                    "license": "other",
+                    "language": [
+                        "bg",
+                        "cs",
+                        "da",
+                        "de",
+                        "el",
+                        "en",
+                        "es",
+                        "et"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": "auto",
+                "lastModified": "2026-11-09T14:40:38.000Z",
+                "likes": 0,
+                "downloads": 29027,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:closed-domain-qa",
+                    "multilinguality:multilingual",
+                    "language:bg",
+                    "language:cs",
+                    "language:da",
+                    "language:de",
+                    "language:el",
+                    "language:en",
+                    "language:es",
+                    "language:et",
+                    "language:fi"
+                ],
+                "createdAt": "2026-11-09T12:58:22.000Z"
+            },
+            {
+                "id": "google/xtreme",
+                "author": "google",
+                "cardData": {
+                    "language": [
+                        "af",
+                        "ar",
+                        "bg",
+                        "bn",
+                        "de",
+                        "el",
+                        "en",
+                        "es"
+                    ],
+                    "license": [
+                        "apache-2.0",
+                        "cc-by-4.0",
+                        "cc-by-2.0",
+                        "cc-by-sa-4.0",
+                        "other",
+                        "cc-by-nc-4.0"
+                    ],
+                    "size_categories": [
+                        "n<1K",
+                        "1K<n<10K",
+                        "10K<n<100K",
+                        "100K<n<1M"
+                    ],
+                    "task_categories": [
+                        "multiple-choice",
+                        "question-answering",
+                        "token-classification",
+                        "text-classification",
+                        "text-retrieval",
+                        "token-classification"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-02-22T17:12:06.000Z",
+                "likes": 119,
+                "downloads": 26663,
+                "tags": [
+                    "task_categories:multiple-choice",
+                    "task_categories:question-answering",
+                    "task_categories:token-classification",
+                    "task_categories:text-classification",
+                    "task_categories:text-retrieval",
+                    "task_ids:multiple-choice-qa",
+                    "task_ids:extractive-qa",
+                    "task_ids:open-domain-qa",
+                    "task_ids:natural-language-inference",
+                    "task_ids:named-entity-recognition",
+                    "task_ids:part-of-speech",
+                    "annotations_creators:found"
+                ],
+                "createdAt": "2022-03-02T23:29:22.000Z"
+            },
+            {
+                "id": "mrlbenchmarks/global-piqa-nonparallel",
+                "author": "mrlbenchmarks",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "multiple-choice"
+                    ],
+                    "language": [
+                        "acm",
+                        "acq",
+                        "aeb",
+                        "afb",
+                        "als",
+                        "am",
+                        "amh",
+                        "apc"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-31T17:53:16.000Z",
+                "likes": 43,
+                "downloads": 18323,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:multiple-choice",
+                    "language:acm",
+                    "language:acq",
+                    "language:aeb",
+                    "language:afb",
+                    "language:als",
+                    "language:am",
+                    "language:amh",
+                    "language:apc",
+                    "language:ar",
+                    "language:ara"
+                ],
+                "createdAt": "2025-10-23T23:46:11.000Z"
+            },
+            {
+                "id": "openai/MMMLU",
+                "author": "openai",
+                "cardData": {
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "language": [
+                        "ar",
+                        "bn",
+                        "de",
+                        "es",
+                        "fr",
+                        "hi",
+                        "id",
+                        "it"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2024-10-16T18:39:00.000Z",
+                "likes": 539,
+                "downloads": 15723,
+                "tags": [
+                    "task_categories:question-answering",
+                    "language:ar",
+                    "language:bn",
+                    "language:de",
+                    "language:es",
+                    "language:fr",
+                    "language:hi",
+                    "language:id",
+                    "language:it",
+                    "language:ja",
+                    "language:ko",
+                    "language:pt"
+                ],
+                "createdAt": "2024-09-13T16:37:19.000Z"
+            },
+            {
+                "id": "ShadenA/MathNet",
+                "author": "ShadenA",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "text-generation",
+                        "image-to-text"
+                    ],
+                    "language": [
+                        "en",
+                        "pt",
+                        "es",
+                        "fr",
+                        "it",
+                        "sr",
+                        "sl",
+                        "de"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-16T05:28:07.000Z",
+                "likes": 105,
+                "downloads": 13377,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "task_categories:image-to-text",
+                    "language:en",
+                    "language:pt",
+                    "language:es",
+                    "language:fr",
+                    "language:it",
+                    "language:sr",
+                    "language:sl",
+                    "language:de",
+                    "language:zh"
+                ],
+                "createdAt": "2026-04-23T20:41:46.000Z"
+            },
+            {
+                "id": "gililior/mmlu-prox-eval-predictions",
+                "author": "gililior",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "language": [
+                        "af",
+                        "ar",
+                        "bn",
+                        "cs",
+                        "de",
+                        "en",
+                        "es",
+                        "fr"
+                    ],
+                    "task_categories": [
+                        "question-answering",
+                        "multiple-choice"
+                    ],
+                    "size_categories": [
+                        "1M<n<10M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-17T11:42:59.000Z",
+                "likes": 0,
+                "downloads": 12001,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:multiple-choice",
+                    "language:af",
+                    "language:ar",
+                    "language:bn",
+                    "language:cs",
+                    "language:de",
+                    "language:en",
+                    "language:es",
+                    "language:fr",
+                    "language:hi",
+                    "language:hu"
+                ],
+                "createdAt": "2026-06-16T11:04:08.000Z"
+            },
+            {
+                "id": "nvidia/Granary-v2",
+                "author": "nvidia",
+                "cardData": {
+                    "license": [
+                        "openmdw-1.1",
+                        "cc-by-sa-4.0"
+                    ],
+                    "task_categories": [
+                        "automatic-speech-recognition",
+                        "translation",
+                        "audio-text-to-text",
+                        "question-answering"
+                    ],
+                    "language": [
+                        "ar",
+                        "as",
+                        "bg",
+                        "bn",
+                        "cs",
+                        "da",
+                        "de",
+                        "el"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-10T11:29:32.000Z",
+                "likes": 63,
+                "downloads": 11209,
+                "tags": [
+                    "task_categories:automatic-speech-recognition",
+                    "task_categories:translation",
+                    "task_categories:audio-text-to-text",
+                    "task_categories:question-answering",
+                    "language:ar",
+                    "language:as",
+                    "language:bg",
+                    "language:bn",
+                    "language:cs",
+                    "language:da",
+                    "language:de",
+                    "language:el"
+                ],
+                "createdAt": "2026-09-16T16:17:45.000Z"
+            },
+            {
+                "id": "stanford-oval/ccnews",
+                "author": "stanford-oval",
+                "cardData": {
+                    "language": [
+                        "multilingual",
+                        "af",
+                        "am",
+                        "ar",
+                        "as",
+                        "az",
+                        "be",
+                        "bg"
+                    ],
+                    "task_categories": [
+                        "text-classification",
+                        "question-answering",
+                        "text-generation",
+                        "text2text-generation"
+                    ],
+                    "size_categories": [
+                        "100M<n<1B"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-08-31T17:28:13.000Z",
+                "likes": 36,
+                "downloads": 8403,
+                "tags": [
+                    "task_categories:text-classification",
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "language:multilingual",
+                    "language:af",
+                    "language:am",
+                    "language:ar",
+                    "language:as",
+                    "language:az",
+                    "language:be",
+                    "language:bg",
+                    "language:bn"
+                ],
+                "createdAt": "2024-07-16T07:54:40.000Z"
+            },
+            {
+                "id": "mrlbenchmarks/global-piqa-parallel",
+                "author": "mrlbenchmarks",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "multiple-choice"
+                    ],
+                    "language": [
+                        "acm",
+                        "acq",
+                        "aeb",
+                        "afb",
+                        "als",
+                        "am",
+                        "amh",
+                        "apc"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-31T17:53:51.000Z",
+                "likes": 12,
+                "downloads": 8319,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:multiple-choice",
+                    "language:acm",
+                    "language:acq",
+                    "language:aeb",
+                    "language:afb",
+                    "language:als",
+                    "language:am",
+                    "language:amh",
+                    "language:apc",
+                    "language:ar",
+                    "language:ara"
+                ],
+                "createdAt": "2026-04-05T23:10:18.000Z"
+            },
+            {
+                "id": "epfml/FineWeb2-HQ-QA",
+                "author": "epfml",
+                "cardData": {
+                    "license": "odc-by",
+                    "task_categories": [
+                        "question-answering",
+                        "text-generation"
+                    ],
+                    "language": [
+                        "ar",
+                        "cs",
+                        "zh",
+                        "da",
+                        "de",
+                        "el",
+                        "fa",
+                        "fr"
+                    ],
+                    "size_categories": [
+                        "100M<n<1B"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-08T00:47:10.000Z",
+                "likes": 3,
+                "downloads": 7643,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "language:ar",
+                    "language:cs",
+                    "language:zh",
+                    "language:da",
+                    "language:de",
+                    "language:el",
+                    "language:fa",
+                    "language:fr",
+                    "language:hu",
+                    "language:id"
+                ],
+                "createdAt": "2026-10-07T20:31:43.000Z"
+            },
+            {
+                "id": "mhardalov/exams",
+                "author": "mhardalov",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "bg",
+                        "de",
+                        "es",
+                        "fr",
+                        "hr",
+                        "hu",
+                        "it"
+                    ],
+                    "license": [
+                        "cc-by-sa-4.0"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K",
+                        "1K<n<10K",
+                        "n<1K"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-02-06T07:20:12.000Z",
+                "likes": 40,
+                "downloads": 7427,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "annotations_creators:found",
+                    "language_creators:found",
+                    "multilinguality:monolingual",
+                    "multilinguality:multilingual",
+                    "source_datasets:original",
+                    "language:ar",
+                    "language:bg",
+                    "language:de",
+                    "language:es",
+                    "language:fr"
+                ],
+                "createdAt": "2022-03-02T23:29:22.000Z"
+            },
+            {
+                "id": "Williamsanderson/MedQA-Darija-MultiLingual",
+                "author": "Williamsanderson",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "fr",
+                        "en"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ],
+                    "task_categories": [
+                        "question-answering",
+                        "automatic-speech-recognition",
+                        "text-to-speech"
+                    ],
+                    "license": "cc-by-4.0"
+                },
+                "gated": false,
+                "lastModified": "2026-05-06T14:00:24.000Z",
+                "likes": 4,
+                "downloads": 6695,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:automatic-speech-recognition",
+                    "task_categories:text-to-speech",
+                    "language:ar",
+                    "language:fr",
+                    "language:en",
+                    "license:cc-by-4.0",
+                    "size_categories:100K<n<1M",
+                    "format:parquet",
+                    "modality:audio",
+                    "modality:text",
+                    "library:datasets"
+                ],
+                "createdAt": "2026-04-03T01:34:29.000Z"
+            },
+            {
+                "id": "alexandrainst/m_arc",
+                "author": "alexandrainst",
+                "cardData": {
+                    "license": "cc-by-nc-4.0",
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ],
+                    "language": [
+                        "ar",
+                        "bn",
+                        "ca",
+                        "da",
+                        "de",
+                        "en",
+                        "es",
+                        "eu"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-01-15T14:53:25.000Z",
+                "likes": 4,
+                "downloads": 5390,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "language:ar",
+                    "language:bn",
+                    "language:ca",
+                    "language:da",
+                    "language:de",
+                    "language:en",
+                    "language:es",
+                    "language:eu",
+                    "language:fr",
+                    "language:gu"
+                ],
+                "createdAt": "2023-12-27T20:54:59.000Z"
+            },
+            {
+                "id": "ai4privacy/pii-masking-200k",
+                "author": "ai4privacy",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "fr",
+                        "de",
+                        "it"
+                    ],
+                    "task_categories": [
+                        "text-classification",
+                        "token-classification",
+                        "table-question-answering",
+                        "question-answering",
+                        "zero-shot-classification",
+                        "summarization",
+                        "feature-extraction",
+                        "text-generation"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-03T07:44:53.000Z",
+                "likes": 132,
+                "downloads": 4782,
+                "tags": [
+                    "task_categories:text-classification",
+                    "task_categories:token-classification",
+                    "task_categories:table-question-answering",
+                    "task_categories:question-answering",
+                    "task_categories:zero-shot-classification",
+                    "task_categories:summarization",
+                    "task_categories:feature-extraction",
+                    "task_categories:text-generation",
+                    "task_categories:translation",
+                    "task_categories:fill-mask",
+                    "task_categories:tabular-classification",
+                    "task_categories:tabular-to-text"
+                ],
+                "createdAt": "2023-11-06T03:34:07.000Z"
+            },
+            {
+                "id": "alexandrainst/m_mmlu",
+                "author": "alexandrainst",
+                "cardData": {
+                    "license": "cc-by-nc-4.0",
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ],
+                    "language": [
+                        "ar",
+                        "bn",
+                        "ca",
+                        "da",
+                        "de",
+                        "en",
+                        "es",
+                        "eu"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-03-11T07:52:21.000Z",
+                "likes": 15,
+                "downloads": 4670,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "language:ar",
+                    "language:bn",
+                    "language:ca",
+                    "language:da",
+                    "language:de",
+                    "language:en",
+                    "language:es",
+                    "language:eu",
+                    "language:fr",
+                    "language:gu"
+                ],
+                "createdAt": "2023-12-27T20:56:17.000Z"
+            },
+            {
+                "id": "clips/mqa",
+                "author": "clips",
+                "cardData": {
+                    "language": [
+                        "ca",
+                        "en",
+                        "de",
+                        "es",
+                        "fr",
+                        "ru",
+                        "ja",
+                        "it"
+                    ],
+                    "license": [
+                        "cc0-1.0"
+                    ],
+                    "size_categories": [
+                        "unknown"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2022-09-27T12:38:50.000Z",
+                "likes": 58,
+                "downloads": 4629,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "annotations_creators:no-annotation",
+                    "language_creators:other",
+                    "multilinguality:multilingual",
+                    "source_datasets:original",
+                    "language:ca",
+                    "language:en",
+                    "language:de",
+                    "language:es",
+                    "language:fr",
+                    "language:ru"
+                ],
+                "createdAt": "2022-03-02T23:29:22.000Z"
+            },
+            {
+                "id": "mteb/belebele",
+                "author": "mteb",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "zero-shot-classification",
+                        "text-classification",
+                        "multiple-choice"
+                    ],
+                    "language": [
+                        "af",
+                        "am",
+                        "ar",
+                        "az",
+                        "as",
+                        "bm",
+                        "bn",
+                        "bo"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-02-26T06:42:49.000Z",
+                "likes": 0,
+                "downloads": 4486,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:zero-shot-classification",
+                    "task_categories:text-classification",
+                    "task_categories:multiple-choice",
+                    "language:af",
+                    "language:am",
+                    "language:ar",
+                    "language:az",
+                    "language:as",
+                    "language:bm",
+                    "language:bn",
+                    "language:bo"
+                ],
+                "createdAt": "2026-02-26T06:42:45.000Z"
+            },
+            {
+                "id": "alexandrainst/m_hellaswag",
+                "author": "alexandrainst",
+                "cardData": {
+                    "license": "cc-by-nc-4.0",
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ],
+                    "language": [
+                        "ar",
+                        "bn",
+                        "ca",
+                        "da",
+                        "de",
+                        "es",
+                        "eu",
+                        "fr"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-02-12T16:32:54.000Z",
+                "likes": 7,
+                "downloads": 4257,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "language:ar",
+                    "language:bn",
+                    "language:ca",
+                    "language:da",
+                    "language:de",
+                    "language:es",
+                    "language:eu",
+                    "language:fr",
+                    "language:gu",
+                    "language:hi"
+                ],
+                "createdAt": "2023-12-27T20:55:26.000Z"
+            },
+            {
+                "id": "ai4privacy/pii-masking-300k",
+                "author": "ai4privacy",
+                "cardData": {
+                    "license": "other",
+                    "language": [
+                        "en",
+                        "fr",
+                        "de",
+                        "it",
+                        "es",
+                        "nl"
+                    ],
+                    "task_categories": [
+                        "text-classification",
+                        "token-classification",
+                        "table-question-answering",
+                        "question-answering",
+                        "zero-shot-classification",
+                        "summarization",
+                        "feature-extraction",
+                        "text-generation"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-03T07:44:54.000Z",
+                "likes": 134,
+                "downloads": 4246,
+                "tags": [
+                    "task_categories:text-classification",
+                    "task_categories:token-classification",
+                    "task_categories:table-question-answering",
+                    "task_categories:question-answering",
+                    "task_categories:zero-shot-classification",
+                    "task_categories:summarization",
+                    "task_categories:feature-extraction",
+                    "task_categories:text-generation",
+                    "task_categories:translation",
+                    "task_categories:fill-mask",
+                    "task_categories:tabular-classification",
+                    "task_categories:tabular-to-text"
+                ],
+                "createdAt": "2024-03-27T21:29:53.000Z"
+            },
+            {
+                "id": "facebook/multiloko",
+                "author": "facebook",
+                "cardData": {
+                    "license": "mit",
+                    "task_categories": [
+                        "question-answering",
+                        "text-generation"
+                    ],
+                    "language": [
+                        "ar",
+                        "bn",
+                        "cs",
+                        "zh",
+                        "nl",
+                        "en",
+                        "fa",
+                        "fr"
+                    ]
+                },
+                "gated": "auto",
+                "lastModified": "2026-10-27T10:10:52.000Z",
+                "likes": 11,
+                "downloads": 3840,
+                "tags": [
+                    "benchmark:official",
+                    "benchmark:eval-yaml",
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "language:ar",
+                    "language:bn",
+                    "language:cs",
+                    "language:zh",
+                    "language:nl",
+                    "language:en",
+                    "language:fa",
+                    "language:fr"
+                ],
+                "createdAt": "2025-05-13T08:39:10.000Z"
+            },
+            {
+                "id": "CohereLabs/tiny-aya-l2-thinker-multilingual-reasoning",
+                "author": "CohereLabs",
+                "cardData": {
+                    "language": [
+                        "am",
+                        "ar",
+                        "bg",
+                        "bn",
+                        "ca",
+                        "cs",
+                        "de",
+                        "el"
+                    ],
+                    "license": "cc-by-nc-4.0",
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-09-11T08:55:29.000Z",
+                "likes": 9,
+                "downloads": 3840,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:am",
+                    "language:ar",
+                    "language:bg",
+                    "language:bn",
+                    "language:ca",
+                    "language:cs",
+                    "language:de",
+                    "language:el",
+                    "language:eu",
+                    "language:fa"
+                ],
+                "createdAt": "2026-09-09T23:36:13.000Z"
+            },
+            {
+                "id": "jazzypajamas/mytown-local-gov-meetings",
+                "author": "jazzypajamas",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "language": [
+                        "en",
+                        "es",
+                        "fr"
+                    ],
+                    "task_categories": [
+                        "summarization",
+                        "text-generation",
+                        "question-answering",
+                        "translation",
+                        "text-classification"
+                    ],
+                    "size_categories": [
+                        "1M<n<10M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-26T05:21:48.000Z",
+                "likes": 1,
+                "downloads": 3681,
+                "tags": [
+                    "task_categories:summarization",
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "task_categories:translation",
+                    "task_categories:text-classification",
+                    "language:en",
+                    "language:es",
+                    "language:fr",
+                    "license:cc-by-4.0",
+                    "size_categories:100M<n<1B",
+                    "format:parquet",
+                    "modality:tabular"
+                ],
+                "createdAt": "2026-07-05T02:59:55.000Z"
+            },
+            {
+                "id": "ahmad21omar/Polyglot-Thoughts-SFT-Collection",
+                "author": "ahmad21omar",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "es",
+                        "ja"
+                    ],
+                    "license": "other",
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "10M<n<100M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-22T08:53:38.000Z",
+                "likes": 0,
+                "downloads": 3552,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:de",
+                    "language:fr",
+                    "language:it",
+                    "language:es",
+                    "language:ja",
+                    "license:other",
+                    "size_categories:10M<n<100M",
+                    "format:parquet",
+                    "modality:text"
+                ],
+                "createdAt": "2026-06-10T20:31:17.000Z"
+            },
+            {
+                "id": "masakhane/afrimmlu",
+                "author": "masakhane",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "am",
+                        "ee",
+                        "ha",
+                        "ig",
+                        "kin",
+                        "ln",
+                        "lug",
+                        "orm"
+                    ],
+                    "size_categories": [
+                        "n<1K"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-04-15T03:05:01.000Z",
+                "likes": 12,
+                "downloads": 2944,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "multilinguality:multilingual",
+                    "source_datasets:mmlu",
+                    "language:am",
+                    "language:ee",
+                    "language:ha",
+                    "language:ig",
+                    "language:kin",
+                    "language:ln",
+                    "language:lug",
+                    "language:orm"
+                ],
+                "createdAt": "2024-04-26T14:51:11.000Z"
+            },
+            {
+                "id": "HiTZ/MedExpQA",
+                "author": "HiTZ",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "language": [
+                        "en",
+                        "es",
+                        "fr",
+                        "it"
+                    ],
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-11-11T17:25:20.000Z",
+                "likes": 10,
+                "downloads": 2900,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:es",
+                    "language:fr",
+                    "language:it",
+                    "license:cc-by-4.0",
+                    "size_categories:1K<n<10K",
+                    "format:json",
+                    "modality:tabular",
+                    "modality:text",
+                    "library:datasets"
+                ],
+                "createdAt": "2024-04-01T14:52:31.000Z"
+            },
+            {
+                "id": "Emulated-Inc/logic-grid-puzzles-training-pool",
+                "author": "Emulated-Inc",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "language": [
+                        "en",
+                        "ar",
+                        "be",
+                        "bg",
+                        "bs",
+                        "ca",
+                        "cs",
+                        "da"
+                    ],
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-09-12T12:25:00.000Z",
+                "likes": 1,
+                "downloads": 2821,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:ar",
+                    "language:be",
+                    "language:bg",
+                    "language:bs",
+                    "language:ca",
+                    "language:cs",
+                    "language:da",
+                    "language:de",
+                    "language:el"
+                ],
+                "createdAt": "2026-09-12T08:54:04.000Z"
+            },
+            {
+                "id": "neulab/CulturalGround",
+                "author": "neulab",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "task_categories": [
+                        "visual-question-answering",
+                        "question-answering"
+                    ],
+                    "language": [
+                        "am",
+                        "ar",
+                        "bg",
+                        "bn",
+                        "cs",
+                        "de",
+                        "el",
+                        "en"
+                    ],
+                    "size_categories": [
+                        "10M<n<100M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-10-23T14:15:04.000Z",
+                "likes": 20,
+                "downloads": 2786,
+                "tags": [
+                    "task_categories:visual-question-answering",
+                    "task_categories:question-answering",
+                    "language:am",
+                    "language:ar",
+                    "language:bg",
+                    "language:bn",
+                    "language:cs",
+                    "language:de",
+                    "language:el",
+                    "language:en",
+                    "language:es",
+                    "language:fa"
+                ],
+                "createdAt": "2025-07-25T21:39:05.000Z"
+            },
+            {
+                "id": "uilab/BLEnD",
+                "author": "uilab",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "language": [
+                        "en",
+                        "zh",
+                        "es",
+                        "id",
+                        "ko",
+                        "el",
+                        "fa",
+                        "ar"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-09-15T08:32:09.000Z",
+                "likes": 16,
+                "downloads": 2604,
+                "tags": [
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:zh",
+                    "language:es",
+                    "language:id",
+                    "language:ko",
+                    "language:el",
+                    "language:fa",
+                    "language:ar",
+                    "language:az",
+                    "language:su",
+                    "language:as"
+                ],
+                "createdAt": "2024-06-11T10:06:43.000Z"
+            },
+            {
+                "id": "INK-USC/xcsr",
+                "author": "INK-USC",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "de",
+                        "en",
+                        "es",
+                        "fr",
+                        "hi",
+                        "it",
+                        "ja"
+                    ],
+                    "license": [
+                        "mit"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-01-04T17:03:17.000Z",
+                "likes": 8,
+                "downloads": 2492,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "annotations_creators:crowdsourced",
+                    "language_creators:crowdsourced",
+                    "language_creators:machine-generated",
+                    "multilinguality:multilingual",
+                    "source_datasets:extended|codah",
+                    "source_datasets:extended|commonsense_qa",
+                    "language:ar",
+                    "language:de",
+                    "language:en",
+                    "language:es"
+                ],
+                "createdAt": "2022-03-02T23:29:22.000Z"
+            },
+            {
+                "id": "apple/mkqa",
+                "author": "apple",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "da",
+                        "de",
+                        "en",
+                        "es",
+                        "fi",
+                        "fr",
+                        "he"
+                    ],
+                    "license": [
+                        "cc-by-3.0"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-01-18T11:09:04.000Z",
+                "likes": 46,
+                "downloads": 2481,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:open-domain-qa",
+                    "annotations_creators:crowdsourced",
+                    "language_creators:found",
+                    "multilinguality:multilingual",
+                    "multilinguality:translation",
+                    "source_datasets:extended|natural_questions",
+                    "source_datasets:original",
+                    "language:ar",
+                    "language:da",
+                    "language:de",
+                    "language:en"
+                ],
+                "createdAt": "2022-03-02T23:29:22.000Z"
+            },
+            {
+                "id": "sorry-bench/sorry-bench-202503",
+                "author": "sorry-bench",
+                "cardData": {
+                    "license": "other",
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering",
+                        "text2text-generation"
+                    ],
+                    "language": [
+                        "en",
+                        "zh",
+                        "fr",
+                        "ml",
+                        "mr",
+                        "ta"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ]
+                },
+                "gated": "auto",
+                "lastModified": "2025-02-28T21:58:59.000Z",
+                "likes": 30,
+                "downloads": 2413,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:zh",
+                    "language:fr",
+                    "language:ml",
+                    "language:mr",
+                    "language:ta",
+                    "license:other",
+                    "size_categories:1K<n<10K",
+                    "format:json",
+                    "modality:text"
+                ],
+                "createdAt": "2025-02-28T21:56:08.000Z"
+            },
+            {
+                "id": "ai4privacy/pii-masking-400k",
+                "author": "ai4privacy",
+                "cardData": {
+                    "license": "other",
+                    "language": [
+                        "en",
+                        "fr",
+                        "de",
+                        "it",
+                        "es",
+                        "nl"
+                    ],
+                    "task_categories": [
+                        "text-classification",
+                        "token-classification",
+                        "table-question-answering",
+                        "question-answering",
+                        "zero-shot-classification",
+                        "summarization",
+                        "feature-extraction",
+                        "text-generation"
+                    ],
+                    "size_categories": [
+                        "100K<n<1M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-03T07:44:55.000Z",
+                "likes": 64,
+                "downloads": 2133,
+                "tags": [
+                    "task_categories:text-classification",
+                    "task_categories:token-classification",
+                    "task_categories:table-question-answering",
+                    "task_categories:question-answering",
+                    "task_categories:zero-shot-classification",
+                    "task_categories:summarization",
+                    "task_categories:feature-extraction",
+                    "task_categories:text-generation",
+                    "task_categories:translation",
+                    "task_categories:fill-mask",
+                    "task_categories:tabular-classification",
+                    "task_categories:tabular-to-text"
+                ],
+                "createdAt": "2024-08-29T03:29:44.000Z"
+            },
+            {
+                "id": "WueNLP/sib-fleurs",
+                "author": "WueNLP",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "language": [
+                        "ace",
+                        "acm",
+                        "acq",
+                        "aeb",
+                        "af",
+                        "ajp",
+                        "ak",
+                        "als"
+                    ],
+                    "task_categories": [
+                        "audio-classification",
+                        "automatic-speech-recognition",
+                        "audio-text-to-text",
+                        "text-to-speech",
+                        "question-answering",
+                        "document-question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-05-07T20:40:33.000Z",
+                "likes": 17,
+                "downloads": 2018,
+                "tags": [
+                    "task_categories:audio-classification",
+                    "task_categories:automatic-speech-recognition",
+                    "task_categories:audio-text-to-text",
+                    "task_categories:text-to-speech",
+                    "task_categories:question-answering",
+                    "task_categories:document-question-answering",
+                    "annotations_creators:found",
+                    "language_creators:expert-generated",
+                    "multilinguality:multilingual",
+                    "language:ace",
+                    "language:acm",
+                    "language:acq"
+                ],
+                "createdAt": "2024-12-03T20:29:29.000Z"
+            },
+            {
+                "id": "NP235/MathNet",
+                "author": "NP235",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "text-generation",
+                        "image-to-text"
+                    ],
+                    "language": [
+                        "en",
+                        "pt",
+                        "es",
+                        "fr",
+                        "it",
+                        "sr",
+                        "sl",
+                        "de"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-07-10T08:15:58.000Z",
+                "likes": 2,
+                "downloads": 1986,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "task_categories:image-to-text",
+                    "language:en",
+                    "language:pt",
+                    "language:es",
+                    "language:fr",
+                    "language:it",
+                    "language:sr",
+                    "language:sl",
+                    "language:de",
+                    "language:zh"
+                ],
+                "createdAt": "2026-07-10T08:15:57.000Z"
+            },
+            {
+                "id": "clips/mfaq",
+                "author": "clips",
+                "cardData": {
+                    "language": [
+                        "cs",
+                        "da",
+                        "de",
+                        "en",
+                        "es",
+                        "fi",
+                        "fr",
+                        "he"
+                    ],
+                    "license": [
+                        "cc0-1.0"
+                    ],
+                    "size_categories": [
+                        "unknown"
+                    ],
+                    "task_categories": [
+                        "question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2022-10-20T11:32:50.000Z",
+                "likes": 38,
+                "downloads": 1962,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "annotations_creators:no-annotation",
+                    "language_creators:other",
+                    "multilinguality:multilingual",
+                    "source_datasets:original",
+                    "language:cs",
+                    "language:da",
+                    "language:de",
+                    "language:en",
+                    "language:es",
+                    "language:fi"
+                ],
+                "createdAt": "2022-03-02T23:29:22.000Z"
+            },
+            {
+                "id": "DarjaCore/asjp-cerist",
+                "author": "DarjaCore",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "fr",
+                        "en"
+                    ],
+                    "license": "other",
+                    "task_categories": [
+                        "text-retrieval",
+                        "question-answering",
+                        "text-generation"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-08T02:49:20.000Z",
+                "likes": 1,
+                "downloads": 1858,
+                "tags": [
+                    "task_categories:text-retrieval",
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "language:ar",
+                    "language:fr",
+                    "language:en",
+                    "license:other",
+                    "size_categories:10K<n<100K",
+                    "modality:document",
+                    "modality:text",
+                    "region:us",
+                    "algeria"
+                ],
+                "createdAt": "2026-09-07T12:58:35.000Z"
+            },
+            {
+                "id": "Mathoctopus/GSM8KInstruct_Parallel",
+                "author": "Mathoctopus",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "language": [
+                        "en",
+                        "zh",
+                        "es",
+                        "fr",
+                        "th",
+                        "sw",
+                        "ja",
+                        "bn"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2023-10-15T14:48:41.000Z",
+                "likes": 11,
+                "downloads": 1825,
+                "tags": [
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:zh",
+                    "language:es",
+                    "language:fr",
+                    "language:th",
+                    "language:sw",
+                    "language:ja",
+                    "language:bn",
+                    "language:de",
+                    "language:ru",
+                    "license:apache-2.0"
+                ],
+                "createdAt": "2023-10-15T14:44:31.000Z"
+            },
+            {
+                "id": "NikolaiSachok/strata-insurance-corpus",
+                "author": "NikolaiSachok",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "es",
+                        "it",
+                        "nl"
+                    ],
+                    "task_categories": [
+                        "question-answering",
+                        "document-question-answering",
+                        "image-to-text"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-07-02T17:25:24.000Z",
+                "likes": 3,
+                "downloads": 1756,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:document-question-answering",
+                    "task_categories:image-to-text",
+                    "language:en",
+                    "language:de",
+                    "language:fr",
+                    "language:es",
+                    "language:it",
+                    "language:nl",
+                    "license:cc-by-4.0",
+                    "size_categories:n<1K",
+                    "modality:document"
+                ],
+                "createdAt": "2026-07-02T00:01:47.000Z"
+            },
+            {
+                "id": "WueNLP/belebele-fleurs",
+                "author": "WueNLP",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "language": [
+                        "af",
+                        "am",
+                        "ar",
+                        "az",
+                        "as",
+                        "bm",
+                        "bn",
+                        "bo"
+                    ],
+                    "task_categories": [
+                        "audio-classification",
+                        "automatic-speech-recognition",
+                        "audio-text-to-text",
+                        "text-to-speech",
+                        "question-answering",
+                        "document-question-answering"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-12-12T14:26:00.000Z",
+                "likes": 10,
+                "downloads": 1740,
+                "tags": [
+                    "task_categories:audio-classification",
+                    "task_categories:automatic-speech-recognition",
+                    "task_categories:audio-text-to-text",
+                    "task_categories:text-to-speech",
+                    "task_categories:question-answering",
+                    "task_categories:document-question-answering",
+                    "annotations_creators:found",
+                    "language_creators:expert-generated",
+                    "multilinguality:multilingual",
+                    "language:af",
+                    "language:am",
+                    "language:ar"
+                ],
+                "createdAt": "2024-11-25T19:44:15.000Z"
+            },
+            {
+                "id": "knowurknottty/MathNet",
+                "author": "knowurknottty",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "text-generation",
+                        "image-to-text"
+                    ],
+                    "language": [
+                        "en",
+                        "pt",
+                        "es",
+                        "fr",
+                        "it",
+                        "sr",
+                        "sl",
+                        "de"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-04-29T22:03:57.000Z",
+                "likes": 1,
+                "downloads": 1683,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:text-generation",
+                    "task_categories:image-to-text",
+                    "language:en",
+                    "language:pt",
+                    "language:es",
+                    "language:fr",
+                    "language:it",
+                    "language:sr",
+                    "language:sl",
+                    "language:de",
+                    "language:zh"
+                ],
+                "createdAt": "2026-04-29T22:03:57.000Z"
+            },
+            {
+                "id": "HiTZ/casimedicos-exp",
+                "author": "HiTZ",
+                "cardData": {
+                    "license": "cc-by-4.0",
+                    "language": [
+                        "en",
+                        "es",
+                        "fr",
+                        "it"
+                    ],
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-03-23T11:13:25.000Z",
+                "likes": 4,
+                "downloads": 1625,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:es",
+                    "language:fr",
+                    "language:it",
+                    "license:cc-by-4.0",
+                    "size_categories:1K<n<10K",
+                    "format:json",
+                    "modality:tabular",
+                    "modality:text",
+                    "library:datasets"
+                ],
+                "createdAt": "2024-03-22T19:10:41.000Z"
+            },
+            {
+                "id": "facebook/2M-Belebele",
+                "author": "facebook",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "task_categories": [
+                        "question-answering",
+                        "automatic-speech-recognition"
+                    ],
+                    "language": [
+                        "bg",
+                        "pa",
+                        "en",
+                        "hu",
+                        "sv",
+                        "af",
+                        "ca",
+                        "ka"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-12-17T13:39:10.000Z",
+                "likes": 13,
+                "downloads": 1599,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_categories:automatic-speech-recognition",
+                    "language:bg",
+                    "language:pa",
+                    "language:en",
+                    "language:hu",
+                    "language:sv",
+                    "language:af",
+                    "language:ca",
+                    "language:ka",
+                    "language:sk",
+                    "language:jv"
+                ],
+                "createdAt": "2024-12-16T08:45:30.000Z"
+            },
+            {
+                "id": "negaraku-md/negaraku-md",
+                "author": "negaraku-md",
+                "cardData": {
+                    "license": "cc-by-sa-4.0",
+                    "language": [
+                        "ms",
+                        "en",
+                        "zh",
+                        "ta",
+                        "ja",
+                        "ko",
+                        "th",
+                        "vi"
+                    ],
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering",
+                        "text-retrieval",
+                        "translation",
+                        "summarization"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-22T05:51:35.000Z",
+                "likes": 0,
+                "downloads": 1596,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "task_categories:text-retrieval",
+                    "task_categories:translation",
+                    "task_categories:summarization",
+                    "annotations_creators:expert-generated",
+                    "annotations_creators:machine-generated",
+                    "language_creators:expert-generated",
+                    "language_creators:machine-generated",
+                    "multilinguality:multilingual",
+                    "source_datasets:original",
+                    "language:ms"
+                ],
+                "createdAt": "2026-09-14T07:05:32.000Z"
+            },
+            {
+                "id": "sorry-bench/sorry-bench-202406",
+                "author": "sorry-bench",
+                "cardData": {
+                    "license": "other",
+                    "task_categories": [
+                        "text-generation",
+                        "question-answering",
+                        "text2text-generation"
+                    ],
+                    "language": [
+                        "en",
+                        "zh",
+                        "fr",
+                        "ml",
+                        "mr",
+                        "ta"
+                    ],
+                    "size_categories": [
+                        "1K<n<10K"
+                    ]
+                },
+                "gated": "auto",
+                "lastModified": "2024-07-02T19:55:07.000Z",
+                "likes": 24,
+                "downloads": 1589,
+                "tags": [
+                    "task_categories:text-generation",
+                    "task_categories:question-answering",
+                    "language:en",
+                    "language:zh",
+                    "language:fr",
+                    "language:ml",
+                    "language:mr",
+                    "language:ta",
+                    "license:other",
+                    "size_categories:1K<n<10K",
+                    "format:json",
+                    "modality:text"
+                ],
+                "createdAt": "2024-06-12T17:37:37.000Z"
+            },
+            {
+                "id": "neulab/PangeaInstruct",
+                "author": "neulab",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "task_categories": [
+                        "visual-question-answering",
+                        "question-answering"
+                    ],
+                    "language": [
+                        "am",
+                        "ar",
+                        "bg",
+                        "bn",
+                        "cs",
+                        "de",
+                        "el",
+                        "en"
+                    ],
+                    "size_categories": [
+                        "1M<n<10M"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-02-02T16:40:32.000Z",
+                "likes": 88,
+                "downloads": 1587,
+                "tags": [
+                    "task_categories:visual-question-answering",
+                    "task_categories:question-answering",
+                    "language:am",
+                    "language:ar",
+                    "language:bg",
+                    "language:bn",
+                    "language:cs",
+                    "language:de",
+                    "language:el",
+                    "language:en",
+                    "language:es",
+                    "language:fa"
+                ],
+                "createdAt": "2024-10-19T21:55:48.000Z"
+            },
+            {
+                "id": "alexandrainst/m_truthfulqa",
+                "author": "alexandrainst",
+                "cardData": {
+                    "license": "cc-by-nc-4.0",
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "size_categories": [
+                        "10K<n<100K"
+                    ],
+                    "language": [
+                        "ar",
+                        "bn",
+                        "ca",
+                        "da",
+                        "de",
+                        "es",
+                        "eu",
+                        "fr"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2023-12-27T20:56:58.000Z",
+                "likes": 1,
+                "downloads": 1573,
+                "tags": [
+                    "task_categories:question-answering",
+                    "task_ids:multiple-choice-qa",
+                    "language:ar",
+                    "language:bn",
+                    "language:ca",
+                    "language:da",
+                    "language:de",
+                    "language:es",
+                    "language:eu",
+                    "language:fr",
+                    "language:gu",
+                    "language:hi"
+                ],
+                "createdAt": "2023-12-27T20:56:57.000Z"
+            },
+            {
+                "id": "EC-DGT-AI/EU-MMLU",
+                "author": "EC-DGT-AI",
+                "cardData": {
+                    "task_categories": [
+                        "question-answering"
+                    ],
+                    "language": [
+                        "bg",
+                        "cs",
+                        "da",
+                        "de",
+                        "el",
+                        "en",
+                        "es",
+                        "et"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-11-23T17:35:50.000Z",
+                "likes": 14,
+                "downloads": 1566,
+                "tags": [
+                    "task_categories:question-answering",
+                    "language:bg",
+                    "language:cs",
+                    "language:da",
+                    "language:de",
+                    "language:el",
+                    "language:en",
+                    "language:es",
+                    "language:et",
+                    "language:fi",
+                    "language:fr",
+                    "language:ga"
+                ],
+                "createdAt": "2026-07-17T14:53:03.000Z"
+            }
+        ]
+    }
+}

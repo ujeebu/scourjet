@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Annuaire - Cabinet Exemple</title>
+<!-- Request words, no input anywhere: a button that asks the site for the number (sends a request)
+     is never clicked; one that only discloses the number (aria-expanded) is, whatever its words; a
+     reveal phrase that holds a request word ("get the number") is no request. -->
+<script src="_clicks.js"></script></head>
+<body>
+<div class="card">
+  <h2>Cabinet Exemple</h2>
+  <button type="button" class="ask" onclick="sjMark('request')">Get phone number</button>
+</div>
+<div class="card">
+  <button type="button" aria-expanded="false" aria-controls="tel-2" onclick="toggleTel(this)">Demander le numéro de téléphone</button>
+  <p id="tel-2" hidden>05 00 00 00 02</p>
+</div>
+<div class="card">
+  <a class="viewnumber" onclick="showThird()">I want to get the number</a>
+  <p class="third"></p>
+</div>
+<script>
+function toggleTel(b) { setTimeout(function () { document.getElementById('tel-2').hidden = false; b.setAttribute('aria-expanded', 'true'); }, 100); }
+function showThird() { setTimeout(function () { document.querySelector('.third').textContent = '05 00 00 00 03'; }, 100); }
+</script>
+</body></html>

@@ -1,0 +1,264 @@
+{
+    "format": 1,
+    "id": "openalex",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API and its data are OpenAlex's (OurResearch)",
+    "name": "OpenAlex",
+    "title": "the open index of the world's research works",
+    "docs": [
+        "https://help.openalex.org/how-to-use-the-api/rate-limits-and-authentication",
+        "https://help.openalex.org/access/example-costs/",
+        "https://help.openalex.org/how-to-use-the-api/get-lists-of-entities/filter-entity-lists",
+        "https://help.openalex.org/how-to-use-the-api/get-lists-of-entities/search-entities",
+        "https://help.openalex.org/access/pricing/"
+    ],
+    "checked": "2026-11-26: anonymous calls (test/fixtures/data_apis/openalex): a search with a date range, a keyword filter, a refused filter; each answer says its cost against the free daily budget",
+    "record": {
+        "kind": "a research work: a journal article, a conference paper, a preprint, a book chapter, a thesis or a dataset, with its authors, venue, year and DOI",
+        "id": "openalex_id",
+        "page": "https://openalex.org/{openalex_id}",
+        "page_readable": false,
+        "identity": "title",
+        "derive": {
+            "openalex_id": {"from": ["id"], "extract": "(W\\d+)$"},
+            "doi_bare": {"from": ["doi"], "extract": "^https?://(?:dx\\.)?doi\\.org/(10\\..+)$", "lower": true},
+            "arxiv_id": {"from": ["ids.arxiv", "doi"], "extract": "(?i)(?:arxiv\\.org/abs/|10\\.48550/arxiv\\.)([a-z-]*/?\\d{4}\\.?\\d{3,5})(?:v\\d+)?$", "lower": true}
+        },
+        "keys": [{"template": "doi:{doi_bare}", "lower": true}, {"template": "arxiv:{arxiv_id}", "lower": true}, "openalex:{openalex_id}"]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are research works (any language): the planner is offered OpenAlex when the request's kind of row or its words hold one of them.",
+        "words": [
+            "research paper", "research papers", "scientific paper", "scientific papers", "academic paper", "academic papers", "scholarly article", "scholarly articles",
+            "journal article", "journal articles", "conference paper", "conference papers", "peer reviewed", "peer-reviewed", "preprint", "preprints",
+            "scientific publication", "scientific publications", "scientific literature", "research literature", "literature review",
+            "research article", "research articles", "systematic review", "meta analysis", "meta-analysis", "thesis", "theses", "dissertation",
+            "dissertations", "citations", "cited by", "doi", "dois", "arxiv", "papers on", "paper on",
+            "articulo cientifico", "articulos cientificos", "articulo academico", "articulos academicos", "publicacion cientifica", "publicaciones cientificas", "tesis doctoral",
+            "article scientifique", "articles scientifiques", "publication scientifique", "publications scientifiques", "these de doctorat",
+            "wissenschaftlicher artikel", "wissenschaftliche artikel", "fachartikel", "wissenschaftliche publikation", "wissenschaftliche publikationen", "doktorarbeit",
+            "articolo scientifico", "articoli scientifici", "pubblicazione scientifica", "pubblicazioni scientifiche", "artigo cientifico", "artigos cientificos"
+        ]
+    },
+    "coverage": {
+        "about": "about 270 million works of every field and country (journals, conferences, repositories such as arXiv, books, theses), their authors and institutions",
+        "period": "works of every year; new works within days of their DOI or repository record",
+        "updates": "daily"
+    },
+    "key": {
+        "env": "SJ_OPENALEX_API_KEY",
+        "required": false,
+        "param": "api_key",
+        "hosts": ["api.openalex.org"],
+        "about": "optional: without a key every call of this server shares one free daily budget of $0.10 with every caller on its address (100 searches or 1,000 filter-only lists a day); a free key gives $1 a day"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://api.openalex.org/works",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet (+https://scourjet.com)"},
+        "params": {
+            "search": "{query:search}",
+            "filter": "{query}",
+            "select": "id,doi,display_name,publication_year,publication_date,type,ids,primary_location,authorships,cited_by_count,open_access,primary_topic,language",
+            "per-page": "{limit}",
+            "page": "{page}"
+        },
+        "query": {"join": ",", "joins": {"search": " "}, "needs_one_of": ["text", "phrase", "keyword", "topic", "concept"]}
+    },
+    "response": {"records": "results", "total": "meta.count", "error": "message", "error_type": "error"},
+    "paging": {"style": "page_number", "page_size": 50, "max_page_size": 100, "max_records": 10000},
+    "limits": {
+        "requests_per_second": 10,
+        "min_interval_ms": 200,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 3, "max_wait_seconds": 30},
+        "about": "OpenAlex's limits: 10 calls a second without a key (30 with a free one), 100 a page, page numbers reach 10,000 works; each call costs against a daily budget ($0.001 a search, $0.0001 a list with filters only): $0.10 a day without a key, $1 with a free one; past it, 429"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0.001, "key": "SJ_OPENALEX_API_KEY (optional): a free OpenAlex key, its own $1 daily budget; the price is OpenAlex's against that budget, never charged to anyone"},
+    "terms": {
+        "checked": "2026-11-26: help.openalex.org (its data's licence and pricing)",
+        "docs": ["https://help.openalex.org/access/pricing/"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Its data is CC0: stored, changed, shared and sold freely, commercial use included; nothing to attribute."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "search",
+            "what": "words every work found holds in its title, abstract, full text or keywords (stemmed: question answering also finds questions answered)",
+            "max_words": 10,
+            "clause": "{value}"
+        },
+        "phrase": {
+            "type": "text",
+            "in": "search",
+            "what": "an exact phrase every work found holds (retrieval-augmented generation)",
+            "max_words": 6,
+            "clause": "\"{value}\""
+        },
+        "keyword": {
+            "type": "terms",
+            "what": "OpenAlex keywords, any of them: a keyword's words in lower case joined by hyphens (retrieval-augmented-generation, question-answering, large-language-models)",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,80}$",
+            "space": "-",
+            "max": 5,
+            "clause": "keywords.id:{values}",
+            "join": "|",
+            "none": "no keyword"
+        },
+        "topic": {
+            "type": "terms",
+            "what": "OpenAlex topic ids, any of them (T and digits: T10028 is Topic Modeling); only ids you know",
+            "lower": false,
+            "pattern": "^T\\d{4,6}$",
+            "max": 5,
+            "clause": "topics.id:{values}",
+            "join": "|",
+            "none": "no OpenAlex topic id"
+        },
+        "concept": {
+            "type": "terms",
+            "what": "OpenAlex concept ids, any of them (C and digits: C44291984 is Question answering; older than topics); only ids you know",
+            "lower": false,
+            "pattern": "^C\\d{3,12}$",
+            "max": 5,
+            "clause": "concepts.id:{values}",
+            "join": "|",
+            "none": "no OpenAlex concept id"
+        },
+        "published": {
+            "type": "date_range",
+            "what": "the work's publication day, a range of days ({\"from\": \"2023-01-01\", \"to\": \"2025-12-31\"})",
+            "format": "Y-m-d",
+            "from": "from_publication_date:{value}",
+            "to": "to_publication_date:{value}"
+        },
+        "type": {
+            "type": "choice",
+            "what": "its kind of work, one or more of",
+            "choices": {
+                "article": {"values": ["article"], "what": "journal articles"},
+                "conference_paper": {"values": ["conference-paper"], "what": "conference papers"},
+                "preprint": {"values": ["preprint"], "what": "preprints (arXiv and other repositories)"},
+                "review": {"values": ["review"], "what": "review articles"},
+                "book_chapter": {"values": ["book-chapter"], "what": "book chapters"},
+                "book": {"values": ["book"], "what": "books"},
+                "dissertation": {"values": ["dissertation"], "what": "theses"},
+                "dataset": {"values": ["dataset"], "what": "datasets"}
+            },
+            "clause": "type:{values}",
+            "join": "|"
+        },
+        "open_access": {
+            "type": "choice",
+            "what": "whether it is free to read",
+            "choices": {"open": {"values": ["true"], "what": "free to read somewhere"}, "closed": {"values": ["false"], "what": "not free to read"}},
+            "clause": "open_access.is_oa:{values}"
+        },
+        "author_country": {
+            "type": "countries",
+            "what": "the countries of its authors' institutions, any of them (country names or two-letter codes)",
+            "code": "alpha2",
+            "lower": true,
+            "max": 20,
+            "clause": "institutions.country_code:{values}",
+            "join": "|"
+        },
+        "language": {
+            "type": "terms",
+            "what": "the language it is written in, two-letter codes (en, fr, de...), any of them",
+            "pattern": "^[a-z]{2}$",
+            "max": 5,
+            "clause": "language:{values}",
+            "join": "|",
+            "none": "no two-letter language code"
+        },
+        "cited": {
+            "type": "number_range",
+            "what": "how often it is cited: {\"from\": 50} for works more than 50 others cite",
+            "from": "cited_by_count:>{value}"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["display_name"],
+            "type": "text",
+            "what": "the work's title",
+            "columns": ["title", "paper", "paper title", "article", "article title", "work", "publication", "study", "name", "titulo", "titre", "titel", "titolo", "articulo"]
+        },
+        "authors": {
+            "from": ["authorships.*.author.display_name"],
+            "type": "text",
+            "list": "all",
+            "what": "its authors, in order (OpenAlex keeps the first 100)",
+            "columns": ["authors", "author", "autores", "autor", "auteurs", "auteur", "autoren", "autori", "researchers", "by"]
+        },
+        "venue": {
+            "from": ["primary_location.source.display_name"],
+            "type": "text",
+            "what": "where it was published (a journal, a conference, a repository such as arXiv)",
+            "columns": ["venue", "journal", "conference", "published in", "publication venue", "source", "outlet", "revista", "congreso", "revue", "conference name", "zeitschrift", "konferenz", "rivista"]
+        },
+        "year": {
+            "from": ["publication_year"],
+            "type": "number",
+            "what": "its publication year",
+            "columns": ["year", "publication year", "year published", "ano", "annee", "jahr", "anno"]
+        },
+        "publication_date": {
+            "from": ["publication_date"],
+            "type": "date",
+            "what": "its publication day",
+            "columns": ["publication date", "published", "date published", "date", "fecha de publicacion", "date de publication", "veroffentlicht", "data di pubblicazione"]
+        },
+        "link": {
+            "from": ["doi", "primary_location.landing_page_url"],
+            "type": "url",
+            "what": "its DOI link, else its landing page",
+            "columns": ["link", "url", "paper link", "doi link", "doi or arxiv link", "landing page", "enlace", "lien", "collegamento"]
+        },
+        "doi": {
+            "from": ["doi_bare"],
+            "type": "text",
+            "what": "its DOI (10.xxxx/...)",
+            "columns": ["doi", "dois", "digital object identifier"]
+        },
+        "arxiv": {
+            "template": "https://arxiv.org/abs/{arxiv_id}",
+            "type": "url",
+            "what": "its arXiv page, when it is on arXiv",
+            "columns": ["arxiv", "arxiv link", "arxiv url", "preprint link"]
+        },
+        "type": {
+            "from": ["type"],
+            "type": "text",
+            "what": "its kind of work (article, conference-paper, preprint, review...)",
+            "columns": ["type", "kind", "publication type", "document type", "tipo", "genre"]
+        },
+        "cited_by": {
+            "from": ["cited_by_count"],
+            "type": "number",
+            "what": "how many works cite it",
+            "columns": ["citations", "cited by", "citation count", "times cited", "citas", "zitierungen", "citazioni"]
+        },
+        "open_access_url": {
+            "from": ["open_access.oa_url"],
+            "type": "url",
+            "what": "where it is free to read, when it is",
+            "columns": ["pdf", "pdf link", "full text", "open access", "free to read", "oa url"]
+        },
+        "topic": {
+            "from": ["primary_topic.display_name"],
+            "type": "text",
+            "what": "its main OpenAlex topic",
+            "columns": ["topic", "research topic", "field", "subject", "area", "research area", "tema", "sujet", "thema"]
+        },
+        "language": {
+            "from": ["language"],
+            "type": "text",
+            "what": "its language (a two-letter code)",
+            "columns": ["language", "idioma", "langue", "sprache", "lingua"]
+        }
+    }
+}

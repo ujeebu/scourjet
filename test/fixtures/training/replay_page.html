@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Fiche - Annuaire</title></head>
+<!-- A synthetic directory detail page: a phone behind a button, a person's name, an e-mail, numbers and links nearby. -->
+<body>
+<header><nav><a href="https://partner.example/offer?id=42&ref=7">Partenaire</a> <button type="button">Se connecter</button></nav></header>
+<main>
+  <div class="card">
+    <h1>Cabinet Exemple</h1>
+    <p>Dr Jeanne Dupontel, 12 rue des Lilas, ecrire a jeanne.dupontel@mail.example ou appeler le 05 22 33 44 55 (voir https://cabinet.example/rdv?jour=3).</p>
+    <button class="tel" type="button" data-type="call" data-id="8812" onclick="reveal(this)">Afficher le téléphone</button>
+  </div>
+  <form action="/send"><button type="submit">Voir plus</button></form>
+  <a href="#horaires">Horaires</a>
+</main>
+<script>
+function reveal(b) {
+  setTimeout(function () { var s = document.createElement('span'); s.className = 'num'; s.textContent = '06 11 22 33 44'; b.parentNode.appendChild(s); }, 100);
+}
+</script>
+</body></html>

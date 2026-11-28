@@ -1,0 +1,240 @@
+{
+    "format": 1,
+    "id": "europepmc",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is EMBL-EBI's (Europe PMC RESTful web service), its records PubMed's, PMC's, the preprint servers' and the publishers'",
+    "name": "Europe PMC",
+    "title": "the open index of biomedical and life-science literature: PubMed, PubMed Central and preprints, with abstracts, MeSH terms and citation counts",
+    "docs": [
+        "https://europepmc.org/RestfulWebService",
+        "https://europepmc.org/searchsyntax",
+        "https://www.ebi.ac.uk/about/terms-of-use/",
+        "https://europepmc.org/Copyright"
+    ],
+    "checked": "2026-11-26: EMBL-EBI's terms of use (europepmc.org's own pages answer 403 to an automated client: read from the catalogue's notes) and 6 anonymous calls to the web service (test/fixtures/data_apis/europepmc): long COVID fatigue in 2025 (two pages), a 35-hit query and its last page, a query of operators only, a MeSH heading without its comma",
+    "record": {
+        "kind": "a biomedical or life-science publication (a journal article, a review, a preprint) in PubMed, PubMed Central or a preprint server, with its authors, journal, year, DOI, abstract, MeSH terms and citation count",
+        "id": "id",
+        "page": "https://europepmc.org/article/{source}/{id}",
+        "page_readable": false,
+        "identity": "title",
+        "keys": [{"template": "doi:{doi}", "lower": true}, "pmid:{pmid}", {"template": "pmcid:{pmcid}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are biomedical, medical or life-science publications (any language): the planner is offered Europe PMC when the request's kind of row or its words hold one of them; physics, computing or engineering papers are OpenAlex's and arXiv's.",
+        "words": [
+            "pubmed", "europe pmc", "medline", "biomedical papers", "biomedical articles", "biomedical literature", "biomedical publications", "medical papers", "medical articles",
+            "medical literature", "medical publications", "medical research papers", "clinical papers", "clinical research papers", "life science papers", "life sciences papers",
+            "biology papers", "biological papers", "medical journals", "health research papers", "systematic reviews", "meta-analyses", "meta analyses", "case reports",
+            "articles medicaux", "publications medicales", "articles biomedicaux", "litterature medicale", "litterature biomedicale", "revues systematiques", "meta-analyses",
+            "articulos medicos", "articulos biomedicos", "publicaciones medicas", "literatura medica", "literatura biomedica", "revisiones sistematicas", "metaanalisis",
+            "medizinische fachartikel", "medizinische publikationen", "medizinische literatur", "biomedizinische artikel", "biomedizinische literatur", "systematische ubersichtsarbeiten",
+            "articoli medici", "letteratura medica", "pubblicazioni mediche", "artigos medicos", "literatura biomedica", "publicacoes medicas"
+        ]
+    },
+    "coverage": {
+        "about": "about 46 million records: PubMed (biomedicine since 1946), PubMed Central's full-text articles, life-science preprints (bioRxiv, medRxiv, Research Square...), Agricola and patents; worldwide",
+        "period": "1946 on",
+        "updates": "daily"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"query": "{query}", "resultType": "core", "format": "json", "pageSize": "{limit}", "cursorMark": "{token}", "sort": "{query:sort}"},
+        "query": {"join": " AND ", "needs_one_of": ["words", "title", "abstract", "author", "affiliation", "journal", "mesh"]}
+    },
+    "response": {"records": "resultList.result", "total": "hitCount", "next": "nextCursorMark", "error": ["errMsg", "message", "error"]},
+    "paging": {"style": "token", "first_token": "*", "page_size": 25, "max_page_size": 1000, "max_records": 10000},
+    "limits": {
+        "requests_per_second": 10,
+        "min_interval_ms": 200,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 3, "max_wait_seconds": 30},
+        "about": "10 requests a second and 500 a minute an address (EMBL-EBI's fair use; a heavier user is blocked); up to 1,000 records a page, the next page by its cursor (cursorMark, * the first)"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: EMBL-EBI's terms of use (revised 2026-10-14); Europe PMC's copyright page answers 403 to an automated client (its abstracts' rule read from the catalogue's notes)",
+        "docs": ["https://www.ebi.ac.uk/about/terms-of-use/", "https://europepmc.org/Copyright"],
+        "max_age_days": null,
+        "attribution": {"text": "Europe PMC", "where": ["export"]},
+        "no_resale": false,
+        "storage": "EMBL-EBI adds no restriction to its records beyond their owners' and expects to be credited (the exports' attribution column): titles, authors, journals, years, DOIs, MeSH terms and citation counts may be stored and sold. Abstracts are their publishers' (copyright): shown to the person, never carried into a sold or redistributed dataset nor a shared copy (the abstract field's no_resale). Its full texts are linked, never copied. Authors' affiliations are not mapped (they may hold a person's e-mail)."
+    },
+    "filters": {
+        "words": {
+            "type": "text",
+            "what": "words every publication found holds anywhere (title, abstract, keywords, MeSH, full text when open), each required",
+            "max_words": 6,
+            "each": "{value}",
+            "join": " AND ",
+            "brackets": false
+        },
+        "title": {
+            "type": "text",
+            "what": "an exact phrase its title holds",
+            "max_words": 8,
+            "clause": "TITLE:\"{value}\""
+        },
+        "abstract": {
+            "type": "text",
+            "what": "an exact phrase its abstract holds",
+            "max_words": 8,
+            "clause": "ABSTRACT:\"{value}\""
+        },
+        "author": {
+            "type": "text",
+            "what": "an author's name as PubMed writes it (surname and initials: Smith J)",
+            "max_words": 4,
+            "clause": "AUTH:\"{value}\""
+        },
+        "affiliation": {
+            "type": "text",
+            "what": "words of an author's affiliation (an institution: Karolinska Institutet, Institut Pasteur)",
+            "max_words": 6,
+            "clause": "AFF:\"{value}\""
+        },
+        "journal": {
+            "type": "text",
+            "what": "the journal's name (The Lancet, Nature Medicine)",
+            "max_words": 8,
+            "clause": "JOURNAL:\"{value}\""
+        },
+        "mesh": {
+            "type": "terms",
+            "what": "MeSH headings with no comma, any of them, as MeSH writes them (Breast Neoplasms, Post-Acute COVID-19 Syndrome, Long COVID); an inverted heading (Diabetes Mellitus, Type 2) cannot be written here: put its words in words",
+            "lower": false,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 '-]{1,79}$",
+            "max": 5,
+            "each": "MESH:\"{value}\"",
+            "join": " OR ",
+            "none": "no MeSH heading"
+        },
+        "published": {
+            "type": "date_range",
+            "what": "its first publication day, a range of days ({\"from\": \"2023-01-01\", \"to\": \"2025-12-31\"})",
+            "format": "Y-m-d",
+            "both": "FIRST_PDATE:[{from} TO {to}]",
+            "open": {"from": "1900-01-01", "to": "2099-12-31"}
+        },
+        "open_access": {
+            "type": "choice",
+            "what": "only open-access publications",
+            "choices": {"open": {"values": ["y"], "what": "open access only"}},
+            "clause": "OPEN_ACCESS:{values}"
+        },
+        "source": {
+            "type": "choice",
+            "what": "its source, any of them (none: all)",
+            "choices": {
+                "pubmed": {"values": ["MED"], "what": "PubMed and MEDLINE"},
+                "pmc": {"values": ["PMC"], "what": "PubMed Central"},
+                "preprints": {"values": ["PPR"], "what": "preprints (bioRxiv, medRxiv...)"},
+                "patents": {"values": ["PAT"], "what": "patents"}
+            },
+            "clause": "SRC:({values})",
+            "join": " OR "
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: relevance)",
+            "choices": {"cited": {"values": ["CITED desc"], "what": "most cited first"}, "recent": {"values": ["P_PDATE_D desc"], "what": "the most recent first"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["title"],
+            "type": "text",
+            "html": true,
+            "what": "its title",
+            "columns": ["title", "paper", "article", "publication", "paper title", "article title", "titre", "article", "titulo", "articulo", "titel", "artikel", "titolo", "articolo"]
+        },
+        "authors": {
+            "from": ["authorList.author.*.fullName", "authorString"],
+            "type": "text",
+            "list": "all",
+            "what": "every author, in order",
+            "columns": ["authors", "author", "auteurs", "auteur", "autores", "autor", "autoren", "autori"]
+        },
+        "journal": {
+            "from": ["journalInfo.journal.title", "bookOrReportDetails.publisher"],
+            "type": "text",
+            "what": "its journal (a preprint: its server)",
+            "columns": ["journal", "venue", "published in", "source", "revue", "revista", "zeitschrift", "rivista"]
+        },
+        "year": {
+            "from": ["pubYear"],
+            "type": "number",
+            "what": "its publication year",
+            "columns": ["year", "publication year", "annee", "ano", "jahr", "anno"]
+        },
+        "publication_date": {
+            "from": ["firstPublicationDate"],
+            "type": "date",
+            "what": "its first publication day",
+            "columns": ["publication date", "published", "date", "date de publication", "fecha de publicacion", "veroffentlichungsdatum"]
+        },
+        "doi": {
+            "from": ["doi"],
+            "type": "text",
+            "what": "its DOI (bare, 10.x/...)",
+            "columns": ["doi"]
+        },
+        "pmid": {
+            "from": ["pmid"],
+            "type": "text",
+            "what": "its PubMed id",
+            "columns": ["pmid", "pubmed id"]
+        },
+        "link": {
+            "template": "https://europepmc.org/article/{source}/{id}",
+            "type": "url",
+            "what": "its page on Europe PMC",
+            "columns": ["link", "url", "page", "europe pmc", "lien", "enlace"]
+        },
+        "abstract": {
+            "from": ["abstractText"],
+            "type": "text",
+            "html": true,
+            "no_resale": true,
+            "what": "its abstract (its publisher's: never in a sold dataset)",
+            "columns": ["abstract", "summary", "resume", "resumen", "zusammenfassung", "riassunto", "sommario"]
+        },
+        "mesh": {
+            "from": ["meshHeadingList.meshHeading.*.descriptorName"],
+            "type": "text",
+            "list": "all",
+            "what": "its MeSH headings",
+            "columns": ["mesh", "mesh terms", "mesh headings", "keywords", "subjects", "topics", "mots-cles", "palabras clave", "schlagworter"]
+        },
+        "cited_by": {
+            "from": ["citedByCount"],
+            "type": "number",
+            "what": "how many publications cite it (Europe PMC's count)",
+            "columns": ["citations", "cited by", "cited", "citation count", "times cited", "citations count", "nombre de citations", "citas", "zitierungen"]
+        },
+        "open_access": {
+            "from": ["isOpenAccess"],
+            "type": "label",
+            "labels": {"Y": "open access", "N": "not open access"},
+            "what": "whether it is open access",
+            "columns": ["open access", "oa", "acces libre", "acceso abierto"]
+        },
+        "pub_type": {
+            "from": ["pubTypeList.pubType"],
+            "type": "text",
+            "list": "all",
+            "what": "its publication types (journal article, review, randomized controlled trial...)",
+            "columns": ["type", "publication type", "article type", "study type", "type de publication", "tipo de publicacion"]
+        },
+        "source": {
+            "from": ["source"],
+            "type": "label",
+            "labels": {"MED": "PubMed", "PMC": "PubMed Central", "PPR": "preprint", "PAT": "patent", "AGR": "Agricola", "CBA": "Chinese Biological Abstracts", "ETH": "EThOS thesis", "HIR": "NHS guideline", "CTX": "CiteXplore"},
+            "what": "its Europe PMC source",
+            "columns": ["database", "index", "source database"]
+        }
+    }
+}

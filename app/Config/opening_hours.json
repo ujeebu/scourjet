@@ -1,0 +1,18 @@
+{
+  "_comment": "Opening hours as a value (Read\\OpeningHours). A map's place gives its status at the moment it was read ('Open · Closes 9 PM', 'Closed · Opens 6 PM', 'Open 24 hours'): the state before its separator is one of `states`, in the languages maps write it; such a line is never an opening-hours value, whatever column it would fill. `column_words`: words of a column's name that make it a column of opening hours (its words folded, any of them: 'Opening hours', 'Horaires'; never 'open' or 'opening' alone, as in 'Opening year'). Folded like names (lowercase, no accents). Data, not code: add languages here.",
+  "states": [
+    "open", "closed", "open now", "closed now", "open 24 hours", "opens soon", "closes soon", "closing soon", "opening soon",
+    "temporarily closed", "permanently closed", "closed temporarily", "closed permanently", "hours might differ",
+    "geöffnet", "geschlossen", "jetzt geöffnet", "durchgehend geöffnet", "öffnet bald", "schließt bald", "vorübergehend geschlossen", "dauerhaft geschlossen",
+    "ouvert", "fermé", "ouvert 24h/24", "ouvert 24 h/24", "ouvre bientôt", "ferme bientôt", "fermé temporairement", "fermé définitivement",
+    "abierto", "cerrado", "abierto 24 horas", "abre pronto", "cierra pronto", "cerrado temporalmente", "cerrado permanentemente",
+    "aberto", "fechado", "aberto 24 horas", "abre em breve", "fecha em breve", "fechado temporariamente", "fechado permanentemente",
+    "aperto", "chiuso", "aperto 24 ore", "apre a breve", "chiude a breve", "chiuso temporaneamente", "chiuso definitivamente",
+    "geopend", "gesloten", "24 uur geopend", "tijdelijk gesloten", "permanent gesloten"
+  ],
+  "separators": ["·", "⋅", "•", "|"],
+  "column_words": [
+    "hours", "hour", "openinghours", "horaires", "horaire", "öffnungszeiten", "offnungszeiten", "horario", "horarios", "horário", "horários",
+    "orari", "orario", "openingstijden", "openingsuren"
+  ]
+}

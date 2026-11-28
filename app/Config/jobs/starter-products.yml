@@ -1,0 +1,13 @@
+name: "Products & catalog"
+description: "Catalog items — price, SKU, availability, product URL."
+objective: "A product catalog with pricing and availability"
+schema:
+  - {name: product_name, type: string,  required: true,  priority: high, role: identity}
+  - {name: price,        type: number,  required: true,  priority: high, role: value}
+  - {name: sku,          type: string,  required: false, priority: med,  role: identity}
+  - {name: availability, type: string,  required: false, priority: med,  role: value}
+  - {name: brand,        type: string,  required: false, priority: low,  role: value}
+  - {name: url,          type: url,     required: false, priority: low,  role: meta}
+sources: {mode: search, single_record: true}
+providers: {serp: [ujeebu-qa, ujeebu-prod], scrape: [ujeebu-qa, ujeebu-prod], extract: [ujeebu-qa, ujeebu-prod]}
+dedup_key: [sku, "product_name+brand"]

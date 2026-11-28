@@ -1,0 +1,97 @@
+{
+  "_comment": "Who a value read from a page belongs to (Attribution\\PageLayout, Attribution\\Attribution). The page chrome is the site's own frame around its content: a value shown there is the site's contact, never a listed entity's. chrome_tags count anywhere for nav, and for header/footer only outside an article, aside, main or section (an article's own header is content). chrome_roles are ARIA landmarks of the frame. chrome_class_words are words of an element's class or id (split on spaces, dashes and underscores) that make it the frame, outside main and article. A chrome element that holds the name of an entity the page lists is content, never chrome. site_schema_types are the structured-data types a site describes itself with (only a node whose url, @id or logo is on the page's own host counts). breadcrumb_words mark a breadcrumb trail by class, id or aria-label. shared_min_entities: a value one host gives this many distinct entities or more is shared by them, not one entity's own. shared_phone_min_entities: a phone one search gives this many distinct entities or more (names that share no word, no website's domain) is no entity's own: it is taken out of their rows and is the giving host's own contact (Attribution\\SharedPhones). Floating, sticky, popup and modal elements are site-wide frames too. A chrome element inside a listing's repeated card that names an entry is that card's content. site_contact_min_pages / site_contact_days: a host's own contact is remembered for later searches once seen on that many pages (or in its own structured data), for that many days. redirect_hosts / redirect_params: a search engine's or a social network's outgoing redirect link (a host ending with a dot is any of its country domains); the page it leads to is read under its own address (the target in the query, else the page's canonical address). practice_paths: path segments of a practice's own pages about its people (its team, its practitioners, its contact page): a page there on a practice's site lists the practice's own practitioners.",
+  "chrome_tags": [
+    "header",
+    "footer",
+    "nav"
+  ],
+  "chrome_roles": [
+    "banner",
+    "contentinfo",
+    "navigation"
+  ],
+  "chrome_class_words": [
+    "header",
+    "footer",
+    "navbar",
+    "nav",
+    "topbar",
+    "masthead",
+    "menu",
+    "sitenav",
+    "toolbar",
+    "floating",
+    "sticky",
+    "popup",
+    "modal"
+  ],
+  "site_schema_types": [
+    "Organization",
+    "Corporation",
+    "WebSite",
+    "NGO",
+    "OnlineBusiness",
+    "OnlineStore"
+  ],
+  "breadcrumb_words": [
+    "breadcrumb",
+    "breadcrumbs",
+    "fil-ariane",
+    "ariane",
+    "brotkrumen",
+    "migas"
+  ],
+  "shared_min_entities": 3,
+  "shared_phone_min_entities": 3,
+  "site_contact_days": 30,
+  "site_contact_min_pages": 2,
+  "redirect_hosts": [
+    "google.",
+    "bing.com",
+    "duckduckgo.com",
+    "search.yahoo.com",
+    "yandex.",
+    "l.facebook.com",
+    "lm.facebook.com",
+    "t.co",
+    "lnkd.in",
+    "l.instagram.com",
+    "out.reddit.com",
+    "href.li"
+  ],
+  "redirect_params": [
+    "url",
+    "q",
+    "u",
+    "target",
+    "dest",
+    "destination",
+    "redirect",
+    "redirect_url",
+    "to",
+    "link"
+  ],
+  "practice_paths": [
+    "equipe",
+    "notre-equipe",
+    "l-equipe",
+    "team",
+    "our-team",
+    "the-team",
+    "meet-the-team",
+    "our-dentists",
+    "our-doctors",
+    "nos-dentistes",
+    "nos-praticiens",
+    "nos-medecins",
+    "praticiens",
+    "staff",
+    "about",
+    "about-us",
+    "a-propos",
+    "qui-sommes-nous",
+    "contact",
+    "contact-us",
+    "nous-contacter"
+  ]
+}

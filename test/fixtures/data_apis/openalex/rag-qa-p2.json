@@ -1,0 +1,2650 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"retrieval-augmented generation question answering\",\"published\":{\"from\":\"2023-01-01\",\"to\":\"2025-12-31\"}}, page 2. The rag-papers-2023-2025 case, its second page. Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Each work's authorships, primary location, open access and topic trimmed to the parts the description reads (author names, venue, landing page, free-to-read address, topic name).",
+    "request": {
+        "method": "GET",
+        "url": "https://api.openalex.org/works?search=retrieval-augmented%20generation%20question%20answering&filter=from_publication_date%3A2023-01-01%2Cto_publication_date%3A2025-12-31&select=id%2Cdoi%2Cdisplay_name%2Cpublication_year%2Cpublication_date%2Ctype%2Cids%2Cprimary_location%2Cauthorships%2Ccited_by_count%2Copen_access%2Cprimary_topic%2Clanguage&per-page=50&page=2",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "meta": {
+                "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+                "count": 43258,
+                "db_response_time_ms": 124,
+                "page": 2,
+                "per_page": 50,
+                "groups_count": null,
+                "x_query": {
+                    "oql": "get works from 2023-01-01 through 2025-12-31 with (retrieval-augmented generation question answering) in the title, abstract, or full text",
+                    "x_new_oql": "get works from 2023-01-01 through 2025-12-31 with (retrieval-augmented generation question answering) in the title, abstract, or full text",
+                    "oqo": {
+                        "get_rows": "works",
+                        "filter_rows": [
+                            {
+                                "column_id": "from_publication_date",
+                                "value": "2023-01-01"
+                            },
+                            {
+                                "column_id": "fulltext.search",
+                                "value": "retrieval-augmented generation question answering",
+                                "operator": "has"
+                            },
+                            {
+                                "column_id": "to_publication_date",
+                                "value": "2025-12-31"
+                            }
+                        ]
+                    },
+                    "url": "/works?filter=from_publication_date:2023-01-01,fulltext.search:retrieval-augmented generation question answering,to_publication_date:2025-12-31&per_page=50&page=2",
+                    "order": "best matches first",
+                    "order_default": true
+                },
+                "cost_usd": 0.001
+            },
+            "results": [
+                {
+                    "id": "https://openalex.org/W4416035020",
+                    "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.1793",
+                    "display_name": "D-RAG: Differentiable Retrieval-Augmented Generation for Knowledge Graph Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4416035020",
+                        "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.1793"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2025.emnlp-main.1793",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Guangze Gao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zixuan Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chunfeng Yuan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiawei Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wu Jianzhuo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuehao Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiaolong Jin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bing Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weiming Hu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 26,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2025.emnlp-main.1793.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4414465062",
+                    "doi": "https://doi.org/10.1109/ies67184.2025.11161634",
+                    "display_name": "Retrieval Augmented Generation Based Question Answering System on Policy Documents",
+                    "publication_year": 2025,
+                    "publication_date": "2025-08-05",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4414465062",
+                        "doi": "https://doi.org/10.1109/ies67184.2025.11161634"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/ies67184.2025.11161634",
+                        "source": {
+                            "display_name": "International Electronics Symposium (IES)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Hagan Sadina Rahman"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Entin Martiana Kusumaningtyas"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tri Hadiah Muliawati"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tita Karlita"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 4,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4414184103",
+                    "doi": "https://doi.org/10.1007/978-3-032-06310-6_1",
+                    "display_name": "A Multimodal Retrieval-Augmented Generation System for Intelligent Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-09-14",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4414184103",
+                        "doi": "https://doi.org/10.1007/978-3-032-06310-6_1"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/978-3-032-06310-6_1",
+                        "source": {
+                            "display_name": "Lecture notes in computer science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Bo Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yishuang Ning"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sheng He"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Fei Guo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Siyu Jia"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Li Zhu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 3,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4412444928",
+                    "doi": "https://doi.org/10.1109/access.2025.3589499",
+                    "display_name": "Bridging the Question–Answer Gap in Retrieval-Augmented Generation: Hypothetical Prompt Embeddings",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4412444928",
+                        "doi": "https://doi.org/10.1109/access.2025.3589499",
+                        "arxiv": "https://arxiv.org/abs/2607.29402"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/access.2025.3589499",
+                        "source": {
+                            "display_name": "IEEE Access"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Domen Vake"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jernej Vičič"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Aleksandar Tošić"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 19,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1109/access.2025.3589499"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4390601244",
+                    "doi": "https://doi.org/10.48550/arxiv.2401.01469",
+                    "display_name": "Question-Answering Based Summarization of Electronic Health Records using Retrieval Augmented Generation",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-03",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4390601244",
+                        "doi": "https://doi.org/10.48550/arxiv.2401.01469",
+                        "arxiv": "https://arxiv.org/abs/2401.01469"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://arxiv.org/abs/2401.01469",
+                        "source": {
+                            "display_name": "arXiv"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Walid S. Saba"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Suzanne Wendelken"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "James G. Shanahan"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 19,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2401.01469"
+                    },
+                    "primary_topic": {
+                        "display_name": "Machine Learning in Healthcare"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415181411",
+                    "doi": "https://doi.org/10.1109/bigdata66926.2025.11401444",
+                    "display_name": "MultiFinRAG: An Optimized Multimodal Retrieval-Augmented Generation Framework for Financial Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-12-08",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415181411",
+                        "doi": "https://doi.org/10.1109/bigdata66926.2025.11401444",
+                        "arxiv": "https://arxiv.org/abs/2506.20821"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/bigdata66926.2025.11401444",
+                        "source": {
+                            "display_name": "IEEE International Conference on Big Data (BigData)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Chinmay Gondhalekar"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Urjitkumar Patel"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Fang-Chun Yeh"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 23,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2506.20821"
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7203945853",
+                    "doi": "https://doi.org/10.5281/zenodo.22025028",
+                    "display_name": "Retrieval-Augmented Generation for Vertical-Domain Knowledge Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-11-15",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7203945853",
+                        "doi": "https://doi.org/10.5281/zenodo.22025028"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.5281/zenodo.22025028",
+                        "source": {
+                            "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Erkin Abdulla"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu‐Hsuan Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dilshat Tursun"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.5281/zenodo.22025028"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4404783042",
+                    "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.922",
+                    "display_name": "Multi-Level Information Retrieval Augmented Generation for Knowledge-based Visual Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404783042",
+                        "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.922"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.emnlp-main.922",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Omar Adjali"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Olivier Ferret"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sahar Ghannay"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hervé Le Borgne"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 26,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.emnlp-main.922.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4401043289",
+                    "doi": "https://doi.org/10.18653/v1/2024.clinicalnlp-1.4",
+                    "display_name": "Retrieval augmented text-to-SQL generation for epidemiological question answering using electronic health records",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4401043289",
+                        "doi": "https://doi.org/10.18653/v1/2024.clinicalnlp-1.4",
+                        "arxiv": "https://arxiv.org/abs/2403.09226"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.clinicalnlp-1.4",
+                        "source": {
+                            "display_name": "Clinical Natural Language Processing Workshop (ClinicalNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Angelo Ziletti"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Leonardo D'Ambrosi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 45,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.clinicalnlp-1.4.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Machine Learning in Healthcare"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4406497476",
+                    "doi": "https://doi.org/10.1145/3705754.3705771",
+                    "display_name": "A Retrieval-Augmented Generation Framework for Electric Power Industry Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-10-25",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4406497476",
+                        "doi": "https://doi.org/10.1145/3705754.3705771"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3705754.3705771",
+                        "source": {
+                            "display_name": "International Conference on Electronics, Computers and Communication Technology (CECCT)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yanyan Lu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiao Peng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xing Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yue He"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tao Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jie Wei"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hongyu Jing"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Heqing Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bo Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hui Song"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 17,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4402467285",
+                    "doi": "https://doi.org/10.1101/2024.09.11.24313513",
+                    "display_name": "Enhancing Dietary Supplement Question Answer via Retrieval-Augmented Generation (RAG) with LLM",
+                    "publication_year": 2024,
+                    "publication_date": "2024-09-12",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4402467285",
+                        "doi": "https://doi.org/10.1101/2024.09.11.24313513"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1101/2024.09.11.24313513",
+                        "source": {
+                            "display_name": "medRxiv"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yu Hou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Rui Zhang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 13,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://www.medrxiv.org/content/medrxiv/early/2024/09/12/2024.09.11.24313513.full.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415883171",
+                    "doi": "https://doi.org/10.1145/3746252.3761471",
+                    "display_name": "SQuAI: Scientific Question-Answering with Multi-Agent Retrieval-Augmented Generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-11-10",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415883171",
+                        "doi": "https://doi.org/10.1145/3746252.3761471",
+                        "arxiv": "https://arxiv.org/abs/2510.15682"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3746252.3761471",
+                        "source": {
+                            "display_name": "ACM International Conference on Information and Knowledge Management (CIKM)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Ines Besrour"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jingbo He"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tobias Schreieder"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Michael Färber"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 18,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1145/3746252.3761471"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4399911186",
+                    "doi": "https://doi.org/10.1145/3637528.3672065",
+                    "display_name": "FoRAG: Factuality-optimized Retrieval Augmented Generation for Web-enhanced Long-form Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-08-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4399911186",
+                        "doi": "https://doi.org/10.1145/3637528.3672065",
+                        "arxiv": "https://arxiv.org/abs/2406.13779"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3637528.3672065",
+                        "source": {
+                            "display_name": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Tianchi Cai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiwen Tan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xierui Song"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tao Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiyan Jiang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yunqi Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yinger Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jinjie Gu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 45,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3637528.3672065"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7124906618",
+                    "doi": "https://doi.org/10.1109/cbase67452.2025.11335575",
+                    "display_name": "Enhanced Retrieval-Augmented Generation for Chinese Legal Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7124906618",
+                        "doi": "https://doi.org/10.1109/cbase67452.2025.11335575"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/cbase67452.2025.11335575",
+                        "source": {
+                            "display_name": "International Conference on Cloud Computing, Big Data Application and Software Engineering (CBASE)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Senhao Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weiheng Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuxin Wen"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4403678805",
+                    "doi": "https://doi.org/10.1109/i-smac61858.2024.10714814",
+                    "display_name": "A Comparative Analysis of Large Language Models with Retrieval-Augmented Generation based Question Answering System",
+                    "publication_year": 2024,
+                    "publication_date": "2024-10-03",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4403678805",
+                        "doi": "https://doi.org/10.1109/i-smac61858.2024.10714814"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/i-smac61858.2024.10714814",
+                        "source": {
+                            "display_name": "International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Hetul Niteshbhai Patel"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Azara Surti"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Parth Goel"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bankim Patel"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 25,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415721977",
+                    "doi": "https://doi.org/10.3390/info16110943",
+                    "display_name": "A Systematic Evaluation of Large Language Models and Retrieval-Augmented Generation for the Task of Kazakh Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-30",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415721977",
+                        "doi": "https://doi.org/10.3390/info16110943"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.3390/info16110943",
+                        "source": {
+                            "display_name": "Information"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Aigerim Mansurova"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Arailym Tleubayeva"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Aliya Nugumanova"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Adai Shomanov"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Şadi Evren Şeker"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 20,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://www.mdpi.com/2078-2489/16/11/943/pdf?version=1761829626"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4407032028",
+                    "doi": "https://doi.org/10.1007/978-3-031-81542-3_15",
+                    "display_name": "Enhancing Question Answering in Lecture Videos with a Multimodal Retrieval-Augmented Generation Framework",
+                    "publication_year": 2025,
+                    "publication_date": "2025-02-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4407032028",
+                        "doi": "https://doi.org/10.1007/978-3-031-81542-3_15"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/978-3-031-81542-3_15",
+                        "source": {
+                            "display_name": "Lecture notes in computer science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Thomas G. Tanner"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Andreas Marfurt"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hasan Oğul"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415623941",
+                    "doi": "https://doi.org/10.21203/rs.3.rs-7752202/v1",
+                    "display_name": "Towards Multimodal Retrieval-Augmented Generation for Medical Visual Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-28",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415623941",
+                        "doi": "https://doi.org/10.21203/rs.3.rs-7752202/v1"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.21203/rs.3.rs-7752202/v1",
+                        "source": {
+                            "display_name": "Research Square"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Mai A. Shaaban"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mohammad Reza Zarei"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Adnan Khan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Abbas Akkasi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mohammad K. Yaqub"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Majid Komeili"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 5,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://www.researchsquare.com/article/rs-7752202/latest.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7106276628",
+                    "doi": "https://doi.org/10.48550/arxiv.2511.16283",
+                    "display_name": "MuISQA: Multi-Intent Retrieval-Augmented Generation for Scientific Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-11-20",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7106276628",
+                        "doi": "https://doi.org/10.48550/arxiv.2511.16283",
+                        "arxiv": "https://arxiv.org/abs/2511.16283"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://arxiv.org/abs/2511.16283",
+                        "source": {
+                            "display_name": "arXiv"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Li, Zhiyuan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu, Haisheng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Guo, Guangchuan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhou, Nan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhang, Jiajun"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2511.16283"
+                    },
+                    "primary_topic": {
+                        "display_name": "Information Retrieval and Search Behavior"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4409342041",
+                    "doi": "https://doi.org/10.1007/978-981-96-3755-3_4",
+                    "display_name": "Utilizing Retrieval-Augmented Generation for Open-Domain Question Answering in Healthcare",
+                    "publication_year": 2025,
+                    "publication_date": "2025-04-11",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4409342041",
+                        "doi": "https://doi.org/10.1007/978-981-96-3755-3_4"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/978-981-96-3755-3_4",
+                        "source": {
+                            "display_name": "Communications in computer and information science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Huan Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Gaofei Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yunxian Chi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ke Gao"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4413342373",
+                    "doi": "https://doi.org/10.1145/3737412.3743489",
+                    "display_name": "Optimizing open-domain question answering with graph-based retrieval augmented generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-06-22",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4413342373",
+                        "doi": "https://doi.org/10.1145/3737412.3743489",
+                        "arxiv": "https://arxiv.org/abs/2503.02922"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3737412.3743489",
+                        "source": null
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Joyce Cahoon"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Prerna Singh"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nick Litombe"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jonathan Larson"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ha Trinh"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yiwen Zhu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Andreas Mueller"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Fotis Psallidas"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Carlo Curino"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 13,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3737412.3743489"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4414920273",
+                    "doi": "https://doi.org/10.48550/arxiv.2507.23334",
+                    "display_name": "MUST-RAG: MUSical Text Question Answering with Retrieval Augmented Generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-07-31",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4414920273",
+                        "doi": "https://doi.org/10.48550/arxiv.2507.23334",
+                        "arxiv": "https://arxiv.org/abs/2507.23334"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://arxiv.org/abs/2507.23334",
+                        "source": {
+                            "display_name": "arXiv"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Kwon, Daeyong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "SeungHeon Doh"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Juhan Nam"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 3,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2507.23334"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7127379718",
+                    "doi": "https://doi.org/10.1109/ict4m68001.2025.11363507",
+                    "display_name": "A Retrieval-Augmented Generation Model for Multimodal Medical Question-Answering System",
+                    "publication_year": 2025,
+                    "publication_date": "2025-11-26",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7127379718",
+                        "doi": "https://doi.org/10.1109/ict4m68001.2025.11363507"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/ict4m68001.2025.11363507",
+                        "source": {
+                            "display_name": "International Conference on Information and Communication Technology for the Muslim World (ICT4M)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Amelia Ritahani Ismail"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Farhan Haikal Bin Hishamuddin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Aisar Nasrun Bin Ramjee"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Azizah Hussin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nurul Afiqa"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4408257679",
+                    "doi": "https://doi.org/10.1007/978-981-96-1809-5_36",
+                    "display_name": "Chinese Knowledge Base Question Answering System with Retrieval Augmented Generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-03-09",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4408257679",
+                        "doi": "https://doi.org/10.1007/978-981-96-1809-5_36"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/978-981-96-1809-5_36",
+                        "source": {
+                            "display_name": "Communications in computer and information science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Ruihan Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiayang Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ziyun Chen"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7106816600",
+                    "doi": "https://doi.org/10.48448/wm3a-g792",
+                    "display_name": "KERAG: Knowledge-Enhanced Retrieval-Augmented Generation for Advanced Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-10",
+                    "type": "other",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7106816600",
+                        "doi": "https://doi.org/10.48448/wm3a-g792"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.48448/wm3a-g792",
+                        "source": {
+                            "display_name": "Underline Science Inc."
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Association for Computational Linguistics 2025"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chen Lei"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ethan Xu, Yifan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Liu, Yue"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Luna Dong, Xin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sun, Kai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yushi Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nan Tang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.48448/wm3a-g792"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4404650034",
+                    "doi": "https://doi.org/10.48550/arxiv.2411.13691",
+                    "display_name": "Retrieval-Augmented Generation for Domain-Specific Question Answering: A Case Study on Pittsburgh and CMU",
+                    "publication_year": 2024,
+                    "publication_date": "2024-11-20",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404650034",
+                        "doi": "https://doi.org/10.48550/arxiv.2411.13691",
+                        "arxiv": "https://arxiv.org/abs/2411.13691"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://arxiv.org/abs/2411.13691",
+                        "source": {
+                            "display_name": "arXiv"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Haojia Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yaqi Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shuting Zhang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 15,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2411.13691"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7160411280",
+                    "doi": "https://doi.org/10.1109/iccit68739.2025.11491522",
+                    "display_name": "NextRAG: A Bilingual Retrieval-Augmented Generation Framework for Financial Question-Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-12-19",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7160411280",
+                        "doi": "https://doi.org/10.1109/iccit68739.2025.11491522"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/iccit68739.2025.11491522",
+                        "source": {
+                            "display_name": "International Conference on Computer and Information Technology (ICCIT)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Sayed Ashraful Islam Opin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Raiyan Ahmed Thakur"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ahsanul Karim Raiyan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Muhammad Rafsan Kabir"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "S M Azad Rahman"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4409761264",
+                    "doi": "https://doi.org/10.1109/vrw66409.2025.00034",
+                    "display_name": "RAG-VR: Leveraging Retrieval-Augmented Generation for 3D Question Answering in VR Environments",
+                    "publication_year": 2025,
+                    "publication_date": "2025-03-08",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4409761264",
+                        "doi": "https://doi.org/10.1109/vrw66409.2025.00034",
+                        "arxiv": "https://arxiv.org/abs/2504.08256"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/vrw66409.2025.00034",
+                        "source": {
+                            "display_name": "IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Shiyi Ding"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ying Chen"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 9,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2504.08256"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4417295748",
+                    "doi": "https://doi.org/10.52202/085713-4976",
+                    "display_name": "Cooperative Retrieval-Augmented Generation for Question Answering: Mutual Information Exchange and Ranking by Contrasting Layers",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4417295748",
+                        "doi": "https://doi.org/10.52202/085713-4976",
+                        "arxiv": "https://arxiv.org/abs/2512.10422"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/085713-4976",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Youmin Ko"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sungjong Seo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hyunjoon Kim"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 6,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/085713-4976"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7161138986",
+                    "doi": "https://doi.org/10.59232/dst-v5i1p101",
+                    "display_name": "Integrating Knowledge Graph with Retrieval-Augmented Generation for Vietnamese Legal Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-03-31",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7161138986",
+                        "doi": "https://doi.org/10.59232/dst-v5i1p101"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.59232/dst-v5i1p101",
+                        "source": {
+                            "display_name": "DS Journal of Digital Science and Technology"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Vuong T. Pham"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Minh Phan"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://dsjournals.com/uploads/DST/volume-5/issue-1/DST-V5I1P101.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Artificial Intelligence in Law"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7124152614",
+                    "doi": "https://doi.org/10.1109/cyberscitech68397.2025.00053",
+                    "display_name": "Retrieval-Augmented Generation for Knowledge-Driven Question Answering in Traditional Chinese Medicinal Diets",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-21",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7124152614",
+                        "doi": "https://doi.org/10.1109/cyberscitech68397.2025.00053"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/cyberscitech68397.2025.00053",
+                        "source": {
+                            "display_name": "IEEE Intl Conf on Dependable, Autonomic and Secure Computing, Intl Conf on Pervasive Intelligence and Computing, Intl Conf on Cloud and Big Data Computing, Intl Conf on Cyber Science and Technology Congress (DASC/PiCom/CBDCom/CyberSciTech)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Cailin Zeng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiaotong Wu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wenmin Lin"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7199024052",
+                    "doi": null,
+                    "display_name": "Implementing and Evaluating a Retrieval-Augmented Generation Based Question Answering System",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7199024052"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://hdl.handle.net/10138/571441",
+                        "source": {
+                            "display_name": "Helda - University of Helsinki Institutional Repository"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Ari-Heikki Rintaniemi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4413457203",
+                    "doi": "https://doi.org/10.1109/icdew67478.2025.00036",
+                    "display_name": "Structured Retrieval-Augmented Generation for Multi-Entity Question Answering over Heterogeneous Sources",
+                    "publication_year": 2025,
+                    "publication_date": "2025-05-19",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4413457203",
+                        "doi": "https://doi.org/10.1109/icdew67478.2025.00036"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/icdew67478.2025.00036",
+                        "source": {
+                            "display_name": "IEEE International Conference on Data Engineering Workshops (ICDEW)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Teng Lin"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 15,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7161835175",
+                    "doi": "https://doi.org/10.1109/acait67930.2025.11521970",
+                    "display_name": "EPSQA: Retrieval-Augmented Generation with Structured Knowledge for Electric Power Safety Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-09-12",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7161835175",
+                        "doi": "https://doi.org/10.1109/acait67930.2025.11521970"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/acait67930.2025.11521970",
+                        "source": {
+                            "display_name": "Asian Conference on Artificial Intelligence Technology (ACAIT)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Xiang Yuan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chutian Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lijun Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Junjie Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qingxin Yan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Rui Pan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiao Yang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4402402588",
+                    "doi": "https://doi.org/10.1109/ialp63756.2024.10661194",
+                    "display_name": "A Dynamic Retrieval-Augmented Generation Framework for Border Inspection Legal Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-08-04",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4402402588",
+                        "doi": "https://doi.org/10.1109/ialp63756.2024.10661194"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/ialp63756.2024.10661194",
+                        "source": {
+                            "display_name": "International Conference on Asian Language Processing"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yanjun Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dapeng Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Gaojun Peng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shuang Guo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu Dou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ruheng Yi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 3,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Artificial Intelligence in Law"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4407951962",
+                    "doi": "https://doi.org/10.1109/ikt65497.2024.10892619",
+                    "display_name": "Knowledge Graph Based Retrieval-Augmented Generation for Multi-Hop Question Answering Enhancement",
+                    "publication_year": 2024,
+                    "publication_date": "2024-12-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4407951962",
+                        "doi": "https://doi.org/10.1109/ikt65497.2024.10892619"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/ikt65497.2024.10892619",
+                        "source": {
+                            "display_name": "International Conference on Information and Knowledge Technology (IKT)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Mahdi Amiri Shavaki"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Pouria Omrani"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ramin Toosi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mohammad Ali Akhaee"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 15,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7126086879",
+                    "doi": "https://doi.org/10.1109/bibm66473.2025.11357159",
+                    "display_name": "Retrieval-Augmented Generation Enhanced Domain-Adaptive Question Answering System for Radiation Biology",
+                    "publication_year": 2025,
+                    "publication_date": "2025-12-15",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7126086879",
+                        "doi": "https://doi.org/10.1109/bibm66473.2025.11357159"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/bibm66473.2025.11357159",
+                        "source": {
+                            "display_name": "IEEE International Conference on Bioinformatics and Biomedicine (BIBM)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Wanting Hu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mengyao Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xinhao Zhuang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Guoping Zhao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Peng Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Guoqing Zhang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7216627924",
+                    "doi": null,
+                    "display_name": "Multimodal Retrieval-Augmented Generation for Financial Report Question-Answering: Architecture and Evaluation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-11-30",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7216627924"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://journal.ijresm.com/index.php/ijresm/article/view/3383",
+                        "source": {
+                            "display_name": "International Journal of Research in Engineering Science and Management"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Pratham Shelke"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Omkar Yellaram"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sunil Ghane"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://journal.ijresm.com/index.php/ijresm/article/download/3383/3479"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7106810360",
+                    "doi": "https://doi.org/10.48448/zakx-5b90",
+                    "display_name": "D-RAG: Differentiable Retrieval-Augmented Generation for Knowledge Graph Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-10",
+                    "type": "other",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7106810360",
+                        "doi": "https://doi.org/10.48448/zakx-5b90"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.48448/zakx-5b90",
+                        "source": {
+                            "display_name": "Underline Science Inc."
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Association for Computational Linguistics 2025"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Gao, Guangze"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hu, Weiming"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jianzhuo, Wu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jin, Xiaolong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Li, Bing"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Li, Zixuan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Li, Jiawei"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuan, Chunfeng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhang, Yuehao"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 3,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.48448/zakx-5b90"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7106843532",
+                    "doi": "https://doi.org/10.48448/wagv-2n07",
+                    "display_name": "RGAR: Recurrence Generation-augmented Retrieval for Factual-aware Medical Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-10",
+                    "type": "other",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7106843532",
+                        "doi": "https://doi.org/10.48448/wagv-2n07"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.48448/wagv-2n07",
+                        "source": {
+                            "display_name": "Underline Science Inc."
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Association for Computational Linguistics 2025"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yulan He"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Liang, Sichu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wang, Wenwen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhang, Linhai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhou, Deyu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhu, Hongyu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.48448/wagv-2n07"
+                    },
+                    "primary_topic": {
+                        "display_name": "Artificial Intelligence in Healthcare and Education"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7133045604",
+                    "doi": null,
+                    "display_name": "Development and evaluation of Retrieval-Augmented Generation methods for document search and question-answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "dissertation",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7133045604"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://trepo.tuni.fi/handle/10024/227255",
+                        "source": {
+                            "display_name": "Tampere University Institutional Repository (Tampere University)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Roope Korkee"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://trepo.tuni.fi/bitstream/10024/227255/2/KorkeeRoope.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7112023331",
+                    "doi": null,
+                    "display_name": "Evaluating Retrieval-Augmented Generation Architectures for Single and Multi-Hop Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "dissertation",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7112023331"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://urn.kb.se/resolve?urn=urn:nbn:se:ltu:diva-114953",
+                        "source": {
+                            "display_name": "DiVA (Luleå University of Technology)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Cherevichnik, Stepan"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://ltu.diva-portal.org/smash/get/diva2:2002498/FULLTEXT01"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4413791993",
+                    "doi": "https://doi.org/10.54097/4xqm5c93",
+                    "display_name": "Design and Implementation of a Medical Question Answering System Based on Retrieval-Augmented Generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-08-28",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4413791993",
+                        "doi": "https://doi.org/10.54097/4xqm5c93"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.54097/4xqm5c93",
+                        "source": {
+                            "display_name": "International Journal of Biology and Life Sciences"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Jiacong Nie"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xianxin Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yixiong Tu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Geng Zhao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dongrui Wu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuhao Tang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://drpress.org/ojs/index.php/ijbls/article/download/31626/30968"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7118018374",
+                    "doi": "https://doi.org/10.1109/iciibms66230.2025.11316716",
+                    "display_name": "Integrating Retrieval-Augmented Generation and Large Language Models for Financial Question Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-12-02",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7118018374",
+                        "doi": "https://doi.org/10.1109/iciibms66230.2025.11316716"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/iciibms66230.2025.11316716",
+                        "source": {
+                            "display_name": "International Conference on Intelligent Informatics and Biomedical Sciences (ICIIBMS)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yu-Jen Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ping-Han Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tzu-Chia Tung"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yung-Chien Chou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu-Chin Chu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sian-Wun Du"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wei-Chien Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chiou‐Shann Fuh"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chung-Ming Yang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415084638",
+                    "doi": "https://doi.org/10.48550/arxiv.2503.01346",
+                    "display_name": "SRAG: Structured Retrieval-Augmented Generation for Multi-Entity Question Answering over Wikipedia Graph",
+                    "publication_year": 2025,
+                    "publication_date": "2025-03-03",
+                    "type": "preprint",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415084638",
+                        "doi": "https://doi.org/10.48550/arxiv.2503.01346",
+                        "arxiv": "https://arxiv.org/abs/2503.01346"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "http://arxiv.org/abs/2503.01346",
+                        "source": {
+                            "display_name": "arXiv"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Lin, Teng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhu, Yizhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuyu Luo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nan Tang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 19,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2503.01346"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7106015545",
+                    "doi": "https://doi.org/10.7939/83017",
+                    "display_name": "Development of a Question Answering System Over Building Codes using Retrieval Augmented Generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "dissertation",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7106015545",
+                        "doi": "https://doi.org/10.7939/83017"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.7939/83017",
+                        "source": {
+                            "display_name": "ERA: Education and Research Archive (University of Alberta)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Aqib, Mohammad"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.7939/83017"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7110008373",
+                    "doi": "https://doi.org/10.1109/bhi67747.2025.11269561",
+                    "display_name": "HemaRAG: A Retrieval-Augmented Generation System for Medical Question Answering in Hematologic Malignancies",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-26",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7110008373",
+                        "doi": "https://doi.org/10.1109/bhi67747.2025.11269561"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/bhi67747.2025.11269561",
+                        "source": {
+                            "display_name": "IEEE-EMBS International Conference on Biomedical and Health Informatics (BHI ...)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Maria Evangelia Chatzimina"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nikolaos S. Tachos"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dimitrios I. Fotiadis"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Manolis Tsiknakis"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 0,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Biomedical Text Mining and Ontologies"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4406617454",
+                    "doi": "https://doi.org/10.3390/electronics14020386",
+                    "display_name": "Using the Retrieval-Augmented Generation to Improve the Question-Answering System in Human Health Risk Assessment: The Development and Application",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-20",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4406617454",
+                        "doi": "https://doi.org/10.3390/electronics14020386"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.3390/electronics14020386",
+                        "source": {
+                            "display_name": "Electronics"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Wenjun Meng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuzhe Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lili Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhaomin Dong"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 27,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://www.mdpi.com/2079-9292/14/2/386/pdf?version=1737346678"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4416236659",
+                    "doi": "https://doi.org/10.1007/978-981-95-3349-7_13",
+                    "display_name": "Ensuring Context Completeness in Retrieval-Augmented Generation for Knowledge-Intensive Question-Answering",
+                    "publication_year": 2025,
+                    "publication_date": "2025-11-16",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4416236659",
+                        "doi": "https://doi.org/10.1007/978-981-95-3349-7_13"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/978-981-95-3349-7_13",
+                        "source": {
+                            "display_name": "Lecture notes in computer science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yifan Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jinming Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lingjiao Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yunfei Lu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yunfei Long"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bing Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Peng Jin"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1,
+                    "open_access": {
+                        "is_oa": false,
+                        "oa_url": null
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W7117615650",
+                    "doi": "https://doi.org/10.1016/j.eswa.2025.130961",
+                    "display_name": "Towards enterprise-specific question-answering for IT operations and maintenance based on retrieval-augmented generation mechanism",
+                    "publication_year": 2025,
+                    "publication_date": "2025-12-29",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W7117615650",
+                        "doi": "https://doi.org/10.1016/j.eswa.2025.130961"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1016/j.eswa.2025.130961",
+                        "source": {
+                            "display_name": "Expert Systems with Applications"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Zhuoxuan Jiang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tianyang Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shengguang Bai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lin Lin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Haotian Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yinong Xun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiawei Ren"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wen Si"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shaohua Zhang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 8,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.2139/ssrn.5069318"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                }
+            ],
+            "group_by": []
+        }
+    }
+}

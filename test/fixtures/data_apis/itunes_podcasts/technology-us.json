@@ -1,0 +1,781 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"technology\"}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). The answer (100 podcasts: Apple gave 100 of the 200 asked) cut to its first 40; resultCount kept as Apple wrote it.",
+    "request": {
+        "method": "GET",
+        "url": "https://itunes.apple.com/search?term=technology&media=podcast&entity=podcast&limit=200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "text/javascript; charset=utf-8"
+        },
+        "body": {
+            "resultCount": 100,
+            "results": [
+                {
+                    "collectionId": 470624027,
+                    "artistName": "TED Tech",
+                    "collectionName": "TED Tech",
+                    "trackName": "TED Tech",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/ted-tech/id470624027?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/67585c62102e6d4448d44969",
+                    "releaseDate": "2026-11-23T17:02:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 317,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1235836821,
+                    "artistName": "Stanford Engineering",
+                    "collectionName": "The Future of Everything",
+                    "trackName": "The Future of Everything",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-future-of-everything/id1235836821?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/Y8_HoeNW",
+                    "releaseDate": "2026-11-13T15:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 404,
+                    "country": "USA",
+                    "primaryGenreName": "Science",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Science",
+                        "Podcasts",
+                        "Technology"
+                    ]
+                },
+                {
+                    "collectionId": 1502782720,
+                    "artistName": "Skynet Today",
+                    "collectionName": "Last Week in AI",
+                    "trackName": "Last Week in AI",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/last-week-in-ai/id1502782720?uo=4",
+                    "feedUrl": "https://rss.art19.com/last-week-in-ai",
+                    "releaseDate": "2026-11-20T08:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 301,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1480583664,
+                    "artistName": "Stage Zero",
+                    "collectionName": "Elon Musk Podcast",
+                    "trackName": "Elon Musk Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/elon-musk-podcast/id1480583664?uo=4",
+                    "feedUrl": "https://anchor.fm/s/da3296d4/podcast/rss",
+                    "releaseDate": "2026-11-25T16:12:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1635,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 74844126,
+                    "artistName": "The Wall Street Journal",
+                    "collectionName": "WSJ Tech News Briefing",
+                    "trackName": "WSJ Tech News Briefing",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/wsj-tech-news-briefing/id74844126?uo=4",
+                    "feedUrl": "https://video-api.shdsvc.dowjones.io/api/podcasts/the%20wall%20street%20journal%20tech%20talk/feed",
+                    "releaseDate": "2026-11-25T08:01:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 604,
+                    "country": "USA",
+                    "primaryGenreName": "Tech News",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Tech News",
+                        "Podcasts",
+                        "News"
+                    ]
+                },
+                {
+                    "collectionId": 1701165010,
+                    "artistName": "Dietmar Fischer",
+                    "collectionName": "A Beginner's Guide to AI",
+                    "trackName": "A Beginner's Guide to AI",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/a-beginners-guide-to-ai/id1701165010?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/6953b9ead0c0aeaf12bcbd70",
+                    "releaseDate": "2026-11-25T22:42:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 430,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business"
+                    ]
+                },
+                {
+                    "collectionId": 1186480811,
+                    "artistName": "NVIDIA",
+                    "collectionName": "NVIDIA AI Podcast",
+                    "trackName": "NVIDIA AI Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/nvidia-ai-podcast/id1186480811?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/nvidiaaipodcast",
+                    "releaseDate": "2026-11-24T16:46:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 308,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 6812430636,
+                    "artistName": "NPR",
+                    "collectionName": "Machine Gods",
+                    "trackName": "Machine Gods",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/machine-gods/id6812430636?uo=4",
+                    "feedUrl": "https://feeds.npr.org/g-s1-143588/podcast.xml",
+                    "releaseDate": "2026-11-20T12:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 13,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1143630029,
+                    "artistName": "WIRED",
+                    "collectionName": "What's New",
+                    "trackName": "What's New",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/whats-new/id1143630029?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/CNE9949763468",
+                    "releaseDate": "2026-11-25T10:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 2000,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1434243584,
+                    "artistName": "Lex Fridman",
+                    "collectionName": "Lex Fridman Podcast",
+                    "trackName": "Lex Fridman Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584?uo=4",
+                    "feedUrl": "https://lexfridman.com/feed/podcast/",
+                    "releaseDate": "2026-11-10T23:52:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 505,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Science"
+                    ]
+                },
+                {
+                    "collectionId": 73329404,
+                    "artistName": "TWiT",
+                    "collectionName": "This Week in Tech (Audio)",
+                    "trackName": "This Week in Tech (Audio)",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/this-week-in-tech-audio/id73329404?uo=4",
+                    "feedUrl": "https://rss.pdrl.fm/acfcd4/feeds.twit.tv/twit.xml",
+                    "releaseDate": "2026-11-23T03:44:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 236,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1682409647,
+                    "artistName": "Kevin Pereira & Gavin Purcell",
+                    "collectionName": "AI For Humans: Weekly AI News, Tools & Trends",
+                    "trackName": "AI For Humans: Weekly AI News, Tools & Trends",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/ai-for-humans-weekly-ai-news-tools-trends/id1682409647?uo=4",
+                    "feedUrl": "https://rss.libsyn.com/shows/469701/destinations/3976203.xml",
+                    "releaseDate": "2026-11-20T11:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 148,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1050462261,
+                    "artistName": "Ben Gilbert and David Rosenthal",
+                    "collectionName": "Acquired",
+                    "trackName": "Acquired",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/acquired/id1050462261?uo=4",
+                    "feedUrl": "https://feeds.transistor.fm/acquired",
+                    "releaseDate": "2026-09-14T03:35:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 218,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business",
+                        "Investing"
+                    ]
+                },
+                {
+                    "collectionId": 802996636,
+                    "artistName": "BBC World Service",
+                    "collectionName": "Tech Life",
+                    "trackName": "Tech Life",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/tech-life/id802996636?uo=4",
+                    "feedUrl": "https://podcasts.files.bbci.co.uk/p01plr2p.rss",
+                    "releaseDate": "2026-11-24T21:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 384,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1072931592,
+                    "artistName": "Claude Anthropic Expert Brandon Gaille",
+                    "collectionName": "Claude AI Genius Podcast",
+                    "trackName": "Claude AI Genius Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/claude-ai-genius-podcast/id1072931592?uo=4",
+                    "feedUrl": "https://rss.libsyn.com/shows/76020/destinations/338267.xml",
+                    "releaseDate": "2026-09-15T23:50:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 21,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 790864884,
+                    "artistName": "Tom Merritt",
+                    "collectionName": "Daily Tech News Show",
+                    "trackName": "Daily Tech News Show",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/daily-tech-news-show/id790864884?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/69874998-717b-4db3-9857-c07cf9597f55",
+                    "releaseDate": "2026-11-24T20:28:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 2000,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News"
+                    ]
+                },
+                {
+                    "collectionId": 1454680607,
+                    "artistName": "TechCrunch",
+                    "collectionName": "TechCrunch Daily Crunch",
+                    "trackName": "TechCrunch Daily Crunch",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/techcrunch-daily-crunch/id1454680607?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/techcrunch-daily-crunch",
+                    "releaseDate": "2026-11-25T12:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1951,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1611767434,
+                    "artistName": "Bloomberg",
+                    "collectionName": "Bloomberg Tech",
+                    "trackName": "Bloomberg Tech",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/bloomberg-tech/id1611767434?uo=4",
+                    "feedUrl": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/41764a4f-fc64-4e11-89ba-ae7c0030ab5e/9caafc41-289c-4115-995d-ae7c0030ab75/podcast.rss",
+                    "releaseDate": "2026-11-25T18:18:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1206,
+                    "country": "USA",
+                    "primaryGenreName": "Tech News",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Tech News",
+                        "Podcasts",
+                        "News",
+                        "Business News"
+                    ]
+                },
+                {
+                    "collectionId": 523121474,
+                    "artistName": "NPR",
+                    "collectionName": "TED Radio Hour",
+                    "trackName": "TED Radio Hour",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/ted-radio-hour/id523121474?uo=4",
+                    "feedUrl": "https://feeds.npr.org/510298/podcast.xml",
+                    "releaseDate": "2026-11-20T08:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 393,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Science",
+                        "Social Sciences"
+                    ]
+                },
+                {
+                    "collectionId": 1820330260,
+                    "artistName": "OpenAI",
+                    "collectionName": "OpenAI Podcast",
+                    "trackName": "OpenAI Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/openai-podcast/id1820330260?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/68470ba8d911dedd6501609c",
+                    "releaseDate": "2026-07-16T16:50:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 23,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Science"
+                    ]
+                },
+                {
+                    "collectionId": 1772360235,
+                    "artistName": "John Coogan & Jordi Hays",
+                    "collectionName": "TBPN",
+                    "trackName": "TBPN",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/tbpn/id1772360235?uo=4",
+                    "feedUrl": "https://feeds.transistor.fm/technology-brother",
+                    "releaseDate": "2026-11-25T00:32:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 770,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business",
+                        "Entrepreneurship"
+                    ]
+                },
+                {
+                    "collectionId": 1507423923,
+                    "artistName": "The New York Times",
+                    "collectionName": "Rabbit Hole",
+                    "trackName": "Rabbit Hole",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/rabbit-hole/id1507423923?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/rRMR9QHI",
+                    "releaseDate": "2022-10-07T10:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 10,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Society & Culture"
+                    ]
+                },
+                {
+                    "collectionId": 1502871393,
+                    "artistName": "All-In Podcast, LLC",
+                    "collectionName": "All-In with Chamath, Jason, Sacks & Friedberg",
+                    "trackName": "All-In with Chamath, Jason, Sacks & Friedberg",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/all-in-with-chamath-jason-sacks-friedberg/id1502871393?uo=4",
+                    "feedUrl": "https://rss.libsyn.com/shows/254861/destinations/1928300.xml",
+                    "releaseDate": "2026-11-20T22:14:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 448,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business",
+                        "Entrepreneurship"
+                    ]
+                },
+                {
+                    "collectionId": 1296350485,
+                    "artistName": "Jack Rhysider",
+                    "collectionName": "Darknet Diaries",
+                    "trackName": "Darknet Diaries",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/darknet-diaries/id1296350485?uo=4",
+                    "feedUrl": "https://podcast.darknetdiaries.com",
+                    "releaseDate": "2026-11-03T08:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 196,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1528594034,
+                    "artistName": "The New York Times",
+                    "collectionName": "Hard Fork",
+                    "trackName": "Hard Fork",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/hard-fork/id1528594034?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/6HKOhNgS",
+                    "releaseDate": "2026-11-24T01:10:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 227,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1829970978,
+                    "artistName": "with Anastasi",
+                    "collectionName": "Deep In Tech",
+                    "trackName": "Deep In Tech",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/deep-in-tech/id1829970978?uo=4",
+                    "feedUrl": "https://rss.buzzsprout.com/2522747.rss",
+                    "releaseDate": "2026-10-12T09:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 20,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1721855892,
+                    "artistName": "AI Masterclass",
+                    "collectionName": "Artificial Intelligence Masterclass",
+                    "trackName": "Artificial Intelligence Masterclass",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/artificial-intelligence-masterclass/id1721855892?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/ai-masterclass",
+                    "releaseDate": "2026-11-26T19:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 457,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Explicit",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Science"
+                    ]
+                },
+                {
+                    "collectionId": 1784290225,
+                    "artistName": "PodcastAI",
+                    "collectionName": "The Anthropic AI Daily Brief",
+                    "trackName": "The Anthropic AI Daily Brief",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-anthropic-ai-daily-brief/id1784290225?uo=4",
+                    "feedUrl": "https://feeds.podcastai.com/6KBha9KI2a95IejKjkdjud.xml",
+                    "releaseDate": "2025-10-27T17:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 104,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 430333725,
+                    "artistName": "The Verge",
+                    "collectionName": "The Vergecast",
+                    "trackName": "The Vergecast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-vergecast/id430333725?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/vergecast",
+                    "releaseDate": "2026-11-25T14:11:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1125,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 670771965,
+                    "artistName": "Daniel Faggella",
+                    "collectionName": "The AI in Business Podcast",
+                    "trackName": "The AI in Business Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-ai-in-business-podcast/id670771965?uo=4",
+                    "feedUrl": "https://rss.libsyn.com/shows/45920/destinations/151434.xml",
+                    "releaseDate": "2026-11-24T07:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1231,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business",
+                        "Management"
+                    ]
+                },
+                {
+                    "collectionId": 941907967,
+                    "artistName": "Gimlet",
+                    "collectionName": "Reply All",
+                    "trackName": "Reply All",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/reply-all/id941907967?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/replyall",
+                    "releaseDate": "2024-12-05T08:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 214,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Explicit",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Society & Culture",
+                        "Documentary"
+                    ]
+                },
+                {
+                    "collectionId": 6831051052,
+                    "artistName": "SOTA Wives",
+                    "collectionName": "SOTA Wives",
+                    "trackName": "SOTA Wives",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/sota-wives/id6831051052?uo=4",
+                    "feedUrl": "https://anchor.fm/s/118661b24/podcast/rss",
+                    "releaseDate": "2026-11-05T18:26:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 3,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1363182054,
+                    "artistName": "David Shipley",
+                    "collectionName": "Cybersecurity Today",
+                    "trackName": "Cybersecurity Today",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/cybersecurity-today/id1363182054?uo=4",
+                    "feedUrl": "https://cybersecuritytoday.libsyn.com/rss",
+                    "releaseDate": "2026-11-22T22:44:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 105,
+                    "country": "USA",
+                    "primaryGenreName": "Tech News",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Tech News",
+                        "Podcasts",
+                        "News",
+                        "Technology"
+                    ]
+                },
+                {
+                    "collectionId": 1073226719,
+                    "artistName": "New York Magazine",
+                    "collectionName": "Pivot",
+                    "trackName": "Pivot",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/pivot/id1073226719?uo=4",
+                    "feedUrl": "https://feeds.megaphone.fm/pivot",
+                    "releaseDate": "2026-11-24T11:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 832,
+                    "country": "USA",
+                    "primaryGenreName": "News Commentary",
+                    "genres": [
+                        "News Commentary",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1236907421,
+                    "artistName": "Y Combinator",
+                    "collectionName": "Y Combinator Startup Podcast",
+                    "trackName": "Y Combinator Startup Podcast",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/y-combinator-startup-podcast/id1236907421?uo=4",
+                    "feedUrl": "https://anchor.fm/s/8c1524bc/podcast/rss",
+                    "releaseDate": "2026-11-18T15:16:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 351,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1741574582,
+                    "artistName": "TED",
+                    "collectionName": "The TED AI Show",
+                    "trackName": "The TED AI Show",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-ted-ai-show/id1741574582?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/6758564a102e6d4448d19589",
+                    "releaseDate": "2026-11-03T05:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 39,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1507621076,
+                    "artistName": "Paris Marx",
+                    "collectionName": "Tech Won't Save Us",
+                    "trackName": "Tech Won't Save Us",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/tech-wont-save-us/id1507621076?uo=4",
+                    "feedUrl": "https://rss.buzzsprout.com/1004689.rss",
+                    "releaseDate": "2026-11-26T08:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 372,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "News",
+                        "Tech News"
+                    ]
+                },
+                {
+                    "collectionId": 1896801264,
+                    "artistName": "Cast Nexa",
+                    "collectionName": "AI Business Daily",
+                    "trackName": "AI Business Daily",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/ai-business-daily/id1896801264?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/KH15z61n",
+                    "releaseDate": "2026-06-03T10:45:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 8,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business"
+                    ]
+                },
+                {
+                    "collectionId": 1460030305,
+                    "artistName": "The Center for Humane Technology, Tristan Harris, Aza Raskin",
+                    "collectionName": "Your Undivided Attention",
+                    "trackName": "Your Undivided Attention",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/your-undivided-attention/id1460030305?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/rZ0cYk12",
+                    "releaseDate": "2026-11-12T10:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 172,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Government"
+                    ]
+                },
+                {
+                    "collectionId": 1893436936,
+                    "artistName": "Cyera",
+                    "collectionName": "The Watchtower",
+                    "trackName": "The Watchtower",
+                    "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-watchtower/id1893436936?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/Yq_emxG0",
+                    "releaseDate": "2026-11-18T10:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 16,
+                    "country": "USA",
+                    "primaryGenreName": "Technology",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Technology",
+                        "Podcasts",
+                        "Business",
+                        "Management"
+                    ]
+                }
+            ]
+        }
+    }
+}

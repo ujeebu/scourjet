@@ -1,0 +1,182 @@
+{
+    "format": 1,
+    "id": "youtube",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is Google's (YouTube Data API v3)",
+    "name": "YouTube",
+    "title": "the YouTube Data API's channel search, YouTube's channels with their subscribers and country",
+    "docs": [
+        "https://developers.google.com/youtube/v3/docs/search/list",
+        "https://developers.google.com/youtube/v3/docs/channels/list",
+        "https://developers.google.com/youtube/v3/docs/channels",
+        "https://developers.google.com/youtube/v3/determine_quota_cost",
+        "https://developers.google.com/youtube/terms/developer-policies"
+    ],
+    "checked": "2026-11-26: built from its documentation and its documented response shapes, no live call (no key yet): test/fixtures/data_apis/youtube is made to those shapes, its channels' values illustrative",
+    "record": {
+        "kind": "a YouTube channel (a creator's, a brand's or a show's), with its subscribers, videos, views and country",
+        "id": "id.channelId",
+        "page": "https://www.youtube.com/channel/{id.channelId}",
+        "page_readable": false,
+        "identity": "title",
+        "derive": {
+            "handle": {"from": ["channel.snippet.customUrl"], "extract": "^(@[^/\\s?#]{3,40})$"}
+        },
+        "keys": ["youtube:{id.channelId}"]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are YouTube channels or creators (any language): the planner is offered YouTube when the request's kind of row or its words hold one of them.",
+        "words": [
+            "youtube", "youtube channel", "youtube channels", "youtuber", "youtubers", "youtube creator", "youtube creators", "youtube influencer", "youtube influencers",
+            "youtube canal", "canal de youtube", "canales de youtube", "chaine youtube", "chaines youtube", "youtube kanal", "youtube kanale", "youtube-kanal", "youtube-kanale",
+            "canale youtube", "canali youtube", "kanal youtube"
+        ]
+    },
+    "coverage": {
+        "about": "YouTube's channels worldwide (a channel's country is the one its owner set, when set)",
+        "period": "channels as they are today: subscribers rounded down to three significant figures",
+        "updates": "live"
+    },
+    "key": {
+        "env": "SJ_YOUTUBE_API_KEY",
+        "required": true,
+        "param": "key",
+        "hosts": ["www.googleapis.com"],
+        "about": "a YouTube Data API v3 key of one Google Cloud project (an API key restricted to the YouTube Data API and to the server's address): 100 searches and 10,000 other units a day by default"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/youtube/v3/search",
+        "headers": {"Accept": "application/json"},
+        "params": {"part": "snippet", "type": "channel", "q": "{query}", "regionCode": "{query:region}", "relevanceLanguage": "{query:language}",
+            "order": "{query:sort}", "maxResults": "{limit}", "pageToken": "{token}"},
+        "query": {"join": " ", "needs_one_of": ["text"]}
+    },
+    "response": {"records": "items", "total": "pageInfo.totalResults", "next": "nextPageToken", "error": "error.message", "error_type": "error.errors.*.reason"},
+    "paging": {"style": "token", "page_size": 50, "max_page_size": 50, "max_records": 250},
+    "limits": {
+        "searches_per_day": 100,
+        "units_per_day": 10000,
+        "min_interval_ms": 200,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 3, "max_wait_seconds": 30},
+        "about": "the YouTube Data API's quotas, per Google Cloud project: search.list has its own bucket of 100 calls a day (1 unit each), channels.list costs 1 of the 10,000 daily units; both reset at midnight Pacific time; a spent quota is a 403 quotaExceeded. A search action reads at most 5 pages (250 channels): 5 of the day's 100 searches"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "SJ_YOUTUBE_API_KEY (required): a YouTube Data API key, free within its daily quota"},
+    "terms": {
+        "checked": "2026-11-26: the YouTube API Services Developer Policies (III.E.2, III.E.4, III.F.2, III.G.1)",
+        "docs": ["https://developers.google.com/youtube/terms/developer-policies"],
+        "max_age_days": 30,
+        "attribution": {"text": "YouTube", "where": ["cell", "export"]},
+        "no_resale": true,
+        "storage": "Data read without a person's sign-in (Non-Authorized Data) is kept at most 30 calendar days, then refreshed or deleted (III.E.4.d), subscriber counts included (III.E.4.b), and kept consistent with YouTube's own (III.E.4.e); YouTube is named as the source of its own values, never by one attribution for results from several sources (III.F.2.a); its data is not sold, redistributed or sublicensed (III.G.1), not aggregated across channels of different owners (III.E.2.a), not used for insights into YouTube's business (III.E.2.b), never replaced by numbers calculated elsewhere (III.E.4.h). A row keeps its channel's id, to read it again."
+    },
+    "details": [
+        {
+            "as": "channel",
+            "url": "https://www.googleapis.com/youtube/v3/channels",
+            "params": {"part": "snippet,statistics", "id": "{ids}", "maxResults": "{count}"},
+            "id": "id.channelId",
+            "batch": 50,
+            "records": "items",
+            "match": "id",
+            "about": "each page's channels by their ids, 50 a call (1 unit): their custom handle, country, subscribers, videos and views"
+        }
+    ],
+    "filters": {
+        "text": {
+            "type": "text",
+            "what": "words of the channels' subject, as YouTube's own search reads them (espresso, home barista)",
+            "max_words": 8,
+            "clause": "{value}"
+        },
+        "region": {
+            "type": "countries",
+            "in": "region",
+            "what": "the country whose viewers' results to return, one (a country name or a two-letter code); it ranks, it does not filter by the channel's country",
+            "code": "alpha2",
+            "max": 1,
+            "clause": "{values}"
+        },
+        "language": {
+            "type": "terms",
+            "in": "language",
+            "what": "the language the channels are most relevant to, one two-letter code (en, fr, de...); it ranks, it does not filter",
+            "pattern": "^[a-z]{2}$",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no two-letter language code"
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: relevance)",
+            "choices": {"relevance": {"values": ["relevance"], "what": "the best match first"}, "videos": {"values": ["videoCount"], "what": "most videos first"},
+                "views": {"values": ["viewCount"], "what": "most views first"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["channel.snippet.title", "snippet.title", "snippet.channelTitle"],
+            "type": "text",
+            "what": "the channel's name",
+            "columns": ["channel", "channel name", "name", "youtuber", "creator", "influencer", "canal", "nombre del canal", "chaine", "nom de la chaine", "kanal", "kanalname", "canale"]
+        },
+        "link": {
+            "template": ["https://www.youtube.com/{handle}", "https://www.youtube.com/channel/{id.channelId}"],
+            "type": "url",
+            "what": "the channel's page (its @handle's address, else its id's)",
+            "columns": ["channel link", "channel url", "link", "url", "youtube link", "youtube url", "youtube", "enlace", "enlace del canal", "lien", "lien de la chaine", "kanal link"]
+        },
+        "handle": {
+            "from": ["handle"],
+            "type": "text",
+            "what": "its @handle",
+            "columns": ["handle", "username", "custom url"]
+        },
+        "subscribers": {
+            "from": ["channel.statistics.subscriberCount"],
+            "none": ["0"],
+            "type": "number",
+            "what": "its subscribers today, as YouTube gives them (rounded down to three significant figures; none when the channel hides them)",
+            "columns": ["subscribers", "subscriber count", "subs", "followers", "audience", "suscriptores", "abonnes", "abonnenten", "iscritti", "inscritos"]
+        },
+        "country": {
+            "from": ["channel.snippet.country"],
+            "type": "country",
+            "what": "the country its owner set for it",
+            "columns": ["country", "pais", "pays", "land", "paese", "location"]
+        },
+        "videos": {
+            "from": ["channel.statistics.videoCount"],
+            "type": "number",
+            "what": "its public videos",
+            "columns": ["videos", "video count", "number of videos", "uploads"]
+        },
+        "views": {
+            "from": ["channel.statistics.viewCount"],
+            "type": "number",
+            "what": "its videos' views in all",
+            "columns": ["views", "view count", "total views", "vues", "aufrufe"]
+        },
+        "description": {
+            "from": ["channel.snippet.description", "snippet.description"],
+            "type": "text",
+            "what": "its description, as its owner wrote it",
+            "columns": ["description", "about", "summary", "descripcion", "beschreibung"]
+        },
+        "created": {
+            "from": ["channel.snippet.publishedAt", "snippet.publishedAt"],
+            "type": "date",
+            "what": "the day the channel was created",
+            "columns": ["created", "joined", "since", "creation date", "fecha de creacion", "date de creation"]
+        },
+        "language": {
+            "from": ["channel.snippet.defaultLanguage"],
+            "type": "text",
+            "what": "its default language, when its owner set one",
+            "columns": ["language", "idioma", "langue", "sprache"]
+        }
+    },
+    "place": {"country": "country"}
+}

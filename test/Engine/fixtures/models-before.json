@@ -1,0 +1,7 @@
+{"data": [
+  {"id": "claude-haiku-5-5", "type": "model"},
+  {"id": "claude-haiku-4-5-20251001", "type": "model"},
+  {"id": "claude-sonnet-5-5", "type": "model"},
+  {"id": "claude-opus-5-5", "type": "model"},
+  {"id": "claude-old-z", "type": "model"}
+]}

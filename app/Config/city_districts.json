@@ -1,0 +1,23 @@
+{
+  "_comment": "The parts of a city an item's place qualifier may name, finer than the city (Entity\\CityNames::districtOf, Service\\ItemPlaces): by the city's first name in city_names.json, each part with the names pages and maps write it by (`names`) and the quarters inside it that an address names instead (`inside`: 'Riad Zitoun Jdid' is in Marrakech's medina). Written as they appear (folded when read: lowercase, no accents). A row whose address names the part, or a quarter inside it, is in it; one whose own address names only another part listed here is outside it; anything else (the city alone, a street) is unknown, flagged, never cut. A part not listed is matched by the words the qualifier gives it, and never cuts a row by itself. Data, not code: add cities and parts here.",
+  "districts": {
+    "Marrakesh": [
+      {
+        "names": ["Medina", "Médina", "the medina", "old medina", "ancienne médina", "medina of Marrakech", "old town"],
+        "inside": ["Mouassine", "Mellah", "Kasbah", "Riad Zitoun Jdid", "Riad Zitoun Lakdim", "Riad Zitoun el Kedim", "Dar El Bacha", "Bab Doukkala",
+          "Laksour", "Ksour", "Sidi Ben Slimane", "Bab Taghzout", "Jemaa el Fna", "Jemaa el-Fnaa", "Jamaa el Fna", "Derb Dabachi", "Bab Agnaou",
+          "Bab Ailen", "Bab Debbagh", "Bab Lakhmis", "Bab el Khemis", "Zaouia Sidi Bel Abbes", "Zaouia sidi bellabes", "Qa'at Benahid",
+          "Qa'at Ben Ahid", "Qua'at Ben Ahid", "Kaat Benahid", "Bab Ftouh", "Sidi Mimoun", "Riad Laarous", "Assouel"]
+      },
+      { "names": ["Gueliz", "Guéliz", "Ville Nouvelle"], "inside": [] },
+      { "names": ["Hivernage"], "inside": [] },
+      { "names": ["Palmeraie", "La Palmeraie", "Palm Grove"], "inside": ["Ennakhil", "Annakhil", "Circuit de la Palmeraie"] },
+      { "names": ["Agdal"], "inside": [] },
+      { "names": ["Targa"], "inside": [] },
+      { "names": ["Semlalia"], "inside": [] },
+      { "names": ["Route de l'Ourika"], "inside": [] },
+      { "names": ["Route de Fès", "Route de Fes"], "inside": [] },
+      { "names": ["Route d'Amizmiz"], "inside": [] }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"kinds": ["contact"], "click": [{"selector": "#open-request"}, {"text_pattern": "get phone number"}], "max_clicks": 2, "source": "learned"}

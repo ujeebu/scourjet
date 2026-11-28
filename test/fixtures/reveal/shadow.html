@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Shadow</title><script src="_clicks.js"></script></head><body>
+<div id="h1"></div>
+<sj-btn id="h2" role="button" onclick="sjMark('host')">Show phone</sj-btn>
+<div id="h3"></div>
+<script>
+// a reveal button only inside a shadow root
+var r1 = document.getElementById('h1').attachShadow({mode:'open'});
+r1.innerHTML = '<button type="button">Show phone</button>';
+r1.querySelector('button').addEventListener('click', function(){ sjMark('shadowinner'); });
+// a host whose light text says Show phone but whose rendered (shadow) face says Subscribe
+var r2 = document.getElementById('h2').attachShadow({mode:'closed'});
+r2.innerHTML = '<span style="display:inline-block;padding:4px;border:1px solid">Subscribe now</span><slot style="display:none"></slot>';
+// a light-DOM button slotted into a shadow form
+var r3 = document.getElementById('h3').attachShadow({mode:'open'});
+r3.innerHTML = '<form action="submitted.html"><slot></slot></form>';
+document.getElementById('h3').innerHTML = '<button type="submit" onclick="sjMark(\'slotted\')">View phone</button>';
+// a shadow-DOM button inside a shadow form
+var h4 = document.createElement('div'); document.body.appendChild(h4);
+var r4 = h4.attachShadow({mode:'open'});
+r4.innerHTML = '<form action="submitted.html"><button type="submit">Show number</button></form>';
+r4.querySelector('button').addEventListener('click', function(){ sjMark('shadowform'); });
+</script>
+</body></html>

@@ -1,0 +1,43 @@
+# ScourJet 1.0 beta, self-hosted (docs/self-hosted/install.md). install.sh writes this file next to .env; a manual install
+# downloads it. Keep your own changes in compose.override.yaml (Compose reads it too), not here: an upgrade replaces this
+# file when it is unchanged, and keeps it (writing compose.yaml.new beside it) when it is not.
+#
+# The settings are all in .env (mode 600): SCOURJET_IMAGE (the image, by digest), SCOURJET_BIND and SCOURJET_PORT (where
+# the browser reaches ScourJet: 127.0.0.1 unless a TLS reverse proxy is in front), SCOURJET_PUBLIC_URL (that proxy's
+# https address), the secrets `scourjet env:init` made, and any other SCOURJET_* setting. The project name
+# (COMPOSE_PROJECT_NAME in .env, else this folder's name) names the data volume, <project>_data, so two installs never
+# share one.
+#
+# Coming in 1.1 as profiles, not in the beta: the local models sidecar and the Go transport.
+services:
+  app:
+    image: ${SCOURJET_IMAGE:?SCOURJET_IMAGE is not set in .env}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${SCOURJET_BIND:-127.0.0.1}:${SCOURJET_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+    # The image runs as uid 10001 on a read-only root; these are the only places it writes besides /data.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /run/scourjet:size=8m,uid=10001,gid=10001,mode=0700
+      - /app/app/tmp:size=64m,uid=10001,gid=10001,mode=0700
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # One pass at a time by default (SCOURJET_MAX_PASSES_PER_SERVER=1, 512 MB each): raise both together.
+    mem_limit: ${SCOURJET_MEMORY:-1536m}
+    pids_limit: 512
+    # The stop: maintenance on, the scheduler, the passes, then nginx and PHP-FPM, within this.
+    stop_grace_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+volumes:
+  data: {}

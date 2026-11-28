@@ -1,0 +1,35 @@
+{
+  "_origin": "Assumed: the note names this route but not its answer's shape; replaced by the recording in ../live when it differs.",
+  "request": {
+    "method": "GET",
+    "path": "/crawl"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "jobs": [
+      {
+        "job_id": "c_note0001",
+        "status": "completed",
+        "stop_reason": "max_pages",
+        "finished": true,
+        "mode": "crawl",
+        "format": "markdown",
+        "credits_used": 30,
+        "created_at": "2026-11-16T20:00:00Z"
+      },
+      {
+        "job_id": "c_note0003",
+        "status": "completed",
+        "stop_reason": "completed",
+        "finished": true,
+        "mode": "sitemap",
+        "format": "markdown",
+        "credits_used": 0,
+        "created_at": "2026-11-16T20:05:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "about": "What kind of value a site search parameter takes, read from the site guide's own description of it (Knowledge\\SearchParamKinds). An entity parameter names one specific thing a site lists pages under (a company's board name, an account, a ticker, an id): it is written in a set format (the guide gives it a pattern, or it is a number) and its name, description or format hint says it is a name or an identifier, not a place, a language or search words. A site search on an entity parameter is run only when the request itself names that entity, never with a word of the request's subject (Discovery\\SiteSearchEntities). The words are the guides' own: Ujeebu writes them in English. Matched as whole words of the parameter's name, description and format hint.",
+  "place": ["city", "cities", "town", "state", "country", "region", "area", "zip", "postcode", "postal", "place", "location", "department", "geo", "address", "district", "province", "county", "neighborhood", "neighbourhood"],
+  "language": ["language", "languages", "locale", "lang"],
+  "topic": ["search words", "words", "query", "keyword", "keywords", "term", "terms", "tag", "skill", "topic", "category", "section", "genre", "subject", "role", "title", "q"],
+  "naming": ["name", "id", "identifier", "slug", "handle", "username", "account", "board", "ticker", "cik"]
+}

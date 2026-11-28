@@ -1,0 +1,1874 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"words\":\"long covid fatigue\",\"published\":{\"from\":\"2025-01-01\",\"to\":\"2025-12-31\"},\"open_access\":[\"open\"]}, page 1. Each record trimmed to the keys the description reads (authors to their names, journal to its title, MeSH to its headings; affiliations left out: they may hold a person's e-mail); nextPageUrl left out.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=long%20AND%20covid%20AND%20fatigue%20AND%20FIRST_PDATE%3A%5B2025-01-01%20TO%202025-12-31%5D%20AND%20OPEN_ACCESS%3Ay&resultType=core&format=json&pageSize=25&cursorMark=%2A",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json;charset=UTF-8"
+        },
+        "body": {
+            "version": "6.9",
+            "hitCount": 10386,
+            "nextCursorMark": "AoIIQGHhByg1NDkzMDU4OA==",
+            "request": {
+                "queryString": "long AND covid AND fatigue AND FIRST_PDATE:[2025-01-01 TO 2025-12-31] AND OPEN_ACCESS:y",
+                "resultType": "core",
+                "cursorMark": "*",
+                "pageSize": 25,
+                "sort": "",
+                "synonym": false
+            },
+            "resultList": {
+                "result": [
+                    {
+                        "id": "41407484",
+                        "source": "MED",
+                        "pmid": "41407484",
+                        "pmcid": "PMC12716526",
+                        "doi": "10.1136/bmjment-2025-301969",
+                        "title": "Brain fog with long covid and chemotherapy: systematic review and meta-analysis.",
+                        "authorString": "Wilson JC, Liu KY, Mittelman E, Bareke P, Shleifer E, Howard R.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Wilson JC"
+                                },
+                                {
+                                    "fullName": "Liu KY"
+                                },
+                                {
+                                    "fullName": "Mittelman E"
+                                },
+                                {
+                                    "fullName": "Bareke P"
+                                },
+                                {
+                                    "fullName": "Shleifer E"
+                                },
+                                {
+                                    "fullName": "Howard R"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMJ mental health"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-17",
+                        "abstractText": "<h4>Question</h4>What are the cognitive, functional and affective characteristics of brain fog in individuals with long covid and following chemotherapy, and how are these features assessed across studies?<h4>Study selection and analysis</h4>In March 2024, we conducted a systematic review and meta-analysis of peer-reviewed studies assessing cognition, function or mood in adults (≥18 years) with brain fog after COVID-19 or chemotherapy. PubMed, Embase and Web of Science were searched systematically according to eligibility criteria to March 2024, with an update in May 2025. Random-effects meta-analyses using the 'dmetar' package (V.0.0.9000) in R V.4.3.1 were performed for studies comparing individuals with and without brain fog. Bias was assessed using the National Institutes of Health Study Quality Assessment Tools.<h4>Findings</h4>Of 3077 records screened, 65 studies met inclusion criteria: 40 investigated brain fog in long covid and 25 in chemotherapy populations. Considerable variation in assessment tools was observed. Montreal Cognitive Assessment was the most common cognitive test in long covid studies; Functional Assessment of Cancer Therapy-Cognitive Function was most used in chemotherapy studies. Nine long covid studies were eligible for meta-analysis. Compared with controls, individuals with brain fog had significantly lower cognitive performance (Hedge's g=-0.63, 95% CI -1.15 to -0.12), higher fatigue (Hedge's g=2.64, 95% CI 0.41 to 4.86) and more depressive symptoms (Hedge's g=1.48, 95% CI 0.40 to 2.55). Heterogeneity was high (I<sup>2</sup>>70%). No chemotherapy studies were appropriate for meta-analysis, preventing direct comparison of brain fog features between long covid and chemotherapy groups.<h4>Conclusions</h4>Brain fog in long covid and chemotherapy populations is associated with cognitive complaints, fatigue and mood disturbance, though assessment methods differ widely. To improve comparability and clinical understanding, we propose adoption of consistent tools and definitions in future studies. This will be a crucial step in generating findings that can be meaningfully compared across populations.<h4>Prospero registration number</h4>CRD42024520549.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Neoplasms"
+                                },
+                                {
+                                    "descriptorName": "Antineoplastic Agents"
+                                },
+                                {
+                                    "descriptorName": "Cognitive Dysfunction"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                }
+                            ]
+                        },
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Meta-Analysis",
+                                "research-article",
+                                "Systematic Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41472222",
+                        "source": "MED",
+                        "pmid": "41472222",
+                        "pmcid": "PMC12737736",
+                        "doi": "10.3390/v17121551",
+                        "title": "Fatigue Severity, Cognitive Strain, and Psychological Health in Long COVID: Untangling the Interconnected Aftermath from a Dedicated Long COVID Clinic.",
+                        "authorString": "Bhargava A, Patel H, Szpunar S, Sharma M, Somero M, Moudgil S, Saravolatz L.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Bhargava A"
+                                },
+                                {
+                                    "fullName": "Patel H"
+                                },
+                                {
+                                    "fullName": "Szpunar S"
+                                },
+                                {
+                                    "fullName": "Sharma M"
+                                },
+                                {
+                                    "fullName": "Somero M"
+                                },
+                                {
+                                    "fullName": "Moudgil S"
+                                },
+                                {
+                                    "fullName": "Saravolatz L"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Viruses"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-27",
+                        "abstractText": "Post-acute sequelae of SARS-CoV-2 infection (PASC) frequently includes persistent fatigue and cognitive dysfunction, but the relationship between these symptoms remains poorly defined. In this prospective observational study at the Henry Ford St. John Long COVID Clinic (LCC) from July 2023 to March 2025, we assessed fatigue severity using the Fatigue Assessment Scale (FAS) and examined its relationship with depression and cognitive symptoms. New patients completed demographic and clinical questionnaires, Patient Health Questionnaire (PHQ)-9, and Montreal Cognitive Assessment (MoCA) at their first LCC visit. Among 41 patients, 35 (85.4%) met the inclusion criteria for fatigue (FAS ≥ 22), with 18 (51.5%) experiencing severe fatigue (FAS > 34). Severe fatigue was significantly associated with shortness of breath, chest pain, and depression. Patients experiencing severe fatigue had significantly higher median PHQ-9 scores (12.5) compared to those with mild to moderate fatigue (5.0, <i>p</i> < 0.001). However, there were no significant differences in MoCA scores between these groups. Our study suggests a strong relationship between fatigue and depression in patients with PASC, emphasizing the importance of integrated physical and psychological healthcare. Moreover, since cognitive performance does not vary with fatigue levels, all PASC patients with cognitive dysfunction should receive routine cognitive screenings, regardless of the severity of their fatigue.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Fatigue"
+                                },
+                                {
+                                    "descriptorName": "Severity of Illness Index"
+                                },
+                                {
+                                    "descriptorName": "Prospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Depression"
+                                },
+                                {
+                                    "descriptorName": "Mental Health"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Surveys and Questionnaires"
+                                },
+                                {
+                                    "descriptorName": "Cognitive Dysfunction"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Post-Acute COVID-19 Syndrome"
+                                }
+                            ]
+                        },
+                        "citedByCount": 2,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article",
+                                "Observational Study"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41442105",
+                        "source": "MED",
+                        "pmid": "41442105",
+                        "pmcid": "PMC12855702",
+                        "doi": "10.1007/s40121-025-01287-z",
+                        "title": "Testing the Feasibility of a Self-Help Intervention That Includes Lymphatic Drainage to Reduce Fatigue-Related Symptoms Among Patients with Long COVID in General Practice: Experiences from Our Randomized Controlled Trial (RCT).",
+                        "authorString": "Riste L, Perrin R, Mulholland T, Hann M, McDonald O, Heald A.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Riste L"
+                                },
+                                {
+                                    "fullName": "Perrin R"
+                                },
+                                {
+                                    "fullName": "Mulholland T"
+                                },
+                                {
+                                    "fullName": "Hann M"
+                                },
+                                {
+                                    "fullName": "McDonald O"
+                                },
+                                {
+                                    "fullName": "Heald A"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Infectious diseases and therapy"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2025-12-24",
+                        "abstractText": "<h4>Introduction</h4>Long COVID-related fatigue affects a large number of people across the world, with increasing numbers of people experiencing long-term disability as a consequence. We tested the feasibility of a self-help version of a manual osteopathic approach initially developed for people with myalgic encephalomyelitis/chronic fatigue syndrome (ME/CFS) to treat people with long COVID-related fatigue.<h4>Methods</h4>Our feasibility study assessed recruitment into a 1:1 randomized controlled trial (RCT) to receive (i) self-help intervention (self-massage, mobility, flexibility, and breathing exercises, and alternating cold and warm packs to the top of the spine) or (ii) wait-list control group. Follow-up was assessed by online surveys at 3 and 6 months (indicating retention). Verbal feedback was obtained from participants.<h4>Results</h4>Of the 138 eligible survey participants, 126 (90.6%) agreed to participate in two RCTs, achieving the required sample size of 100. Follow-up rates of 79.3% and 59.4% were achieved at 3 and 6 months, respectively. Improvements in Chalder Fatigue Questionnaire (CFQ) scores were observed in both groups between 0 and 3 months (- 4.6 and - 2.9, respectively), to a greater degree in the intervention group (p = 0.01). Feedback showed a cohort keen to engage with the intervention, although some found the intervention onerous at times.<h4>Conclusions</h4>We have reported the results of a feasibility study examining a potentially beneficial intervention for people with long COVID. There were indications of benefit in a patient group with often intractable symptoms. Based on this feasibility study, we believe that the low-cost self-help intervention in isolation could help support fatigue reduction in some people. This has implications for the treatment of both long COVID and ME/CFS.<h4>Trial registration</h4>International Standard Randomized Controlled Trial Number (ISRCTN): 99840264.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41367065",
+                        "source": "MED",
+                        "pmid": "41367065",
+                        "pmcid": "PMC12755280",
+                        "doi": "10.12659/msm.950105",
+                        "title": "Virtual Pet-Assisted Therapy to Alleviate Symptoms of Long COVID: A Prospective Pilot Interventional Study.",
+                        "authorString": "Kamo R, Miyagami T, Saita M, Hara N, Mine Y, Nishina T, Fukui Y, Harada Y, Niitsuma M, Naito T.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Kamo R"
+                                },
+                                {
+                                    "fullName": "Miyagami T"
+                                },
+                                {
+                                    "fullName": "Saita M"
+                                },
+                                {
+                                    "fullName": "Hara N"
+                                },
+                                {
+                                    "fullName": "Mine Y"
+                                },
+                                {
+                                    "fullName": "Nishina T"
+                                },
+                                {
+                                    "fullName": "Fukui Y"
+                                },
+                                {
+                                    "fullName": "Harada Y"
+                                },
+                                {
+                                    "fullName": "Niitsuma M"
+                                },
+                                {
+                                    "fullName": "Naito T"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Medical science monitor : international medical journal of experimental and clinical research"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-10",
+                        "abstractText": "BACKGROUND Post-COVID-19 condition (long COVID) is characterized by persistent symptoms following acute infection. Given the limited efficacy of pharmacologic treatments, there is growing interest in complementary, non-contact interventions. Virtual pet-assisted therapy (VAT), a virtual reality-based adaptation of animal-assisted therapy, may offer a novel strategy for symptom management in this population. MATERIAL AND METHODS A prospective intervention was conducted in the long COVID clinic at Juntendo University Hospital between July and December 2023. Adult patients with long COVID engaged with a virtual dog for 10 minutes prior to their clinical consultation. Twelve symptoms considered potentially responsive to short-term intervention were self-rated on a 10-point scale before and after the session, with scores representing mean values. RESULTS Forty-two participants (median age: 46 years; 71.4% female) were included in the analysis. The mean total symptom score decreased by 7.2%, from 34.6 points before the intervention to 32.1 points after (P=0.004). Fatigue scores decreased by 9.5% (from 6.3 to 5.7, P=0.004), dyspnea decreased by 17% (from 2.3 to 1.9, P=0.038), memory impairment decreased by 13% (from 4.8 to 4.2, P=0.015), and tinnitus decreased by 22% (from 2.3 to 1.8, P=0.012). CONCLUSIONS VAT could be a feasible and well-tolerated intervention worth further investigation as a potential adjunct for alleviating key symptoms of long COVID, particularly those with psychological components. Although this preliminary study is limited by the lack of a control group, it serves as a pilot study that demonstrates the potential of VAT.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Animals"
+                                },
+                                {
+                                    "descriptorName": "Dogs"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Fatigue"
+                                },
+                                {
+                                    "descriptorName": "Prospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Pilot Projects"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Animal Assisted Therapy"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Post-Acute COVID-19 Syndrome"
+                                }
+                            ]
+                        },
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41421320",
+                        "source": "MED",
+                        "pmid": "41421320",
+                        "pmcid": "PMC12794070",
+                        "doi": "10.1016/j.ebiom.2025.106083",
+                        "title": "Recommended long COVID outcome measures and their implications for clinical trial design, with a focus on post-exertional malaise.",
+                        "authorString": "Soares L, Davis H, Spier E, Walker T, Davenport T, Putrino D, Peluso M, Vogel JM.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Soares L"
+                                },
+                                {
+                                    "fullName": "Davis H"
+                                },
+                                {
+                                    "fullName": "Spier E"
+                                },
+                                {
+                                    "fullName": "Walker T"
+                                },
+                                {
+                                    "fullName": "Davenport T"
+                                },
+                                {
+                                    "fullName": "Putrino D"
+                                },
+                                {
+                                    "fullName": "Peluso M"
+                                },
+                                {
+                                    "fullName": "Vogel JM"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "EBioMedicine"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2025-12-19",
+                        "abstractText": "Long COVID has created a worldwide public health crisis and has no approved treatments or validated biomarkers. We summarize the current challenges and considerations of outcome selection in Long COVID trials, along with recommendations for current trial design and future endpoint validation, with a focus on post-exertional malaise (PEM). We make five overarching recommendations for Long COVID clinical trials: 1) thorough characterisation of baseline disease; 2) collection of longitudinal data; 3) design of a placebo arm to enable comparison of treatment effect relative to the disease natural history; 4) accounting for, and when feasible, measuring PEM; 5) balancing severity, duration, and relevant phenotypes across trial arms and within subgroups to be analysed. We present a list of outcomes that may be considered for Long COVID clinical trials, with a focus on PEM. Crucially, the field of Long COVID clinical trials urgently needs funding and research effort investment to develop and validate outcomes concomitantly with clinical trial research.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Research Design"
+                                },
+                                {
+                                    "descriptorName": "Clinical Trials as Topic"
+                                },
+                                {
+                                    "descriptorName": "Outcome Assessment, Health Care"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 8,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41239370",
+                        "source": "MED",
+                        "pmid": "41239370",
+                        "pmcid": "PMC12619166",
+                        "doi": "10.1186/s12916-025-04498-w",
+                        "title": "Prevalence of depression, anxiety, fatigue, and headache before and after long COVID onset: a case-control study in the total population of Region Stockholm.",
+                        "authorString": "Lindblom S, Lindberg P, Ljunggren G, Lee S, Kisiel MA, Kolosenko I, Petrovic P, Sklivanioti Greenfield M, Wachtler C, Fedorowski A, Wheelock ÅM, Carlsson AC.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Lindblom S"
+                                },
+                                {
+                                    "fullName": "Lindberg P"
+                                },
+                                {
+                                    "fullName": "Ljunggren G"
+                                },
+                                {
+                                    "fullName": "Lee S"
+                                },
+                                {
+                                    "fullName": "Kisiel MA"
+                                },
+                                {
+                                    "fullName": "Kolosenko I"
+                                },
+                                {
+                                    "fullName": "Petrovic P"
+                                },
+                                {
+                                    "fullName": "Sklivanioti Greenfield M"
+                                },
+                                {
+                                    "fullName": "Wachtler C"
+                                },
+                                {
+                                    "fullName": "Fedorowski A"
+                                },
+                                {
+                                    "fullName": "Wheelock ÅM"
+                                },
+                                {
+                                    "fullName": "Carlsson AC"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMC medicine"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-14",
+                        "abstractText": "<h4>Background</h4>Post-acute sequelae of SARS-CoV-2 infection, or long COVID, include diverse symptoms and remain a major concern worldwide. This study investigates the occurrence of depression, anxiety, fatigue, and headache 1 year prior to the COVID-19 pandemic (2019), 12 months prior to, and 6 months after long COVID diagnosis in individuals diagnosed with long COVID and matched population-based controls.<h4>Methods</h4>This case-control study included nonhospitalized individuals diagnosed with long COVID compared with controls without long COVID, matched by age, sex, and neighborhood socioeconomic status. Data were collected from the Stockholm Regional Health Care Data Warehouse (VAL), including diagnoses in 2019, 12 months before, and 6 months after the long COVID diagnosis. Conditional logistic regression was used to calculate odds (OR) ratios and 99% confidence intervals (CI).<h4>Results</h4>A total of 5589 cases (mean age: 47 years, 69% female) and 47,561 controls were included. Individuals with long COVID had a higher pre-pandemic frequency of the following diagnoses: depression (women: OR 1.57 (1.26-1.97), men: OR 1.40 (0.88-2.23)), anxiety (women: OR 1.65 (1.41-1.93), men: OR 2.10 (1.56-2.84)), fatigue syndrome after viral infection (women: OR 1.96 (0.86-4.48), men: OR 2.22 (0.29-17)), and headache (women: OR 2.45 (1.96-3.05), men: OR 2.89 (1.86-4.50)). Individuals with long COVID also had a higher frequency of these diagnoses 12 months before and 6 months after the long COVID diagnosis was made, regardless of sex.<h4>Conclusions</h4>Individuals with long COVID had a higher prevalence of depression, anxiety, fatigue, and headache both before and after being diagnosed with long COVID compared with controls without long COVID. The findings suggest an association between mental health vulnerabilities and long COVID, while the frequency of registered mental health diagnoses remained largely similar after the long COVID diagnosis.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Headache"
+                                },
+                                {
+                                    "descriptorName": "Fatigue"
+                                },
+                                {
+                                    "descriptorName": "Prevalence"
+                                },
+                                {
+                                    "descriptorName": "Case-Control Studies"
+                                },
+                                {
+                                    "descriptorName": "Depression"
+                                },
+                                {
+                                    "descriptorName": "Anxiety"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Sweden"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Post-Acute COVID-19 Syndrome"
+                                }
+                            ]
+                        },
+                        "citedByCount": 4,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41509610",
+                        "source": "MED",
+                        "pmid": "41509610",
+                        "pmcid": "PMC12774694",
+                        "doi": "10.1016/j.eclinm.2025.103705",
+                        "title": "Identifying subtypes of Long COVID: a systematic review.",
+                        "authorString": "Wang B, Luo X, Luo X, Wu M, Wang Z, Zhang J, Wang Z, Shi Q, Liu J, Cao W, Gu X, Chen Y, Cao B, Estill J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Wang B"
+                                },
+                                {
+                                    "fullName": "Luo X"
+                                },
+                                {
+                                    "fullName": "Luo X"
+                                },
+                                {
+                                    "fullName": "Wu M"
+                                },
+                                {
+                                    "fullName": "Wang Z"
+                                },
+                                {
+                                    "fullName": "Zhang J"
+                                },
+                                {
+                                    "fullName": "Wang Z"
+                                },
+                                {
+                                    "fullName": "Shi Q"
+                                },
+                                {
+                                    "fullName": "Liu J"
+                                },
+                                {
+                                    "fullName": "Cao W"
+                                },
+                                {
+                                    "fullName": "Gu X"
+                                },
+                                {
+                                    "fullName": "Chen Y"
+                                },
+                                {
+                                    "fullName": "Cao B"
+                                },
+                                {
+                                    "fullName": "Estill J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "EClinicalMedicine"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2025-12-18",
+                        "abstractText": "<h4>Background</h4>Long COVID, a persistent condition following SARS-CoV-2 infection, exhibits diverse symptoms across multiple organ systems. This study aims to summarize the existing clustering and classification approaches to support the management of Long COVID.<h4>Methods</h4>Following PRISMA guidelines, we systematically searched PubMed, Embase, Web of Science, and Google Scholar from their inception to January 21, 2025, and updated the search on October 1, 2025, to identify studies that presented a way to categorize Long COVID patients or symptoms. Data extraction and quality assessment were conducted for eligible studies. We presented symptom co-occurrence networks, and performed meta-analysis to estimate the percentage of different organ system-based symptom clusters. In addition, we conducted an exploratory analysis of the determinants of different symptom clusters. The protocol was registered in OSF (https://doi.org/10.17605/OSF.IO/J483F).<h4>Findings</h4>Forty-seven cohort studies and 17 cross-sectional studies categorizing Long COVID subtypes or symptoms were included, encompassing 2.43 million participants across 20 countries. The methodological quality of the cohort studies was on average high (mean Newcastle-Ottawa scale score: 7.5/9), and of the 17 cross-sectional studies moderate (mean Joanna Briggs Institute tool score: 0.61/1.00). Patients or symptoms were categorized either according to the co-occurrence of symptoms (n = 30 studies, 46.9%); by the affected organ system (n = 16, 25.0%); by severity stratification (n = 9, 14.1%); by clinical indicators (n = 3, 4.7%); or by using other ways of classification (n = 6, 9.4%). Among the 30 studies defining patient clusters by the co-occurrence of symptoms, fatigue was the most frequently used descriptor for a cluster, either alone or together with other symptoms (n = 15 studies). Pairwise co-occurrence analysis revealed some commonly used symptom dyads, including olfactory-gustatory dysfunction (n = 10 times), anxiety-depression (n = 10) and joint pain/swelling-muscle pain (n = 9). Fatigue was a recurrent core symptom, frequently co-occurring with joint pain/swelling (n = 9 times) or muscle pain (n = 7), cognitive symptoms (n = 7), and dyspnea (n = 7). Meta-analysis of the organ system-based subtypes showed that respiratory symptom cluster had the highest pooled percentage (47% [95% CI: 29%-65%]), followed by neurological (31% [95% CI: 3%-60%]) and gastrointestinal clusters (28% [95% CI: 0%-57%]). These percentages represent the proportion of Long COVID patients with each symptom cluster within the 16 included organ system-based subtyping studies, not population-level prevalence of Long COVID. Exploratory analysis indicated that symptom subtypes were influenced by factors such as sex, age, virus variant, and comorbidities.<h4>Interpretation</h4>This review identified four major approaches for categorizing Long COVID patients and their symptoms. Symptom co-occurrence and organ system were the most commonly used subtypes used in categorization. Fatigue and olfactory-gustatory dysfunction emerged as recurrent core symptoms across multiple subtypes of Long COVID.<h4>Funding</h4>This work was supported by the K. C. Wong Education Foundation, Hong Kong, the Chinese Academy of Medical Sciences Innovation Fund for Medical Sciences (2024-I2M-ZD-011), the Beijing Nova Program (20240484523), the Elite Medical Professionals Project of China-Japan Friendship Hospital (NO. ZRJY2024-GG03), and the National High Level Hospital Clinical Research Funding.",
+                        "citedByCount": 10,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41426345",
+                        "source": "MED",
+                        "pmid": "41426345",
+                        "pmcid": "PMC12718103",
+                        "doi": "10.1093/oxfimm/iqaf010",
+                        "title": "Long COVID: a long road ahead.",
+                        "authorString": "Blitshteyn S.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Blitshteyn S"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Oxford open immunology"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-13",
+                        "abstractText": "The SARS-CoV-2 pandemic caused an estimated 400 million people worldwide to experience Long COVID and post-COVID complications leading to significant chronic illness and disability with its devastating physical, societal and economic consequences. Since post-acute infectious syndromes have not been given adequate consideration prior to the pandemic, many millions of people with Long COVID worldwide have been left disabled as currently available therapies are largely symptomatic and only partially effective. A case of a previously healthy woman with Long COVID and post-COVID autonomic dysfunction and myalgic encephalomyelitis/chronic fatigue syndrome (ME/CFS) is presented here from the perspective of a physician-patient relationship and a broader context of medical care and public health. Immunologic and autonomic mechanistic factors and therapies as these relate to Long COVID are highlighted. Complexities and issues pertaining to patient care, public health and education of neurologists and other specialists regarding Long COVID, dysautonomia and ME/CFS diagnosis and treatment are discussed, in conjunction with the need to develop and diversify effective therapies for people living with these highly disabling conditions.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "brief-report",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41316069",
+                        "source": "MED",
+                        "pmid": "41316069",
+                        "pmcid": "PMC12667089",
+                        "doi": "10.1186/s12886-025-04528-4",
+                        "title": "Association of foveal avascular zone (FAZ) enlargement with SARS-CoV-2 infection and long COVID-19.",
+                        "authorString": "Spielmann J, Pink I, Framme C, Tode J, Volkmann I.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Spielmann J"
+                                },
+                                {
+                                    "fullName": "Pink I"
+                                },
+                                {
+                                    "fullName": "Framme C"
+                                },
+                                {
+                                    "fullName": "Tode J"
+                                },
+                                {
+                                    "fullName": "Volkmann I"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMC ophthalmology"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-28",
+                        "abstractText": "<h4>Background</h4>As COVID-19 was found to affect small vessels of multiple organ systems, the purpose of the study is to describe the macular vessel density (VD) and the area of the foveal avascular zone (FAZ) by optical coherence tomography angiography (OCTA) in patients who recovered from a COVID-19 disease, who were or were not treated in an Intensive Care Unit (ICU) and who suffer from fatigue due to long COVID.<h4>Methods</h4>Prospective case-control study in which laboratory-confirmed and recovered COVID-19 patients were included. Macular OCTA was performed at least seven weeks after initial COVID-19. The VD of the superficial retinal capillary plexus (SCP) and the area of the FAZ were measured. Results were compared among ICU- and non-ICU COVID-19 patients and a healthy control group; moreover, patients were divided into groups of no fatigue, fatigue, and extreme fatigue and results were compared among these and a control group.<h4>Results</h4>FAZ of non-ICU patients was significantly enlarged compared to control group. VD was not significantly different among these cohorts. FAZ of fatigue group was significantly enlarged compared to no fatigue group and control group. VD of extreme fatigue group was significantly greater than VD of both no fatigue group and control group.<h4>Conclusion</h4>The retinal microvasculature of recovered COVID-19 patients showed alterations in the sense of a significantly enlarged FAZ, particularly in patients with mild disease and fatigue. These microvascular manifestations may lead to future complications or visual impairment. Performing macular OCTA could be a possible monitoring tool for microvascular changes in these patients and a predictor for long COVID fatigue.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Retinal Vessels"
+                                },
+                                {
+                                    "descriptorName": "Fovea Centralis"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Retinal Diseases"
+                                },
+                                {
+                                    "descriptorName": "Fatigue"
+                                },
+                                {
+                                    "descriptorName": "Tomography, Optical Coherence"
+                                },
+                                {
+                                    "descriptorName": "Fluorescein Angiography"
+                                },
+                                {
+                                    "descriptorName": "Case-Control Studies"
+                                },
+                                {
+                                    "descriptorName": "Prospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                }
+                            ]
+                        },
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41480529",
+                        "source": "MED",
+                        "pmid": "41480529",
+                        "pmcid": "PMC12753381",
+                        "doi": "10.3389/fmed.2025.1715786",
+                        "title": "Assessment of long COVID-19 symptoms and functional status: insights from a cross-sectional study.",
+                        "authorString": "Escrivá N, Moreno-Galarraga L, Barado E, Torres MG, Fernández-Montero A.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Escrivá N"
+                                },
+                                {
+                                    "fullName": "Moreno-Galarraga L"
+                                },
+                                {
+                                    "fullName": "Barado E"
+                                },
+                                {
+                                    "fullName": "Torres MG"
+                                },
+                                {
+                                    "fullName": "Fernández-Montero A"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in medicine"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-17",
+                        "abstractText": "This cross-sectional study examines the functional limitations of Long COVID (LC) in a clinically confirmed cohort (<i>n</i> = 220). We collected sociodemographic, clinical, and lifestyle data via a structured electronic form and assessed daily limitations using the Post-COVID-19 Functional Status (PCFS) scale. Linear models were used to evaluate the association between symptom burden and functional limitations and to identify symptom-specific predictors of impairment. Participants had a mean age of 44.8 years, and 80.5% were women. A dose-response pattern linked higher symptom counts with worse PCFS grades in the multivariable-adjusted model (<i>β</i> = 0.17; 95% CI 0.10-0.25; <i>p</i> < 0.001). In hierarchical models, fatigue, dizziness, and memory loss were independent predictors of greater functional limitations (crude <i>β</i>: fatigue 1.56; 95% CI 1.22-1.90; dizziness 1.08; 95% CI 0.81-1.34; and memory loss 1.26; 95% CI 0.97-1.55), cumulatively explaining 51.3% of the variance in functional limitations. In contrast, other common LC symptoms did not retain independent associations after adjustment. These findings highlight the value of simple symptom counts and targeted symptom profiles for risk stratification in primary care and occupational health and for planning rehabilitation and work ability assessment. Prospective studies should validate these indicators over time and explore the mechanisms linking neurocognitive and fatigue phenotypes with persistent disability.",
+                        "citedByCount": 5,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41476195",
+                        "source": "MED",
+                        "pmid": "41476195",
+                        "pmcid": "PMC12866189",
+                        "doi": "10.1186/s12985-025-03054-5",
+                        "title": "SGLT2 inhibitors prevent long-COVID-associated cognitive and pain symptoms in type 2 diabetes patients.",
+                        "authorString": "Yeh HW, Chaou CH, Yang SF, Wang YH, Kuan YH, Yeh CB.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Yeh HW"
+                                },
+                                {
+                                    "fullName": "Chaou CH"
+                                },
+                                {
+                                    "fullName": "Yang SF"
+                                },
+                                {
+                                    "fullName": "Wang YH"
+                                },
+                                {
+                                    "fullName": "Kuan YH"
+                                },
+                                {
+                                    "fullName": "Yeh CB"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Virology journal"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-31",
+                        "abstractText": "<h4>Background</h4>Long COVID presents significant health challenges, especially for patients with type 2 diabetes. Emerging evidence suggests that sodium-glucose cotransporter-2 (SGLT2) inhibitors may provide protective effects against COVID-19 complications, but their role in reducing long COVID risk remains unclear.<h4>Methods</h4>Utilizing the TriNetX platform, a retrospective cohort study was conducted among adults with type 2 diabetes diagnosed with COVID-19 between January 1, 2020, and June 30, 2024. Propensity score matching balanced demographic, clinical, and comorbidity profiles between SGLT2 inhibitor users and non-users. Cox proportional hazards regression assessed the risk of long COVID, defined by a spectrum of post-COVID-19 conditions.<h4>Results</h4>Among 5,162 matched pairs, SGLT2 inhibitor use was associated with a significantly lower risk of long COVID (HR = 0.85, 95% CI: 0.79-0.91). In the category of long-COVID symptoms such as abdominal symptoms, anxiety/depression, pain, headache, and cognitive symptoms, there were lower risks observed in the SGLT2 inhibitor group. Subgroup analyses showed consistent risk reduction across different age groups and sexes.<h4>Conclusions</h4>SGLT2 inhibitor use in patients with type 2 diabetes was linked to a reduced risk of long COVID. These findings suggest potential therapeutic benefits beyond glycemic control and highlight the need for further investigation into SGLT2 inhibitors as part of post-COVID-19 management strategies.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pain"
+                                },
+                                {
+                                    "descriptorName": "Diabetes Mellitus, Type 2"
+                                },
+                                {
+                                    "descriptorName": "Retrospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Sodium-Glucose Transporter 2 Inhibitors"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                }
+                            ]
+                        },
+                        "citedByCount": 2,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41480252",
+                        "source": "MED",
+                        "pmid": "41480252",
+                        "pmcid": "PMC12755205",
+                        "doi": "10.15446/rsap.v27n6.122127",
+                        "title": "Scoping review of the emerging definition of long COVID: implications for future research and clinical practice.",
+                        "authorString": "Salas RL, la Asunción M, Vásquez-Soto C, Orta-Visbal K, Serrano V, Villarreal E, Sepúlveda S, Montalvo MJ, Nuñez JA, Borja J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Salas RL"
+                                },
+                                {
+                                    "fullName": "la Asunción M"
+                                },
+                                {
+                                    "fullName": "Vásquez-Soto C"
+                                },
+                                {
+                                    "fullName": "Orta-Visbal K"
+                                },
+                                {
+                                    "fullName": "Serrano V"
+                                },
+                                {
+                                    "fullName": "Villarreal E"
+                                },
+                                {
+                                    "fullName": "Sepúlveda S"
+                                },
+                                {
+                                    "fullName": "Montalvo MJ"
+                                },
+                                {
+                                    "fullName": "Nuñez JA"
+                                },
+                                {
+                                    "fullName": "Borja J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Revista de salud publica (Bogota, Colombia)"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-01",
+                        "abstractText": "<h4>Introduction</h4>Long COVID, Post-COVID19 syndrome and prolonged COVID-19, are concepts classified as the set of signs and symptoms that persist after an acute episode of COVID-19 disease.<h4>Objective</h4>To describe what definitions have been published for the term \"long COVID\".<h4>Methods</h4>The PRISMA ScR (Preferred Reporting Items for Systematic Reviews and Meta-Analyses Extension for Scoping Reviews) was used as a base for a scoping review, as suggested by Joanna Briggs Institute. A search of databases, Medline via PubMed, Embase, SciELO and The Cochrane Library was undertaken. The data registry and synthesis of the results was carried out independently by two reviewers.<h4>Results</h4>Following removal of duplicates, 896 articles were retrieved of which 91 met the eligibility principles and 51 of which included a definition. At least four characteristics of the definitions were identified: time or term, organs affected, symptoms and clinical manifestations.<h4>Conclusions</h4>The review identified many concepts and definitions of \"long COVID\". These findings show that there is lack of consensus on the definition of long COVID-19.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Biomedical Research"
+                                },
+                                {
+                                    "descriptorName": "Terminology as Topic"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                }
+                            ]
+                        },
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Scoping Review",
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41439932",
+                        "source": "MED",
+                        "pmid": "41439932",
+                        "pmcid": "PMC12731666",
+                        "doi": "10.3390/diseases13120391",
+                        "title": "Musculoskeletal Sequelae of Post-COVID-19 Syndrome: A Systematic Review.",
+                        "authorString": "Zuñiga-Jimenez CT, Rojas-Esguerra DF, Muñoz-Martinez AP, Mendoza-Guzman DC, Daza-Arana JE.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Zuñiga-Jimenez CT"
+                                },
+                                {
+                                    "fullName": "Rojas-Esguerra DF"
+                                },
+                                {
+                                    "fullName": "Muñoz-Martinez AP"
+                                },
+                                {
+                                    "fullName": "Mendoza-Guzman DC"
+                                },
+                                {
+                                    "fullName": "Daza-Arana JE"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Diseases (Basel, Switzerland)"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-03",
+                        "abstractText": "<b>Background/Objectives:</b> COVID-19 infection is a respiratory illness that affects multiple body systems, including the musculoskeletal system. In August 2024, Colombia reported 6 million infections and a 2.2% mortality rate related to COVID-19. Post-COVID-19 syndrome (PCS) is a chronic condition occurring after the acute infection, typically characterized by fatigue, weakness, pain, and sarcopenia, impacting the patient's quality of life (QoL). This systematic review aimed to identify musculoskeletal sequelae, including peripheral muscle strength, fatigue, and QoL, in patients with PCS. <b>Methods:</b> We searched the PubMed, Scopus, and Web of Science databases for cross-sectional, case-control, and cohort studies focusing on musculoskeletal sequelae in patients with COVID-19 infection published between 2020 and 2025. Study quality and risk of bias were assessed using the MINORS and the ROBINS-E scales, respectively. <b>Results:</b> Thirteen studies (n = 5657 patients) met the eligibility criteria. Seventy-six percent of studies indicated muscle weakness as the most common sequela, primarily in older adults and individuals with comorbidities (obesity, diabetes, and chronic obstructive pulmonary disease). General fatigue (reported in 76% of the studies) significantly influenced patients' daily lives, whereas 90% of patients reported some level of deterioration in their QoL, primarily regarding mental health, bodily pain, and physical performance. <b>Conclusions:</b> Patients with PCS who required mechanical ventilation showed reduced muscle strength and poor physical performance, especially older adults. Inactive individuals had worse musculoskeletal sequelae, while physical activity was associated with better strength levels. Although QoL improved after 12 months, the combination of aerobic exercise with adequate nutrition is essential to promote muscle recovery, reduce fatigue, and improve overall functional capacity in post-COVID-19 patients.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41516190",
+                        "source": "MED",
+                        "pmid": "41516190",
+                        "pmcid": "PMC12785782",
+                        "doi": "10.3390/ijms27010313",
+                        "title": "The Central Role of Macrophages in Long COVID Pathophysiology.",
+                        "authorString": "Mcmillan P, Turner AJ, Uhal BD.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Mcmillan P"
+                                },
+                                {
+                                    "fullName": "Turner AJ"
+                                },
+                                {
+                                    "fullName": "Uhal BD"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "International journal of molecular sciences"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-27",
+                        "abstractText": "This review article attempts to provide a unifying hypothesis to explain the myriad of symptoms and predispositions underlying the development of PASC (Postacute Sequelae of COVID), often referred to as Long COVID. The hypothesis described here proposes that Long COVID is best understood as a disorder of persistent immune dysregulation, with chronic macrophage activation representing the fundamental underlying pathophysiology. Unlike transient post-viral syndromes, Long COVID involves a sustained innate immune response, particularly within monocyte-derived macrophages, driven by persistent spike protein (peripherally in MAIT cells and centrally in Microglial cells), epigenetic imprinting, and gut-related viral reservoirs. These macrophages are not merely activated temporarily but also become epigenetically \"trained\" into a prolonged inflammatory state, as demonstrated by enduring histone acetylation markers such as H3K27acDNA Reprogramming. It is proposed that recognizing macrophage activation as the central axis of Long COVID pathology offers a framework for personalized risk assessment, targeted intervention, and therapeutic recalibration.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Macrophages"
+                                },
+                                {
+                                    "descriptorName": "Animals"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Macrophage Activation"
+                                },
+                                {
+                                    "descriptorName": "Epigenesis, Genetic"
+                                },
+                                {
+                                    "descriptorName": "Immunity, Innate"
+                                },
+                                {
+                                    "descriptorName": "Spike Glycoprotein, Coronavirus"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Post-Acute COVID-19 Syndrome"
+                                }
+                            ]
+                        },
+                        "citedByCount": 4,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41301889",
+                        "source": "MED",
+                        "pmid": "41301889",
+                        "pmcid": "PMC12650534",
+                        "doi": "10.3390/biomedicines13112797",
+                        "title": "Differential Characteristics and Comparison Between Long-COVID Syndrome and Myalgic Encephalomyelitis/Chronic Fatigue Syndrome (ME/CFS).",
+                        "authorString": "Ivanovska M, Homadi MS, Angelova G, Taskov H, Murdjeva M.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Ivanovska M"
+                                },
+                                {
+                                    "fullName": "Homadi MS"
+                                },
+                                {
+                                    "fullName": "Angelova G"
+                                },
+                                {
+                                    "fullName": "Taskov H"
+                                },
+                                {
+                                    "fullName": "Murdjeva M"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Biomedicines"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-17",
+                        "abstractText": "Long-COVID and Myalgic Encephalomyelitis/Chronic Fatigue Syndrome are disabling diseases characterised by ongoing fatigue, post-exertional malaise, cognitive impairment, and autonomic dysfunction. Myalgic Encephalomyelitis/Chronic Fatigue Syndrome typically follows viral infections, whereas Long-COVID exclusively follows SARS-CoV-2 infection, with overlapping but distinct features. This review uses comprehensive searches of online databases to compare their clinical presentations, pathophysiologies, and treatments. Both Long-COVID and ME/CFS appear to involve multifactorial mechanisms, including viral persistence, immune dysregulation, endothelial dysfunction, and autoimmunity, though their relative contributions remain uncertain. Symptom management strategies are consistent, however. Cognitive behaviour therapy has been successful, and there are minimal drug treatments. Graded exercise therapy occupies a contested place, recommending individualised pacing and multidisciplinary rehabilitation. Common and exclusive mechanisms must be identified to formulate valuable therapies. A more significant body of research focusing on immune dysfunction as a pathogenic mechanism for advancing the disease and enabling more effective therapies and diagnostics is needed.",
+                        "citedByCount": 4,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41253410",
+                        "source": "MED",
+                        "pmid": "41253410",
+                        "pmcid": "PMC12636949",
+                        "doi": "10.1136/bmjresp-2025-003653",
+                        "title": "Improved functional exercise capacity after primary care pulmonary rehabilitation in patients with long COVID (PuRe-COVID): a pragmatic randomised controlled trial.",
+                        "authorString": "Volckaerts T, Ruttens D, Quadflieg K, Burtin C, Cops D, De Soomer K, Roelant E, Verhaegen I, Daenen M, Criel M, Vissers D, Lapperre T.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Volckaerts T"
+                                },
+                                {
+                                    "fullName": "Ruttens D"
+                                },
+                                {
+                                    "fullName": "Quadflieg K"
+                                },
+                                {
+                                    "fullName": "Burtin C"
+                                },
+                                {
+                                    "fullName": "Cops D"
+                                },
+                                {
+                                    "fullName": "De Soomer K"
+                                },
+                                {
+                                    "fullName": "Roelant E"
+                                },
+                                {
+                                    "fullName": "Verhaegen I"
+                                },
+                                {
+                                    "fullName": "Daenen M"
+                                },
+                                {
+                                    "fullName": "Criel M"
+                                },
+                                {
+                                    "fullName": "Vissers D"
+                                },
+                                {
+                                    "fullName": "Lapperre T"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMJ open respiratory research"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-17",
+                        "abstractText": "<h4>Background</h4>Pulmonary rehabilitation (PR) improves physical status and symptoms in patients with long COVID, but access to specialised hospital-based centres is challenging. This trial studied the effect of primary care PR on functional exercise capacity and symptoms in patients with long COVID.<h4>Methods</h4>In this pragmatic randomised controlled trial (PuRe-COVID), patients with long COVID were randomised to a 12-week stepwise PR programme in primary care, or to a control group without PR. The primary end point was change in 6 min walk distance (6MWD) from baseline to 12 weeks. Additional outcomes, measured at 6, 12, 24 and 36 weeks, included patient-reported outcomes, physical activity, maximal inspiratory (MIP) and expiratory pressures and hand grip strength.<h4>Results</h4>In total, 76 patients were randomised (PR/control group (n=39/37); mean age 49±13 years). The change in 6MWD at 12 weeks was estimated to be +39 m in the PR group compared with the control group (95% CI (18 to 59), p<0.001). Furthermore, a decrease in Checklist Individual Strength (CIS)-fatigue was found for the PR group (-6 points; 95% CI (-10 to -2), p=0.011). At 12 weeks, patients in the intervention group were more likely to have a clinically significant improvement in 6MWD (OR 5.7, 95% CI (2.0 to 16.1), p=0.001), CIS-fatigue (OR 3.8, 95% CI (1.2 to 12.0), p=0.020), MIP (OR 3.7, 95% CI (1.05 to 12.7), p=0.036) and modified Medical Research Council dyspnoea score (OR 5.2, 95% CI (1.6 to 16.4), p=0.003).<h4>Conclusions</h4>Primary care stepwise individual PR may improve functional exercise capacity, fatigue and dyspnoea in patients with long COVID. It therefore may be a promising treatment option in primary care for patients with long COVID experiencing fatigue and/or respiratory symptoms.<h4>Trial registration number</h4>NCT05244044.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Dyspnea"
+                                },
+                                {
+                                    "descriptorName": "Fatigue"
+                                },
+                                {
+                                    "descriptorName": "Hand Strength"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Exercise Therapy"
+                                },
+                                {
+                                    "descriptorName": "Exercise Tolerance"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Primary Health Care"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Patient Reported Outcome Measures"
+                                },
+                                {
+                                    "descriptorName": "Walk Test"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                }
+                            ]
+                        },
+                        "citedByCount": 6,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Randomized Controlled Trial",
+                                "Pragmatic Clinical Trial",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "PPR1115839",
+                        "source": "PPR",
+                        "doi": "10.21203/rs.3.rs-7876232/v1",
+                        "title": "Persistent Multi-System Impairments Detected by Wearable Monitoring in Long COVID Cases reporting Fatigue up to Three Years Post-Infection",
+                        "authorString": "Orini M, Stuart C, Jamieson A, Fernandez-Sanles A, Ranjan Y, Williams D, Howes L, Wong A, Giunchiglia V, Trender W, Hellyer P, Cheetham NJ, Thompson E, Goudswaard L, Patelay P, Folarin A, Dobson R, Timpson N(, Steves C, Hampshire A, Chaturvedi N, Hughes A.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Orini M"
+                                },
+                                {
+                                    "fullName": "Stuart C"
+                                },
+                                {
+                                    "fullName": "Jamieson A"
+                                },
+                                {
+                                    "fullName": "Fernandez-Sanles A"
+                                },
+                                {
+                                    "fullName": "Ranjan Y"
+                                },
+                                {
+                                    "fullName": "Williams D"
+                                },
+                                {
+                                    "fullName": "Howes L"
+                                },
+                                {
+                                    "fullName": "Wong A"
+                                },
+                                {
+                                    "fullName": "Giunchiglia V"
+                                },
+                                {
+                                    "fullName": "Trender W"
+                                },
+                                {
+                                    "fullName": "Hellyer P"
+                                },
+                                {
+                                    "fullName": "Cheetham NJ"
+                                },
+                                {
+                                    "fullName": "Thompson E"
+                                },
+                                {
+                                    "fullName": "Goudswaard L"
+                                },
+                                {
+                                    "fullName": "Patelay P"
+                                },
+                                {
+                                    "fullName": "Folarin A"
+                                },
+                                {
+                                    "fullName": "Dobson R"
+                                },
+                                {
+                                    "fullName": "Timpson N("
+                                },
+                                {
+                                    "fullName": "Steves C"
+                                },
+                                {
+                                    "fullName": "Hampshire A"
+                                },
+                                {
+                                    "fullName": "Chaturvedi N"
+                                },
+                                {
+                                    "fullName": "Hughes A"
+                                }
+                            ]
+                        },
+                        "bookOrReportDetails": {
+                            "publisher": "Research Square"
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-07",
+                        "abstractText": "<title>Abstract</title>  <p>Long COVID remains poorly understood and previous studies have mainly focused on describing symptoms or single-system health deficits in severe cases. In the CONVALESCENCE case-control study, 306 community-based participants (aged 57 [IQR 41–63], 80% female) were enrolled 2.0 [1.7, 2.5] years post-infection and were monitored for 12 months using a smartwatch and apps to assess mental health, cognitive function, physical activity, exercise capacity, cardiorespiratory function, autonomic function and sleep. Compared to controls (N = 152), long COVID cases with fatigue-cluster symptoms (N = 50) presented small persistent deficits across all systems with no evidence of recovery over 12 months. Participants with fatigue-cluster symptoms not attributable to long COVID (N = 28) showed a similar trend, while participants with prior long COVID but no fatigue-cluster symptoms (N = 76) were not different from controls. The lack of significant recovery between years two and three post-infection demonstrates protracted multi-system deficits for fatigue-cluster cases and highlights ongoing needs to better understand and manage long COVID.</p>",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Preprint"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41474983",
+                        "source": "MED",
+                        "pmid": "41474983",
+                        "pmcid": "PMC12805324",
+                        "doi": "10.2196/77644",
+                        "title": "Characterization of Post-Viral Infection Behaviors Among Patients With Long COVID: Prospective, Observational, Longitudinal Cohort Analyses of Fitbit Data and Patient-Reported Outcomes.",
+                        "authorString": "Zhang TM, Sharp SP, Scott JD, Taren D, Samaniego JC, Unger ER, Bertolli J, Lin JS, Ramers CB, Godino JG.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Zhang TM"
+                                },
+                                {
+                                    "fullName": "Sharp SP"
+                                },
+                                {
+                                    "fullName": "Scott JD"
+                                },
+                                {
+                                    "fullName": "Taren D"
+                                },
+                                {
+                                    "fullName": "Samaniego JC"
+                                },
+                                {
+                                    "fullName": "Unger ER"
+                                },
+                                {
+                                    "fullName": "Bertolli J"
+                                },
+                                {
+                                    "fullName": "Lin JS"
+                                },
+                                {
+                                    "fullName": "Ramers CB"
+                                },
+                                {
+                                    "fullName": "Godino JG"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "JMIR formative research"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-31",
+                        "abstractText": "<h4>Background</h4>Long COVID encompasses a range of health problems that can be highly debilitating. While some research has relied on self-reported measures of symptoms and functioning, few studies have characterized symptoms in relation to behaviors and physiology measured objectively through wearable devices.<h4>Objective</h4>The primary aim of this study was to identify longitudinal patterns in physical activity, physiology, and patient-reported outcomes (PROs) among patients with long COVID at a Federally Qualified Health Center in the United States. The secondary aim was to identify meaningful subgroups or phenotypes within this cohort and examine how PROs and symptoms overlay with physical activity characteristics.<h4>Methods</h4>This was a prospective, observational, longitudinal cohort study recruiting a subset of low-income patients enrolled in the Long COVID and Fatiguing Illness Recovery Program. From March 2022 to May 2023, a total of 172 patients with long COVID or myalgic encephalomyelitis/chronic fatigue syndrome were given Fitbit Charge 5 (Fitbit Inc) devices and instructed to wear them continuously for up to a year. Patients completed PRO questionnaires (PROMIS-29 [Patient-Reported Outcomes Measurement Information System-29] and symptom questionnaires, etc) at baseline, 3, and 6 months. Inclusion in longitudinal analysis required at least 20 hours of valid wear data per day for a minimum of 7 days. The World Health Organization guideline on moderate to vigorous physical activity (MVPA) was used to differentiate MPVA-active and MVPA-inactive patients. Linear mixed effects regression was performed to assess longitudinal associations between physical activity levels and PROs.<h4>Results</h4>Among 172 patients, 80.2% (n=138) were female, 75.6% (n=130) were White, 45.3% (n=78) were unemployed, and 94.8% (n=163) had estimated annual income below US $50,000. Of these patients, 82 (47.7%) met valid wear criteria, providing 50.5 days of Fitbit data on average. At baseline, MVPA-inactive patients (n=41) reported statistically more severe problems regarding physical function, fatigue, and dyspnea than MVPA-active patients (n=41) on both continuous and categorical scales, with P<.05 from both Student t tests (2-tailed) and chi-squared tests. Longitudinal analysis found that MVPA-inactive patients showed a decreased ability to participate in social roles (estimated group difference=-4.21 T-score points over 3 months, 95% CI -6.64 to -1.78, P<.001) and a higher intensity of sleep symptoms (estimated group difference=2.06 severity score points over 3 months, 95% CI 0.40 to 3.71, P=.02) over time.<h4>Conclusions</h4>This study showed that patients with long COVID could remain MVPA-active despite experiencing symptoms. These findings provide insights into the relationship between PROs, physical activity, and long COVID, which suggests the importance of considering individual activity profiles when tailoring treatment plans, especially in a low-income population. The findings of this study should be interpreted as hypothesis-generating, considering its exploratory nature and limitations, including high attrition rates and missing data.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Fatigue Syndrome, Chronic"
+                                },
+                                {
+                                    "descriptorName": "Exercise"
+                                },
+                                {
+                                    "descriptorName": "Longitudinal Studies"
+                                },
+                                {
+                                    "descriptorName": "Prospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Patient Reported Outcome Measures"
+                                },
+                                {
+                                    "descriptorName": "Fitness Trackers"
+                                },
+                                {
+                                    "descriptorName": "Wearable Electronic Devices"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Post-Acute COVID-19 Syndrome"
+                                }
+                            ]
+                        },
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article",
+                                "Research Support, N.I.H., Extramural",
+                                "Observational Study"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "PMC12762538",
+                        "source": "PMC",
+                        "pmcid": "PMC12762538",
+                        "title": "Addressing Complex Symptom Burden in Aging and Long COVID Through a Remote Yoga and Self-Management",
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Innovation in aging"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-01",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Abstract"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41357833",
+                        "source": "MED",
+                        "pmid": "41357833",
+                        "pmcid": "PMC12678238",
+                        "doi": "10.3389/fnins.2025.1589809",
+                        "title": "Case Report: Celiac plexus block improves gastrointestinal Long COVID symptoms.",
+                        "authorString": "Liu LD, Duricka DL.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Liu LD"
+                                },
+                                {
+                                    "fullName": "Duricka DL"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in neuroscience"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-21",
+                        "abstractText": "Lingering symptoms following SARS-CoV-2 infection, recognized as the clinical entity \"Long COVID,\" are common. Gastrointestinal dysfunction during and after COVID have received little attention to date and remain largely unaddressed. We have previously shown that numerous symptoms of Long COVID excluding gastrointestinal symptoms improve or resolve following stellate ganglion blocks (SGB). Here, we are first to report successful treatment of persistent post-COVID epigastric pain and diarrhea in three patients using celiac plexus block, a procedure commonly used for visceral abdominal pain and implicating the autonomic nervous system in Long COVID-associated GI symptoms.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Journal Article",
+                                "Case Reports",
+                                "case-report"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41194817",
+                        "source": "MED",
+                        "pmid": "41194817",
+                        "pmcid": "PMC12584922",
+                        "doi": "10.7759/cureus.93877",
+                        "title": "Long COVID-Related Fatigue During Pregnancy: A Systematic Review.",
+                        "authorString": "Dimitrakopoulou A, Sarantaki A, Nanou CI, Georgakopoulou VE, Taskou C, Chouli M, Diamanti A.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Dimitrakopoulou A"
+                                },
+                                {
+                                    "fullName": "Sarantaki A"
+                                },
+                                {
+                                    "fullName": "Nanou CI"
+                                },
+                                {
+                                    "fullName": "Georgakopoulou VE"
+                                },
+                                {
+                                    "fullName": "Taskou C"
+                                },
+                                {
+                                    "fullName": "Chouli M"
+                                },
+                                {
+                                    "fullName": "Diamanti A"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Cureus"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-10-05",
+                        "abstractText": "Long sequelae of COVID-19 (Long COVID), or post-acute sequelae of SARS-CoV-2 infection, encompasses a wide range of persistent symptoms, with fatigue emerging as one of the most prevalent and disabling. Pregnant individuals may be uniquely susceptible to post-viral fatigue due to immunological and physiological adaptations during gestation. This review consolidates existing data regarding the prevalence, risk factors, and clinical implications of Long COVID-associated fatigue in pregnant individuals. A narrative review was conducted of studies examining fatigue among pregnant individuals with confirmed SARS-CoV-2 infection. Key outcomes included fatigue prevalence, symptom persistence, associated risk or protective factors, and comparisons with non-pregnant populations. Across both the acute and post-acute stages of COVID-19, fatigue emerged as a consistently common symptom. Its prevalence and persistence varied significantly across studies, partly due to heterogeneity in assessment tools and follow-up durations. Severe acute illness, hospitalization, obesity, and smoking during pregnancy were linked to a higher risk of prolonged fatigue, whereas anosmia appeared to act as a potential protective factor. In contrast, comorbidities such as hypertension, diabetes, and lung disease were not significantly linked to fatigue risk. No consistent associations were found with maternal age or alcohol use. Long COVID-related fatigue presents a substantial burden in pregnancy, with implications for maternal health, quality of life, and postpartum recovery. Early recognition, individualized care strategies, and public health interventions targeting modifiable risk factors are essential to support this vulnerable population. Ongoing research is essential to uncover underlying mechanisms and guide evidence-based clinical management.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41523874",
+                        "source": "MED",
+                        "pmid": "41523874",
+                        "pmcid": "PMC12782249",
+                        "doi": "10.1155/ghe3/2867843",
+                        "title": "Long-Term Self-Reported Symptoms Among Adults After COVID-19 Infection in the West Bank: A Cross-Sectional Analysis.",
+                        "authorString": "Jarrar T, Halaseh N, Doudin D, Bael P, Shaheen A, Jobeh E, Sada AA, Awwad AA, Alqtishat B, Hallak H.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Jarrar T"
+                                },
+                                {
+                                    "fullName": "Halaseh N"
+                                },
+                                {
+                                    "fullName": "Doudin D"
+                                },
+                                {
+                                    "fullName": "Bael P"
+                                },
+                                {
+                                    "fullName": "Shaheen A"
+                                },
+                                {
+                                    "fullName": "Jobeh E"
+                                },
+                                {
+                                    "fullName": "Sada AA"
+                                },
+                                {
+                                    "fullName": "Awwad AA"
+                                },
+                                {
+                                    "fullName": "Alqtishat B"
+                                },
+                                {
+                                    "fullName": "Hallak H"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Global health, epidemiology and genomics"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-11",
+                        "abstractText": "<h4>Introduction</h4>With growing recognition of the prolonged effects of COVID-19, there is an urgent need to understand its extended clinical and public health implications across diverse settings. Long-term consequences following SARS-CoV-2 infection remain insufficiently studied in Middle Eastern populations. This study aimed to assess the prevalence of persistent COVID-19 symptoms among Palestinian adults and to evaluate their associations with hospitalization and recovery duration.<h4>Methods</h4>This cross-sectional study was conducted on a randomized sample of 407 adult COVID-19 patients confirmed by the Palestinian Ministry of Health between November 25 and December 15, 2020. We used a standardized Arabic questionnaire to cover demographics, medical history, symptoms, complications, and physical activity. Data were gathered by phone interviews in October 2021. All data came from self-reports. With significance defined at <i>p</i> < 0.05, associations between the symptom duration, hospitalization, and recovery time were examined using descriptive statistics and chi-square tests.<h4>Results</h4>The study population had a mean age of 40 years; 54% were female, and 70.3% had no previous medical history. Common complaints were fatigue (64.9%), anosmia (61.9%), joint pain (52.6%), and headache (51.8%). Hospitalization was necessary in 7.6% of patients, while 5.9% required oxygen or intubation. Most patients (92.6%) recovered in 4 months. The persistence of chest pain (<i>χ</i> <sup>2</sup>, 16.225), shortness of breath (<i>χ</i> <sup>2</sup>, 13.257), and lethargy (<i>χ</i> <sup>2</sup>, 8.194) was significantly associated with hospitalization (<i>p</i> < 0.001). The persistence of the previously mentioned symptoms was significantly associated with the duration of recovery.<h4>Conclusion</h4>This study offers valuable insights into the long-term symptoms experienced by individuals recovering from COVID-19 in the West Bank. The findings carry implications for clinicians, public health authorities, and affected individuals, highlighting the importance of integrated care strategies and sustained support throughout the postacute phase of the disease.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Fatigue"
+                                },
+                                {
+                                    "descriptorName": "Hospitalization"
+                                },
+                                {
+                                    "descriptorName": "Prevalence"
+                                },
+                                {
+                                    "descriptorName": "Cross-Sectional Studies"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Young Adult"
+                                },
+                                {
+                                    "descriptorName": "Self Report"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Post-Acute COVID-19 Syndrome"
+                                },
+                                {
+                                    "descriptorName": "Symptom Burden"
+                                }
+                            ]
+                        },
+                        "citedByCount": 1,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41462874",
+                        "source": "MED",
+                        "pmid": "41462874",
+                        "pmcid": "PMC12730990",
+                        "doi": "10.3390/biomedicines13122859",
+                        "title": "Long COVID Prevalence and Risk Factors: A Systematic Review and Meta-Analysis of Prospective Cohort Studies.",
+                        "authorString": "Halas RG, Berceanu Vaduva DM, Radulescu M, Bredicean AC, Mateescu DM, Toma AO, Cotet IG, Guse CE, Marginean A, Margan MM, Lazureanu VE.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Halas RG"
+                                },
+                                {
+                                    "fullName": "Berceanu Vaduva DM"
+                                },
+                                {
+                                    "fullName": "Radulescu M"
+                                },
+                                {
+                                    "fullName": "Bredicean AC"
+                                },
+                                {
+                                    "fullName": "Mateescu DM"
+                                },
+                                {
+                                    "fullName": "Toma AO"
+                                },
+                                {
+                                    "fullName": "Cotet IG"
+                                },
+                                {
+                                    "fullName": "Guse CE"
+                                },
+                                {
+                                    "fullName": "Marginean A"
+                                },
+                                {
+                                    "fullName": "Margan MM"
+                                },
+                                {
+                                    "fullName": "Lazureanu VE"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Biomedicines"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-24",
+                        "abstractText": "<b>Background</b>: Long COVID, or post-acute sequelae of SARS-CoV-2 infection (PASC), affects millions globally, with persistent symptoms impacting quality of life. This meta-analysis synthesizes prospective cohort studies to estimate the prevalence of Long COVID symptoms and identify risk factors. <b>Methods</b>: We systematically searched PubMed for prospective cohort studies (2020-2025) on Long COVID, focusing on prevalence and risk factors. Studies with ≥100 participants and follow-up ≥3 months were included. Data were extracted on symptom prevalence (e.g., fatigue, dyspnoea) and risk factors (e.g., sex, hospitalization). Random-effects models were used to pool prevalence and odds ratios (OR). Risk of bias was assessed using the Newcastle-Ottawa Scale (NOS). <b>Results</b>: Fourteen prospective studies (<i>n</i> = 168,679) were included. Pooled prevalence of Long COVID was 18.0% (95% CI: 12.5-23.5%, I<sup>2</sup> = 9.8%) among survivors followed for ≥6 months. Fatigue (41.0%, 95% CI: 33.2-49.4%) and dyspnoea (22.5%, 95% CI: 15.6-29.8%) were the most common symptoms. Female sex (OR = 1.52, 95% CI: 1.25-1.92) and prior hospitalization (OR = 2.35, 95% CI: 1.98-2.90) were significant risk factors. High heterogeneity (I<sup>2</sup> > 90%) was noted. <b>Conclusions</b>: Long COVID affects over one-fifth of SARS-CoV-2 survivors, with fatigue and dyspnoea persisting in many. Female sex and severe acute infection increase risk. Standardized definitions and longer follow-up are needed.",
+                        "citedByCount": 6,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41184874",
+                        "source": "MED",
+                        "pmid": "41184874",
+                        "pmcid": "PMC12581381",
+                        "doi": "10.1186/s12889-025-24895-3",
+                        "title": "Characterising disability in patients with long COVID-does gender matter? an analytic cross-sectional study.",
+                        "authorString": "Laursen CH, Nielsen TB, Leth S, Schiøttz-Christensen B, Nielsen CV, Langagergaard V, Sørensen L, Sørensen D, Oestergaard LG.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Laursen CH"
+                                },
+                                {
+                                    "fullName": "Nielsen TB"
+                                },
+                                {
+                                    "fullName": "Leth S"
+                                },
+                                {
+                                    "fullName": "Schiøttz-Christensen B"
+                                },
+                                {
+                                    "fullName": "Nielsen CV"
+                                },
+                                {
+                                    "fullName": "Langagergaard V"
+                                },
+                                {
+                                    "fullName": "Sørensen L"
+                                },
+                                {
+                                    "fullName": "Sørensen D"
+                                },
+                                {
+                                    "fullName": "Oestergaard LG"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMC public health"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-11-03",
+                        "abstractText": "<h4>Background</h4>Long COVID affects patients' daily functioning and activity participation. However, gender-specific differences remain insufficiently explored despite well-documented effects of gender on health outcomes. This study examines gender differences in sociodemographic characteristics, employment status, sick leave, and mental fatigue among individuals with long COVID. Furthermore, this study explores self-reported and prioritised problems with activities of daily living (ADL) across genders and compares patterns between women and men. We hypothesised that traditional gender roles would manifest in distinct challenges for women and men.<h4>Methods</h4>We included 780 individuals (567 women and 213 men) diagnosed with long COVID who were referred to occupational therapy at a Danish outpatient clinic for long COVID. Sociodemographic characteristics, employment status, and sick leave were self-reported. Mental fatigue was assessed using the Mental Fatigue Scale, and ADL problems using the Canadian Occupational Performance Measure. A qualitative deductive content analysis was conducted to further categorise prioritised ADL problems.<h4>Results</h4>A higher proportion of women than men had higher education (55% vs. 37%). No statistically significant gender difference was seen in the prevalence of sick leave (57% vs. 50%). Moderate to severe mental fatigue was reported by 78% of women and 68% of men, with women reporting significantly higher fatigue (p < 0.001). Minor gender differences in ADL problems were observed, with more women reporting difficulties in household management, quiet recreation, and social interaction. Both women and men prioritised similar ADL problems, such as paid work, physical activity, social interaction, and fulfilling caregiving roles.<h4>Conclusion</h4>ADL challenges reported by women and men were largely similar and had a significant impact on their daily lives. Identifying key activity limitations is essential to inform effective rehabilitation strategies.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Activities of Daily Living"
+                                },
+                                {
+                                    "descriptorName": "Cross-Sectional Studies"
+                                },
+                                {
+                                    "descriptorName": "Sex Factors"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Employment"
+                                },
+                                {
+                                    "descriptorName": "Sick Leave"
+                                },
+                                {
+                                    "descriptorName": "Denmark"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "Persons with Disabilities"
+                                }
+                            ]
+                        },
+                        "citedByCount": 2,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41696720",
+                        "source": "MED",
+                        "pmid": "41696720",
+                        "pmcid": "PMC12897557",
+                        "doi": "10.1002/jgf2.70081",
+                        "title": "Clinical Characteristics of Patients Initially Suspected of Long COVID: A Case Series From a Specialized Outpatient Clinic.",
+                        "authorString": "Ohira M, Osada T, Kimura H, Sano T, Takao M.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Ohira M"
+                                },
+                                {
+                                    "fullName": "Osada T"
+                                },
+                                {
+                                    "fullName": "Kimura H"
+                                },
+                                {
+                                    "fullName": "Sano T"
+                                },
+                                {
+                                    "fullName": "Takao M"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Journal of general and family medicine"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2025-11-05",
+                        "abstractText": "<h4>Background</h4>Sequelae of the acute phase of coronavirus disease 2019 (COVID-19), termed long COVID, are characterized by a variety of symptoms, including neurological manifestations. Diagnosing long COVID requires excluding alternative conditions that could explain the symptoms. The role of primary care physicians is considered essential in managing long COVID, particularly during the initial screening phase.<h4>Methods</h4>This observational, retrospective, single-center study was conducted at an outpatient clinic from 1 June 2021 to 31 December 2024. We confirmed final diagnoses for patients suspected of having long COVID and included those ultimately diagnosed with other conditions. Clinical data-including symptoms, demographic characteristics, results of clinical examinations, and final diagnoses-were collected.<h4>Results</h4>In total, 44 patients were diagnosed with alternative conditions. Of these, 30 were classified as having post-acute sequelae of SARS-CoV-2 mimic, and 14 patients (2.2% of those who believed they had long COVID and visited our clinic) were diagnosed with other diseases. The median age at the time of their clinic visit was 48 years (range, 42.5-61.5). Diagnoses included collagen diseases (5 patients, 35.7%) and central nervous system disorders (5 patients, 35.7%), among others. Weakness was the most common symptom. In contrast to long COVID, fatigue was less frequently reported in this group.<h4>Conclusions</h4>We identified a variety of alternative diagnoses among patients suspected of having long COVID. We recommend that primary care physicians exercise caution when diagnosing long COVID, particularly in patients who do not report fatigue.",
+                        "citedByCount": 1,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

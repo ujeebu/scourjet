@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Review form with a captcha</title>
+<script src="_clicks.js"></script></head>
+<body>
+<div class="card"><button type="button" onclick="show(this)">Voir le numéro</button></div>
+<aside><form class="review"><label>Votre commentaire</label><textarea name="m"></textarea>
+<div class="g-recaptcha" style="width:304px;height:78px">captcha</div>
+<label>Mot de passe <input type="password" name="p"></label>
+<button onclick="sjMark('review')">Envoyer</button></form></aside>
+<script>
+function show(b) { setTimeout(function () { b.insertAdjacentHTML('afterend', '<span class="num">05 00 00 00 07</span>'); }, 100); }
+</script>
+</body></html>

@@ -1,0 +1,732 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"words\":\"long covid\",\"title\":\"pirfenidone\"}, page 2. Each record trimmed to the keys the description reads (authors to their names, journal to its title, MeSH to its headings; affiliations left out: they may hold a person's e-mail); nextPageUrl left out.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=long%20AND%20covid%20AND%20TITLE%3A%22pirfenidone%22&resultType=core&format=json&pageSize=25&cursorMark=AoIIP679fCg0OTUzNTMxMA%3D%3D",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json;charset=UTF-8"
+        },
+        "body": {
+            "version": "6.9",
+            "hitCount": 35,
+            "nextCursorMark": "AoIIPzIbvig0MjcxMDc4OQ==",
+            "request": {
+                "queryString": "long AND covid AND TITLE:\"pirfenidone\"",
+                "resultType": "core",
+                "cursorMark": "AoIIP679fCg0OTUzNTMxMA==",
+                "pageSize": 25,
+                "sort": "",
+                "synonym": false
+            },
+            "resultList": {
+                "result": [
+                    {
+                        "id": "40356972",
+                        "source": "MED",
+                        "pmid": "40356972",
+                        "pmcid": "PMC12067420",
+                        "doi": "10.3389/fphar.2025.1530697",
+                        "title": "Post-marketing safety concerns with pirfenidone and nintedanib: an analysis of individual case safety reports from the FDA adverse event reporting system database and the Japanese adverse drug event report databases.",
+                        "authorString": "Wang T, Cui Z, Ou Y, Lou S, Chen H, Zhu C, Zhou L, Zou F.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Wang T"
+                                },
+                                {
+                                    "fullName": "Cui Z"
+                                },
+                                {
+                                    "fullName": "Ou Y"
+                                },
+                                {
+                                    "fullName": "Lou S"
+                                },
+                                {
+                                    "fullName": "Chen H"
+                                },
+                                {
+                                    "fullName": "Zhu C"
+                                },
+                                {
+                                    "fullName": "Zhou L"
+                                },
+                                {
+                                    "fullName": "Zou F"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in pharmacology"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-04-28",
+                        "abstractText": "<h4>Introduction</h4>To date, only two drugs, pirfenidone and nintedanib, are approved for the treatment of patients with idiopathic pulmonary fibrosis (IPF). In addition, very few studies have reported on the safety profile of either drug in large populations. This study aims to identify and compare adverse drug events (ADEs) associated with pirfenidone and nintedanib in real-world settings by analyzing data from the US Food and Drug Administration Adverse Event Reporting System (FAERS). In addition, we utilized data from the Japanese Adverse Drug Event Report (JADER) database for external validation.<h4>Methods</h4>The ADE reports on both drugs from 2014 Q3 to 2024 Q2 in FAERS and from 2008 Q1 to 2024 Q1 in JADER were collected. After deduplication, Bayesian and non-Bayesian methods for disproportionality analysis, including Reporting Odds Ratio (ROR), Proportional Reporting Ratio (PRR), Bayesian Confidence Propagation Neural Network (BCPNN), and Multiple Gamma Poisson Shrinkers (MGPS), were used for signal detection. Additionally, time to onset (TTO) analysis were performed.<h4>Results</h4>In total, 35,804 and 20,486 ADE reports were identified from the FAERS database for pirfenidone and nintedanib, respectively. At the system organ class (SOC) level, both drugs have a positive signal value for \"gastrointestinal disorders,\" \"respiratory, thoracic, and mediastinal disorders,\" and \"metabolism and nutrition disorders.\" Other positive signals for pirfenidone include \"general disorders and administration site conditions,\" and \"skin and subcutaneous tissue disorders,\" while for nintedanib, they were \"investigations,\" \"infections and infestations,\" and \"hepatobiliary disorders.\" Some positive signals were consistent with the drug labels, including nausea, decreased appetite, and weight decreased identified in pirfenidone, as well as diarrhea, decreased appetite, abdominal pain upper, and epistaxis identified in nintedanib. We also identified unexpected signals not listed on the drug label, such as decreased gastric pH, and pneumothorax for pirfenidone, and constipation, flatulence for nintedanib. The median onset time for ADEs was 146 days for pirfenidone and 45 days for nintedanib, respectively. Although the two antifibrotics differed in the proportion of periods in which the ADEs occurred, these ADEs were likely to continue even after a year of treatment. In the external validation of JADER, the number of reports for pirfenidone and nintedanib were 265, and 1,327, respectively. The disproportionality analysis at the SOC and preferred term (PT) levels supports the FAERS results.<h4>Conclusion</h4>This study systematically investigates and compares the ADEs and their onset times at the SOC and specific PT levels for pirfenidone and nintedanib. Our results provide valuable pharmacological insights for the similarities and differences between the safety profiles of the two drugs and highlight the importance of monitoring and managing the toxicity profile associated with antifibrotic drugs.",
+                        "citedByCount": 10,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "34624155",
+                        "source": "MED",
+                        "pmid": "34624155",
+                        "pmcid": "PMC8646554",
+                        "doi": "10.1111/ijcp.14961",
+                        "title": "Comparison of pirfenidone and corticosteroid treatments at the COVID-19 pneumonia with the guide of artificial intelligence supported thoracic computed tomography.",
+                        "authorString": "Acat M, Yildiz Gulhan P, Oner S, Turan MK.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Acat M"
+                                },
+                                {
+                                    "fullName": "Yildiz Gulhan P"
+                                },
+                                {
+                                    "fullName": "Oner S"
+                                },
+                                {
+                                    "fullName": "Turan MK"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "International journal of clinical practice"
+                            }
+                        },
+                        "pubYear": "2021",
+                        "firstPublicationDate": "2021-10-17",
+                        "abstractText": "<h4>Aim</h4>We aimed to investigate the effect of short-term pirfenidone treatment on prolonged COVID-19 pneumonia.<h4>Method</h4>Hospital files of patients hospitalised with a diagnosis of critical COVID-19 pneumonia from November 2020 to March 2021 were retrospectively reviewed. Chest computed tomography images taken both before treatment and 2 months after treatment, demographic characteristics and laboratory parameters of patients receiving pirfenidone + methylprednisolone (n = 13) and only methylprednisolones (n = 9) were recorded. Pulmonary function tests were performed after the second month of the treatment. CT involvement rates were determined by machine learning.<h4>Results</h4>A total of 22 patients, 13 of whom (59.1%) were using methylprednisolone + pirfenidone and 9 of whom (40.9%) were using only methylprednisolone were included. When the blood gas parameters and pulmonary function tests of the patients were compared at the end of the second month, it was found that the FEV1, FEV1%, FVC and FVC% values were statistically significantly higher in the methylprednisolone + pirfenidone group compared with the methylprednisolone group (P = .025, P = .012, P = .026 and P = .017, respectively). When the rates of change in CT scans at diagnosis and second month of treatment were examined, it was found that the involvement rates in the methylprednisolone + pirfenidone group were statistically significantly decreased (P < .001).<h4>Conclusion</h4>Antifibrotic agents can reduce fibrosis that may develop in the future. These can also help dose reduction and/or non-use strategy for methylprednisolone therapy, which has many side effects. Further large series and randomised controlled studies are needed on this subject.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Adrenal Cortex Hormones"
+                                },
+                                {
+                                    "descriptorName": "Anti-Inflammatory Agents, Non-Steroidal"
+                                },
+                                {
+                                    "descriptorName": "Tomography, X-Ray Computed"
+                                },
+                                {
+                                    "descriptorName": "Vital Capacity"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Retrospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Artificial Intelligence"
+                                },
+                                {
+                                    "descriptorName": "Idiopathic Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Antifibrotic Agents"
+                                }
+                            ]
+                        },
+                        "citedByCount": 17,
+                        "isOpenAccess": "N",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "34451916",
+                        "source": "MED",
+                        "pmid": "34451916",
+                        "pmcid": "PMC8400767",
+                        "doi": "10.3390/ph14080819",
+                        "title": "Pharmacological Interactions of Nintedanib and Pirfenidone in Patients with Idiopathic Pulmonary Fibrosis in Times of COVID-19 Pandemic.",
+                        "authorString": "Serra López-Matencio JM, Gómez M, Vicente-Rabaneda EF, González-Gay MA, Ancochea J, Castañeda S.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Serra López-Matencio JM"
+                                },
+                                {
+                                    "fullName": "Gómez M"
+                                },
+                                {
+                                    "fullName": "Vicente-Rabaneda EF"
+                                },
+                                {
+                                    "fullName": "González-Gay MA"
+                                },
+                                {
+                                    "fullName": "Ancochea J"
+                                },
+                                {
+                                    "fullName": "Castañeda S"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Pharmaceuticals (Basel, Switzerland)"
+                            }
+                        },
+                        "pubYear": "2021",
+                        "firstPublicationDate": "2021-08-20",
+                        "abstractText": "The discovery of antifibrotic agents have resulted in advances in the therapeutic management of idiopathic pulmonary fibrosis (IPF). Currently, nintedanib and pirfenidone have become the basis of IPF therapy based on the results of large randomized clinical trials showing their safety and efficacy in reducing disease advancement. However, the goal of completely halting disease progress has not been reached yet. Administering nintedanib with add-on pirfenidone is supposed to enhance the therapeutic benefit by simultaneously acting on two different pathogenic pathways. All this becomes more important in the context of the ongoing global pandemic of coronavirus disease 2019 (COVID-19) because of the fibrotic consequences following SARS-CoV-2 infection in some patients. However, little information is available about their drug-drug interaction, which is important mainly in polymedicated patients. The aim of this review is to describe the current management of progressive fibrosing interstitial lung diseases (PF-ILDs) in general and of IPF in particular, focusing on the pharmacokinetic drug-drug interactions between these two drugs and their relationship with other medications in patients with IPF.",
+                        "citedByCount": 23,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "36209833",
+                        "source": "MED",
+                        "pmid": "36209833",
+                        "pmcid": "PMC9536875",
+                        "doi": "10.1016/j.lfs.2022.121048",
+                        "title": "Investigating the possible mechanisms of pirfenidone to be targeted as a promising anti-inflammatory, anti-fibrotic, anti-oxidant, anti-apoptotic, anti-tumor, and/or anti-SARS-CoV-2.",
+                        "authorString": "Antar SA, Saleh MA, Al-Karmalawy AA.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Antar SA"
+                                },
+                                {
+                                    "fullName": "Saleh MA"
+                                },
+                                {
+                                    "fullName": "Al-Karmalawy AA"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Life sciences"
+                            }
+                        },
+                        "pubYear": "2022",
+                        "firstPublicationDate": "2022-10-07",
+                        "abstractText": "Pirfenidone (PFD) is a non-peptide synthetic chemical that inhibits the production of transforming growth factor-beta 1 (TGF-β1), tumor necrosis factor-alpha (TNF-α), platelet-derived growth factor (PDGF), Interleukin 1 beta (IL-1β), and collagen 1 (COL1A1), all of which have been linked to the prevention or removal of excessive scar tissue deposition in many organs. PFD has been demonstrated to decrease apoptosis, downregulate angiotensin-converting enzyme (ACE) receptor expression, reduce inflammation through many routes, and alleviate oxidative stress in pneumocytes and other cells while protecting them from COVID-19 invasion and cytokine storm. Based on the mechanism of action of PFD and the known pathophysiology of COVID-19, it was recommended to treat COVID-19 patients. The use of PFD as a treatment for a range of disorders is currently being studied, with an emphasis on outcomes related to reduced inflammation and fibrogenesis. As a result, rather than exploring the molecule's chemical characteristics, this review focuses on innovative PFD efficacy data. Briefly, herein we tried to investigate, discuss, and illustrate the possible mechanisms of actions for PFD to be targeted as a promising anti-inflammatory, anti-fibrotic, anti-oxidant, anti-apoptotic, anti-tumor, and/or anti-SARS-CoV-2 candidate.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Inflammation"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Collagen Type I"
+                                },
+                                {
+                                    "descriptorName": "Platelet-Derived Growth Factor"
+                                },
+                                {
+                                    "descriptorName": "Transforming Growth Factors"
+                                },
+                                {
+                                    "descriptorName": "Tumor Necrosis Factor-alpha"
+                                },
+                                {
+                                    "descriptorName": "Angiotensins"
+                                },
+                                {
+                                    "descriptorName": "Anti-Inflammatory Agents"
+                                },
+                                {
+                                    "descriptorName": "Antioxidants"
+                                },
+                                {
+                                    "descriptorName": "Transforming Growth Factor beta1"
+                                },
+                                {
+                                    "descriptorName": "Interleukin-1beta"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 62,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "35702193",
+                        "source": "MED",
+                        "pmid": "35702193",
+                        "pmcid": "PMC9102048",
+                        "doi": "10.1039/d2ra00990k",
+                        "title": "Synthesis and evaluation of new pirfenidone derivatives as anti-fibrosis agents.",
+                        "authorString": "Gu C, Li W, Ju Q, Yao H, Yang L, An B, Hu W, Li X.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Gu C"
+                                },
+                                {
+                                    "fullName": "Li W"
+                                },
+                                {
+                                    "fullName": "Ju Q"
+                                },
+                                {
+                                    "fullName": "Yao H"
+                                },
+                                {
+                                    "fullName": "Yang L"
+                                },
+                                {
+                                    "fullName": "An B"
+                                },
+                                {
+                                    "fullName": "Hu W"
+                                },
+                                {
+                                    "fullName": "Li X"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "RSC advances"
+                            }
+                        },
+                        "pubYear": "2022",
+                        "firstPublicationDate": "2022-05-13",
+                        "abstractText": "Two series of new pirfenidone derivatives, in which phenyl groups or benzyl groups are attached to the nitrogen atom of the pyridin-2(1<i>H</i>)-one moiety were synthesized and evaluated as anti-fibrosis agents. Among them, compound 5d, with a (<i>S</i>)-2-(dimethylamino) propanamido group in the R<sub>2</sub> position (series 1) exhibited 10 times the anti-fibrosis activity (IC<sub>50</sub>: 0.245 mM) of pirfenidone (IC<sub>50</sub>: 2.75 mM). Compound 9d (series 2) gave an IC<sub>50</sub> of 0.035 mM against the human fibroblast cell line HFL1. The mechanism of the optimal compound inhibiting fibrosis was also studied.",
+                        "citedByCount": 5,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "33880743",
+                        "source": "MED",
+                        "pmid": "33880743",
+                        "pmcid": "PMC8057922",
+                        "doi": "10.1007/s43440-021-00255-x",
+                        "title": "Role of pirfenidone in TGF-β pathways and other inflammatory pathways in acute respiratory syndrome coronavirus 2 (SARS-Cov-2) infection: a theoretical perspective.",
+                        "authorString": "Hamidi SH, Kadamboor Veethil S, Hamidi SH.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Hamidi SH"
+                                },
+                                {
+                                    "fullName": "Kadamboor Veethil S"
+                                },
+                                {
+                                    "fullName": "Hamidi SH"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Pharmacological reports : PR"
+                            }
+                        },
+                        "pubYear": "2021",
+                        "firstPublicationDate": "2021-04-21",
+                        "abstractText": "<h4>Background</h4>Severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2) causes pulmonary injury or multiple-organ injury by various pathological pathways. Transforming growth factor-beta (TGF-β) is a key factor that is released during SARS-CoV-2 infection. TGF-β, by internalization of the epithelial sodium channel (ENaC), suppresses the anti-oxidant system, downregulates the cystic fibrosis transmembrane conductance regulator (CFTR), and activates the plasminogen activator inhibitor 1 (PAI-1) and nuclear factor-kappa-light-chain-enhancer of activated B cells (NF-kB). These changes cause inflammation and lung injury along with coagulopathy. Moreover, reactive oxygen species play a significant role in lung injury, which levels up during SARS-CoV-2 infection.<h4>Drug suggestion</h4>Pirfenidone is an anti-fibrotic drug with an anti-oxidant activity that can prevent lung injury during SARS-CoV-2 infection by blocking the maturation process of transforming growth factor-beta (TGF-β) and enhancing the protective role of peroxisome proliferator-activated receptors (PPARs). Pirfenidone is a safe drug for patients with hypertension or diabetes and its side effect tolerated well.<h4>Conclusion</h4>The drug as a theoretical perspective may be an effective and safe choice for suppressing the inflammatory response during COVID-19. The recommendation would be a combination of pirfenidone and N-acetylcysteine to achieve maximum benefit during SARS-CoV-2 treatment.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Inflammation"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Transforming Growth Factor beta"
+                                },
+                                {
+                                    "descriptorName": "Anti-Inflammatory Agents, Non-Steroidal"
+                                },
+                                {
+                                    "descriptorName": "Signal Transduction"
+                                },
+                                {
+                                    "descriptorName": "Lung Injury"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 47,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "38076650",
+                        "source": "MED",
+                        "pmid": "38076650",
+                        "pmcid": "PMC10708963",
+                        "doi": "10.1016/j.bioactmat.2023.11.005",
+                        "title": "Alveolar macrophage phagocytosis-evading inhaled microgels incorporating nintedanib-PLGA nanoparticles and pirfenidone-liposomes for improved treatment of pulmonary fibrosis.",
+                        "authorString": "Lee WT, Lee H, Kim J, Jung Y, Choi E, Jeong JH, Jeong JH, Lee JH, Youn YS.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Lee WT"
+                                },
+                                {
+                                    "fullName": "Lee H"
+                                },
+                                {
+                                    "fullName": "Kim J"
+                                },
+                                {
+                                    "fullName": "Jung Y"
+                                },
+                                {
+                                    "fullName": "Choi E"
+                                },
+                                {
+                                    "fullName": "Jeong JH"
+                                },
+                                {
+                                    "fullName": "Jeong JH"
+                                },
+                                {
+                                    "fullName": "Lee JH"
+                                },
+                                {
+                                    "fullName": "Youn YS"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Bioactive materials"
+                            }
+                        },
+                        "pubYear": "2024",
+                        "firstPublicationDate": "2023-11-22",
+                        "abstractText": "Idiopathic pulmonary fibrosis (IPF) is a chronic inflammatory and fibrotic response-driven lung disease that is difficult to cure because it manifests excessive profibrotic cytokines (e.g., TGF-β), activated myofibroblasts, and accumulated extracellular matrix (ECM). In an attempt to develop an inhalation formulation with enhanced antifibrotic efficacy, we sought to fabricate unique aerosolizable inhaled microgels (μGel) that contain nintedanib-poly(lactic-<i>co</i>-glycolic acid) (PLGA) nanoparticles (NPs; <i>n</i>-PN) and pirfenidone-liposomes (<i>p</i>-LP). The aero-μGel was ∼12 μm, resisted phagocytosis by alveolar macrophages <i>in vitro</i> and <i>in vivo</i>, and protected inner-entrapped <i>n</i>-PN and <i>p</i>-LP. The <i>n</i>-PN/<i>p</i>-LP@aero-μGel caused enhanced/extended antifibrotic efficacy in a bleomycin-induced pulmonary fibrosis mouse presumably due to prolonged lung residence. Consequently, the results obtained by intratracheal aerosol insufflation of our <i>n</i>-PN/<i>p</i>-LP@aero-μGel twice a week were much better than those by as many as seven doses of single or mixed applications of <i>n</i>-PN or <i>p</i>-LP. The antifibrotic/pharmacokinetic results for the <i>n</i>-PN/<i>p</i>-LP@aero-μGel included reduced fibrosis progression, restored lung physiological functions, deactivated myofibroblasts, inhibited TGF-β progression, and suppressed ECM component production (collagen I and α-SMA) along with prolonged lung retention time. We believe that our <i>n</i>-PN/<i>p</i>-LP@aero-μGel increased the local availability of both nintedanib and pirfenidone due to evasion of alveolar macrophage phagocytosis and prolonged lung retention with reduced systemic distribution. Through this approach, our inhalation formulation subsequently attenuated fibrosis progression and improved lung function. Importantly, these results hold profound implications in the therapeutic potential of our <i>n</i>-PN/<i>p</i>-LP@aero-μGel to serve as a clinically promising platform, providing significant advancements for improved treatment of many respiratory diseases including IFP.",
+                        "citedByCount": 45,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "35548360",
+                        "source": "MED",
+                        "pmid": "35548360",
+                        "pmcid": "PMC9081653",
+                        "doi": "10.3389/fphar.2022.882678",
+                        "title": "Engineering of Stimulus-Responsive Pirfenidone Liposomes for Pulmonary Delivery During Treatment of Idiopathic Pulmonary Fibrosis.",
+                        "authorString": "Han M, Song Y, Liu S, Lu X, Su L, Liu M, Zhu X, Sun K, Lu Y, Wang A.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Han M"
+                                },
+                                {
+                                    "fullName": "Song Y"
+                                },
+                                {
+                                    "fullName": "Liu S"
+                                },
+                                {
+                                    "fullName": "Lu X"
+                                },
+                                {
+                                    "fullName": "Su L"
+                                },
+                                {
+                                    "fullName": "Liu M"
+                                },
+                                {
+                                    "fullName": "Zhu X"
+                                },
+                                {
+                                    "fullName": "Sun K"
+                                },
+                                {
+                                    "fullName": "Lu Y"
+                                },
+                                {
+                                    "fullName": "Wang A"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in pharmacology"
+                            }
+                        },
+                        "pubYear": "2022",
+                        "firstPublicationDate": "2022-04-25",
+                        "abstractText": "Idiopathic pulmonary fibrosis (IPF) is an interstitial lung disease characterized by progressive and irreversible loss of lung function. Clinically safe and efficacious drug treatments for IPF are lacking. Pirfenidone (an anti-inflammatory, antioxidant and anti-fibrotic small-molecule drug) is considered a promising treatment for IPF. Unfortunately, several disadvantages of pirfenidone caused by traditional administration (e.g., gastrointestinal reactions, short elimination half-life) hinder its implementation. We designed pirfenidone pH-sensitive liposomes (PSLs) to target the acidic microenvironment of IPF and act directly at the disease site through pulmonary administration. Pirfenidone was encapsulated in liposomes to extend its half-life, and modified with polyethylene glycol on the surface of liposomes to improve the permeability of the mucus layer in airways. <i>In vitro</i>, the cytotoxicity of pirfenidone PSLs to pulmonary fibroblasts was increased significantly at 48 h compared with that using pirfenidone. In a murine and rat model of bleomycin-induced pulmonary fibrosis, pirfenidone PSLs inhibited IPF development and increased PSL accumulation in the lungs compared with that using pirfenidone solution or phosphate-buffered saline. Pirfenidone PSLs had potentially fewer side effects and stronger lung targeting. These results suggest that pirfenidone PSLs are promising preparations for IPF treatment.",
+                        "citedByCount": 11,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "32525005",
+                        "source": "MED",
+                        "pmid": "32525005",
+                        "pmcid": "PMC7276140",
+                        "doi": "10.1016/j.ejphar.2020.173237",
+                        "title": "Effective block by pirfenidone, an antifibrotic pyridone compound (5-methyl-1-phenylpyridin-2[H-1]-one), on hyperpolarization-activated cation current: An additional but distinctive target.",
+                        "authorString": "Chang WT, Ragazzi E, Liu PY, Wu SN.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Chang WT"
+                                },
+                                {
+                                    "fullName": "Ragazzi E"
+                                },
+                                {
+                                    "fullName": "Liu PY"
+                                },
+                                {
+                                    "fullName": "Wu SN"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "European journal of pharmacology"
+                            }
+                        },
+                        "pubYear": "2020",
+                        "firstPublicationDate": "2020-06-07",
+                        "abstractText": "Pirfenidone (PFD), a pyridone compound, is well recognized as an antifibrotic agent tailored for the treatment of idiopathic pulmonary fibrosis. Recently, through its anti-inflammatory and anti-oxidant effects, PFD based clinical trial has also been launched for the treatment of coronavirus disease (COVID-19). To what extent this drug can perturb membrane ion currents remains largely unknown. Herein, the exposure to PFD was observed to depress the amplitude of hyperpolarization-activated cation current (I<sub>h</sub>) in combination with a considerable slowing in the activation time of the current in pituitary GH<sub>3</sub> cells. In the continued presence of ivabradine or zatebradine, subsequent application of PFD decreased I<sub>h</sub> amplitude further. The presence of PFD resulted in a leftward shift in I<sub>h</sub> activation curve without changes in the gating charge. The addition of this compound also led to a reduction in area of voltage-dependent hysteresis evoked by long-lasting inverted triangular (downsloping and upsloping) ramp pulse. Neither the amplitude of M-type nor erg-mediated K<sup>+</sup> current was altered by its presence. In whole-cell potential recordings, addition of PFD reduced the firing frequency, and this effect was accompanied by the depression in the amplitude of sag voltage elicited by hyperpolarizing current stimulus. Overall, this study highlights evidence that PFD is capable of perturbing specific ionic currents, revealing a potential additional impact on functional activities of different excitable cells.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Cell Line, Tumor"
+                                },
+                                {
+                                    "descriptorName": "Cell Membrane"
+                                },
+                                {
+                                    "descriptorName": "Animals"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Rats"
+                                },
+                                {
+                                    "descriptorName": "Pneumonia, Viral"
+                                },
+                                {
+                                    "descriptorName": "Coronavirus Infections"
+                                },
+                                {
+                                    "descriptorName": "Cations"
+                                },
+                                {
+                                    "descriptorName": "Potassium"
+                                },
+                                {
+                                    "descriptorName": "Sodium"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Ion Channels"
+                                },
+                                {
+                                    "descriptorName": "Ion Transport"
+                                },
+                                {
+                                    "descriptorName": "Membrane Potentials"
+                                },
+                                {
+                                    "descriptorName": "Pandemics"
+                                },
+                                {
+                                    "descriptorName": "Betacoronavirus"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 8,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "33256831",
+                        "source": "MED",
+                        "pmid": "33256831",
+                        "pmcid": "PMC7702727",
+                        "doi": "10.1186/s13287-020-02012-y",
+                        "title": "Comparison of reversal of rat pulmonary fibrosis of nintedanib, pirfenidone, and human umbilical mesenchymal stem cells from Wharton's jelly.",
+                        "authorString": "Chu KA, Yeh CC, Kuo FH, Lin WR, Hsu CW, Chen TH, Fu YS.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Chu KA"
+                                },
+                                {
+                                    "fullName": "Yeh CC"
+                                },
+                                {
+                                    "fullName": "Kuo FH"
+                                },
+                                {
+                                    "fullName": "Lin WR"
+                                },
+                                {
+                                    "fullName": "Hsu CW"
+                                },
+                                {
+                                    "fullName": "Chen TH"
+                                },
+                                {
+                                    "fullName": "Fu YS"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Stem cell research & therapy"
+                            }
+                        },
+                        "pubYear": "2020",
+                        "firstPublicationDate": "2020-11-30",
+                        "abstractText": "<h4>Background</h4>The present study compared the effects of antifibrotic medications, pirfenidone, and nintedanib, with transplantation of human umbilical mesenchymal stem cells (HUMSCs) in restoring rat pulmonary fibrosis (PF).<h4>Methods</h4>A stable animal model was established via an intratracheal injection of 5 mg bleomycin (BLM). One single transplantation of 2.5× 10<sup>7</sup> HUMSCs or initiation of daily oral nintedanib/pirfenidone administration was performed on day 21 following BLM damage.<h4>Results</h4>Pulmonary function examination revealed that BLM rats exhibited a significant decrease in blood oxygen saturation and an increase in respiratory rates. While no significant improvements were found in BLM rats receiving nintedanib or pirfenidone, those who transplanted with HUMSCs showed a statistical amelioration in blood oxygen saturation and significant alleviation in respiratory rates. Quantification results revealed that a significant reduction in alveolar space and marked increases in substantial cell infiltration and collagen deposition in the left lungs of BLM rats. No significant alteration was observed in BLM rats administered nintedanib or pirfenidone. However, BLM rats transplanted with HUMSCs had a significant recovery in alveolar space and noticeable decreases in cell infiltration and collagen deposition. The inflammatory cell numbers in the bronchoalveolar lavage was increased in the BLM group. While the rats treated with nintedanib or pirfenidone had a lower cell number than the BLM group, a higher cell number was found as compared with the Normal group. In rats transplanted with HUMSCs, the cell number did not differ from the Normal group.<h4>Conclusions</h4>Transplantation of HUMSCs could effectively treat PF as opposed to the administration of anti-fibrotic drugs with nintedanib or pirfenidone with a significant better result in lung volume, pathological changes, lung function, and blood oxygen saturation.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Lung"
+                                },
+                                {
+                                    "descriptorName": "Mesenchymal Stem Cells"
+                                },
+                                {
+                                    "descriptorName": "Animals"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Rats"
+                                },
+                                {
+                                    "descriptorName": "Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Indoles"
+                                },
+                                {
+                                    "descriptorName": "Bleomycin"
+                                },
+                                {
+                                    "descriptorName": "Wharton Jelly"
+                                }
+                            ]
+                        },
+                        "citedByCount": 30,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Research Support, Non-U.S. Gov't",
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

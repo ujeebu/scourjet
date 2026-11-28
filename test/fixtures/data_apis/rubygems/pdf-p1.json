@@ -1,0 +1,397 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"pdf\"}, page 1. Each gem trimmed to the fields the description reads (its authors, people, never kept).",
+    "request": {
+        "method": "GET",
+        "url": "https://rubygems.org/api/v1/search.json?query=pdf&page=1",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": [
+            {
+                "name": "pdf-reader",
+                "project_uri": "https://rubygems.org/gems/pdf-reader",
+                "version": "2.16.0",
+                "info": "The PDF::Reader library implements a PDF parser conforming as much as possible to the PDF specification from Adobe",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 120298568,
+                "homepage_uri": "https://github.com/yob/pdf-reader",
+                "source_code_uri": "https://github.com/yob/pdf-reader/tree/v2.16.0",
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-reader/2.16.0"
+            },
+            {
+                "name": "pdf-core",
+                "project_uri": "https://rubygems.org/gems/pdf-core",
+                "version": "0.10.0",
+                "info": "PDF::Core is used by Prawn to render PDF documents. It provides low-level format support.",
+                "licenses": [
+                    "Nonstandard",
+                    "GPL-2.0-only",
+                    "GPL-3.0-only"
+                ],
+                "downloads": 104928861,
+                "homepage_uri": "http://prawnpdf.org/",
+                "source_code_uri": "https://github.com/prawnpdf/pdf-core",
+                "documentation_uri": "https://prawnpdf.org/docs/pdf-core/0.10.0/"
+            },
+            {
+                "name": "pdf-inspector",
+                "project_uri": "https://rubygems.org/gems/pdf-inspector",
+                "version": "1.3.0",
+                "info": "This library provides a number of PDF::Reader[0] based tools for use in testing\nPDF output.  Presently, the primary purpose of this tool is to support the\ntests found in Prawn[1], a pure Ruby PDF generation library.\n\nHowever, it may be useful to others, so we have made it available as a gem in\nits own right.\n\n[0] https://github.com/yob/pdf-reader\n[1] https://github.com/prawnpdf/prawn\n",
+                "licenses": [
+                    "PRAWN",
+                    "GPL-2.0",
+                    "GPL-3.0"
+                ],
+                "downloads": 24868865,
+                "homepage_uri": "https://github.com/prawnpdf/pdf-inspector",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-inspector/1.3.0"
+            },
+            {
+                "name": "pdf-forms",
+                "project_uri": "https://rubygems.org/gems/pdf-forms",
+                "version": "1.5.2",
+                "info": "A Ruby frontend to the pdftk binary, including FDF and XFDF creation. Also works with the PDFTK Java port. Just pass your template and a hash of data to fill in.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 9488927,
+                "homepage_uri": "http://github.com/jkraemer/pdf-forms",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-forms/1.5.2"
+            },
+            {
+                "name": "pdf-writer",
+                "project_uri": "https://rubygems.org/gems/pdf-writer",
+                "version": "1.1.8",
+                "info": "This library provides the ability to create PDF documents using only native Ruby libraries. There are several demo programs available in the demo/ directory. The canonical documentation for PDF::Writer is &quot;manual.pdf&quot;, which can be generated using bin/techbook (just &quot;techbook&quot; for RubyGem users) and the manual file &quot;manual.pwd&quot;.",
+                "licenses": null,
+                "downloads": 1136496,
+                "homepage_uri": "http://rubyforge.org/projects/ruby-pdf",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-toolkit",
+                "project_uri": "https://rubygems.org/gems/pdf-toolkit",
+                "version": "1.1.0",
+                "info": "PDF::Toolkit provides a simple interface for querying and unpdation PDF metadata like the document Author and Title.",
+                "licenses": [],
+                "downloads": 465512,
+                "homepage_uri": "http://pdf-toolkit.rubyforge.org",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-toolkit/1.1.0"
+            },
+            {
+                "name": "pdf_utils",
+                "project_uri": "https://rubygems.org/gems/pdf_utils",
+                "version": "0.1.0",
+                "info": "    Requires xpdf, pdftk, swftools/pdf2swf and imagemagick.\n    You can check their functionality by running `$ rake check_system_dependencies´.\n",
+                "licenses": null,
+                "downloads": 294512,
+                "homepage_uri": "http://github.com/Overbryd/pdf_utils",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-417",
+                "project_uri": "https://rubygems.org/gems/pdf-417",
+                "version": "0.9.5",
+                "info": "Basic, text-only PDF-417 barcode generator.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 260649,
+                "homepage_uri": "https://github.com/shreeve/pdf-417",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-417/0.9.5"
+            },
+            {
+                "name": "pdf_meta",
+                "project_uri": "https://rubygems.org/gems/pdf_meta",
+                "version": "0.1.3",
+                "info": "A gem for reading file data from poppler pdfinfo",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 236618,
+                "homepage_uri": "http://github.com/boardiq/pdf_meta",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_meta/0.1.3"
+            },
+            {
+                "name": "wicked_pdf",
+                "project_uri": "https://rubygems.org/gems/wicked_pdf",
+                "version": "2.8.2",
+                "info": "Wicked PDF uses the shell utility wkhtmltopdf to serve a PDF file to a user from HTML.\nIn other words, rather than dealing with a PDF generation DSL of some sort,\nyou simply write an HTML view as you would normally, and let Wicked take care of the hard stuff.\n",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 89063375,
+                "homepage_uri": "https://github.com/mileszs/wicked_pdf",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_matcher",
+                "project_uri": "https://rubygems.org/gems/pdf_matcher",
+                "version": "2.2.0",
+                "info": "PdfMatcher is a gem to compare two PDFs and output the differences using diff-pdf",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 169129,
+                "homepage_uri": "https://github.com/hidakatsuya/pdf_matcher",
+                "source_code_uri": "https://github.com/hidakatsuya/pdf_matcher",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-merger",
+                "project_uri": "https://rubygems.org/gems/pdf-merger",
+                "version": "0.3.2",
+                "info": "Merge multiple PDFs in to one using iText's PdfCopyFile.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 163087,
+                "homepage_uri": "http://github.com/paulschreiber/pdf-merger",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-merger/0.3.2"
+            },
+            {
+                "name": "combine_pdf",
+                "project_uri": "https://rubygems.org/gems/combine_pdf",
+                "version": "1.0.31",
+                "info": "A nifty gem, in pure Ruby, to parse PDF files and combine (merge) them with other PDF files, number the pages, watermark them or stamp them, create tables, add basic text objects etc` (all using the PDF file format).",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 63862596,
+                "homepage_uri": "https://github.com/boazsegev/combine_pdf",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/combine_pdf/1.0.31"
+            },
+            {
+                "name": "pdf-wrapper",
+                "project_uri": "https://rubygems.org/gems/pdf-wrapper",
+                "version": "0.4.5",
+                "info": "A unicode aware PDF writing library that uses the ruby bindings to various c libraries ( like cairo, pango, poppler and rsvg ) to do the heavy lifting.",
+                "licenses": null,
+                "downloads": 85353,
+                "homepage_uri": "https://github.com/yob/pdf-wrapper",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_info",
+                "project_uri": "https://rubygems.org/gems/pdf_info",
+                "version": "0.5.3",
+                "info": "Wraps the pdfinfo command line tool to provide a hash of metadata",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 65155,
+                "homepage_uri": "https://github.com/newspaperclub/pdf_info",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_info/0.5.3"
+            },
+            {
+                "name": "pdf_spec",
+                "project_uri": "https://rubygems.org/gems/pdf_spec",
+                "version": "0.3.0",
+                "info": "This library includes matchers that use Poppler and Cairo\n    to render PDF files as images and compare them by the pixel",
+                "licenses": [
+                    "LICENSE"
+                ],
+                "downloads": 62359,
+                "homepage_uri": "https://github.com/albertosaurus/pdf_spec",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_spec/0.3.0"
+            },
+            {
+                "name": "pdfkit",
+                "project_uri": "https://rubygems.org/gems/pdfkit",
+                "version": "0.8.7.3",
+                "info": "Uses wkhtmltopdf to create PDFs using HTML",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 31131186,
+                "homepage_uri": "https://github.com/pdfkit/pdfkit",
+                "source_code_uri": "https://github.com/pdfkit/pdfkit",
+                "documentation_uri": "https://www.rubydoc.info/gems/pdfkit/0.8.7.3"
+            },
+            {
+                "name": "pdf-extract",
+                "project_uri": "https://rubygems.org/gems/pdf-extract",
+                "version": "0.1.1",
+                "info": "PDF content extraction tool and library.",
+                "licenses": null,
+                "downloads": 48281,
+                "homepage_uri": "http://github.com/CrossRef/pdfextract",
+                "source_code_uri": "http://github.com/CrossRef/pdfextract",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_ravager",
+                "project_uri": "https://rubygems.org/gems/pdf_ravager",
+                "version": "0.2.2",
+                "info": "JRuby-only DSL for filling out AcroForms PDF and XFA documents",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 38857,
+                "homepage_uri": "https://github.com/abevoelker/pdf_ravager",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_ravager/0.2.2"
+            },
+            {
+                "name": "pdf_cover",
+                "project_uri": "https://rubygems.org/gems/pdf_cover",
+                "version": "0.3.2",
+                "info": "Provides processors for both Carrierwave and Paperclip to allow\n                         having a version of a PDF attachment that is actually an image\n                         representing the first page on that PDF. This gem uses GhostScript,\n                         so it must be installed in order for it to work.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 38666,
+                "homepage_uri": "http://githum.com/xing/pdf_cover",
+                "source_code_uri": "https://github.com/xing/pdf_cover",
+                "documentation_uri": "http://www.rubydoc.info/github/xing/pdf_cover/"
+            },
+            {
+                "name": "pdf_oxide",
+                "project_uri": "https://rubygems.org/gems/pdf_oxide",
+                "version": "0.3.78",
+                "info": "The fastest Ruby PDF library: 0.8ms mean, 5× faster than the industry leaders, 100% pass rate on 3,830 real-world PDFs. Idiomatic Ruby bindings for text extraction, Markdown/HTML conversion, and PDF creation and editing over the pdf_oxide Rust core (the libpdf_oxide cdylib shared by the Python, Java, Node, Go, and C# bindings).",
+                "licenses": [
+                    "MIT",
+                    "Apache-2.0"
+                ],
+                "downloads": 33826,
+                "homepage_uri": "https://github.com/yfedoseev/pdf_oxide",
+                "source_code_uri": "https://github.com/yfedoseev/pdf_oxide",
+                "documentation_uri": "https://rubydoc.info/gems/pdf_oxide"
+            },
+            {
+                "name": "asciidoctor-pdf",
+                "project_uri": "https://rubygems.org/gems/asciidoctor-pdf",
+                "version": "2.3.28",
+                "info": "An add-on converter for Asciidoctor that converts AsciiDoc documents to PDF using the Prawn PDF generation library.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 6030556,
+                "homepage_uri": "https://asciidoctor.org/docs/asciidoctor-pdf",
+                "source_code_uri": "https://github.com/asciidoctor/asciidoctor-pdf",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_margins",
+                "project_uri": "https://rubygems.org/gems/pdf_margins",
+                "version": "0.3.1",
+                "info": "Simple library to checks whether the margins are clear in a PDF",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 26857,
+                "homepage_uri": "https://github.com/newspaperclub/pdf_margins",
+                "source_code_uri": "https://github.com/newspaperclub/pdf_margins",
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_margins/0.3.1"
+            },
+            {
+                "name": "pdf_tempura",
+                "project_uri": "https://rubygems.org/gems/pdf_tempura",
+                "version": "0.0.2",
+                "info": "A gem for overlaying text and other fields onto PDF templates using Prawn.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 25581,
+                "homepage_uri": "https://github.com/payrollhero/pdf_tempura",
+                "source_code_uri": "https://github.com/payrollhero/pdf_tempura",
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_tempura/0.0.2"
+            },
+            {
+                "name": "pdf_search",
+                "project_uri": "https://rubygems.org/gems/pdf_search",
+                "version": "0.1.3",
+                "info": "Run in any directory containing pdfs using `$ pdf_search (optional: %folder name%)`",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 25377,
+                "homepage_uri": "https://github.com/banalBI/pdfsearch",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_search/0.1.3"
+            },
+            {
+                "name": "pdf-stamper",
+                "project_uri": "https://rubygems.org/gems/pdf-stamper",
+                "version": "0.3.0",
+                "info": "Super cool PDF templates using iText's PdfStamper.  == CAVEAT:  Anything super cool must have a caveat. You have to use JRuby or RJB. Plus you can only use Adobe LiveCycle Designer to create the templates.  == EXAMPLE: pdf = PDF::Stamper.new(&quot;my_template.pdf&quot;) pdf.text :first_name, &quot;Jason&quot; pdf.text :last_name, &quot;Yates&quot; pdf.image :photo, &quot;photo.jpg&quot; pdf.save_as &quot;my_output.pdf&quot;",
+                "licenses": null,
+                "downloads": 25137,
+                "homepage_uri": "http://github.com/jaywhy/pdf-stamper/",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_watermark",
+                "project_uri": "https://rubygems.org/gems/pdf_watermark",
+                "version": "0.2.3",
+                "info": "add watermark to pdf files",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 21120,
+                "homepage_uri": "http://bruceshi.me",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_watermark/0.2.3"
+            },
+            {
+                "name": "pdf_gem",
+                "project_uri": "https://rubygems.org/gems/pdf_gem",
+                "version": "1.1.1",
+                "info": "This is a gem for converting HTML in PDF, the rendering engine is Chromium Browser",
+                "licenses": [
+                    "Apache-2.0"
+                ],
+                "downloads": 19280,
+                "homepage_uri": "https://github.com/blasko03/pdf_gem",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_gem/1.1.1"
+            },
+            {
+                "name": "pdf-reader-turtletext",
+                "project_uri": "https://rubygems.org/gems/pdf-reader-turtletext",
+                "version": "0.2.2",
+                "info": "a library that can read structured and positional text from PDFs. Ideal for asembling structured data from invoices and the like.",
+                "licenses": null,
+                "downloads": 63413,
+                "homepage_uri": "https://github.com/tardate/pdf-reader-turtletext",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_kitchen",
+                "project_uri": "https://rubygems.org/gems/pdf_kitchen",
+                "version": "0.3.4",
+                "info": "PdfKitchen API client: Ruby client library for the PdfKitchen Platform.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 16536,
+                "homepage_uri": "https://github.com/tanaka3622/pdf_kitchen.git",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_kitchen/0.3.4"
+            }
+        ]
+    }
+}

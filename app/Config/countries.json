@@ -1,0 +1,4652 @@
+{
+    "about": "Built by bin/build-countries.php from the ISO 3166-1 list (iso-codes) and ICU data. Names are folded like IdentityTokens.",
+    "generic_tlds": [
+        "ac",
+        "ad",
+        "ai",
+        "am",
+        "as",
+        "bz",
+        "cc",
+        "cd",
+        "co",
+        "fm",
+        "gg",
+        "io",
+        "la",
+        "ly",
+        "me",
+        "ms",
+        "mu",
+        "nu",
+        "sh",
+        "so",
+        "st",
+        "tk",
+        "to",
+        "tv",
+        "vc",
+        "ws"
+    ],
+    "ambiguous": [
+        "georgia",
+        "jersey",
+        "jordan",
+        "chad"
+    ],
+    "not_after": [
+        "new",
+        "nouvelle",
+        "nouveau",
+        "nueva",
+        "nuevo",
+        "novo",
+        "nova"
+    ],
+    "code_aliases": {
+        "UK": "GB",
+        "EL": "GR"
+    },
+    "location_words": {
+        "before": [
+            "in",
+            "inside",
+            "within",
+            "across",
+            "throughout",
+            "near",
+            "around",
+            "en",
+            "au",
+            "aux",
+            "a",
+            "dans",
+            "em",
+            "no",
+            "na",
+            "nos",
+            "nas",
+            "im",
+            "nel",
+            "nella",
+            "nei",
+            "nelle",
+            "op",
+            "في",
+            "в",
+            "во"
+        ],
+        "linkers": [
+            "the",
+            "la",
+            "le",
+            "l",
+            "les",
+            "el",
+            "los",
+            "las",
+            "der",
+            "die",
+            "das",
+            "dem",
+            "den",
+            "het",
+            "o",
+            "os"
+        ],
+        "and": [
+            "and",
+            "or",
+            "et",
+            "ou",
+            "y",
+            "o",
+            "e",
+            "und",
+            "oder",
+            "en",
+            "ve",
+            "veya",
+            "و",
+            "او",
+            "и",
+            "или"
+        ],
+        "not_before": [
+            "not",
+            "except",
+            "excluding",
+            "outside",
+            "trained",
+            "studied",
+            "educated",
+            "born",
+            "graduated",
+            "qualified",
+            "raised",
+            "besides",
+            "unlike",
+            "pas",
+            "sauf",
+            "hors",
+            "excepté",
+            "formé",
+            "formée",
+            "formés",
+            "formées",
+            "diplômé",
+            "diplômée",
+            "né",
+            "née",
+            "étudié",
+            "no",
+            "excepto",
+            "salvo",
+            "formado",
+            "formada",
+            "nacido",
+            "nacida",
+            "estudió",
+            "não",
+            "exceto",
+            "nascido",
+            "nascida",
+            "nicht",
+            "außer",
+            "ausgenommen",
+            "ausgebildet",
+            "geboren",
+            "studiert",
+            "non",
+            "tranne",
+            "eccetto",
+            "formato",
+            "nato",
+            "nata",
+            "niet",
+            "behalve",
+            "opgeleid",
+            "ليس",
+            "غير",
+            "باستثناء",
+            "عدا",
+            "خارج",
+            "не",
+            "кроме"
+        ],
+        "clause_breaks": [
+            "but",
+            "however",
+            "whereas",
+            "mais",
+            "cependant",
+            "pero",
+            "porém",
+            "aber",
+            "jedoch",
+            "tuttavia",
+            "però",
+            "maar",
+            "لكن",
+            "но"
+        ]
+    },
+    "transcontinental": {
+        "150": [
+            "AM",
+            "AZ",
+            "CY",
+            "GE",
+            "KZ",
+            "TR"
+        ],
+        "142": [
+            "EG",
+            "RU"
+        ]
+    },
+    "national_dialling": [
+        [
+            "FR",
+            "GP",
+            "MQ",
+            "GF",
+            "RE",
+            "YT",
+            "PM",
+            "BL",
+            "MF"
+        ]
+    ],
+    "countries": {
+        "AD": {
+            "names": [
+                "andorra",
+                "andorre",
+                "اندورا",
+                "андорра"
+            ],
+            "tlds": []
+        },
+        "AE": {
+            "names": [
+                "united arab emirates",
+                "emirats arabes unis",
+                "emiratos arabes unidos",
+                "emirats arabs units",
+                "vereinigte arabische emirate",
+                "emirati arabi uniti",
+                "emirados arabes unidos",
+                "verenigde arabische emiraten",
+                "الامارات العربية المتحدة",
+                "birlesik arap emirlikleri",
+                "оаэ",
+                "uae",
+                "u a e",
+                "الامارات"
+            ],
+            "tlds": [
+                "ae"
+            ]
+        },
+        "AF": {
+            "names": [
+                "afghanistan",
+                "afganistan",
+                "afeganistao",
+                "افغانستان",
+                "афганистан"
+            ],
+            "tlds": [
+                "af"
+            ]
+        },
+        "AG": {
+            "names": [
+                "antigua and barbuda",
+                "antigua barbuda",
+                "antigua et barbuda",
+                "antigua y barbuda",
+                "antigua i barbuda",
+                "antigua und barbuda",
+                "antigua e barbuda",
+                "antigua en barbuda",
+                "انتيغوا وبربودا",
+                "antigua ve barbuda",
+                "антигуа и барбуда"
+            ],
+            "tlds": [
+                "ag"
+            ]
+        },
+        "AI": {
+            "names": [
+                "anguilla",
+                "anguila",
+                "انغويلا",
+                "ангилья"
+            ],
+            "tlds": []
+        },
+        "AL": {
+            "names": [
+                "albania",
+                "albanie",
+                "albanien",
+                "البانيا",
+                "arnavutluk",
+                "албания"
+            ],
+            "tlds": [
+                "al"
+            ]
+        },
+        "AM": {
+            "names": [
+                "armenia",
+                "armenie",
+                "armenien",
+                "ارمينيا",
+                "ermenistan",
+                "армения"
+            ],
+            "tlds": []
+        },
+        "AO": {
+            "names": [
+                "angola",
+                "انغولا",
+                "ангола"
+            ],
+            "tlds": [
+                "ao"
+            ]
+        },
+        "AQ": {
+            "names": [
+                "antarctica",
+                "antarctique",
+                "antartida",
+                "antarktis",
+                "antartide",
+                "انتاركتيكا",
+                "antarktika",
+                "антарктида"
+            ],
+            "tlds": [
+                "aq"
+            ]
+        },
+        "AR": {
+            "names": [
+                "argentina",
+                "argentine",
+                "argentinien",
+                "argentinie",
+                "الارجنتين",
+                "arjantin",
+                "аргентина"
+            ],
+            "tlds": [
+                "ar"
+            ]
+        },
+        "AS": {
+            "names": [
+                "american samoa",
+                "samoa americaines",
+                "samoa americana",
+                "amerikanisch samoa",
+                "samoa americane",
+                "amerikaans samoa",
+                "ساموا الامريكية",
+                "amerikan samoası",
+                "американское самоа"
+            ],
+            "tlds": []
+        },
+        "AT": {
+            "names": [
+                "austria",
+                "autriche",
+                "osterreich",
+                "oostenrijk",
+                "النمسا",
+                "avusturya",
+                "австрия"
+            ],
+            "tlds": [
+                "at"
+            ]
+        },
+        "AU": {
+            "names": [
+                "australia",
+                "australie",
+                "australien",
+                "استراليا",
+                "avustralya",
+                "австралия"
+            ],
+            "tlds": [
+                "au"
+            ]
+        },
+        "AW": {
+            "names": [
+                "aruba",
+                "اروبا",
+                "аруба"
+            ],
+            "tlds": [
+                "aw"
+            ]
+        },
+        "AX": {
+            "names": [
+                "aland islands",
+                "iles aland",
+                "islas aland",
+                "illes aland",
+                "alandinseln",
+                "isole aland",
+                "ilhas aland",
+                "aland",
+                "جزر الاند",
+                "aland adaları",
+                "аландские о ва"
+            ],
+            "tlds": [
+                "ax"
+            ]
+        },
+        "AZ": {
+            "names": [
+                "azerbaijan",
+                "azerbaidjan",
+                "azerbaiyan",
+                "aserbaidschan",
+                "azerbaigian",
+                "azerbaijao",
+                "azerbeidzjan",
+                "اذربيجان",
+                "azerbaycan",
+                "азербаиджан"
+            ],
+            "tlds": [
+                "az"
+            ]
+        },
+        "BA": {
+            "names": [
+                "bosnia and herzegovina",
+                "bosnia herzegovina",
+                "bosnie herzegovine",
+                "bosnia y herzegovina",
+                "bosnia i hercegovina",
+                "bosnien und herzegowina",
+                "bosnia ed erzegovina",
+                "bosnia e herzegovina",
+                "bosnie en herzegovina",
+                "البوسنة والهرسك",
+                "bosna hersek",
+                "босния и герцеговина"
+            ],
+            "tlds": [
+                "ba"
+            ]
+        },
+        "BB": {
+            "names": [
+                "barbados",
+                "barbade",
+                "بربادوس",
+                "барбадос"
+            ],
+            "tlds": [
+                "bb"
+            ]
+        },
+        "BD": {
+            "names": [
+                "bangladesh",
+                "banglades",
+                "bangladesch",
+                "بنغلاديش",
+                "бангладеш"
+            ],
+            "tlds": [
+                "bd"
+            ]
+        },
+        "BE": {
+            "names": [
+                "belgium",
+                "belgique",
+                "belgica",
+                "belgien",
+                "belgio",
+                "belgie",
+                "بلجيكا",
+                "belcika",
+                "бельгия"
+            ],
+            "tlds": [
+                "be"
+            ]
+        },
+        "BF": {
+            "names": [
+                "burkina faso",
+                "burquina faso",
+                "بوركينا فاسو",
+                "буркина фасо"
+            ],
+            "tlds": [
+                "bf"
+            ]
+        },
+        "BG": {
+            "names": [
+                "bulgaria",
+                "bulgarie",
+                "bulgarien",
+                "bulgarije",
+                "بلغاريا",
+                "bulgaristan",
+                "болгария"
+            ],
+            "tlds": [
+                "bg"
+            ]
+        },
+        "BH": {
+            "names": [
+                "bahrain",
+                "bahrein",
+                "barein",
+                "البحرين",
+                "bahreyn",
+                "бахреин"
+            ],
+            "tlds": [
+                "bh"
+            ]
+        },
+        "BI": {
+            "names": [
+                "burundi",
+                "بوروندي",
+                "бурунди"
+            ],
+            "tlds": [
+                "bi"
+            ]
+        },
+        "BJ": {
+            "names": [
+                "benin",
+                "بنين",
+                "бенин"
+            ],
+            "tlds": [
+                "bj"
+            ]
+        },
+        "BL": {
+            "names": [
+                "saint barthelemy",
+                "st barthelemy",
+                "san bartolome",
+                "sao bartolomeu",
+                "سان بارتليمي",
+                "сен бартелеми"
+            ],
+            "tlds": [
+                "bl"
+            ]
+        },
+        "BM": {
+            "names": [
+                "bermuda",
+                "bermudes",
+                "bermudas",
+                "برمودا",
+                "бермудские о ва"
+            ],
+            "tlds": [
+                "bm"
+            ]
+        },
+        "BN": {
+            "names": [
+                "brunei darussalam",
+                "brunei",
+                "بروناي",
+                "брунеи"
+            ],
+            "tlds": [
+                "bn"
+            ]
+        },
+        "BO": {
+            "names": [
+                "bolivia",
+                "bolivie",
+                "bolivien",
+                "بوليفيا",
+                "bolivya",
+                "боливия"
+            ],
+            "tlds": [
+                "bo"
+            ]
+        },
+        "BQ": {
+            "names": [
+                "caribbean netherlands",
+                "pays bas caribeens",
+                "caribe neerlandes",
+                "carib neerlandes",
+                "karibische niederlande",
+                "caraibi olandesi",
+                "paises baixos caribenhos",
+                "caribisch nederland",
+                "هولندا الكاريبية",
+                "karayip hollandası",
+                "бонэир синт эстатиус и саба"
+            ],
+            "tlds": [
+                "bq"
+            ]
+        },
+        "BR": {
+            "names": [
+                "brazil",
+                "bresil",
+                "brasil",
+                "brasilien",
+                "brasile",
+                "brazilie",
+                "البرازيل",
+                "brezilya",
+                "бразилия"
+            ],
+            "tlds": [
+                "br"
+            ]
+        },
+        "BS": {
+            "names": [
+                "bahamas",
+                "bahames",
+                "bahama s",
+                "جزر البهاما",
+                "bahamalar",
+                "багамы"
+            ],
+            "tlds": [
+                "bs"
+            ]
+        },
+        "BT": {
+            "names": [
+                "bhutan",
+                "bhoutan",
+                "butan",
+                "butao",
+                "بوتان",
+                "бутан"
+            ],
+            "tlds": [
+                "bt"
+            ]
+        },
+        "BV": {
+            "names": [
+                "bouvet island",
+                "ile bouvet",
+                "isla bouvet",
+                "illa bouvet",
+                "bouvetinsel",
+                "isola bouvet",
+                "ilha bouvet",
+                "bouveteiland",
+                "جزيرة بوفيه",
+                "bouvet adası",
+                "о в буве"
+            ],
+            "tlds": [
+                "bv"
+            ]
+        },
+        "BW": {
+            "names": [
+                "botswana",
+                "botsuana",
+                "بوتسوانا",
+                "botsvana",
+                "ботсвана"
+            ],
+            "tlds": [
+                "bw"
+            ]
+        },
+        "BY": {
+            "names": [
+                "belarus",
+                "bielorussie",
+                "bielorrusia",
+                "bielorussia",
+                "bielorrussia",
+                "بيلاروس",
+                "беларусь"
+            ],
+            "tlds": [
+                "by"
+            ]
+        },
+        "BZ": {
+            "names": [
+                "belize",
+                "belice",
+                "بليز",
+                "белиз"
+            ],
+            "tlds": []
+        },
+        "CA": {
+            "names": [
+                "canada",
+                "kanada",
+                "كندا",
+                "канада"
+            ],
+            "tlds": [
+                "ca"
+            ]
+        },
+        "CC": {
+            "names": [
+                "cocos keeling islands",
+                "iles cocos",
+                "islas cocos",
+                "illes cocos keeling",
+                "illes cocos",
+                "keeling",
+                "kokosinseln",
+                "isole cocos keeling",
+                "isole cocos",
+                "ilhas cocos keeling",
+                "ilhas cocos",
+                "cocoseilanden",
+                "جزر كوكوس كيلينغ",
+                "جزر كوكوس",
+                "كيلينغ",
+                "cocos keeling adaları",
+                "кокосовые о ва"
+            ],
+            "tlds": []
+        },
+        "CD": {
+            "names": [
+                "congo kinshasa",
+                "republica democratica del congo",
+                "kongo kinshasa",
+                "الكونغو كينشاسا",
+                "kongo kinsasa",
+                "конго киншаса"
+            ],
+            "tlds": []
+        },
+        "CF": {
+            "names": [
+                "central african republic",
+                "republique centrafricaine",
+                "republica centroafricana",
+                "republica centreafricana",
+                "zentralafrikanische republik",
+                "repubblica centrafricana",
+                "republica centro africana",
+                "centraal afrikaanse republiek",
+                "جمهورية افريقيا الوسطى",
+                "orta afrika cumhuriyeti",
+                "центрально африканская республика"
+            ],
+            "tlds": [
+                "cf"
+            ]
+        },
+        "CG": {
+            "names": [
+                "congo",
+                "congo brazzaville",
+                "kongo brazzaville",
+                "republica do congo",
+                "الكونغو برازافيل",
+                "kongo brazavil",
+                "конго браззавиль"
+            ],
+            "tlds": [
+                "cg"
+            ]
+        },
+        "CH": {
+            "names": [
+                "switzerland",
+                "suisse",
+                "suiza",
+                "suissa",
+                "schweiz",
+                "svizzera",
+                "suica",
+                "zwitserland",
+                "سويسرا",
+                "isvicre",
+                "швеицария"
+            ],
+            "tlds": [
+                "ch"
+            ]
+        },
+        "CI": {
+            "names": [
+                "cote d ivoire",
+                "costa d avorio",
+                "costa do marfim",
+                "ivoorkust",
+                "ساحل العاج",
+                "кот д ивуар",
+                "ivory coast"
+            ],
+            "tlds": [
+                "ci"
+            ]
+        },
+        "CK": {
+            "names": [
+                "cook islands",
+                "iles cook",
+                "islas cook",
+                "illes cook",
+                "cookinseln",
+                "isole cook",
+                "ilhas cook",
+                "cookeilanden",
+                "جزر كوك",
+                "cook adaları",
+                "о ва кука"
+            ],
+            "tlds": [
+                "ck"
+            ]
+        },
+        "CL": {
+            "names": [
+                "chile",
+                "chili",
+                "xile",
+                "cile",
+                "تشيلي",
+                "sili",
+                "чили"
+            ],
+            "tlds": [
+                "cl"
+            ]
+        },
+        "CM": {
+            "names": [
+                "cameroon",
+                "cameroun",
+                "camerun",
+                "kamerun",
+                "camaroes",
+                "kameroen",
+                "الكاميرون",
+                "камерун"
+            ],
+            "tlds": [
+                "cm"
+            ]
+        },
+        "CN": {
+            "names": [
+                "china",
+                "chine",
+                "xina",
+                "cina",
+                "الصين",
+                "китаи"
+            ],
+            "tlds": [
+                "cn"
+            ]
+        },
+        "CO": {
+            "names": [
+                "colombia",
+                "colombie",
+                "kolumbien",
+                "كولومبيا",
+                "kolombiya",
+                "колумбия"
+            ],
+            "tlds": []
+        },
+        "CR": {
+            "names": [
+                "costa rica",
+                "كوستاريكا",
+                "kosta rika",
+                "коста рика"
+            ],
+            "tlds": [
+                "cr"
+            ]
+        },
+        "CU": {
+            "names": [
+                "cuba",
+                "kuba",
+                "كوبا",
+                "куба"
+            ],
+            "tlds": [
+                "cu"
+            ]
+        },
+        "CV": {
+            "names": [
+                "cabo verde",
+                "cape verde",
+                "cap vert",
+                "cap verd",
+                "capo verde",
+                "kaapverdie",
+                "الراس الاخضر",
+                "кабо верде"
+            ],
+            "tlds": [
+                "cv"
+            ]
+        },
+        "CW": {
+            "names": [
+                "curacao",
+                "curazao",
+                "كوراساو",
+                "кюрасао"
+            ],
+            "tlds": [
+                "cw"
+            ]
+        },
+        "CX": {
+            "names": [
+                "christmas island",
+                "ile christmas",
+                "isla de navidad",
+                "illa christmas",
+                "weihnachtsinsel",
+                "isola christmas",
+                "ilha christmas",
+                "christmaseiland",
+                "جزيرة كريسماس",
+                "christmas adası",
+                "о в рождества"
+            ],
+            "tlds": [
+                "cx"
+            ]
+        },
+        "CY": {
+            "names": [
+                "cyprus",
+                "chypre",
+                "chipre",
+                "xipre",
+                "zypern",
+                "cipro",
+                "قبرص",
+                "kıbrıs",
+                "кипр"
+            ],
+            "tlds": [
+                "cy"
+            ]
+        },
+        "CZ": {
+            "names": [
+                "czechia",
+                "tchequie",
+                "chequia",
+                "txequia",
+                "tschechien",
+                "cechia",
+                "tchequia",
+                "tsjechie",
+                "التشيك",
+                "cekya",
+                "чехия",
+                "czech republic"
+            ],
+            "tlds": [
+                "cz"
+            ]
+        },
+        "DE": {
+            "names": [
+                "germany",
+                "allemagne",
+                "alemania",
+                "alemanya",
+                "deutschland",
+                "germania",
+                "alemanha",
+                "duitsland",
+                "المانيا",
+                "almanya",
+                "германия"
+            ],
+            "tlds": [
+                "de"
+            ]
+        },
+        "DJ": {
+            "names": [
+                "djibouti",
+                "yibuti",
+                "dschibuti",
+                "gibuti",
+                "djibuti",
+                "جيبوتي",
+                "cibuti",
+                "джибути"
+            ],
+            "tlds": [
+                "dj"
+            ]
+        },
+        "DK": {
+            "names": [
+                "denmark",
+                "danemark",
+                "dinamarca",
+                "danimarca",
+                "denemarken",
+                "الدانمرك",
+                "danimarka",
+                "дания",
+                "الدنمارك"
+            ],
+            "tlds": [
+                "dk"
+            ]
+        },
+        "DM": {
+            "names": [
+                "dominica",
+                "dominique",
+                "دومينيكا",
+                "dominika",
+                "доминика"
+            ],
+            "tlds": [
+                "dm"
+            ]
+        },
+        "DO": {
+            "names": [
+                "dominican republic",
+                "republique dominicaine",
+                "republica dominicana",
+                "dominikanische republik",
+                "repubblica dominicana",
+                "dominicaanse republiek",
+                "جمهورية الدومينيكان",
+                "dominik cumhuriyeti",
+                "доминиканская республика"
+            ],
+            "tlds": [
+                "do"
+            ]
+        },
+        "DZ": {
+            "names": [
+                "algeria",
+                "algerie",
+                "argelia",
+                "algerien",
+                "algerije",
+                "الجزاير",
+                "cezayir",
+                "алжир"
+            ],
+            "tlds": [
+                "dz"
+            ]
+        },
+        "EC": {
+            "names": [
+                "ecuador",
+                "equateur",
+                "equador",
+                "الاكوادور",
+                "ekvador",
+                "эквадор"
+            ],
+            "tlds": [
+                "ec"
+            ]
+        },
+        "EE": {
+            "names": [
+                "estonia",
+                "estonie",
+                "estland",
+                "استونيا",
+                "estonya",
+                "эстония"
+            ],
+            "tlds": [
+                "ee"
+            ]
+        },
+        "EG": {
+            "names": [
+                "egypt",
+                "egypte",
+                "egipto",
+                "egipte",
+                "agypten",
+                "egitto",
+                "egito",
+                "مصر",
+                "mısır",
+                "египет"
+            ],
+            "tlds": [
+                "eg"
+            ]
+        },
+        "EH": {
+            "names": [
+                "western sahara",
+                "sahara occidental",
+                "westsahara",
+                "sahara occidentale",
+                "saara ocidental",
+                "westelijke sahara",
+                "الصحراء الغربية",
+                "batı sahra",
+                "западная сахара"
+            ],
+            "tlds": [
+                "eh"
+            ]
+        },
+        "ER": {
+            "names": [
+                "eritrea",
+                "erythree",
+                "eritreia",
+                "اريتريا",
+                "eritre",
+                "эритрея"
+            ],
+            "tlds": [
+                "er"
+            ]
+        },
+        "ES": {
+            "names": [
+                "spain",
+                "espagne",
+                "espana",
+                "espanya",
+                "spanien",
+                "spagna",
+                "espanha",
+                "spanje",
+                "اسبانيا",
+                "ispanya",
+                "испания"
+            ],
+            "tlds": [
+                "es"
+            ]
+        },
+        "ET": {
+            "names": [
+                "ethiopia",
+                "ethiopie",
+                "etiopia",
+                "athiopien",
+                "اثيوبيا",
+                "etiyopya",
+                "эфиопия"
+            ],
+            "tlds": [
+                "et"
+            ]
+        },
+        "FI": {
+            "names": [
+                "finland",
+                "finlande",
+                "finlandia",
+                "finnland",
+                "فنلندا",
+                "finlandiya",
+                "финляндия"
+            ],
+            "tlds": [
+                "fi"
+            ]
+        },
+        "FJ": {
+            "names": [
+                "fiji",
+                "fidji",
+                "fiyi",
+                "fidschi",
+                "figi",
+                "فيجي",
+                "фиджи"
+            ],
+            "tlds": [
+                "fj"
+            ]
+        },
+        "FK": {
+            "names": [
+                "falkland islands malvinas",
+                "falkland islands",
+                "malvinas",
+                "iles malouines",
+                "islas malvinas",
+                "illes malvines",
+                "falklandinseln",
+                "isole falkland",
+                "ilhas malvinas",
+                "falklandeilanden",
+                "جزر فوكلاند",
+                "falkland adaları",
+                "фолклендские о ва"
+            ],
+            "tlds": [
+                "fk"
+            ]
+        },
+        "FM": {
+            "names": [
+                "micronesia",
+                "micronesie",
+                "mikronesien",
+                "ميكرونيزيا",
+                "mikronezya",
+                "федеративные штаты микронезии"
+            ],
+            "tlds": []
+        },
+        "FO": {
+            "names": [
+                "faroe islands",
+                "iles feroe",
+                "islas feroe",
+                "illes feroe",
+                "faroer",
+                "isole fær øer",
+                "ilhas faroe",
+                "faeroer",
+                "جزر فارو",
+                "faroe adaları",
+                "фарерские о ва"
+            ],
+            "tlds": [
+                "fo"
+            ]
+        },
+        "FR": {
+            "names": [
+                "france",
+                "francia",
+                "franca",
+                "frankreich",
+                "frankrijk",
+                "فرنسا",
+                "fransa",
+                "франция"
+            ],
+            "tlds": [
+                "fr"
+            ]
+        },
+        "GA": {
+            "names": [
+                "gabon",
+                "gabun",
+                "gabao",
+                "الغابون",
+                "габон"
+            ],
+            "tlds": [
+                "ga"
+            ]
+        },
+        "GB": {
+            "names": [
+                "united kingdom",
+                "royaume uni",
+                "reino unido",
+                "regne unit",
+                "vereinigtes konigreich",
+                "regno unito",
+                "verenigd koninkrijk",
+                "المملكة المتحدة",
+                "birlesik krallık",
+                "uk",
+                "u k",
+                "great britain",
+                "england",
+                "scotland",
+                "wales",
+                "northern ireland"
+            ],
+            "tlds": [
+                "gb",
+                "uk"
+            ]
+        },
+        "GD": {
+            "names": [
+                "grenada",
+                "grenade",
+                "granada",
+                "غرينادا",
+                "гренада"
+            ],
+            "tlds": [
+                "gd"
+            ]
+        },
+        "GE": {
+            "names": [
+                "georgia",
+                "georgie",
+                "georgien",
+                "جورجيا",
+                "gurcistan",
+                "грузия"
+            ],
+            "tlds": [
+                "ge"
+            ]
+        },
+        "GF": {
+            "names": [
+                "french guiana",
+                "guyane francaise",
+                "guayana francesa",
+                "guaiana francesa",
+                "franzosisch guayana",
+                "guyana francese",
+                "guiana francesa",
+                "frans guyana",
+                "غويانا الفرنسية",
+                "fransız guyanası",
+                "французская гвиана"
+            ],
+            "tlds": [
+                "gf"
+            ]
+        },
+        "GG": {
+            "names": [
+                "guernsey",
+                "guernesey",
+                "غيرنزي",
+                "гернси"
+            ],
+            "tlds": []
+        },
+        "GH": {
+            "names": [
+                "ghana",
+                "gana",
+                "غانا",
+                "гана"
+            ],
+            "tlds": [
+                "gh"
+            ]
+        },
+        "GI": {
+            "names": [
+                "gibraltar",
+                "gibilterra",
+                "جبل طارق",
+                "cebelitarık",
+                "гибралтар"
+            ],
+            "tlds": [
+                "gi"
+            ]
+        },
+        "GL": {
+            "names": [
+                "greenland",
+                "groenland",
+                "groenlandia",
+                "gronland",
+                "غرينلاند",
+                "гренландия"
+            ],
+            "tlds": [
+                "gl"
+            ]
+        },
+        "GM": {
+            "names": [
+                "gambia",
+                "gambie",
+                "غامبيا",
+                "gambiya",
+                "гамбия"
+            ],
+            "tlds": [
+                "gm"
+            ]
+        },
+        "GN": {
+            "names": [
+                "guinea",
+                "guinee",
+                "guine",
+                "غينيا",
+                "gine",
+                "гвинея"
+            ],
+            "tlds": [
+                "gn"
+            ]
+        },
+        "GP": {
+            "names": [
+                "guadeloupe",
+                "guadalupe",
+                "guadalupa",
+                "غوادلوب",
+                "гваделупа"
+            ],
+            "tlds": [
+                "gp"
+            ]
+        },
+        "GQ": {
+            "names": [
+                "equatorial guinea",
+                "guinee equatoriale",
+                "guinea ecuatorial",
+                "guinea equatorial",
+                "aquatorialguinea",
+                "guinea equatoriale",
+                "guine equatorial",
+                "equatoriaal guinea",
+                "غينيا الاستوايية",
+                "ekvator ginesi",
+                "экваториальная гвинея"
+            ],
+            "tlds": [
+                "gq"
+            ]
+        },
+        "GR": {
+            "names": [
+                "greece",
+                "grece",
+                "grecia",
+                "griechenland",
+                "griekenland",
+                "اليونان",
+                "yunanistan",
+                "греция"
+            ],
+            "tlds": [
+                "gr"
+            ]
+        },
+        "GS": {
+            "names": [
+                "south georgia and the south sandwich islands",
+                "south georgia south sandwich islands",
+                "georgie du sud et les iles sandwich du sud",
+                "islas georgia del sur y sandwich del sur",
+                "illes georgia del sud i sandwich del sud",
+                "sudgeorgien und die sudlichen sandwichinseln",
+                "georgia del sud e sandwich australi",
+                "ilhas georgia do sul e sandwich do sul",
+                "zuid georgia en zuidelijke sandwicheilanden",
+                "جورجيا الجنوبية وجزر ساندويتش الجنوبية",
+                "guney georgia ve guney sandwich adaları",
+                "южная георгия и южные сандвичевы о ва"
+            ],
+            "tlds": [
+                "gs"
+            ]
+        },
+        "GT": {
+            "names": [
+                "guatemala",
+                "غواتيمالا",
+                "гватемала"
+            ],
+            "tlds": [
+                "gt"
+            ]
+        },
+        "GU": {
+            "names": [
+                "guam",
+                "غوام",
+                "гуам"
+            ],
+            "tlds": [
+                "gu"
+            ]
+        },
+        "GW": {
+            "names": [
+                "guinea bissau",
+                "guinee bissau",
+                "guinea bisau",
+                "guine bissau",
+                "غينيا بيساو",
+                "gine bissau",
+                "гвинея бисау"
+            ],
+            "tlds": [
+                "gw"
+            ]
+        },
+        "GY": {
+            "names": [
+                "guyana",
+                "guiana",
+                "غيانا",
+                "гаиана"
+            ],
+            "tlds": [
+                "gy"
+            ]
+        },
+        "HK": {
+            "names": [
+                "hong kong",
+                "hong kong sar china",
+                "r a s chinoise de hong kong",
+                "rae de hong kong china",
+                "rae de hong kong",
+                "hong kong rae xina",
+                "sonderverwaltungsregion hongkong",
+                "ras di hong kong",
+                "hong kong rae da china",
+                "hongkong sar van china",
+                "هونغ كونغ الصينية منطقة ادارية خاصة",
+                "هونغ كونغ الصينية",
+                "منطقة ادارية خاصة",
+                "cin hong kong oib",
+                "гонконг сар",
+                "гонконг"
+            ],
+            "tlds": [
+                "hk"
+            ]
+        },
+        "HM": {
+            "names": [
+                "heard island and mcdonald islands",
+                "heard mcdonald islands",
+                "iles heard et macdonald",
+                "islas heard y mcdonald",
+                "illes heard i mcdonald",
+                "heard und mcdonaldinseln",
+                "isole heard e mcdonald",
+                "ilhas heard e mcdonald",
+                "heard en mcdonaldeilanden",
+                "جزيرة هيرد وجزر ماكدونالد",
+                "heard adası ve mcdonald adaları",
+                "о ва херд и макдональд"
+            ],
+            "tlds": [
+                "hm"
+            ]
+        },
+        "HN": {
+            "names": [
+                "honduras",
+                "hondures",
+                "هندوراس",
+                "гондурас"
+            ],
+            "tlds": [
+                "hn"
+            ]
+        },
+        "HR": {
+            "names": [
+                "croatia",
+                "croatie",
+                "croacia",
+                "kroatien",
+                "croazia",
+                "kroatie",
+                "كرواتيا",
+                "hırvatistan",
+                "хорватия"
+            ],
+            "tlds": [
+                "hr"
+            ]
+        },
+        "HT": {
+            "names": [
+                "haiti",
+                "هايتي",
+                "гаити"
+            ],
+            "tlds": [
+                "ht"
+            ]
+        },
+        "HU": {
+            "names": [
+                "hungary",
+                "hongrie",
+                "hungria",
+                "hongria",
+                "ungarn",
+                "ungheria",
+                "hongarije",
+                "هنغاريا",
+                "macaristan",
+                "венгрия"
+            ],
+            "tlds": [
+                "hu"
+            ]
+        },
+        "ID": {
+            "names": [
+                "indonesia",
+                "indonesie",
+                "indonesien",
+                "اندونيسيا",
+                "endonezya",
+                "индонезия"
+            ],
+            "tlds": [
+                "id"
+            ]
+        },
+        "IE": {
+            "names": [
+                "ireland",
+                "irlande",
+                "irlanda",
+                "irland",
+                "ierland",
+                "ايرلندا",
+                "ирландия"
+            ],
+            "tlds": [
+                "ie"
+            ]
+        },
+        "IL": {
+            "names": [
+                "israel",
+                "israele",
+                "اسراييل",
+                "israil",
+                "израиль"
+            ],
+            "tlds": [
+                "il"
+            ]
+        },
+        "IM": {
+            "names": [
+                "isle of man",
+                "ile de man",
+                "isla de man",
+                "illa de man",
+                "isola di man",
+                "ilha de man",
+                "جزيرة مان",
+                "man adası",
+                "о в мэн"
+            ],
+            "tlds": [
+                "im"
+            ]
+        },
+        "IN": {
+            "names": [
+                "india",
+                "inde",
+                "indien",
+                "الهند",
+                "hindistan",
+                "индия"
+            ],
+            "tlds": [
+                "in"
+            ]
+        },
+        "IO": {
+            "names": [
+                "british indian ocean territory",
+                "territoire britannique de l ocean indien",
+                "territorio britanico del oceano indico",
+                "territori britanic de l ocea indic",
+                "britisches territorium im indischen ozean",
+                "territorio britannico dell oceano indiano",
+                "territorio britanico do oceano indico",
+                "brits indische oceaanterritorium",
+                "الاقليم البريطاني في المحيط الهندي",
+                "britanya hint okyanusu toprakları",
+                "британская территория в индииском океане"
+            ],
+            "tlds": []
+        },
+        "IQ": {
+            "names": [
+                "iraq",
+                "irak",
+                "iraque",
+                "العراق",
+                "ирак"
+            ],
+            "tlds": [
+                "iq"
+            ]
+        },
+        "IR": {
+            "names": [
+                "iran",
+                "ايران",
+                "иран"
+            ],
+            "tlds": [
+                "ir"
+            ]
+        },
+        "IS": {
+            "names": [
+                "iceland",
+                "islande",
+                "islandia",
+                "island",
+                "islanda",
+                "ijsland",
+                "ايسلندا",
+                "izlanda",
+                "исландия"
+            ],
+            "tlds": [
+                "is"
+            ]
+        },
+        "IT": {
+            "names": [
+                "italy",
+                "italie",
+                "italia",
+                "italien",
+                "ايطاليا",
+                "italya",
+                "италия"
+            ],
+            "tlds": [
+                "it"
+            ]
+        },
+        "JE": {
+            "names": [
+                "jersey",
+                "جيرسي",
+                "джерси"
+            ],
+            "tlds": [
+                "je"
+            ]
+        },
+        "JM": {
+            "names": [
+                "jamaica",
+                "jamaique",
+                "jamaika",
+                "giamaica",
+                "جامايكا",
+                "ямаика"
+            ],
+            "tlds": [
+                "jm"
+            ]
+        },
+        "JO": {
+            "names": [
+                "jordan",
+                "jordanie",
+                "jordania",
+                "jordanien",
+                "giordania",
+                "الاردن",
+                "urdun",
+                "иордания"
+            ],
+            "tlds": [
+                "jo"
+            ]
+        },
+        "JP": {
+            "names": [
+                "japan",
+                "japon",
+                "japo",
+                "giappone",
+                "japao",
+                "اليابان",
+                "japonya",
+                "япония"
+            ],
+            "tlds": [
+                "jp"
+            ]
+        },
+        "KE": {
+            "names": [
+                "kenya",
+                "kenia",
+                "quenia",
+                "كينيا",
+                "кения"
+            ],
+            "tlds": [
+                "ke"
+            ]
+        },
+        "KG": {
+            "names": [
+                "kyrgyzstan",
+                "kirghizstan",
+                "kirguistan",
+                "kirguizstan",
+                "kirgisistan",
+                "kirghizistan",
+                "quirguistao",
+                "kirgizie",
+                "قيرغيزستان",
+                "kırgızistan",
+                "киргизия"
+            ],
+            "tlds": [
+                "kg"
+            ]
+        },
+        "KH": {
+            "names": [
+                "cambodia",
+                "cambodge",
+                "camboya",
+                "cambodja",
+                "kambodscha",
+                "cambogia",
+                "camboja",
+                "كمبوديا",
+                "kambocya",
+                "камбоджа"
+            ],
+            "tlds": [
+                "kh"
+            ]
+        },
+        "KI": {
+            "names": [
+                "kiribati",
+                "quiribati",
+                "كيريباتي",
+                "кирибати"
+            ],
+            "tlds": [
+                "ki"
+            ]
+        },
+        "KM": {
+            "names": [
+                "comoros",
+                "comores",
+                "comoras",
+                "komoren",
+                "comore",
+                "comoren",
+                "جزر القمر",
+                "komorlar",
+                "коморы"
+            ],
+            "tlds": [
+                "km"
+            ]
+        },
+        "KN": {
+            "names": [
+                "saint kitts and nevis",
+                "st kitts nevis",
+                "saint christophe et nieves",
+                "san cristobal y nieves",
+                "saint kitts i nevis",
+                "st kitts und nevis",
+                "saint kitts e nevis",
+                "sao cristovao e nevis",
+                "saint kitts en nevis",
+                "سانت كيتس ونيفيس",
+                "saint kitts ve nevis",
+                "сент китс и невис"
+            ],
+            "tlds": [
+                "kn"
+            ]
+        },
+        "KP": {
+            "names": [
+                "north korea",
+                "coree du nord",
+                "corea del norte",
+                "corea del nord",
+                "nordkorea",
+                "coreia do norte",
+                "noord korea",
+                "كوريا الشمالية",
+                "kuzey kore",
+                "кндр"
+            ],
+            "tlds": [
+                "kp"
+            ]
+        },
+        "KR": {
+            "names": [
+                "south korea",
+                "coree du sud",
+                "corea del sur",
+                "corea del sud",
+                "sudkorea",
+                "coreia do sul",
+                "zuid korea",
+                "كوريا الجنوبية",
+                "guney kore",
+                "республика корея"
+            ],
+            "tlds": [
+                "kr"
+            ]
+        },
+        "KW": {
+            "names": [
+                "kuwait",
+                "koweit",
+                "koeweit",
+                "الكويت",
+                "kuveyt",
+                "кувеит"
+            ],
+            "tlds": [
+                "kw"
+            ]
+        },
+        "KY": {
+            "names": [
+                "cayman islands",
+                "iles caimans",
+                "islas caiman",
+                "illes caiman",
+                "kaimaninseln",
+                "isole cayman",
+                "ilhas cayman",
+                "kaaimaneilanden",
+                "جزر كايمان",
+                "cayman adaları",
+                "о ва каиман"
+            ],
+            "tlds": [
+                "ky"
+            ]
+        },
+        "KZ": {
+            "names": [
+                "kazakhstan",
+                "kazajistan",
+                "kasachstan",
+                "kazakistan",
+                "cazaquistao",
+                "kazachstan",
+                "كازاخستان",
+                "казахстан"
+            ],
+            "tlds": [
+                "kz"
+            ]
+        },
+        "LA": {
+            "names": [
+                "lao people s democratic republic",
+                "laos",
+                "لاوس",
+                "лаос"
+            ],
+            "tlds": []
+        },
+        "LB": {
+            "names": [
+                "lebanon",
+                "liban",
+                "libano",
+                "libanon",
+                "لبنان",
+                "lubnan",
+                "ливан"
+            ],
+            "tlds": [
+                "lb"
+            ]
+        },
+        "LC": {
+            "names": [
+                "saint lucia",
+                "st lucia",
+                "sainte lucie",
+                "santa lucia",
+                "سانت لوسيا",
+                "сент люсия"
+            ],
+            "tlds": [
+                "lc"
+            ]
+        },
+        "LI": {
+            "names": [
+                "liechtenstein",
+                "ليختنشتاين",
+                "лихтенштеин"
+            ],
+            "tlds": [
+                "li"
+            ]
+        },
+        "LK": {
+            "names": [
+                "sri lanka",
+                "سريلانكا",
+                "шри ланка"
+            ],
+            "tlds": [
+                "lk"
+            ]
+        },
+        "LR": {
+            "names": [
+                "liberia",
+                "ليبيريا",
+                "liberya",
+                "либерия"
+            ],
+            "tlds": [
+                "lr"
+            ]
+        },
+        "LS": {
+            "names": [
+                "lesotho",
+                "lesoto",
+                "ليسوتو",
+                "лесото"
+            ],
+            "tlds": [
+                "ls"
+            ]
+        },
+        "LT": {
+            "names": [
+                "lithuania",
+                "lituanie",
+                "lituania",
+                "litauen",
+                "litouwen",
+                "ليتوانيا",
+                "litvanya",
+                "литва"
+            ],
+            "tlds": [
+                "lt"
+            ]
+        },
+        "LU": {
+            "names": [
+                "luxembourg",
+                "luxemburgo",
+                "luxemburg",
+                "lussemburgo",
+                "لوكسمبورغ",
+                "luksemburg",
+                "люксембург"
+            ],
+            "tlds": [
+                "lu"
+            ]
+        },
+        "LV": {
+            "names": [
+                "latvia",
+                "lettonie",
+                "letonia",
+                "lettland",
+                "lettonia",
+                "letland",
+                "لاتفيا",
+                "letonya",
+                "латвия"
+            ],
+            "tlds": [
+                "lv"
+            ]
+        },
+        "LY": {
+            "names": [
+                "libya",
+                "libye",
+                "libia",
+                "libyen",
+                "libie",
+                "ليبيا",
+                "ливия"
+            ],
+            "tlds": []
+        },
+        "MA": {
+            "names": [
+                "morocco",
+                "maroc",
+                "marruecos",
+                "marroc",
+                "marokko",
+                "marocco",
+                "marrocos",
+                "المغرب",
+                "марокко"
+            ],
+            "tlds": [
+                "ma"
+            ]
+        },
+        "MC": {
+            "names": [
+                "monaco",
+                "موناكو",
+                "monako",
+                "монако"
+            ],
+            "tlds": [
+                "mc"
+            ]
+        },
+        "MD": {
+            "names": [
+                "moldova",
+                "moldavie",
+                "moldavia",
+                "republik moldau",
+                "مولدوفا",
+                "молдова"
+            ],
+            "tlds": [
+                "md"
+            ]
+        },
+        "ME": {
+            "names": [
+                "montenegro",
+                "الجبل الاسود",
+                "karadag",
+                "черногория"
+            ],
+            "tlds": []
+        },
+        "MF": {
+            "names": [
+                "saint martin french part",
+                "french part",
+                "st martin",
+                "san martin",
+                "sao martinho",
+                "سان مارتن",
+                "сен мартен"
+            ],
+            "tlds": [
+                "mf"
+            ]
+        },
+        "MG": {
+            "names": [
+                "madagascar",
+                "madagaskar",
+                "مدغشقر",
+                "мадагаскар"
+            ],
+            "tlds": [
+                "mg"
+            ]
+        },
+        "MH": {
+            "names": [
+                "marshall islands",
+                "iles marshall",
+                "islas marshall",
+                "illes marshall",
+                "marshallinseln",
+                "isole marshall",
+                "ilhas marshall",
+                "marshalleilanden",
+                "جزر مارشال",
+                "marshall adaları",
+                "маршалловы о ва"
+            ],
+            "tlds": [
+                "mh"
+            ]
+        },
+        "MK": {
+            "names": [
+                "north macedonia",
+                "macedoine du nord",
+                "macedonia del norte",
+                "macedonia del nord",
+                "nordmazedonien",
+                "macedonia do norte",
+                "noord macedonie",
+                "مقدونيا الشمالية",
+                "kuzey makedonya",
+                "северная македония",
+                "macedonia"
+            ],
+            "tlds": [
+                "mk"
+            ]
+        },
+        "ML": {
+            "names": [
+                "mali",
+                "مالي",
+                "мали"
+            ],
+            "tlds": [
+                "ml"
+            ]
+        },
+        "MM": {
+            "names": [
+                "myanmar",
+                "myanmar burma",
+                "burma",
+                "myanmar birmanie",
+                "birmanie",
+                "myanmar birmania",
+                "birmania",
+                "mianmar birmania",
+                "mianmar",
+                "myanmar birma",
+                "birma",
+                "ميانمار بورما",
+                "ميانمار",
+                "بورما",
+                "мьянма бирма",
+                "мьянма",
+                "бирма"
+            ],
+            "tlds": [
+                "mm"
+            ]
+        },
+        "MN": {
+            "names": [
+                "mongolia",
+                "mongolie",
+                "mongolei",
+                "منغوليا",
+                "mogolistan",
+                "монголия"
+            ],
+            "tlds": [
+                "mn"
+            ]
+        },
+        "MO": {
+            "names": [
+                "macao",
+                "macao sar china",
+                "r a s chinoise de macao",
+                "rae de macao china",
+                "rae de macao",
+                "macau rae xina",
+                "macau",
+                "sonderverwaltungsregion macau",
+                "ras di macao",
+                "macau rae da china",
+                "macau sar van china",
+                "منطقة ماكاو الادارية الخاصة",
+                "cin makao oib",
+                "макао сар",
+                "макао"
+            ],
+            "tlds": [
+                "mo"
+            ]
+        },
+        "MP": {
+            "names": [
+                "northern mariana islands",
+                "iles mariannes du nord",
+                "islas marianas del norte",
+                "illes marianes del nord",
+                "nordliche marianen",
+                "isole marianne settentrionali",
+                "ilhas marianas do norte",
+                "noordelijke marianen",
+                "جزر ماريانا الشمالية",
+                "kuzey mariana adaları",
+                "северные марианские о ва"
+            ],
+            "tlds": [
+                "mp"
+            ]
+        },
+        "MQ": {
+            "names": [
+                "martinique",
+                "martinica",
+                "جزر المارتينيك",
+                "martinik",
+                "мартиника"
+            ],
+            "tlds": [
+                "mq"
+            ]
+        },
+        "MR": {
+            "names": [
+                "mauritania",
+                "mauritanie",
+                "mauretanien",
+                "موريتانيا",
+                "moritanya",
+                "мавритания"
+            ],
+            "tlds": [
+                "mr"
+            ]
+        },
+        "MS": {
+            "names": [
+                "montserrat",
+                "مونتسرات",
+                "монтсеррат"
+            ],
+            "tlds": []
+        },
+        "MT": {
+            "names": [
+                "malta",
+                "malte",
+                "مالطا",
+                "мальта"
+            ],
+            "tlds": [
+                "mt"
+            ]
+        },
+        "MU": {
+            "names": [
+                "mauritius",
+                "maurice",
+                "mauricio",
+                "maurici",
+                "موريشيوس",
+                "маврикии"
+            ],
+            "tlds": []
+        },
+        "MV": {
+            "names": [
+                "maldives",
+                "maldivas",
+                "malediven",
+                "maldive",
+                "maldiven",
+                "جزر المالديف",
+                "maldivler",
+                "мальдивы"
+            ],
+            "tlds": [
+                "mv"
+            ]
+        },
+        "MW": {
+            "names": [
+                "malawi",
+                "malaui",
+                "ملاوي",
+                "malavi",
+                "малави"
+            ],
+            "tlds": [
+                "mw"
+            ]
+        },
+        "MX": {
+            "names": [
+                "mexico",
+                "mexique",
+                "mexic",
+                "mexiko",
+                "messico",
+                "المكسيك",
+                "meksika",
+                "мексика"
+            ],
+            "tlds": [
+                "mx"
+            ]
+        },
+        "MY": {
+            "names": [
+                "malaysia",
+                "malaisie",
+                "malasia",
+                "malaisia",
+                "maleisie",
+                "ماليزيا",
+                "malezya",
+                "малаизия"
+            ],
+            "tlds": [
+                "my"
+            ]
+        },
+        "MZ": {
+            "names": [
+                "mozambique",
+                "mocambic",
+                "mosambik",
+                "mozambico",
+                "mocambique",
+                "موزمبيق",
+                "mozambik",
+                "мозамбик"
+            ],
+            "tlds": [
+                "mz"
+            ]
+        },
+        "NA": {
+            "names": [
+                "namibia",
+                "namibie",
+                "ناميبيا",
+                "namibya",
+                "намибия"
+            ],
+            "tlds": [
+                "na"
+            ]
+        },
+        "NC": {
+            "names": [
+                "new caledonia",
+                "nouvelle caledonie",
+                "nueva caledonia",
+                "nova caledonia",
+                "neukaledonien",
+                "nuova caledonia",
+                "nieuw caledonie",
+                "كاليدونيا الجديدة",
+                "yeni kaledonya",
+                "новая каледония"
+            ],
+            "tlds": [
+                "nc"
+            ]
+        },
+        "NE": {
+            "names": [
+                "niger",
+                "النيجر",
+                "nijer",
+                "нигер"
+            ],
+            "tlds": [
+                "ne"
+            ]
+        },
+        "NF": {
+            "names": [
+                "norfolk island",
+                "ile norfolk",
+                "isla norfolk",
+                "norfolk",
+                "norfolkinsel",
+                "isola norfolk",
+                "ilha norfolk",
+                "جزيرة نورفولك",
+                "norfolk adası",
+                "о в норфолк"
+            ],
+            "tlds": [
+                "nf"
+            ]
+        },
+        "NG": {
+            "names": [
+                "nigeria",
+                "نيجيريا",
+                "nijerya",
+                "нигерия"
+            ],
+            "tlds": [
+                "ng"
+            ]
+        },
+        "NI": {
+            "names": [
+                "nicaragua",
+                "نيكاراغوا",
+                "nikaragua",
+                "никарагуа"
+            ],
+            "tlds": [
+                "ni"
+            ]
+        },
+        "NL": {
+            "names": [
+                "netherlands",
+                "pays bas",
+                "paises bajos",
+                "paisos baixos",
+                "niederlande",
+                "paesi bassi",
+                "paises baixos",
+                "nederland",
+                "هولندا",
+                "hollanda",
+                "нидерланды",
+                "holland"
+            ],
+            "tlds": [
+                "nl"
+            ]
+        },
+        "NO": {
+            "names": [
+                "norway",
+                "norvege",
+                "noruega",
+                "norwegen",
+                "norvegia",
+                "noorwegen",
+                "النرويج",
+                "norvec",
+                "норвегия"
+            ],
+            "tlds": [
+                "no"
+            ]
+        },
+        "NP": {
+            "names": [
+                "nepal",
+                "نيبال",
+                "непал"
+            ],
+            "tlds": [
+                "np"
+            ]
+        },
+        "NR": {
+            "names": [
+                "nauru",
+                "ناورو",
+                "науру"
+            ],
+            "tlds": [
+                "nr"
+            ]
+        },
+        "NU": {
+            "names": [
+                "niue",
+                "نيوي",
+                "ниуэ"
+            ],
+            "tlds": []
+        },
+        "NZ": {
+            "names": [
+                "new zealand",
+                "nouvelle zelande",
+                "nueva zelanda",
+                "nova zelanda",
+                "neuseeland",
+                "nuova zelanda",
+                "nova zelandia",
+                "nieuw zeeland",
+                "نيوزيلندا",
+                "yeni zelanda",
+                "новая зеландия"
+            ],
+            "tlds": [
+                "nz"
+            ]
+        },
+        "OM": {
+            "names": [
+                "oman",
+                "عمان",
+                "umman",
+                "оман"
+            ],
+            "tlds": [
+                "om"
+            ]
+        },
+        "PA": {
+            "names": [
+                "panama",
+                "بنما",
+                "панама"
+            ],
+            "tlds": [
+                "pa"
+            ]
+        },
+        "PE": {
+            "names": [
+                "peru",
+                "perou",
+                "بيرو",
+                "перу"
+            ],
+            "tlds": [
+                "pe"
+            ]
+        },
+        "PF": {
+            "names": [
+                "french polynesia",
+                "polynesie francaise",
+                "polinesia francesa",
+                "franzosisch polynesien",
+                "polinesia francese",
+                "frans polynesie",
+                "بولينيزيا الفرنسية",
+                "fransız polinezyası",
+                "французская полинезия"
+            ],
+            "tlds": [
+                "pf"
+            ]
+        },
+        "PG": {
+            "names": [
+                "papua new guinea",
+                "papouasie nouvelle guinee",
+                "papua nueva guinea",
+                "papua nova guinea",
+                "papua neuguinea",
+                "papua nuova guinea",
+                "papua nova guine",
+                "papoea nieuw guinea",
+                "بابوا غينيا الجديدة",
+                "papua yeni gine",
+                "папуа новая гвинея"
+            ],
+            "tlds": [
+                "pg"
+            ]
+        },
+        "PH": {
+            "names": [
+                "philippines",
+                "filipinas",
+                "filipines",
+                "philippinen",
+                "filippine",
+                "filipijnen",
+                "الفلبين",
+                "filipinler",
+                "филиппины"
+            ],
+            "tlds": [
+                "ph"
+            ]
+        },
+        "PK": {
+            "names": [
+                "pakistan",
+                "paquistao",
+                "باكستان",
+                "пакистан"
+            ],
+            "tlds": [
+                "pk"
+            ]
+        },
+        "PL": {
+            "names": [
+                "poland",
+                "pologne",
+                "polonia",
+                "polen",
+                "بولندا",
+                "polonya",
+                "польша"
+            ],
+            "tlds": [
+                "pl"
+            ]
+        },
+        "PM": {
+            "names": [
+                "saint pierre and miquelon",
+                "st pierre miquelon",
+                "saint pierre et miquelon",
+                "san pedro y miquelon",
+                "st pierre und miquelon",
+                "saint pierre e miquelon",
+                "sao pedro e miquelao",
+                "saint pierre en miquelon",
+                "سان بيير ومكويلون",
+                "saint pierre ve miquelon",
+                "сен пьер и микелон"
+            ],
+            "tlds": [
+                "pm"
+            ]
+        },
+        "PN": {
+            "names": [
+                "pitcairn",
+                "pitcairn islands",
+                "iles pitcairn",
+                "islas pitcairn",
+                "illes pitcairn",
+                "pitcairninseln",
+                "isole pitcairn",
+                "ilhas pitcairn",
+                "pitcairneilanden",
+                "جزر بيتكيرن",
+                "pitcairn adaları",
+                "о ва питкэрн"
+            ],
+            "tlds": [
+                "pn"
+            ]
+        },
+        "PR": {
+            "names": [
+                "puerto rico",
+                "porto rico",
+                "portorico",
+                "بورتوريكو",
+                "porto riko",
+                "пуэрто рико"
+            ],
+            "tlds": [
+                "pr"
+            ]
+        },
+        "PS": {
+            "names": [
+                "palestinian territories",
+                "territoires palestiniens",
+                "territorios palestinos",
+                "territoris palestins",
+                "palastinensische autonomiegebiete",
+                "territori palestinesi",
+                "palestijnse gebieden",
+                "الاراضي الفلسطينية",
+                "filistin bolgeleri",
+                "палестинские территории"
+            ],
+            "tlds": [
+                "ps"
+            ]
+        },
+        "PT": {
+            "names": [
+                "portugal",
+                "portogallo",
+                "البرتغال",
+                "portekiz",
+                "португалия"
+            ],
+            "tlds": [
+                "pt"
+            ]
+        },
+        "PW": {
+            "names": [
+                "palau",
+                "palaos",
+                "بالاو",
+                "палау"
+            ],
+            "tlds": [
+                "pw"
+            ]
+        },
+        "PY": {
+            "names": [
+                "paraguay",
+                "paraguai",
+                "باراغواي",
+                "парагваи"
+            ],
+            "tlds": [
+                "py"
+            ]
+        },
+        "QA": {
+            "names": [
+                "qatar",
+                "catar",
+                "katar",
+                "قطر",
+                "катар"
+            ],
+            "tlds": [
+                "qa"
+            ]
+        },
+        "RE": {
+            "names": [
+                "reunion",
+                "la reunion",
+                "illa de la reunio",
+                "riunione",
+                "reuniao",
+                "روينيون",
+                "реюньон"
+            ],
+            "tlds": [
+                "re"
+            ]
+        },
+        "RO": {
+            "names": [
+                "romania",
+                "roumanie",
+                "rumania",
+                "rumanien",
+                "romenia",
+                "roemenie",
+                "رومانيا",
+                "romanya",
+                "румыния"
+            ],
+            "tlds": [
+                "ro"
+            ]
+        },
+        "RS": {
+            "names": [
+                "serbia",
+                "serbie",
+                "serbien",
+                "servia",
+                "servie",
+                "صربيا",
+                "sırbistan",
+                "сербия"
+            ],
+            "tlds": [
+                "rs"
+            ]
+        },
+        "RU": {
+            "names": [
+                "russian federation",
+                "russia",
+                "russie",
+                "rusia",
+                "russland",
+                "rusland",
+                "روسيا",
+                "rusya",
+                "россия"
+            ],
+            "tlds": [
+                "ru"
+            ]
+        },
+        "RW": {
+            "names": [
+                "rwanda",
+                "ruanda",
+                "رواندا",
+                "руанда"
+            ],
+            "tlds": [
+                "rw"
+            ]
+        },
+        "SA": {
+            "names": [
+                "saudi arabia",
+                "arabie saoudite",
+                "arabia saudi",
+                "saudi arabien",
+                "arabia saudita",
+                "saoedi arabie",
+                "المملكة العربية السعودية",
+                "suudi arabistan",
+                "саудовская аравия",
+                "السعودية"
+            ],
+            "tlds": [
+                "sa"
+            ]
+        },
+        "SB": {
+            "names": [
+                "solomon islands",
+                "iles salomon",
+                "islas salomon",
+                "illes salomo",
+                "salomonen",
+                "isole salomone",
+                "ilhas salomao",
+                "salomonseilanden",
+                "جزر سليمان",
+                "solomon adaları",
+                "соломоновы о ва"
+            ],
+            "tlds": [
+                "sb"
+            ]
+        },
+        "SC": {
+            "names": [
+                "seychelles",
+                "seychellen",
+                "seicheles",
+                "سيشل",
+                "seyseller",
+                "сеишельские о ва"
+            ],
+            "tlds": [
+                "sc"
+            ]
+        },
+        "SD": {
+            "names": [
+                "sudan",
+                "soudan",
+                "sudao",
+                "soedan",
+                "السودان",
+                "судан"
+            ],
+            "tlds": [
+                "sd"
+            ]
+        },
+        "SE": {
+            "names": [
+                "sweden",
+                "suede",
+                "suecia",
+                "schweden",
+                "svezia",
+                "zweden",
+                "السويد",
+                "isvec",
+                "швеция"
+            ],
+            "tlds": [
+                "se"
+            ]
+        },
+        "SG": {
+            "names": [
+                "singapore",
+                "singapour",
+                "singapur",
+                "singapura",
+                "سنغافورة",
+                "сингапур"
+            ],
+            "tlds": [
+                "sg"
+            ]
+        },
+        "SH": {
+            "names": [
+                "st helena",
+                "sainte helene",
+                "santa elena",
+                "santa helena",
+                "sant elena",
+                "sint helena",
+                "سانت هيلينا",
+                "saint helena",
+                "о в св елены"
+            ],
+            "tlds": []
+        },
+        "SI": {
+            "names": [
+                "slovenia",
+                "slovenie",
+                "eslovenia",
+                "slowenien",
+                "سلوفينيا",
+                "slovenya",
+                "словения"
+            ],
+            "tlds": [
+                "si"
+            ]
+        },
+        "SJ": {
+            "names": [
+                "svalbard and jan mayen",
+                "svalbard jan mayen",
+                "svalbard et jan mayen",
+                "svalbard y jan mayen",
+                "svalbard i jan mayen",
+                "spitzbergen und jan mayen",
+                "svalbard e jan mayen",
+                "spitsbergen en jan mayen",
+                "سفالبارد وجان ماين",
+                "svalbard ve jan mayen",
+                "шпицберген и ян маиен"
+            ],
+            "tlds": [
+                "sj"
+            ]
+        },
+        "SK": {
+            "names": [
+                "slovakia",
+                "slovaquie",
+                "eslovaquia",
+                "slowakei",
+                "slovacchia",
+                "slowakije",
+                "سلوفاكيا",
+                "slovakya",
+                "словакия"
+            ],
+            "tlds": [
+                "sk"
+            ]
+        },
+        "SL": {
+            "names": [
+                "sierra leone",
+                "sierra leona",
+                "serra leoa",
+                "سيراليون",
+                "сьерра леоне"
+            ],
+            "tlds": [
+                "sl"
+            ]
+        },
+        "SM": {
+            "names": [
+                "san marino",
+                "saint marin",
+                "سان مارينو",
+                "сан марино"
+            ],
+            "tlds": [
+                "sm"
+            ]
+        },
+        "SN": {
+            "names": [
+                "senegal",
+                "السنغال",
+                "сенегал"
+            ],
+            "tlds": [
+                "sn"
+            ]
+        },
+        "SO": {
+            "names": [
+                "somalia",
+                "somalie",
+                "الصومال",
+                "somali",
+                "сомали"
+            ],
+            "tlds": []
+        },
+        "SR": {
+            "names": [
+                "suriname",
+                "surinam",
+                "سورينام",
+                "суринам"
+            ],
+            "tlds": [
+                "sr"
+            ]
+        },
+        "SS": {
+            "names": [
+                "south sudan",
+                "soudan du sud",
+                "sudan del sur",
+                "sudan del sud",
+                "sudsudan",
+                "sud sudan",
+                "sudao do sul",
+                "zuid soedan",
+                "جنوب السودان",
+                "guney sudan",
+                "южныи судан"
+            ],
+            "tlds": [
+                "ss"
+            ]
+        },
+        "ST": {
+            "names": [
+                "sao tome and principe",
+                "sao tome principe",
+                "sao tome et principe",
+                "santo tome y principe",
+                "sao tome i principe",
+                "sao tome und principe",
+                "sao tome e principe",
+                "sao tome en principe",
+                "ساو تومي وبرينسيبي",
+                "sao tome ve principe",
+                "сан томе и принсипи"
+            ],
+            "tlds": []
+        },
+        "SV": {
+            "names": [
+                "el salvador",
+                "salvador",
+                "السلفادور",
+                "сальвадор"
+            ],
+            "tlds": [
+                "sv"
+            ]
+        },
+        "SX": {
+            "names": [
+                "sint maarten dutch part",
+                "sint maarten",
+                "dutch part",
+                "saint martin partie neerlandaise",
+                "partie neerlandaise",
+                "سانت مارتن",
+                "синт мартен"
+            ],
+            "tlds": [
+                "sx"
+            ]
+        },
+        "SY": {
+            "names": [
+                "syrian arab republic",
+                "syria",
+                "syrie",
+                "siria",
+                "syrien",
+                "سوريا",
+                "suriye",
+                "сирия"
+            ],
+            "tlds": [
+                "sy"
+            ]
+        },
+        "SZ": {
+            "names": [
+                "eswatini",
+                "esuatini",
+                "essuatini",
+                "اسواتيني",
+                "esvatini",
+                "эсватини",
+                "swaziland"
+            ],
+            "tlds": [
+                "sz"
+            ]
+        },
+        "TC": {
+            "names": [
+                "turks and caicos islands",
+                "turks caicos islands",
+                "iles turques et caiques",
+                "islas turcas y caicos",
+                "illes turks i caicos",
+                "turks und caicosinseln",
+                "isole turks e caicos",
+                "ilhas turcas e caicos",
+                "turks en caicoseilanden",
+                "جزر توركس وكايكوس",
+                "turks ve caicos adaları",
+                "теркс и каикос"
+            ],
+            "tlds": [
+                "tc"
+            ]
+        },
+        "TD": {
+            "names": [
+                "chad",
+                "tchad",
+                "txad",
+                "tschad",
+                "ciad",
+                "chade",
+                "tsjaad",
+                "تشاد",
+                "чад"
+            ],
+            "tlds": [
+                "td"
+            ]
+        },
+        "TF": {
+            "names": [
+                "french southern territories",
+                "terres australes francaises",
+                "territorios australes franceses",
+                "territoris australs francesos",
+                "franzosische sud und antarktisgebiete",
+                "terre australi francesi",
+                "territorios franceses do sul",
+                "franse gebieden in de zuidelijke indische oceaan",
+                "الاقاليم الجنوبية الفرنسية",
+                "fransız guney toprakları",
+                "французские южные территории"
+            ],
+            "tlds": [
+                "tf"
+            ]
+        },
+        "TG": {
+            "names": [
+                "togo",
+                "توغو",
+                "того"
+            ],
+            "tlds": [
+                "tg"
+            ]
+        },
+        "TH": {
+            "names": [
+                "thailand",
+                "thailande",
+                "tailandia",
+                "thailandia",
+                "تايلاند",
+                "tayland",
+                "таиланд"
+            ],
+            "tlds": [
+                "th"
+            ]
+        },
+        "TJ": {
+            "names": [
+                "tajikistan",
+                "tadjikistan",
+                "tayikistan",
+                "tadschikistan",
+                "tagikistan",
+                "tadjiquistao",
+                "tadzjikistan",
+                "طاجيكستان",
+                "tacikistan",
+                "таджикистан"
+            ],
+            "tlds": [
+                "tj"
+            ]
+        },
+        "TK": {
+            "names": [
+                "tokelau",
+                "توكيلاو",
+                "токелау"
+            ],
+            "tlds": []
+        },
+        "TL": {
+            "names": [
+                "timor leste",
+                "timor oriental",
+                "timor est",
+                "oost timor",
+                "تيمور ليشتي",
+                "восточныи тимор"
+            ],
+            "tlds": [
+                "tl"
+            ]
+        },
+        "TM": {
+            "names": [
+                "turkmenistan",
+                "turcomenistao",
+                "تركمانستان",
+                "туркменистан"
+            ],
+            "tlds": [
+                "tm"
+            ]
+        },
+        "TN": {
+            "names": [
+                "tunisia",
+                "tunisie",
+                "tunez",
+                "tunesien",
+                "tunesie",
+                "تونس",
+                "tunus",
+                "тунис"
+            ],
+            "tlds": [
+                "tn"
+            ]
+        },
+        "TO": {
+            "names": [
+                "tonga",
+                "تونغا",
+                "тонга"
+            ],
+            "tlds": []
+        },
+        "TR": {
+            "names": [
+                "turkiye",
+                "turquie",
+                "turquia",
+                "turkei",
+                "turchia",
+                "turkije",
+                "تركيا",
+                "турция",
+                "turkey"
+            ],
+            "tlds": [
+                "tr"
+            ]
+        },
+        "TT": {
+            "names": [
+                "trinidad and tobago",
+                "trinidad tobago",
+                "trinite et tobago",
+                "trinidad y tobago",
+                "trinitat i tobago",
+                "trinidad und tobago",
+                "trinidad e tobago",
+                "trinidad en tobago",
+                "ترينيداد وتوباغو",
+                "trinidad ve tobago",
+                "тринидад и тобаго"
+            ],
+            "tlds": [
+                "tt"
+            ]
+        },
+        "TV": {
+            "names": [
+                "tuvalu",
+                "توفالو",
+                "тувалу"
+            ],
+            "tlds": []
+        },
+        "TW": {
+            "names": [
+                "taiwan",
+                "تايوان",
+                "tayvan",
+                "таивань"
+            ],
+            "tlds": [
+                "tw"
+            ]
+        },
+        "TZ": {
+            "names": [
+                "tanzania",
+                "tanzanie",
+                "tansania",
+                "تنزانيا",
+                "tanzanya",
+                "танзания"
+            ],
+            "tlds": [
+                "tz"
+            ]
+        },
+        "UA": {
+            "names": [
+                "ukraine",
+                "ucrania",
+                "ucraina",
+                "oekraine",
+                "اوكرانيا",
+                "ukrayna",
+                "украина"
+            ],
+            "tlds": [
+                "ua"
+            ]
+        },
+        "UG": {
+            "names": [
+                "uganda",
+                "ouganda",
+                "oeganda",
+                "اوغندا",
+                "уганда"
+            ],
+            "tlds": [
+                "ug"
+            ]
+        },
+        "UM": {
+            "names": [
+                "united states minor outlying islands",
+                "u s outlying islands",
+                "iles mineures eloignees des etats unis",
+                "islas menores alejadas de ee uu",
+                "illes periferiques menors dels eua",
+                "amerikanische uberseeinseln",
+                "isole minori esterne degli stati uniti",
+                "ilhas menores distantes dos eua",
+                "kleine afgelegen eilanden van de verenigde staten",
+                "جزر الولايات المتحدة النايية",
+                "abd kucuk harici adaları",
+                "внешние малые о ва сша",
+                "внешние малые о ва"
+            ],
+            "tlds": [
+                "um"
+            ]
+        },
+        "US": {
+            "names": [
+                "united states",
+                "etats unis",
+                "estados unidos",
+                "estats units",
+                "vereinigte staaten",
+                "stati uniti",
+                "verenigde staten",
+                "الولايات المتحدة",
+                "amerika birlesik devletleri",
+                "соединенные штаты",
+                "usa",
+                "u s a",
+                "united states of america"
+            ],
+            "tlds": [
+                "us"
+            ]
+        },
+        "UY": {
+            "names": [
+                "uruguay",
+                "uruguai",
+                "اورغواي",
+                "уругваи"
+            ],
+            "tlds": [
+                "uy"
+            ]
+        },
+        "UZ": {
+            "names": [
+                "uzbekistan",
+                "ouzbekistan",
+                "usbekistan",
+                "uzbequistao",
+                "oezbekistan",
+                "اوزبكستان",
+                "ozbekistan",
+                "узбекистан"
+            ],
+            "tlds": [
+                "uz"
+            ]
+        },
+        "VA": {
+            "names": [
+                "holy see vatican city state",
+                "holy see",
+                "vatican city state",
+                "vatican city",
+                "etat de la cite du vatican",
+                "ciudad del vaticano",
+                "ciutat del vatica",
+                "vatikanstadt",
+                "citta del vaticano",
+                "cidade do vaticano",
+                "vaticaanstad",
+                "الفاتيكان",
+                "vatikan",
+                "ватикан"
+            ],
+            "tlds": [
+                "va"
+            ]
+        },
+        "VC": {
+            "names": [
+                "saint vincent and the grenadines",
+                "st vincent grenadines",
+                "saint vincent et les grenadines",
+                "san vicente y las granadinas",
+                "saint vincent i les grenadines",
+                "st vincent und die grenadinen",
+                "saint vincent e grenadine",
+                "sao vicente e granadinas",
+                "saint vincent en de grenadines",
+                "سانت فنسنت وجزر غرينادين",
+                "saint vincent ve grenadinler",
+                "сент винсент и гренадины"
+            ],
+            "tlds": []
+        },
+        "VE": {
+            "names": [
+                "venezuela",
+                "venecuela",
+                "فنزويلا",
+                "венесуэла"
+            ],
+            "tlds": [
+                "ve"
+            ]
+        },
+        "VG": {
+            "names": [
+                "british virgin islands",
+                "iles vierges britanniques",
+                "islas virgenes britanicas",
+                "illes verges britaniques",
+                "britische jungferninseln",
+                "isole vergini britanniche",
+                "ilhas virgens britanicas",
+                "britse maagdeneilanden",
+                "جزر فيرجن البريطانية",
+                "britanya virjin adaları",
+                "виргинские о ва великобритания"
+            ],
+            "tlds": [
+                "vg"
+            ]
+        },
+        "VI": {
+            "names": [
+                "u s virgin islands",
+                "iles vierges des etats unis",
+                "islas virgenes de ee uu",
+                "illes verges nord americanes",
+                "amerikanische jungferninseln",
+                "isole vergini americane",
+                "ilhas virgens americanas",
+                "amerikaanse maagdeneilanden",
+                "جزر فيرجن الامريكية",
+                "abd virjin adaları",
+                "виргинские о ва сша"
+            ],
+            "tlds": [
+                "vi"
+            ]
+        },
+        "VN": {
+            "names": [
+                "viet nam",
+                "vietnam",
+                "vietna",
+                "فيتنام",
+                "вьетнам"
+            ],
+            "tlds": [
+                "vn"
+            ]
+        },
+        "VU": {
+            "names": [
+                "vanuatu",
+                "فانواتو",
+                "вануату"
+            ],
+            "tlds": [
+                "vu"
+            ]
+        },
+        "WF": {
+            "names": [
+                "wallis and futuna",
+                "wallis futuna",
+                "wallis et futuna",
+                "wallis y futuna",
+                "wallis i futuna",
+                "wallis und futuna",
+                "wallis e futuna",
+                "wallis en futuna",
+                "جزر والس وفوتونا",
+                "wallis ve futuna",
+                "уоллис и футуна"
+            ],
+            "tlds": [
+                "wf"
+            ]
+        },
+        "WS": {
+            "names": [
+                "samoa",
+                "ساموا",
+                "самоа"
+            ],
+            "tlds": []
+        },
+        "YE": {
+            "names": [
+                "yemen",
+                "iemen",
+                "jemen",
+                "اليمن",
+                "иемен"
+            ],
+            "tlds": [
+                "ye"
+            ]
+        },
+        "YT": {
+            "names": [
+                "mayotte",
+                "مايوت",
+                "маиотта"
+            ],
+            "tlds": [
+                "yt"
+            ]
+        },
+        "ZA": {
+            "names": [
+                "south africa",
+                "afrique du sud",
+                "sudafrica",
+                "republica de sud africa",
+                "sudafrika",
+                "africa do sul",
+                "zuid afrika",
+                "جنوب افريقيا",
+                "guney afrika",
+                "южно африканская республика"
+            ],
+            "tlds": [
+                "za"
+            ]
+        },
+        "ZM": {
+            "names": [
+                "zambia",
+                "zambie",
+                "sambia",
+                "زامبيا",
+                "zambiya",
+                "замбия"
+            ],
+            "tlds": [
+                "zm"
+            ]
+        },
+        "ZW": {
+            "names": [
+                "zimbabwe",
+                "zimbabue",
+                "simbabwe",
+                "زيمبابوي",
+                "zimbabve",
+                "зимбабве"
+            ],
+            "tlds": [
+                "zw"
+            ]
+        }
+    },
+    "regions": {
+        "002": {
+            "names": [
+                "africa",
+                "afrique",
+                "afrika",
+                "افريقيا",
+                "африка"
+            ],
+            "countries": [
+                "AO",
+                "BF",
+                "BI",
+                "BJ",
+                "BW",
+                "CD",
+                "CF",
+                "CG",
+                "CI",
+                "CM",
+                "CV",
+                "DJ",
+                "DZ",
+                "EG",
+                "EH",
+                "ER",
+                "ET",
+                "GA",
+                "GH",
+                "GM",
+                "GN",
+                "GQ",
+                "GW",
+                "IO",
+                "KE",
+                "KM",
+                "LR",
+                "LS",
+                "LY",
+                "MA",
+                "MG",
+                "ML",
+                "MR",
+                "MU",
+                "MW",
+                "MZ",
+                "NA",
+                "NE",
+                "NG",
+                "RE",
+                "RW",
+                "SC",
+                "SD",
+                "SH",
+                "SL",
+                "SN",
+                "SO",
+                "SS",
+                "ST",
+                "SZ",
+                "TD",
+                "TF",
+                "TG",
+                "TN",
+                "TZ",
+                "UG",
+                "YT",
+                "ZA",
+                "ZM",
+                "ZW"
+            ]
+        },
+        "015": {
+            "names": [
+                "northern africa",
+                "afrique septentrionale",
+                "africa septentrional",
+                "nordafrika",
+                "nordafrica",
+                "africa do norte",
+                "noord afrika",
+                "شمال افريقيا",
+                "kuzey afrika",
+                "северная африка"
+            ],
+            "countries": [
+                "DZ",
+                "EG",
+                "EH",
+                "LY",
+                "MA",
+                "SD",
+                "TN"
+            ]
+        },
+        "011": {
+            "names": [
+                "western africa",
+                "afrique occidentale",
+                "africa occidental",
+                "westafrika",
+                "africa occidentale",
+                "africa ocidental",
+                "west afrika",
+                "غرب افريقيا",
+                "batı afrika",
+                "западная африка"
+            ],
+            "countries": [
+                "BF",
+                "BJ",
+                "CI",
+                "CV",
+                "GH",
+                "GM",
+                "GN",
+                "GW",
+                "LR",
+                "ML",
+                "MR",
+                "NE",
+                "NG",
+                "SH",
+                "SL",
+                "SN",
+                "TG"
+            ]
+        },
+        "014": {
+            "names": [
+                "eastern africa",
+                "afrique orientale",
+                "africa oriental",
+                "ostafrika",
+                "africa orientale",
+                "oost afrika",
+                "شرق افريقيا",
+                "dogu afrika",
+                "восточная африка"
+            ],
+            "countries": [
+                "BI",
+                "DJ",
+                "ER",
+                "ET",
+                "IO",
+                "KE",
+                "KM",
+                "MG",
+                "MU",
+                "MW",
+                "MZ",
+                "RE",
+                "RW",
+                "SC",
+                "SO",
+                "SS",
+                "TF",
+                "TZ",
+                "UG",
+                "YT",
+                "ZM",
+                "ZW"
+            ]
+        },
+        "017": {
+            "names": [
+                "middle africa",
+                "afrique centrale",
+                "africa central",
+                "zentralafrika",
+                "africa centrale",
+                "centraal afrika",
+                "وسط افريقيا",
+                "orta afrika",
+                "центральная африка"
+            ],
+            "countries": [
+                "AO",
+                "CD",
+                "CF",
+                "CG",
+                "CM",
+                "GA",
+                "GQ",
+                "ST",
+                "TD"
+            ]
+        },
+        "018": {
+            "names": [
+                "southern africa",
+                "afrique australe",
+                "africa meridional",
+                "sudliches afrika",
+                "africa del sud",
+                "zuidelijk afrika",
+                "افريقيا الجنوبية",
+                "afrika nın guneyi",
+                "южная африка"
+            ],
+            "countries": [
+                "BW",
+                "LS",
+                "NA",
+                "SZ",
+                "ZA"
+            ]
+        },
+        "019": {
+            "names": [
+                "americas",
+                "ameriques",
+                "america",
+                "amerika",
+                "americhe",
+                "الامريكتان",
+                "америка"
+            ],
+            "countries": [
+                "AG",
+                "AI",
+                "AR",
+                "AW",
+                "BB",
+                "BL",
+                "BM",
+                "BO",
+                "BQ",
+                "BR",
+                "BS",
+                "BV",
+                "BZ",
+                "CA",
+                "CL",
+                "CO",
+                "CR",
+                "CU",
+                "CW",
+                "DM",
+                "DO",
+                "EC",
+                "FK",
+                "GD",
+                "GF",
+                "GL",
+                "GP",
+                "GS",
+                "GT",
+                "GY",
+                "HN",
+                "HT",
+                "JM",
+                "KN",
+                "KY",
+                "LC",
+                "MF",
+                "MQ",
+                "MS",
+                "MX",
+                "NI",
+                "PA",
+                "PE",
+                "PM",
+                "PR",
+                "PY",
+                "SR",
+                "SV",
+                "SX",
+                "TC",
+                "TT",
+                "US",
+                "UY",
+                "VC",
+                "VE",
+                "VG",
+                "VI"
+            ]
+        },
+        "021": {
+            "names": [
+                "northern america",
+                "amerique septentrionale",
+                "norteamerica",
+                "america septentrional",
+                "nordliches amerika",
+                "america del nord",
+                "america setentrional",
+                "noordelijk amerika",
+                "شمال امريكا",
+                "amerika nın kuzeyi",
+                "североамериканскии регион"
+            ],
+            "countries": [
+                "BM",
+                "CA",
+                "GL",
+                "PM",
+                "US"
+            ]
+        },
+        "005": {
+            "names": [
+                "south america",
+                "amerique du sud",
+                "sudamerica",
+                "america del sud",
+                "sudamerika",
+                "america do sul",
+                "zuid amerika",
+                "امريكا الجنوبية",
+                "guney amerika",
+                "южная америка"
+            ],
+            "countries": [
+                "AR",
+                "BO",
+                "BR",
+                "BV",
+                "CL",
+                "CO",
+                "EC",
+                "FK",
+                "GF",
+                "GS",
+                "GY",
+                "PE",
+                "PY",
+                "SR",
+                "UY",
+                "VE"
+            ]
+        },
+        "013": {
+            "names": [
+                "central america",
+                "amerique centrale",
+                "centroamerica",
+                "america central",
+                "mittelamerika",
+                "america centrale",
+                "midden amerika",
+                "امريكا الوسطى",
+                "orta amerika",
+                "центральная америка"
+            ],
+            "countries": [
+                "BZ",
+                "CR",
+                "GT",
+                "HN",
+                "MX",
+                "NI",
+                "PA",
+                "SV"
+            ]
+        },
+        "029": {
+            "names": [
+                "caribbean",
+                "caraibes",
+                "caribe",
+                "carib",
+                "karibik",
+                "caraibi",
+                "caribisch gebied",
+                "الكاريبي",
+                "karayipler",
+                "карибы"
+            ],
+            "countries": [
+                "AG",
+                "AI",
+                "AW",
+                "BB",
+                "BL",
+                "BQ",
+                "BS",
+                "CU",
+                "CW",
+                "DM",
+                "DO",
+                "GD",
+                "GP",
+                "HT",
+                "JM",
+                "KN",
+                "KY",
+                "LC",
+                "MF",
+                "MQ",
+                "MS",
+                "PR",
+                "SX",
+                "TC",
+                "TT",
+                "VC",
+                "VG",
+                "VI"
+            ]
+        },
+        "142": {
+            "names": [
+                "asia",
+                "asie",
+                "asien",
+                "azie",
+                "اسيا",
+                "asya",
+                "азия"
+            ],
+            "countries": [
+                "AE",
+                "AF",
+                "AM",
+                "AZ",
+                "BD",
+                "BH",
+                "BN",
+                "BT",
+                "CN",
+                "CY",
+                "GE",
+                "HK",
+                "ID",
+                "IL",
+                "IN",
+                "IQ",
+                "IR",
+                "JO",
+                "JP",
+                "KG",
+                "KH",
+                "KP",
+                "KR",
+                "KW",
+                "KZ",
+                "LA",
+                "LB",
+                "LK",
+                "MM",
+                "MN",
+                "MO",
+                "MV",
+                "MY",
+                "NP",
+                "OM",
+                "PH",
+                "PK",
+                "PS",
+                "QA",
+                "SA",
+                "SG",
+                "SY",
+                "TH",
+                "TJ",
+                "TL",
+                "TM",
+                "TR",
+                "TW",
+                "UZ",
+                "VN",
+                "YE"
+            ]
+        },
+        "030": {
+            "names": [
+                "eastern asia",
+                "asie de l est",
+                "asia oriental",
+                "ostasien",
+                "asia orientale",
+                "oost azie",
+                "شرق اسيا",
+                "dogu asya",
+                "восточная азия"
+            ],
+            "countries": [
+                "CN",
+                "HK",
+                "JP",
+                "KP",
+                "KR",
+                "MN",
+                "MO",
+                "TW"
+            ]
+        },
+        "034": {
+            "names": [
+                "southern asia",
+                "asie du sud",
+                "asia meridional",
+                "sudasien",
+                "asia del sud",
+                "zuid azie",
+                "جنوب اسيا",
+                "guney asya",
+                "южная азия"
+            ],
+            "countries": [
+                "AF",
+                "BD",
+                "BT",
+                "IN",
+                "IR",
+                "LK",
+                "MV",
+                "NP",
+                "PK"
+            ]
+        },
+        "035": {
+            "names": [
+                "southeast asia",
+                "asie du sud est",
+                "sudeste asiatico",
+                "asia sud oriental",
+                "sudostasien",
+                "sud est asiatico",
+                "zuidoost azie",
+                "جنوب شرق اسيا",
+                "guneydogu asya",
+                "юго восточная азия"
+            ],
+            "countries": [
+                "BN",
+                "ID",
+                "KH",
+                "LA",
+                "MM",
+                "MY",
+                "PH",
+                "SG",
+                "TH",
+                "TL",
+                "VN"
+            ]
+        },
+        "143": {
+            "names": [
+                "central asia",
+                "asie centrale",
+                "asia central",
+                "zentralasien",
+                "asia centrale",
+                "centraal azie",
+                "وسط اسيا",
+                "orta asya",
+                "центральная азия"
+            ],
+            "countries": [
+                "KG",
+                "KZ",
+                "TJ",
+                "TM",
+                "UZ"
+            ]
+        },
+        "145": {
+            "names": [
+                "western asia",
+                "asie de l ouest",
+                "asia occidental",
+                "westasien",
+                "asia occidentale",
+                "asia ocidental",
+                "west azie",
+                "غرب اسيا",
+                "batı asya",
+                "западная азия"
+            ],
+            "countries": [
+                "AE",
+                "AM",
+                "AZ",
+                "BH",
+                "CY",
+                "GE",
+                "IL",
+                "IQ",
+                "JO",
+                "KW",
+                "LB",
+                "OM",
+                "PS",
+                "QA",
+                "SA",
+                "SY",
+                "TR",
+                "YE"
+            ]
+        },
+        "150": {
+            "names": [
+                "europe",
+                "europa",
+                "اوروبا",
+                "avrupa",
+                "европа"
+            ],
+            "countries": [
+                "AD",
+                "AL",
+                "AT",
+                "AX",
+                "BA",
+                "BE",
+                "BG",
+                "BY",
+                "CH",
+                "CZ",
+                "DE",
+                "DK",
+                "EE",
+                "ES",
+                "FI",
+                "FO",
+                "FR",
+                "GB",
+                "GG",
+                "GI",
+                "GR",
+                "HR",
+                "HU",
+                "IE",
+                "IM",
+                "IS",
+                "IT",
+                "JE",
+                "LI",
+                "LT",
+                "LU",
+                "LV",
+                "MC",
+                "MD",
+                "ME",
+                "MK",
+                "MT",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "RS",
+                "RU",
+                "SE",
+                "SI",
+                "SJ",
+                "SK",
+                "SM",
+                "UA",
+                "VA"
+            ]
+        },
+        "039": {
+            "names": [
+                "southern europe",
+                "europe du sud",
+                "europa meridional",
+                "sudeuropa",
+                "europa meridionale",
+                "zuid europa",
+                "جنوب اوروبا",
+                "guney avrupa",
+                "южная европа"
+            ],
+            "countries": [
+                "AD",
+                "AL",
+                "BA",
+                "ES",
+                "GI",
+                "GR",
+                "HR",
+                "IT",
+                "ME",
+                "MK",
+                "MT",
+                "PT",
+                "RS",
+                "SI",
+                "SM",
+                "VA"
+            ]
+        },
+        "151": {
+            "names": [
+                "eastern europe",
+                "europe de l est",
+                "europa oriental",
+                "osteuropa",
+                "europa orientale",
+                "oost europa",
+                "شرق اوروبا",
+                "dogu avrupa",
+                "восточная европа"
+            ],
+            "countries": [
+                "BG",
+                "BY",
+                "CZ",
+                "HU",
+                "MD",
+                "PL",
+                "RO",
+                "RU",
+                "SK",
+                "UA"
+            ]
+        },
+        "154": {
+            "names": [
+                "northern europe",
+                "europe du nord",
+                "europa septentrional",
+                "nordeuropa",
+                "europa settentrionale",
+                "europa setentrional",
+                "noord europa",
+                "شمال اوروبا",
+                "kuzey avrupa",
+                "северная европа"
+            ],
+            "countries": [
+                "AX",
+                "DK",
+                "EE",
+                "FI",
+                "FO",
+                "GB",
+                "GG",
+                "IE",
+                "IM",
+                "IS",
+                "JE",
+                "LT",
+                "LV",
+                "NO",
+                "SE",
+                "SJ"
+            ]
+        },
+        "155": {
+            "names": [
+                "western europe",
+                "europe de l ouest",
+                "europa occidental",
+                "westeuropa",
+                "europa occidentale",
+                "europa ocidental",
+                "west europa",
+                "غرب اوروبا",
+                "batı avrupa",
+                "западная европа"
+            ],
+            "countries": [
+                "AT",
+                "BE",
+                "CH",
+                "DE",
+                "FR",
+                "LI",
+                "LU",
+                "MC",
+                "NL"
+            ]
+        },
+        "009": {
+            "names": [
+                "oceania",
+                "oceanie",
+                "ozeanien",
+                "اوقيانوسيا",
+                "okyanusya",
+                "океания"
+            ],
+            "countries": [
+                "AQ",
+                "AS",
+                "AU",
+                "CC",
+                "CK",
+                "CX",
+                "FJ",
+                "FM",
+                "GU",
+                "HM",
+                "KI",
+                "MH",
+                "MP",
+                "NC",
+                "NF",
+                "NR",
+                "NU",
+                "NZ",
+                "PF",
+                "PG",
+                "PN",
+                "PW",
+                "SB",
+                "TK",
+                "TO",
+                "TV",
+                "UM",
+                "VU",
+                "WF",
+                "WS"
+            ]
+        },
+        "053": {
+            "names": [
+                "australasia",
+                "australasie",
+                "australasien",
+                "australazie",
+                "استرالاسيا",
+                "avustralasya",
+                "австралазия"
+            ],
+            "countries": [
+                "AU",
+                "CC",
+                "CX",
+                "HM",
+                "NF",
+                "NZ"
+            ]
+        },
+        "054": {
+            "names": [
+                "melanesia",
+                "melanesie",
+                "melanesien",
+                "ميلانيزيا",
+                "melanezya",
+                "меланезия"
+            ],
+            "countries": [
+                "FJ",
+                "NC",
+                "PG",
+                "SB",
+                "VU"
+            ]
+        },
+        "057": {
+            "names": [
+                "micronesian region",
+                "region micronesienne",
+                "region de micronesia",
+                "regio de la micronesia",
+                "mikronesisches inselgebiet",
+                "regione micronesiana",
+                "regiao da micronesia",
+                "micronesische regio",
+                "الجزر الميكرونيزية",
+                "mikronezya bolgesi",
+                "микронезия"
+            ],
+            "countries": [
+                "FM",
+                "GU",
+                "KI",
+                "MH",
+                "MP",
+                "NR",
+                "PW",
+                "UM"
+            ]
+        },
+        "061": {
+            "names": [
+                "polynesia",
+                "polynesie",
+                "polinesia",
+                "polynesien",
+                "بولينيزيا",
+                "polinezya",
+                "полинезия"
+            ],
+            "countries": [
+                "AS",
+                "CK",
+                "NU",
+                "PF",
+                "PN",
+                "TK",
+                "TO",
+                "TV",
+                "WF",
+                "WS"
+            ]
+        },
+        "EU": {
+            "names": [
+                "european union",
+                "union europeenne",
+                "union europea",
+                "unio europea",
+                "europaische union",
+                "unione europea",
+                "uniao europeia",
+                "europese unie",
+                "الاتحاد الاوروبي",
+                "avrupa birligi",
+                "европеискии союз"
+            ],
+            "countries": [
+                "AT",
+                "BE",
+                "BG",
+                "CY",
+                "CZ",
+                "DE",
+                "DK",
+                "EE",
+                "ES",
+                "FI",
+                "FR",
+                "GR",
+                "HR",
+                "HU",
+                "IE",
+                "IT",
+                "LT",
+                "LU",
+                "LV",
+                "MT",
+                "NL",
+                "PL",
+                "PT",
+                "RO",
+                "SE",
+                "SI",
+                "SK"
+            ]
+        }
+    }
+}

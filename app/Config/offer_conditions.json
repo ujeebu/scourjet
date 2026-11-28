@@ -1,0 +1,225 @@
+{
+  "version": 2,
+  "about": "Words that make an offer another item than the plain product it names, in the languages the searches meet. conditions: its condition (renewed, refurbished, used, open box) or a sale bound to a carrier or plan (prepaid, carrier-locked), read in all of the offer's own words. grades: the grade a marketplace gives a used item (excellent, very good, good, fair, like new, its battery's health), and locks: a phone bound to one network (locked, \"<network> only\"); both read in the offer's own words but its seller's name (a shop called \"The Good Guys\" sells new items). An offer whose own confirmed words carry one is cut as 'a different item' unless the request names that word too (Entity\\ItemQualifiers::condition). Phrases are matched on folded words (lower case, no accents), in order; words a page runs together at a change of case (\"UnlockedOpen Box\") are read apart too. In grades and locks, * stands for one word with a letter in it, and a phrase written after ! is no condition where it is read (\"!online only\": a sale channel, not a network). Keyed by language (Language\\Vocabulary, the shape of reveal_deny.json); data, not code: add words and languages here.",
+  "categories": {
+    "conditions": {
+      "en": [
+        "renewed",
+        "renewed premium",
+        "refurbished",
+        "reconditioned",
+        "remanufactured",
+        "recertified",
+        "pre owned",
+        "preowned",
+        "used",
+        "second hand",
+        "open box",
+        "grade a",
+        "grade b",
+        "grade c",
+        "prepaid",
+        "pre paid",
+        "carrier locked",
+        "locked to",
+        "sim locked",
+        "network locked"
+      ],
+      "fr": [
+        "reconditionne",
+        "reconditionnee",
+        "occasion",
+        "seconde main",
+        "prepaye",
+        "bloque"
+      ],
+      "es": [
+        "reacondicionado",
+        "reacondicionada",
+        "usado",
+        "usada",
+        "prepago",
+        "bloqueado"
+      ],
+      "de": [
+        "generalüberholt",
+        "generaluberholt",
+        "gebraucht",
+        "aufbereitet",
+        "prepaid karte",
+        "simlock"
+      ],
+      "it": [
+        "ricondizionato",
+        "ricondizionata",
+        "usato",
+        "usata",
+        "ricaricabile"
+      ],
+      "pt": [
+        "recondicionado",
+        "recondicionada",
+        "seminovo",
+        "pre pago"
+      ],
+      "ar": [
+        "مستعمل",
+        "مجدد",
+        "مستعملة",
+        "مجددة",
+        "معاد تجديده"
+      ],
+      "ja": [
+        "中古",
+        "中古品",
+        "整備済み",
+        "整備済品",
+        "再生品",
+        "simロック"
+      ]
+    },
+    "grades": {
+      "en": [
+        "excellent",
+        "excellent condition",
+        "very good",
+        "very good condition",
+        "good",
+        "good condition",
+        "fair",
+        "fair condition",
+        "acceptable",
+        "like new",
+        "pristine",
+        "scratched",
+        "cosmetic damage",
+        "battery health",
+        "battery capacity"
+      ],
+      "fr": [
+        "comme neuf",
+        "tres bon etat",
+        "bon etat",
+        "etat correct",
+        "etat moyen",
+        "parfait etat",
+        "excellent etat",
+        "etat de la batterie",
+        "sante de la batterie",
+        "rayures"
+      ],
+      "es": [
+        "como nuevo",
+        "muy buen estado",
+        "buen estado",
+        "estado aceptable",
+        "estado correcto",
+        "excelente estado",
+        "salud de la bateria",
+        "rayado"
+      ],
+      "de": [
+        "wie neu",
+        "neuwertig",
+        "sehr gut",
+        "gut",
+        "akzeptabel",
+        "hervorragend",
+        "gebrauchsspuren",
+        "akkuzustand",
+        "akkukapazitat"
+      ],
+      "it": [
+        "come nuovo",
+        "ottimo stato",
+        "buono stato",
+        "stato accettabile",
+        "eccellente",
+        "perfette condizioni",
+        "stato della batteria"
+      ],
+      "pt": [
+        "como novo",
+        "muito bom estado",
+        "bom estado",
+        "estado aceitavel",
+        "excelente estado",
+        "saude da bateria"
+      ],
+      "ar": [
+        "حالة ممتازة",
+        "حالة جيدة جدا",
+        "حالة جيدة",
+        "كالجديد",
+        "مثل الجديد",
+        "صحة البطارية"
+      ],
+      "ja": [
+        "美品",
+        "良品",
+        "非常に良い",
+        "目立った傷や汚れなし",
+        "傷あり",
+        "ジャンク",
+        "バッテリー最大容量"
+      ]
+    },
+    "locks": {
+      "en": [
+        "locked",
+        "sim lock",
+        "net lock",
+        "* only",
+        "!online only",
+        "!store only",
+        "!pickup only",
+        "!members only",
+        "!web only",
+        "!app only",
+        "!today only",
+        "!time only",
+        "!week only",
+        "!weekend only",
+        "!day only"
+      ],
+      "fr": [
+        "verrouille",
+        "verrouillee",
+        "bloquee",
+        "sim lock",
+        "simlocke"
+      ],
+      "es": [
+        "bloqueada",
+        "sim lock",
+        "solo para operador"
+      ],
+      "de": [
+        "netlock",
+        "sim lock",
+        "gesperrt",
+        "providergebunden"
+      ],
+      "it": [
+        "bloccato",
+        "bloccata",
+        "vincolato",
+        "sim lock"
+      ],
+      "pt": [
+        "bloqueado",
+        "bloqueada",
+        "sim lock"
+      ],
+      "ar": [
+        "مقفل",
+        "مقفلة",
+        "مقفل على شبكة"
+      ],
+      "ja": [
+        "simロックあり",
+        "ロックあり"
+      ]
+    }
+  }
+}

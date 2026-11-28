@@ -1,0 +1,1146 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"class\":[\"museum\"],\"country\":[\"FR\"],\"located_in\":\"Lyon\"}, page 1.",
+    "request": {
+        "method": "GET",
+        "url": "https://query-next.wikidata.org/sparql?query=PREFIX%20wd%3A%20%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E%0APREFIX%20wdt%3A%20%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0APREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0APREFIX%20schema%3A%20%3Chttp%3A%2F%2Fschema.org%2F%3E%0APREFIX%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%0ASELECT%20%3Fitem%20%28SAMPLE%28%3Fl%29%20AS%20%3Flabel%29%20%28SAMPLE%28%3Fw%29%20AS%20%3Fwebsite%29%20%28SAMPLE%28%3Fcc%29%20AS%20%3Fcountry%29%20%28SAMPLE%28%3Fcl%29%20AS%20%3Fcity%29%20%28SAMPLE%28%3Finc%29%20AS%20%3Finception%29%20%28SAMPLE%28%3Fst%29%20AS%20%3Fstart%29%20%28SAMPLE%28%3Femp%29%20AS%20%3Femployees%29%20%28SAMPLE%28%3Fph%29%20AS%20%3Fphone%29%20%28SAMPLE%28%3Fem%29%20AS%20%3Femail%29%20%28SAMPLE%28%3Fd%29%20AS%20%3Fdescription%29%20WHERE%20%7B%0A%20%20%7B%20%3Fitem%20wdt%3AP31%2Fwdt%3AP279%2A%20wd%3AQ33506%20.%20%7D%0A%20%20VALUES%20%3Ffcc%20%7B%20%22FR%22%20%7D%20%3Fitem%20wdt%3AP17%20%3Ffco%20.%20%3Ffco%20wdt%3AP17%3F%2Fwdt%3AP297%20%3Ffcc%20.%0A%20%20%3Ffplace%20rdfs%3Alabel%20%22Lyon%22%40en%20.%20%3Fitem%20wdt%3AP131%2B%20%3Ffplace%20.%0A%20%20FILTER%20NOT%20EXISTS%20%7B%20%3Fitem%20wdt%3AP31%20wd%3AQ5%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fl%20.%20FILTER%28LANG%28%3Fl%29%20%3D%20%22en%22%20%7C%7C%20LANG%28%3Fl%29%20%3D%20%22mul%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP856%20%3Fw%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP17%20%3Fco%20.%20%3Fco%20wdt%3AP17%3F%2Fwdt%3AP297%20%3Fcc%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP131%20%3Fci%20.%20%3Fci%20rdfs%3Alabel%20%3Fcl%20.%20FILTER%28LANG%28%3Fcl%29%20%3D%20%22en%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP571%20%3Finc%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP580%20%3Fst%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1128%20%3Femp%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1329%20%3Fph%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP968%20%3Fem%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20schema%3Adescription%20%3Fd%20.%20FILTER%28LANG%28%3Fd%29%20%3D%20%22en%22%29%20%7D%0A%7D%0AGROUP%20BY%20%3Fitem%0AORDER%20BY%20%3Fitem%0ALIMIT%20100%20OFFSET%200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/sparql-results+json"
+        },
+        "body": {
+            "head": {
+                "vars": [
+                    "item",
+                    "label",
+                    "website",
+                    "country",
+                    "city",
+                    "inception",
+                    "start",
+                    "employees",
+                    "phone",
+                    "email",
+                    "description"
+                ]
+            },
+            "results": {
+                "bindings": [
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q108293274"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée de l'Illusion",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2021-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q108293337"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.icj-lyon.org/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "7th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q110712207"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée du Trésor de la cathédrale Saint-Jean de Lyon",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q115739755"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Tomaselli Collection",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://tomaselli-collection.com/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "3rd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2022-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q116994847"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des Soieries Brochier",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://musee.brochiersoieries.com"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2022-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q123048688"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des géomètres-experts de la région Auvergne-Rhône-Alpes",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1989-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q134086129"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Droguier of the Institute of Pharmaceutical and Biological Sciences",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "8th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1850-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q135969507"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.lepetittrainduparc.fr"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1967-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q141761728"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Classe-musée de la Plaine (Lyon)",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "8th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q15402843"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée d'histoire de la médecine et de la pharmacie de Lyon",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "8th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q16335721"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "8th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q19884277"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des sapeurs-pompiers de Lyon",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://museepompiers.com"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1971-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-72-17-54-54"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q22248947"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des Hospices Civils de Lyon",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.chu-lyon.fr/fr/musee-des-hcl"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q22329679"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des Automates (Lyon)",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.museeautomates.com/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q28973562"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée Jean Couty",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.museejeancouty.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "9th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2017-03-18T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q3151766"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Institut Lumière",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.institut-lumiere.org/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "8th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q3279836"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Maison des Canuts",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.maisondescanuts.com"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "4th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1970-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q3329681"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée d'histoire naturelle - Guimet",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "6th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q3330146"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Textile Arts Museum",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.museedestissus.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1864-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-78-38-42-07"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "art museum, textile museum in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q3330257"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée Miniature et Cinéma",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.museeminiatureetcinema.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2005-02-10T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q3330816"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée urbain Tony Garnier",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.museeurbaintonygarnier.com/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "8th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Project",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q36076778"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Religious art museum of Fourvière",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.fourviere.org/fr/culture-notre-dame-de-fourviere/musee/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1960-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-78-25-25-52"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q509"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Lugdunum Musée et Théâtres",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://lugdunum.grandlyon.com/fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1975-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-72-38-49-30"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum about Roman Gaul in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q511"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Museum of Fine Arts of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.mba-lyon.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1801-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-72-10-17-40"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "art museum in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q55598705"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des moulages de Lyon",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "3rd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q60287250"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "1st arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1989-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q65154186"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "L'Antiquaille",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.antiquaille.fr"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2014-12-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in Lyon",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q74017785"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Cité internationale de la gastronomie de Lyon",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://citegastronomielyon.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2019-10-19T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q82798014"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Museum of Marionnettes",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q8323"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée de l'Imprimerie et de la Communication Graphique",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.imprimerie.lyon.fr"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1963-06-08T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-78-37-65-98"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q8330"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Contemporary Arts Museum of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.mac-lyon.com"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "6th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1984-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-72-69-17-17"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in the 6th arrondissement of Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q8348"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Center for the History of the Resistance and Deportation",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.chrd.lyon.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "7th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-78-72-23-11"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "WW2 museum in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q8352"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Musée des Confluences",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.museedesconfluences.fr"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "2nd arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2014-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-28-38-11-90"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in the 2nd arrondissement of Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q8397"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Gadagne (museums)",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.gadagne-lyon.fr/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+33-4-78-42-03-61"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Lyon History Museum and Puppet Arts Museum",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q9485"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Manécanterie",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "5th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "building; memorial in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q9494"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "African Museum of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.musee-africain-lyon.org"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "FR"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "7th arrondissement of Lyon",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1863-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "museum in Lyon, France",
+                            "xml:lang": "en"
+                        }
+                    }
+                ]
+            },
+            "meta": {
+                "query-time-ms": 15668,
+                "result-size-total": 36,
+                "warnings": []
+            }
+        }
+    }
+}

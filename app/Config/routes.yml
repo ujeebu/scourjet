@@ -1,0 +1,110 @@
+### Routes
+all:
+  health: health/index
+  projects: projects/index
+  costs: costs/legacy
+  usage: costs/index
+  credits: credits/index
+  settings: settings/index
+  billing: settings/billing
+
+GET:
+  # Self-hosted edition (LocalGate; "not found" hosted, or with the gate off): setup until it is done, sign-in, the
+  # first-run steps and what leaves this machine
+  /setup: setup/show
+  /first-run/keys: setup/keys
+  /first-run/finish: setup/finish
+  /login: localAccess/login
+  /privacy: localAccess/privacy
+  # The usage policy (both editions; anyone may read it) and, hosted, a review of a refusal
+  /policy: policy/show
+  /policy/review: policy/review
+  /searches: searches/index
+  /searches/palette.json: searches/palette
+  /settings/models: settings/models
+  /notifications: notifications/index
+  /searches/{id}/row: searches/row/%1
+  /projects/new: projects/add
+  /datasets/{id}: dataset/show/%1
+  /datasets/{id}/stream: dataset/stream/%1
+  /datasets/{id}/export: dataset/export/%1
+  /datasets/{id}/data: dataset/legacyTab/%1
+  /datasets/{id}/run: dataset/legacyTab/%1
+  /datasets/{id}/settings: dataset/legacySettings/%1
+  /datasets/{id}/details/{tab}: dataset/details/%1/%2
+  /datasets/{id}/cells/history: marks/cellHistory/%1
+  /datasets/{id}/plan-card: planCard/show/%1
+  /datasets/{id}/feed: dataset/feed/%1
+  /datasets/{id}/dedup-preview: dataset/dedupPreview/%1
+  /datasets/{id}/duplicates: dataset/duplicates/%1
+  # Share links and public examples (their design spec of 2026-11-23). A search's
+  # links: its workspace only (OwnershipGate). The public pages: anyone, signed in or not, no session made (HostedGate
+  # openPage). The examples, the sitemap and the admin's examples page: hosted only ("not found" self-hosted).
+  /datasets/{id}/share: share/dialog/%1
+  /s/{token}: share/show/%1
+  # What crawlers may read (both editions; hosted: the public pages, never the app, the API, share links or Scavo)
+  /robots.txt: robots/show
+
+POST:
+  # Self-hosted edition (LocalGate checks the Origin and the CSRF token; "not found" hosted, or with the gate off)
+  /setup/token: setup/token
+  /setup/password: setup/password
+  /first-run/keys: setup/saveKeys
+  /first-run/check/anthropic: setup/checkAnthropic
+  /first-run/check/openai: setup/checkOpenai
+  /first-run/check/compatible: setup/checkCompatible
+  /first-run/check/ujeebu: setup/checkUjeebu
+  /first-run/check/serper: setup/checkSerper
+  /login: localAccess/login
+  /logout: localAccess/logout
+  /settings/password: localAccess/changePassword
+  /policy/review: policy/requestReview
+  /searches: searches/create
+  /notifications/seen: notifications/seen
+  /notifications/read: notifications/read
+  /settings/llm: settings/saveLlm
+  /settings/providers: settings/saveProvider
+  /settings/connections: settings/saveConnection
+  /settings/connections/remove: settings/removeConnection
+  /settings/connections/check: settings/checkConnection
+  /settings/roles: settings/saveRoles
+  /settings/sources: settings/saveSources
+  /settings/notifications: settings/saveNotifications
+  /settings/search: settings/saveSearch
+  /settings/export: settings/saveExport
+  /settings/ui: settings/saveUi
+  /settings/mail: settings/saveMail
+  /settings/mail/test: settings/testMail
+  /settings/knowledge/sync: settings/syncKnowledge
+  /datasets/{id}/export: dataset/export/%1
+  /datasets/{id}/plan/draft: dataset/draftPlan/%1
+  /datasets/{id}/review: dataset/reviewCycle/%1
+  /datasets/{id}/schema: dataset/saveSchema/%1
+  /datasets/{id}/settings: dataset/updateSettings/%1
+  /datasets/{id}/search/{action}: dataset/searchAction/%1/%2
+  /datasets/{id}/rows/mark: marks/markRows/%1
+  /datasets/{id}/rows/undo: marks/undo/%1
+  /datasets/{id}/cells/mark: marks/markCell/%1
+  /datasets/{id}/cells/restore: marks/restoreCell/%1
+  /datasets/{id}/duplicates: dataset/mergeDuplicates/%1
+  /datasets/{id}/steer: dataset/steer/%1
+  /datasets/{id}/notes/{noteId}/delete: notes/delete/%1/%2
+  /datasets/{id}/assist: dataset/assist/%1
+  /datasets/{id}/assist/{pid}/{action}: dataset/assistAnswer/%1/%2/%3
+  /datasets/{id}/plan-card/{part}: planCard/save/%1/%2
+  /datasets/{id}/adjustments/undo: dataset/undoAdjustments/%1
+  /datasets/{id}/notices/dismiss: dataset/dismissNotice/%1
+  /datasets/{id}/proposals: dataset/answerProposals/%1
+  /datasets/{id}/suggestions/{sid}/{answer}: dataset/answerSuggestion/%1/%2/%3
+  /datasets/{id}/delete: dataset/destroy/%1
+  /datasets/{id}/start-over: dataset/startOver/%1
+  /plans/{id}/edit: dataset/editPlan/%1
+  /plans/{id}/approve: dataset/approvePlan/%1
+  # Share links and public examples: create, update and revoke a search's link; save, publish, update and unpublish an example
+  /datasets/{id}/share: share/create/%1
+  /datasets/{id}/share/{token}/update: share/refresh/%1/%2
+  /datasets/{id}/share/{token}/revoke: share/revoke/%1/%2
+
+dev:
+
+prod:

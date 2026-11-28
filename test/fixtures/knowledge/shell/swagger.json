@@ -1,0 +1,215 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Ujeebu API",
+  "description": "Web scraping, search, article extraction, markdown and LLM passthrough: one credit pool, one API key, every endpoint. Source of truth for /docs/apis and the Postman collection. See https://ujeebu.com/docs.",
+  "x-logo": {
+   "url": "https://ujeebu.com/images/ujeebu-logo.png",
+   "backgroundColor": "#FFFFFF",
+   "altText": "Ujeebu"
+  },
+  "termsOfService": "https://ujeebu.com/terms-of-service",
+  "contact": {
+   "email": "support@ujeebu.com",
+   "url": "https://ujeebu.com/contact"
+  },
+  "license": {
+   "name": "Proprietary",
+   "url": "https://ujeebu.com/terms-of-service"
+  },
+  "version": "2.0.0"
+ },
+ "paths": {
+  "/serp": {
+   "get": {
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "description": "Search query. Either this or `url` is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "react component library"
+     },
+     {
+      "name": "url",
+      "in": "query",
+      "description": "Full Google search page URL. Either this or `search` is required.",
+      "schema": {
+       "type": "string",
+       "format": "uri"
+      }
+     },
+     {
+      "name": "search_type",
+      "in": "query",
+      "description": "Type of search. `jobs` returns Google Jobs listings in a `jobs` array (see SerpJob). `job` returns one listing in `job` (needs `job_id` and `search` = the listing's title, company and location; 404 when it is gone).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "images",
+        "news",
+        "videos",
+        "maps",
+        "jobs",
+        "job",
+        "ai"
+       ],
+       "default": "search"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "description": "ISO 639-1 language code.",
+      "schema": {
+       "type": "string",
+       "default": "en"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "description": "A 2-letter country code (e.g. 'us', 'fr', 'uk') or a place name such as 'Austin, TX' (up to 100 characters). Every search type.",
+      "schema": {
+       "type": "string",
+       "maxLength": 100,
+       "default": "US"
+      }
+     },
+     {
+      "name": "device",
+      "in": "query",
+      "description": "Device profile.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "desktop",
+        "mobile"
+       ],
+       "default": "desktop"
+      }
+     },
+     {
+      "name": "results_count",
+      "in": "query",
+      "description": "Results to return, 1 to 100. Above 10 needs `batch=true` (otherwise 10).",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 10
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "description": "Results page number, 1 to 40, Google Jobs included (10 jobs per page). The response links the next page in `pagination.api.next`. Not for `search_type=job`.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 40,
+       "default": 1
+      }
+     },
+     {
+      "name": "batch",
+      "in": "query",
+      "description": "Collect several results pages in one request, up to `results_count` (100). 5 credits per 10 results requested; the `Ujb-Batch-Pages` header gives the pages billed. Not for `search_type=job`.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "radius",
+      "in": "query",
+      "description": "Jobs only. Kilometres around the place-name `location` (needs a place name). A preference for Google, not a hard cut-off.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "remote",
+      "in": "query",
+      "description": "Jobs only. `true` = remote listings only (location \"Anywhere\").",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "date_posted",
+      "in": "query",
+      "description": "Jobs only. Posting date window.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "today",
+        "3days",
+        "week",
+        "month"
+       ]
+      }
+     },
+     {
+      "name": "employment_type",
+      "in": "query",
+      "description": "Jobs only. FULLTIME, PARTTIME, CONTRACTOR, INTERN or TEMPORARY; comma-separated = any of them; case-insensitive (full-time, part-time, contract, internship, temp also work). Google applies it loosely.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "FULLTIME,CONTRACTOR"
+     },
+     {
+      "name": "job_id",
+      "in": "query",
+      "description": "Job lookup only (`search_type=job`, required there): the `job_id` of a listing from a jobs result.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "extra_params",
+      "in": "query",
+      "description": "Additional Google query params (e.g. '&safe=active').",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "with_html",
+      "in": "query",
+      "description": "Also return the raw HTML of the results page.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "html_only",
+      "in": "query",
+      "description": "Return only the raw HTML, no parsing.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "auto_resolve_goto",
+      "in": "query",
+      "description": "Return real URLs instead of Google redirect links (google.com/goto?url=...). The answer is held until the results page is about 30 seconds old, then the remaining redirect links are resolved (about 30 seconds more than a plain search). Same credits as a plain search. Without it, the top links are resolved inline and the rest can be resolved for free with POST /serp/resolve. Links that cannot be resolved yet stay as they are and the answer carries `retry_after`.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     }
+    ]
+   }
+  }
+ }
+}

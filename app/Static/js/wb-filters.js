@@ -1,0 +1,180 @@
+// The workbook's row views (spec item 15): Found (the rows not cut and needing no check, what is exported), Kept by you, Cut
+// and Needs a check, one at a time, plus Complete only with any of them. Every row is on the page, cut ones too, so a view only
+// shows or hides rows: nothing reloads, and a mark updates its row in place. The counts come from the rows on the page.
+// - Reads: sj:rows on #workbook (workbook.js, rows added, changed or removed: {rows}), sj:state (the state regions came again),
+//   sj:only on #workbook (cc.js, an answer's filter: {match: a test of a row, or null}; it answers in the same detail with
+//   shown and of, its rows among the Found ones).
+// - Says: #workbook[data-view-now] and sj:view on #workbook ({view, completeOnly}), which the export reads (view=check).
+// The views are a radio group (one tab stop, the arrow keys move the choice); Complete only is a toggle (aria-pressed).
+// A view picked shows a screen of rows at once and the rest a frame at a time (#wb-rows is aria-busy meanwhile): the browser
+// lays out each row it shows, which for 2,000 rows would hold the page for a few hundred ms.
+const root = document.getElementById('workbook');
+const bar = root && root.querySelector('.wb-filters');
+
+const IN = {
+  found: (tr) => !tr.classList.contains('cut') && !tr.hasAttribute('data-check'),
+  kept: (tr) => tr.classList.contains('kept'),
+  cut: (tr) => tr.classList.contains('cut'),
+  check: (tr) => tr.hasAttribute('data-check') && !tr.classList.contains('cut'),
+};
+// The bulk marks each view offers, by the bulk form's button values (Restore is mark=clear).
+const BULK = { found: ['keep', 'cut'], check: ['keep', 'cut'], kept: ['clear', 'cut'], cut: ['clear', 'keep'] };
+
+const FIRST = 120;   // rows shown at once: more than a screen
+const CHUNK = 300;   // then this many a frame
+
+let view = IN[root?.getAttribute('data-view')] ? root.getAttribute('data-view') : 'found';
+let completeOnly = false;
+let only = null;     // an answer's filter over the Found rows, until a view is picked
+let reveal = 0;
+
+const radios = () => [...bar.querySelectorAll('[role="radio"][data-view]')];
+const rows = () => [...document.querySelectorAll('#wb-rows tr[data-row-id]')];
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const active = () => document.getElementById('wb-state')?.getAttribute('data-active') === '1';
+
+// A row asked why it was marked (workbook.js's picker, .why-open) stays in view until the question is answered.
+function shows(tr) {
+  if (tr.classList.contains('why-open')) return true;
+  return IN[view](tr) && (!completeOnly || tr.getAttribute('data-complete') === '1') && (!only || only(tr));
+}
+
+// Rows that changed: to their view at once (a few at a time).
+function apply(list) {
+  for (const tr of list) {
+    const hide = !shows(tr);
+    if (tr.hidden !== hide) tr.hidden = hide;
+  }
+}
+
+// Every row to its view: the ones leaving go at once; of the ones coming, a screen first (the grid back at its top when the
+// person changed the view), then the rest a frame at a time.
+function applyAll(top) {
+  cancelAnimationFrame(reveal);
+  const body = document.getElementById('wb-rows');
+  const coming = [];
+  for (const tr of rows()) {
+    if (!shows(tr)) { if (!tr.hidden) tr.hidden = true; } else if (tr.hidden) coming.push(tr);
+  }
+  const box = document.getElementById('wb-gridbox');
+  if (top && box) box.scrollTop = 0;
+  let at = 0;
+  const step = (n) => {
+    for (const end = Math.min(coming.length, at + n); at < end; at++) if (shows(coming[at])) coming[at].hidden = false;
+    if (at < coming.length) { body?.setAttribute('aria-busy', 'true'); reveal = requestAnimationFrame(() => step(CHUNK)); } else body?.removeAttribute('aria-busy');
+  };
+  step(FIRST);
+}
+
+function counts() {
+  const n = { found: 0, kept: 0, cut: 0, check: 0 };
+  for (const tr of rows()) for (const v in IN) if (IN[v](tr)) n[v]++;
+  for (const v in n) bar.querySelectorAll(`[data-view-n="${v}"]`).forEach((el) => { el.textContent = fmt(n[v]); });
+  // Needs a check: shown only while a row needs one, or while it is the view.
+  const check = bar.querySelector('[data-view="check"]');
+  if (check) check.hidden = n.check === 0 && view !== 'check';
+}
+
+// The view's line when no row is in it. Found while the search runs has its placeholder rows instead; an answer's filter has
+// its own line (cc.js).
+function empty() {
+  const el = document.getElementById('wb-view-empty');
+  if (!el) return;
+  const none = !rows().some(shows);
+  const on = none && !only && (view !== 'found' || completeOnly || !active());
+  el.textContent = on ? el.getAttribute(completeOnly ? 'data-complete' : 'data-' + view) || '' : '';
+  el.hidden = !on;
+}
+
+function bulk() {
+  document.querySelectorAll('#wb-bulk button[name="mark"]').forEach((b) => { b.hidden = !BULK[view].includes(b.value); });
+}
+
+function said() {
+  root.setAttribute('data-view-now', view);
+  root.dispatchEvent(new CustomEvent('sj:view', { bubbles: true, detail: { view, completeOnly } }));
+}
+
+// A choice picked in one view is never sent from another: the ticks go when the view changes, and from a row that leaves it.
+function unpick(hiddenOnly) {
+  const picked = [...document.querySelectorAll('#wb-rows td.rh .pick:checked')].filter((p) => !hiddenOnly || p.closest('tr').hidden);
+  picked.forEach((p) => { p.checked = false; });
+  if (picked.length) picked[0].dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function choose(next, focus) {
+  if (next !== view) unpick();
+  view = next;
+  only = null;
+  for (const r of radios()) {
+    const on = r.getAttribute('data-view') === view;
+    r.setAttribute('aria-checked', String(on));
+    r.tabIndex = on ? 0 : -1;
+    if (on && focus) r.focus();
+  }
+}
+
+function refresh(top) {
+  applyAll(top);
+  counts();
+  empty();
+  bulk();
+  said();
+}
+
+function setView(next, focus) {
+  if (!IN[next]) return;
+  choose(next, focus);
+  refresh(true);
+}
+
+function setCompleteOnly(on) {
+  completeOnly = on;
+  only = null;
+  bar.querySelector('[data-complete-only]')?.setAttribute('aria-pressed', String(on));
+  unpick();
+  refresh(true);
+}
+
+// An answer's filter (cc.js): its rows among the Found ones, Complete only off; null puts Found back. Answered in the detail.
+function onlyThese(ask) {
+  choose('found', false);
+  completeOnly = false;
+  bar.querySelector('[data-complete-only]')?.setAttribute('aria-pressed', 'false');
+  unpick();
+  only = typeof ask.match === 'function' ? ask.match : null;
+  if (only) {
+    const found = rows().filter(IN.found);
+    ask.of = found.length;
+    ask.shown = found.filter(only).length;
+  }
+  refresh(true);
+}
+
+if (root && bar) {
+  bar.addEventListener('click', (e) => {
+    const r = e.target.closest('[role="radio"][data-view]');
+    if (r) { setView(r.getAttribute('data-view'), false); return; }
+    if (e.target.closest('[data-complete-only]')) setCompleteOnly(!completeOnly);
+  });
+  bar.addEventListener('keydown', (e) => {
+    const r = e.target.closest('[role="radio"][data-view]');
+    if (!r) return;
+    const shown = radios().filter((b) => !b.hidden);
+    const at = shown.indexOf(r);
+    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: shown.length - 1 }[e.key];
+    if (to === undefined || !shown.length) return;
+    e.preventDefault();
+    setView(shown[(to + shown.length) % shown.length].getAttribute('data-view'), true);
+  });
+  root.addEventListener('sj:rows', (e) => {
+    apply((e.detail && e.detail.rows) || []);
+    unpick(true);
+    counts();
+    empty();
+  });
+  root.addEventListener('sj:only', (e) => onlyThese(e.detail || {}));
+  document.addEventListener('sj:state', () => { counts(); empty(); });
+  choose(view, false);
+  refresh(false);
+}

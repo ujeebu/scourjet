@@ -1,0 +1,499 @@
+{
+    "log": [
+        "search:q1",
+        "search:q2",
+        "read:https://a.test/list",
+        "read:https://a.test/list?page=2"
+    ],
+    "events": [
+        {
+            "phase": "harvesting",
+            "activity": "search: q1",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 0,
+            "credits_by_step": [],
+            "coverage": []
+        },
+        {
+            "phase": "harvesting",
+            "activity": "search: q2",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 25,
+            "credits_by_step": {
+                "serp": 25
+            },
+            "coverage": []
+        },
+        {
+            "phase": "harvesting",
+            "activity": "discovering https://a.test/list, page 1 (3 found)",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 60,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 10
+            },
+            "coverage": []
+        },
+        {
+            "phase": "harvesting",
+            "activity": "scoring: 3 of 3 rows passed the gate",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 60,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 10
+            },
+            "coverage": []
+        },
+        {
+            "phase": "harvesting",
+            "activity": "page 1 of a.test: 3 new",
+            "iteration": 1,
+            "rows": 3,
+            "target": 5,
+            "credits_total": 60,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 10
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "notice 4",
+            "iteration": 1,
+            "rows": 3,
+            "target": 5,
+            "credits_total": 70,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "notice",
+            "stage": "search"
+        },
+        {
+            "phase": "harvesting",
+            "activity": "discovering https://a.test/list?page=2, page 2 (6 found)",
+            "iteration": 1,
+            "rows": 3,
+            "target": 5,
+            "credits_total": 70,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "scoring: 3 of 3 rows passed the gate",
+            "iteration": 1,
+            "rows": 3,
+            "target": 5,
+            "credits_total": 70,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "rows past the gate: 3; stored 2; not stored: target_met 1",
+            "iteration": 1,
+            "rows": 5,
+            "target": 5,
+            "credits_total": 70,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "page 2 of a.test: 2 new",
+            "iteration": 1,
+            "rows": 5,
+            "target": 5,
+            "credits_total": 70,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            }
+        }
+    ],
+    "iterations": [
+        {
+            "iteration": 1,
+            "new_rows": 5,
+            "total_rows": 5,
+            "credits_iter": 70,
+            "credits_cumulative": 70,
+            "remaining": 99930,
+            "by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            }
+        }
+    ],
+    "recorder": {
+        "run": {
+            "id": 1,
+            "job": "job",
+            "plan": {
+                "discovery_mode": "search",
+                "steps": []
+            },
+            "stop_reason": "target_rows",
+            "total_rows": 5,
+            "total_credits": 70
+        },
+        "iterations": [
+            {
+                "runId": 1,
+                "n": 1,
+                "newRows": 5,
+                "totalRows": 5,
+                "creditsIter": 70,
+                "creditsCumulative": 70,
+                "notes": ""
+            }
+        ]
+    },
+    "summary": {
+        "rows": 5,
+        "credits": 70,
+        "stop": "target_rows",
+        "iterations": [
+            {
+                "iteration": 1,
+                "new_rows": 5,
+                "total_rows": 5,
+                "credits_iter": 70,
+                "credits_cumulative": 70,
+                "remaining": 99930,
+                "by_step": {
+                    "serp": 50,
+                    "markdown": 20
+                },
+                "coverage": {
+                    "name": 1,
+                    "phone": 1
+                }
+            }
+        ],
+        "coverage": {
+            "name": 1,
+            "phone": 1
+        },
+        "retrospective": {
+            "stop_reason": "target_rows",
+            "total_rows": 5,
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "sources": [
+                {
+                    "domain": "a.test",
+                    "rows": 5,
+                    "max_page": 2
+                }
+            ],
+            "source_diagnostics": {
+                "blocked": [],
+                "thin": [],
+                "last_errors": [],
+                "skipped": []
+            },
+            "seed_productivity": {
+                "planned": 0,
+                "dry": 0,
+                "tolerance_pct": 100,
+                "dry_seeds": []
+            },
+            "tried_queries": [
+                "q1",
+                "q2"
+            ],
+            "languages": [],
+            "pages": 2,
+            "fill": {
+                "rows": 0,
+                "filled": 0,
+                "pages": 0
+            },
+            "detail": {
+                "pages": 0,
+                "fetched": 0,
+                "filled": 0
+            },
+            "row_fates": {
+                "passed_gate": 6,
+                "stored": 5,
+                "target_met": 1,
+                "not_stored": 1
+            }
+        }
+    },
+    "meter": {
+        "total": 70,
+        "by_step": {
+            "serp": 50,
+            "markdown": 20
+        }
+    },
+    "frontier": {
+        "search_id": "",
+        "epoch": null,
+        "cursors": [
+            {
+                "id": "6c80cdf88a271fb2",
+                "kind": "serp_query",
+                "value": "q1",
+                "host": "",
+                "params": [],
+                "origin": "plan",
+                "parent": null,
+                "state": "exhausted",
+                "next": null,
+                "page": 2,
+                "pages_read": 1,
+                "detail_pages": 0,
+                "new_entities": 0,
+                "merged": 0,
+                "credits": 25,
+                "last_error": null,
+                "page1_hash": "25ab34edfdec00c2daba432d342a7e03",
+                "recheck": false,
+                "empty_streak": 0,
+                "seen": [],
+                "failures": 0,
+                "prev_ids": null,
+                "names": [],
+                "last_yield": 0,
+                "relink_left": 0,
+                "relink_state": null,
+                "relink_search": null,
+                "relink_share": null,
+                "extent": null,
+                "walked": 1
+            },
+            {
+                "id": "b0cc86675a542e47",
+                "kind": "serp_query",
+                "value": "q2",
+                "host": "",
+                "params": [],
+                "origin": "plan",
+                "parent": null,
+                "state": "exhausted",
+                "next": null,
+                "page": 2,
+                "pages_read": 1,
+                "detail_pages": 0,
+                "new_entities": 0,
+                "merged": 0,
+                "credits": 25,
+                "last_error": null,
+                "page1_hash": "41c00b27c11a12b361109ca1cf1d5f19",
+                "recheck": false,
+                "empty_streak": 0,
+                "seen": [],
+                "failures": 0,
+                "prev_ids": null,
+                "names": [],
+                "last_yield": 0,
+                "relink_left": 0,
+                "relink_state": null,
+                "relink_search": null,
+                "relink_share": null,
+                "extent": null,
+                "walked": 1
+            },
+            {
+                "id": "038f5ace93433da7",
+                "kind": "listing",
+                "value": "https://a.test/list",
+                "host": "a.test",
+                "params": {
+                    "query": "q1"
+                },
+                "origin": "plan",
+                "parent": "6c80cdf88a271fb2",
+                "state": "open",
+                "next": "https://a.test/list?page=3",
+                "page": 3,
+                "pages_read": 2,
+                "detail_pages": 0,
+                "new_entities": 5,
+                "merged": 0,
+                "credits": 20,
+                "last_error": null,
+                "page1_hash": "a40021379b24fd16f356723af7c35ab7",
+                "recheck": false,
+                "empty_streak": 0,
+                "seen": [
+                    "a3bfce6f94a3",
+                    "2f0825bbeb8e",
+                    "34f1d4a4bde0",
+                    "89663277240a",
+                    "9756d8131f75",
+                    "d94fc5901849"
+                ],
+                "failures": 0,
+                "prev_ids": "ec8a39ff29702182a4824782285e6e16",
+                "names": [
+                    "a1-1 clinic",
+                    "a1-2 clinic",
+                    "a1-3 clinic",
+                    "a2-1 clinic",
+                    "a2-2 clinic",
+                    "a2-3 clinic"
+                ],
+                "last_yield": 2.5,
+                "relink_left": 0,
+                "relink_state": null,
+                "relink_search": null,
+                "relink_share": null,
+                "extent": null,
+                "walked": 2
+            },
+            {
+                "id": "7dc4925c9dfc7e40",
+                "kind": "listing",
+                "value": "https://b.test/list",
+                "host": "b.test",
+                "params": {
+                    "query": "q1"
+                },
+                "origin": "plan",
+                "parent": "6c80cdf88a271fb2",
+                "state": "open",
+                "next": null,
+                "page": 1,
+                "pages_read": 0,
+                "detail_pages": 0,
+                "new_entities": 0,
+                "merged": 0,
+                "credits": 0,
+                "last_error": null,
+                "page1_hash": null,
+                "recheck": false,
+                "empty_streak": 0,
+                "seen": [],
+                "failures": 0,
+                "prev_ids": null,
+                "names": [],
+                "last_yield": 0,
+                "relink_left": 0,
+                "relink_state": null,
+                "relink_search": null,
+                "relink_share": null,
+                "extent": null
+            },
+            {
+                "id": "a67cef694732ab67",
+                "kind": "listing",
+                "value": "https://c.test/list",
+                "host": "c.test",
+                "params": {
+                    "query": "q2"
+                },
+                "origin": "plan",
+                "parent": "b0cc86675a542e47",
+                "state": "open",
+                "next": null,
+                "page": 1,
+                "pages_read": 0,
+                "detail_pages": 0,
+                "new_entities": 0,
+                "merged": 0,
+                "credits": 0,
+                "last_error": null,
+                "page1_hash": null,
+                "recheck": false,
+                "empty_streak": 0,
+                "seen": [],
+                "failures": 0,
+                "prev_ids": null,
+                "names": [],
+                "last_yield": 0,
+                "relink_left": 0,
+                "relink_state": null,
+                "relink_search": null,
+                "relink_share": null,
+                "extent": null
+            },
+            {
+                "id": "fc80a5872b04e988",
+                "kind": "listing",
+                "value": "https://e.test/list",
+                "host": "e.test",
+                "params": {
+                    "query": "q2"
+                },
+                "origin": "plan",
+                "parent": "b0cc86675a542e47",
+                "state": "open",
+                "next": null,
+                "page": 1,
+                "pages_read": 0,
+                "detail_pages": 0,
+                "new_entities": 0,
+                "merged": 0,
+                "credits": 0,
+                "last_error": null,
+                "page1_hash": null,
+                "recheck": false,
+                "empty_streak": 0,
+                "seen": [],
+                "failures": 0,
+                "prev_ids": null,
+                "names": [],
+                "last_yield": 0,
+                "relink_left": 0,
+                "relink_state": null,
+                "relink_search": null,
+                "relink_share": null,
+                "extent": null
+            }
+        ],
+        "hosts": []
+    }
+}

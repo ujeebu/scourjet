@@ -1,0 +1,282 @@
+{
+    "format": 1,
+    "id": "clinicaltrials",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is the US National Library of Medicine's (ClinicalTrials.gov, API v2)",
+    "name": "ClinicalTrials.gov",
+    "title": "the US National Library of Medicine's registry of clinical studies, worldwide",
+    "docs": [
+        "https://clinicaltrials.gov/data-api/api",
+        "https://clinicaltrials.gov/api/oas/v2",
+        "https://clinicaltrials.gov/find-studies/constructing-complex-search-queries",
+        "https://clinicaltrials.gov/about-site/terms-conditions"
+    ],
+    "checked": "2026-11-26: its API page and OpenAPI file, its country values (/api/v2/stats/field/values?fields=LocationCountry: 226 names) and 6 anonymous searches (test/fixtures/data_apis/clinicaltrials keeps 4): recruiting long COVID studies in five EU countries, breast cancer studies in France since 2025 (two pages by token), a refused query",
+    "record": {
+        "kind": "a clinical study registered on ClinicalTrials.gov (a trial or an observational study), with its conditions, interventions, phase, status, sponsor, dates, enrolment and the countries and towns of its sites",
+        "id": "protocolSection.identificationModule.nctId",
+        "page": "https://clinicaltrials.gov/study/{protocolSection.identificationModule.nctId}",
+        "page_readable": false,
+        "identity": "title",
+        "keys": [{"template": "nct:{protocolSection.identificationModule.nctId}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are clinical trials or clinical studies (any language): the planner is offered ClinicalTrials.gov when the request's kind of row or its words hold one of them.",
+        "words": [
+            "clinical trial", "clinical trials", "clinical study", "clinical studies", "drug trial", "drug trials", "randomized trial", "randomized trials",
+            "randomised trial", "randomised trials", "phase 1 trials", "phase 2 trials", "phase 3 trials", "phase i trials", "phase ii trials", "phase iii trials",
+            "recruiting trials", "trials recruiting", "interventional studies", "observational studies", "clinicaltrials gov", "nct",
+            "essai clinique", "essais cliniques", "etude clinique", "etudes cliniques", "ensayo clinico", "ensayos clinicos", "estudio clinico", "estudios clinicos",
+            "klinische studie", "klinische studien", "klinische prufung", "klinische prufungen", "studio clinico", "studi clinici", "sperimentazione clinica", "sperimentazioni cliniche",
+            "ensaio clinico", "ensaios clinicos", "estudo clinico", "estudos clinicos"
+        ]
+    },
+    "coverage": {
+        "about": "about 560,000 studies registered since 2000 with sites in about 220 countries (the US most, then China and Europe); EU-only trials under the EU CTR are in EU CTIS, not here",
+        "period": "studies from 2000 on, their latest version",
+        "updates": "daily"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://clinicaltrials.gov/api/v2/studies",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {
+            "query.cond": "{query:cond}",
+            "query.term": "{query:term}",
+            "query.intr": "{query:intr}",
+            "query.spons": "{query:spons}",
+            "filter.overallStatus": "{query:status}",
+            "filter.advanced": "{query:advanced}",
+            "fields": "{fields}",
+            "countTotal": "true",
+            "pageSize": "{limit}",
+            "pageToken": "{token}"
+        },
+        "fields": ["NCTId", "BriefTitle", "OfficialTitle", "OverallStatus", "Phase", "StudyType", "Condition", "InterventionName", "LeadSponsorName",
+            "StartDate", "PrimaryCompletionDate", "CompletionDate", "EnrollmentCount", "LocationCountry", "LocationCity"],
+        "query": {"join": " ", "joins": {"advanced": " AND ", "status": ","}, "needs_one_of": ["condition", "words", "intervention", "sponsor"]}
+    },
+    "response": {"records": "studies", "total": "totalCount", "next": "nextPageToken", "error": ["message", "error"]},
+    "paging": {"style": "token", "page_size": 50, "max_page_size": 1000, "max_records": 10000},
+    "limits": {
+        "requests_per_minute": 50,
+        "min_interval_ms": 1500,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 60},
+        "about": "no published limit (about 50 calls a minute an address, reported by third parties, unverified): ScourJet spaces its calls by 1.5 s; at most 1,000 studies a page, the next page by its token"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: ClinicalTrials.gov's API page and its terms and conditions (a JavaScript page: its wording read from the catalogue's notes, unverified line by line)",
+        "docs": ["https://clinicaltrials.gov/about-site/terms-conditions", "https://clinicaltrials.gov/data-api/api"],
+        "max_age_days": null,
+        "attribution": {"text": "ClinicalTrials.gov", "where": ["export"]},
+        "no_resale": false,
+        "storage": "US government data (NLM): stored, reused and sold freely; ClinicalTrials.gov credited as the source with the day it was read (the exports' attribution column; each row keeps its read). A study changes as its sponsor updates it: a refresh reads it again. No person is described: the study's contacts and investigators (names, e-mails, phones) are never asked for (fields) nor mapped."
+    },
+    "filters": {
+        "condition": {
+            "type": "text",
+            "in": "cond",
+            "what": "the condition or disease studied (long COVID, type 2 diabetes, breast cancer), ClinicalTrials.gov matches its synonyms",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "words": {
+            "type": "text",
+            "in": "term",
+            "what": "other words every study found holds (its title, summary, keywords), only for what no other filter says",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "intervention": {
+            "type": "text",
+            "in": "intr",
+            "what": "the drug, device or treatment tested (semaglutide, CAR-T, psilocybin)",
+            "max_words": 5,
+            "clause": "{value}"
+        },
+        "sponsor": {
+            "type": "text",
+            "in": "spons",
+            "what": "the sponsor or collaborator's name (Pfizer, Novo Nordisk, Inserm)",
+            "max_words": 5,
+            "clause": "{value}"
+        },
+        "status": {
+            "type": "choice",
+            "in": "status",
+            "what": "the study's recruitment status (none: any)",
+            "choices": {
+                "recruiting": {"values": ["RECRUITING"], "what": "recruiting now"},
+                "not_yet_recruiting": {"values": ["NOT_YET_RECRUITING"], "what": "not yet recruiting"},
+                "enrolling_by_invitation": {"values": ["ENROLLING_BY_INVITATION"], "what": "enrolling by invitation"},
+                "active_not_recruiting": {"values": ["ACTIVE_NOT_RECRUITING"], "what": "active, no longer recruiting"},
+                "completed": {"values": ["COMPLETED"], "what": "completed"},
+                "suspended": {"values": ["SUSPENDED"], "what": "suspended"},
+                "terminated": {"values": ["TERMINATED"], "what": "terminated"},
+                "withdrawn": {"values": ["WITHDRAWN"], "what": "withdrawn"}
+            },
+            "clause": "{values}",
+            "join": ","
+        },
+        "phase": {
+            "type": "choice",
+            "in": "advanced",
+            "what": "the trial's phase, any of them",
+            "choices": {
+                "early_phase_1": {"values": ["EARLY_PHASE1"], "what": "early phase 1"},
+                "phase_1": {"values": ["PHASE1"], "what": "phase 1"},
+                "phase_2": {"values": ["PHASE2"], "what": "phase 2"},
+                "phase_3": {"values": ["PHASE3"], "what": "phase 3"},
+                "phase_4": {"values": ["PHASE4"], "what": "phase 4"},
+                "not_applicable": {"values": ["NA"], "what": "no phase (device and behavioural studies)"}
+            },
+            "clause": "AREA[Phase]({values})",
+            "join": " OR "
+        },
+        "study_type": {
+            "type": "choice",
+            "in": "advanced",
+            "what": "interventional trials or observational studies",
+            "choices": {
+                "interventional": {"values": ["INTERVENTIONAL"], "what": "interventional (trials)"},
+                "observational": {"values": ["OBSERVATIONAL"], "what": "observational"}
+            },
+            "clause": "AREA[StudyType]({values})",
+            "join": " OR "
+        },
+        "country": {
+            "type": "countries",
+            "in": "advanced",
+            "what": "countries with at least one of the study's sites: country names or two-letter codes, or a group (European Union); never a continent's name",
+            "code": "english",
+            "names": {
+                "AG": "Antigua and Barbuda", "AX": "Aland Islands", "BA": "Bosnia and Herzegovina", "BQ": "Bonaire, Saint Eustatius and Saba", "BS": "The Bahamas",
+                "CD": "Democratic Republic of the Congo", "CG": "Republic of the Congo", "CV": "Cabo Verde", "CW": "Curacao", "GM": "The Gambia", "HK": "Hong Kong",
+                "KN": "Saint Kitts and Nevis", "LC": "Saint Lucia", "MF": "Saint Martin", "MM": "Burma", "MO": "Macau", "RE": "Reunion",
+                "TF": "French Southern and Antarctic Lands", "TR": "Turkey (Türkiye)", "TT": "Trinidad and Tobago", "UM": "United States Minor Outlying Islands",
+                "VA": "Holy See", "VC": "Saint Vincent and the Grenadines", "VI": "Virgin Islands"
+            },
+            "max": 30,
+            "join": "\" OR \"",
+            "clause": "AREA[LocationCountry](\"{values}\")",
+            "about": "ClinicalTrials.gov writes each country by its English name (its own where PHP intl's differ: names; its 226 values read 2026-11-26); \"Europe\" as a word finds nothing"
+        },
+        "start": {
+            "type": "date_range",
+            "in": "advanced",
+            "what": "the study's start day, a range of days ({\"from\": \"2024-01-01\"}: started since then)",
+            "format": "Y-m-d",
+            "both": "AREA[StartDate]RANGE[{from}, {to}]",
+            "from": "AREA[StartDate]RANGE[{value}, MAX]",
+            "to": "AREA[StartDate]RANGE[MIN, {value}]"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["protocolSection.identificationModule.briefTitle", "protocolSection.identificationModule.officialTitle"],
+            "type": "text",
+            "what": "its brief title",
+            "columns": ["title", "trial", "study", "trial title", "study title", "name", "titre", "essai", "etude", "titulo", "ensayo", "estudio", "titel", "studie", "titolo", "studio"]
+        },
+        "official_title": {
+            "from": ["protocolSection.identificationModule.officialTitle"],
+            "type": "text",
+            "what": "its official (scientific) title",
+            "columns": ["official title", "scientific title", "titre officiel", "titulo oficial"]
+        },
+        "status": {
+            "from": ["protocolSection.statusModule.overallStatus"],
+            "type": "label",
+            "labels": {"RECRUITING": "recruiting", "NOT_YET_RECRUITING": "not yet recruiting", "ENROLLING_BY_INVITATION": "enrolling by invitation",
+                "ACTIVE_NOT_RECRUITING": "active, not recruiting", "COMPLETED": "completed", "SUSPENDED": "suspended", "TERMINATED": "terminated", "WITHDRAWN": "withdrawn",
+                "UNKNOWN": "unknown", "AVAILABLE": "available (expanded access)", "NO_LONGER_AVAILABLE": "no longer available", "TEMPORARILY_NOT_AVAILABLE": "temporarily not available",
+                "APPROVED_FOR_MARKETING": "approved for marketing", "WITHHELD": "withheld"},
+            "what": "its recruitment status",
+            "columns": ["status", "recruitment status", "recruitment", "overall status", "statut", "recrutement", "estado", "reclutamiento", "rekrutierung", "stato"]
+        },
+        "phase": {
+            "from": ["protocolSection.designModule.phases"],
+            "type": "codes",
+            "what": "its phases (PHASE2, PHASE3; NA: none)",
+            "columns": ["phase", "phases", "trial phase", "fase", "phase de l essai"]
+        },
+        "study_type": {
+            "from": ["protocolSection.designModule.studyType"],
+            "type": "label",
+            "labels": {"INTERVENTIONAL": "interventional", "OBSERVATIONAL": "observational", "EXPANDED_ACCESS": "expanded access"},
+            "what": "interventional or observational",
+            "columns": ["study type", "type", "design", "type d etude", "tipo de estudio"]
+        },
+        "conditions": {
+            "from": ["protocolSection.conditionsModule.conditions"],
+            "type": "text",
+            "list": "all",
+            "what": "the conditions it studies",
+            "columns": ["condition", "conditions", "disease", "diseases", "indication", "maladie", "pathologie", "enfermedad", "condicion", "erkrankung", "malattia"]
+        },
+        "interventions": {
+            "from": ["protocolSection.armsInterventionsModule.interventions.*.name"],
+            "type": "text",
+            "list": "all",
+            "what": "the drugs, devices or treatments it tests",
+            "columns": ["intervention", "interventions", "treatment", "drug", "drugs", "therapy", "traitement", "medicament", "tratamiento", "farmaco", "behandlung", "medikament"]
+        },
+        "sponsor": {
+            "from": ["protocolSection.sponsorCollaboratorsModule.leadSponsor.name"],
+            "type": "text",
+            "what": "its lead sponsor (an organisation; a sponsor-investigator's name for some academic studies)",
+            "columns": ["sponsor", "lead sponsor", "company", "promoteur", "patrocinador", "sponsor principal"]
+        },
+        "start": {
+            "from": ["protocolSection.statusModule.startDateStruct.date"],
+            "type": "date",
+            "what": "its start day (a day only when the registry gives one; a month alone gives none)",
+            "columns": ["start", "start date", "started", "date de debut", "fecha de inicio", "startdatum", "data di inizio"]
+        },
+        "primary_completion": {
+            "from": ["protocolSection.statusModule.primaryCompletionDateStruct.date"],
+            "type": "date",
+            "what": "its primary completion day",
+            "columns": ["primary completion", "primary completion date"]
+        },
+        "completion": {
+            "from": ["protocolSection.statusModule.completionDateStruct.date"],
+            "type": "date",
+            "what": "its completion day",
+            "columns": ["completion", "completion date", "end date", "end", "date de fin", "fecha de finalizacion", "enddatum"]
+        },
+        "enrollment": {
+            "from": ["protocolSection.designModule.enrollmentInfo.count"],
+            "type": "number",
+            "what": "its enrolment (patients, planned or actual)",
+            "columns": ["enrollment", "enrolment", "participants", "patients", "sample size", "number of participants", "effectif", "participantes", "teilnehmer", "partecipanti"]
+        },
+        "countries": {
+            "from": ["protocolSection.contactsLocationsModule.locations.*.country"],
+            "type": "text",
+            "list": "all",
+            "what": "the countries of its sites, each once",
+            "columns": ["countries", "country", "locations", "location", "sites", "pays", "pais", "paises", "lander", "paesi"]
+        },
+        "cities": {
+            "from": ["protocolSection.contactsLocationsModule.locations.*.city"],
+            "type": "text",
+            "list": "all",
+            "what": "the towns of its sites, each once",
+            "columns": ["cities", "city", "towns", "site cities", "villes", "ville", "ciudades", "ciudad", "stadte", "citta"]
+        },
+        "link": {
+            "template": "https://clinicaltrials.gov/study/{protocolSection.identificationModule.nctId}",
+            "type": "url",
+            "what": "its page on ClinicalTrials.gov",
+            "columns": ["link", "url", "page", "registry page", "source", "lien", "enlace", "registry link"]
+        },
+        "nct_id": {
+            "from": ["protocolSection.identificationModule.nctId"],
+            "type": "text",
+            "what": "its NCT number",
+            "columns": ["nct", "nct id", "nct number", "trial id", "registry id", "identifier", "numero nct"]
+        }
+    }
+}

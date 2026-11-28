@@ -1,0 +1,14 @@
+{
+    "version": "bundle-2026-11-15-starter",
+    "synced_at": "2026-11-15T20:30:03Z",
+    "sources": {
+        "sites": "https:\/\/ujeebu.com\/scrape\/sites.json",
+        "recipes": "https:\/\/ujeebu.com\/scrape\/recipes.json",
+        "swagger": "https:\/\/ujeebu.com\/swagger.json"
+    },
+    "feed_version": "ujb.site-guide\/v1",
+    "copied_from": "synced copy 20261115T203003838426Z",
+    "subset": "starter",
+    "licence": "Apache-2.0",
+    "note": "The starter set of site guides and recipes (app\/Config\/recipes\/public.txt), Apache-2.0 (LICENSE-APACHE)."
+}

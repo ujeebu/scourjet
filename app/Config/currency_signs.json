@@ -1,0 +1,6 @@
+{
+  "_comment": "How a price's text names its currency, for a currency column the schema has (Validators\\ValueCleaner::currency): an ISO code written as such, or a sign that names one currency only. A bare '$' names several (US, Canada, Australia...) and is not read. shared: the signs that name several currencies, each with the ones it may stand for: the cleaner never reads them (it needs one currency), the evidence gate counts one as showing any of its currencies (Engine\\Evidence\\ValueMatch: a page of '$1,099.99' shows a dollar, not which one). Data, not code: add signs here.",
+  "signs": {"€": "EUR", "£": "GBP", "¥": "JPY", "₹": "INR", "₩": "KRW", "₺": "TRY", "₪": "ILS", "zł": "PLN", "US$": "USD", "C$": "CAD", "CA$": "CAD", "A$": "AUD", "AU$": "AUD", "NZ$": "NZD", "R$": "BRL", "HK$": "HKD", "S$": "SGD", "dh": "MAD", "dhs": "MAD", "د.م.": "MAD"},
+  "shared": {"$": ["USD", "CAD", "AUD", "NZD", "HKD", "SGD", "MXN"], "¥": ["JPY", "CNY"], "￥": ["JPY", "CNY"], "kr": ["SEK", "NOK", "DKK"]},
+  "codes": ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "TRY", "INR", "CNY", "HKD", "SGD", "KRW", "BRL", "MXN", "ZAR", "MAD", "AED", "SAR", "ILS", "EGP", "TND", "DZD", "XOF"]
+}

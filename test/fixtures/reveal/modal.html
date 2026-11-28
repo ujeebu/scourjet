@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Dr Example - Directory</title>
+<!-- Structure from a directory profile whose "View Phone" opens a dialog (anonymised). -->
+<script src="_clicks.js"></script>
+<style>.modal{display:none}.modal.in{display:block}</style></head>
+<body>
+<div id="sharedoc" class="profile__box">
+  <div class="profile__box-title"> Contact information </div>
+  <div class="profile__btn">
+    <div><a href="messages/1000" class="profile__btn-msg" data-type="msg" onclick="sjMark('message');return false"> Send message</a></div>
+    <div><a class="profile__btn-msg btn-calling viewphone btn-action" data-type="call" data-id="1000" onclick="openModal()">View Phone</a></div>
+  </div>
+</div>
+<div id="phone-1000" class="modal fade modal-center modalphone" tabindex="-1" role="dialog" aria-label="View Phone">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h4 class="modal-title">View Phone</h4></div>
+    <div class="modal-body">
+      <h3>Do you want to book an appointment with</h3>
+      <div class="list__label--name">Dr Example</div>
+      <div>
+        <a href="appointment/dr-example/1000" data-type="rdv" data-id="1000" class="probutton-prendrerdv" onclick="sjMark('book')">Book Now</a><br>
+        <a class="probutton-viewnumber" onclick="showNumber()">No I want to get the number</a>
+      </div>
+      <div class="number-box"></div>
+    </div>
+  </div></div>
+</div>
+<script>
+function openModal() { setTimeout(function () { document.getElementById('phone-1000').classList.add('in'); }, 100); }
+function showNumber() {
+  setTimeout(function () {
+    document.querySelector('.number-box').innerHTML = '<p class="num">0899 00 00 01</p><p class="note">Service 0,80 €/min + prix d\'un appel</p>';
+  }, 100);
+}
+</script>
+</body></html>

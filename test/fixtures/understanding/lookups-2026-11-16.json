@@ -1,0 +1,78 @@
+{
+  "about": "What understand_first's lookup (Understanding\\WebNameLookup: one web search, one read of the own site on top) found live on 2026-11-16 for the names the iPhone 17 Pro and Ujeebu competitors readings asked to look up; public search results, recorded for the offline tests of when a reading may ask. The own site's page is kept to its first paragraphs.",
+  "recorded_at": "2026-11-16T21:49:20+00:00",
+  "lookups": {
+    "Ujeebu": {
+      "name": "Ujeebu",
+      "results": [
+        {
+          "title": "Ujeebu: Web Scraper API - Automate Data Scraping & Extraction",
+          "url": "https://ujeebu.com/",
+          "description": ""
+        },
+        {
+          "title": "Ujeebu",
+          "url": "https://www.facebook.com/ujeebu/",
+          "description": "Ujeebu is a suite of tools to scrape web content at scale. support@ujeebu.com. Extracting clean data from blog and news articles"
+        },
+        {
+          "title": "Ujeebu Software Reviews, Demo & Pricing - 2026",
+          "url": "https://www.softwareadvice.com/product/497657-Ujeebu/",
+          "description": "Ujeebu is a web scraper API designed to automate data extraction from websites using a unified infrastructure. It is used by developers, data scientists, and ..."
+        }
+      ],
+      "own_site": "https://ujeebu.com/",
+      "page": "# The web, as data your product can use.\n\nPages, search results and AI answers, returned as clean data. You only pay when the data comes back.\n\nNo card · per-success billing · the same key works in prod\n\n## Every shape of web data, one API key.",
+      "credits": 15,
+      "reads": 1
+    },
+    "iPhone 17 Pro": {
+      "name": "iPhone 17 Pro",
+      "results": [
+        {
+          "title": "iPhone 17 Pro",
+          "url": "https://www.bestbuy.com/site/all-iphone/iphone-17-pro/pcmcat1757084508699.c?id=pcmcat1757084508699",
+          "description": "Shop Best Buy for the Apple iPhone 17 Pro in your choice of colors and carriers. iPhone 17 Pro 256GB - Deep Blue (Unlocked) $1,069.99$1,06999 Save $30. Value: ..."
+        },
+        {
+          "title": "iPhone",
+          "url": "https://www.apple.com/iphone/",
+          "description": "Get up to $1200 in credit on a new iPhone after trade‑in. Includes carrier credits. AT&T: up to $1200. T‑Mobile: up to $1200. Verizon: up to $1020."
+        },
+        {
+          "title": "Apple unveils iPhone 17 Pro and iPhone 17 Pro Max",
+          "url": "https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/",
+          "description": "Sep 9, 2025 —"
+        }
+      ],
+      "own_site": null,
+      "page": "",
+      "credits": 5,
+      "reads": 0
+    },
+    "US retailers": {
+      "name": "US retailers",
+      "results": [
+        {
+          "title": "Top 100 Retailers 2026 List",
+          "url": "https://nrf.com/research-insights/top-retailers/top-100-retailers/top-100-retailers-2026-list",
+          "description": "The NRF Top 100 Retailers list ranks the industry's largest companies according to sales. Explore the complete list below or take a closer look at 2026's ..."
+        },
+        {
+          "title": "Category:Retail companies of the United States",
+          "url": "https://en.wikipedia.org/wiki/Category:Retail_companies_of_the_United_States",
+          "description": "A · ACME Comics & Collectibles · AG Jeans · Alaska Commercial Company · Alife Rivington Club · American Freight · American Signature · Anna's Linens · The Apex ..."
+        },
+        {
+          "title": "US Retailers LLC - Company Profile and News",
+          "url": "https://www.bloomberg.com/profile/company/1355950D:US",
+          "description": "US Retailers LLC, doing business as Pennywise Power, provides retail electricity packages and plans for homes and small businesses."
+        }
+      ],
+      "own_site": null,
+      "page": "",
+      "credits": 5,
+      "reads": 0
+    }
+  }
+}

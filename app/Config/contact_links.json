@@ -1,0 +1,24 @@
+{
+  "_comment": "Links on an entity's own site that lead to its contact details. A gap fill follows the first link on the home page whose text or path matches. Texts match the whole link text (case and accents folded); paths match a path segment.",
+  "texts": [
+    "contact", "contact us", "contacts", "get in touch", "reach us", "find us",
+    "contactez-nous", "contactez nous", "nous contacter", "contact & accès", "coordonnées",
+    "kontakt", "kontaktieren sie uns", "impressum", "anfahrt",
+    "contacto", "contactos", "contáctenos", "contactenos", "contactar", "contacte",
+    "contatti", "contattaci", "contatto",
+    "contato", "contatos", "fale conosco",
+    "neem contact op", "contacteer ons",
+    "kontakta oss", "kontakt oss", "yhteystiedot", "kapcsolat", "kontakty", "контакты", "связаться с нами",
+    "iletişim", "επικοινωνία",
+    "اتصل بنا", "تواصل معنا", "اتصال", "تواصل",
+    "צור קשר", "संपर्क", "联系我们", "聯絡我們", "お問い合わせ", "연락처"
+  ],
+  "paths": [
+    "contact", "contacts", "contact-us", "contactus", "get-in-touch",
+    "contactez-nous", "nous-contacter", "coordonnees",
+    "kontakt", "impressum", "anfahrt",
+    "contacto", "contactenos", "contactar",
+    "contatti", "contattaci", "contato", "fale-conosco",
+    "contacteer-ons", "yhteystiedot", "kapcsolat", "kontakty", "iletisim"
+  ]
+}

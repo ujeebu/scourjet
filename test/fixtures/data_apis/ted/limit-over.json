@@ -1,0 +1,39 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "classification-cpv = 72*",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 300,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 400,
+  "body": {
+   "message": "Value (300) of parameter 'limit' exceeds maximum allowed value (250)",
+   "error": {
+    "type": "SEARCH_EXCEEDS_MAX_LIMIT",
+    "limit": 300,
+    "maxLimits": 250
+   }
+  }
+ }
+}

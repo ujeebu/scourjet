@@ -1,0 +1,71 @@
+/* Share links and examples in the app shell: the workbook's Share dialog (share/_dialog.tpl.php) and the admin area's
+   examples (exampleadmin/). Loaded by those views after sj.css (and hosted.css). On a phone the dialog is a bottom sheet. */
+.share-wrap { z-index: 40; }
+/* The Share button beside Export: on a phone both stay on the line of "Command center", Share as its mark (named for screen readers). */
+@media (max-width: 760px) {
+  .qbar #wb-share { margin-left: auto; }
+  .qbar #wb-share + .mw { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .qbar #wb-share { width: 40px; padding: 0; justify-content: center; }
+  .qbar #wb-share .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+html.share-open { overflow: hidden; }
+.modal.share-dlg { max-width: 560px; max-height: calc(100vh - 48px); overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.share-dlg .mh { margin: 0; }
+.share-dlg .mh .x { min-width: 32px; min-height: 32px; border-radius: 8px; }
+.share-dlg .mh .x:hover { color: var(--ink); background: var(--page); }
+.share-dlg .msg { margin: 0; }
+.shd-prev { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; padding: 12px 14px; border: 1px solid var(--grey-2); border-radius: 12px; background: var(--hdr); }
+.shd-prev > div { display: contents; }
+.shd-prev dt { color: var(--grey-ink); font-size: 12.5px; font-weight: 600; }
+.shd-prev dd { margin: 0; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.shd-out { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.shd-out small { color: var(--grey-ink); font-size: 12px; }
+.shd-create { margin: 0; display: flex; justify-content: flex-end; }
+.shd-link { display: flex; gap: 8px; align-items: center; }
+.shd-link input { flex: 1; min-width: 0; border: 1px solid var(--grey-2); border-radius: 10px; background: var(--paper); padding: 7px 10px; font-size: 13px; color: var(--ink); }
+.shd-h { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.shd-links { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.shd-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--grey-3); }
+.shd-row[hidden] { display: none; }
+.shd-when { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.shd-row.off .shd-when { color: var(--grey); }
+.shd-acts { display: flex; gap: 6px; align-items: center; }
+.shd-acts form { margin: 0; }
+.shd-acts [hidden] { display: none; }
+.shd-more { align-self: flex-start; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+.shd-more[hidden] { display: none; }
+@media (max-width: 640px) {
+  .share-wrap { align-items: flex-end; padding: 0; }
+  .modal.share-dlg { max-width: none; border-radius: 18px 18px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; }
+  .shd-prev { grid-template-columns: 1fr; gap: 2px; }
+  .shd-prev dd + dt, .shd-prev > div + div dt { margin-top: 8px; }
+  .shd-acts { width: 100%; }
+  .shd-acts .btn { flex: 1; justify-content: center; }
+  .shd-acts form { flex: 1; display: flex; }
+}
+
+/* The admin area's examples */
+.exa { gap: 18px; }
+.exa-table td, .exa-table th { vertical-align: top; }
+.exa-new { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 0; }
+.exa-new .field { flex: 1 1 320px; }
+.exa-form { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.exa-form .row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.exa-form .count { color: var(--grey-ink); font-size: 12px; font-weight: 500; }
+.exa-form .err-line { color: var(--red); font-size: 12.5px; }
+.exa-form .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.exa-sites { margin: 0; padding: 12px 14px; border: 1px solid var(--grey-2); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+.exa-sites legend { float: left; width: 100%; padding: 0; margin: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.exa-sites ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.exa-sites details ul { margin-top: 6px; }
+.exa > .msg { max-width: 760px; margin: 0; }
+.exa .prv-meta a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+.exa-sites ul [hidden] { display: none; }
+.exa-sites .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 600; }
+.exa-state { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.exa-state.need { color: var(--warn); font-weight: 700; }
+@media (max-width: 640px) {
+  .exa-form .row2 { grid-template-columns: 1fr; }
+}

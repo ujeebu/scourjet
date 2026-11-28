@@ -1,0 +1,58 @@
+{
+ "about": "the drafted config of search 3578c8b9a6e49d42 as stored, its entity_terms given back as the plural and synonyms the drafter wrote (its objective, schema and sources), a recorded draft for the drafting checks (CS30)",
+ "draft": {
+  "objective": "Collect dentists operating in Morocco, including their name, phone number, and website",
+  "schema": [
+   {
+    "name": "dentist_name",
+    "type": "string",
+    "required": true,
+    "priority": "high",
+    "role": "identity"
+   },
+   {
+    "name": "phone_number",
+    "type": "phone",
+    "required": false,
+    "priority": "high",
+    "role": "contact",
+    "validator": "phone:MA"
+   },
+   {
+    "name": "website",
+    "type": "url",
+    "required": false,
+    "priority": "high",
+    "role": "meta",
+    "validator": "url"
+   }
+  ],
+  "sources": {
+   "search_terms": [
+    "dentists Morocco",
+    "dentistes Maroc",
+    "cabinet dentaire Morocco",
+    "dental clinic Morocco",
+    "denturologiste Maroc",
+    "clinique dentaire Casablanca",
+    "dentiste Rabat",
+    "dentiste Marrakech",
+    "directory dentists Morocco",
+    "list of dentists Morocco"
+   ],
+   "serp_location": "Morocco",
+   "serp_lang": "en",
+   "serp_search_type": "search",
+   "entity_type": "dentist",
+   "entity_plural": "dentists",
+   "entity_synonyms": [
+    "dental practitioner",
+    "dentiste",
+    "dental clinic"
+   ]
+  },
+  "dedup_key": [
+   "dentist_name"
+  ]
+ }
+}

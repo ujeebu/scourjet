@@ -1,0 +1,26 @@
+{
+  "_about": "Rows as an earlier build saved them (dataset 1f4cea5d9bf73617's shape, fictional values): attempts kept in notes.fill_tried, notes.fill_failed and notes.detail_tried.",
+  "schema": [
+    {"name": "dentist_name", "type": "string", "required": true, "priority": "high", "role": "identity"},
+    {"name": "phone_number", "type": "phone", "required": false, "priority": "high", "role": "contact", "validator": "phone:MA"},
+    {"name": "website", "type": "url", "required": false, "priority": "high", "role": "meta", "validator": "url"}
+  ],
+  "search": "93614015dc6005e4",
+  "rows": [
+    {"id": "r-both", "datasetId": "1f4cea5d9bf73617", "cycle": 1, "fields": {"dentist_name": "Cabinet Exemple Un"},
+     "source": {"source": "extract", "host": "dir.test", "url": "https://dir.test/list?page=1", "detail_url": "https://dir.test/p/1"},
+     "validation": [], "qualityScore": 50, "reviewState": "pending", "reviewReason": null, "dedupKey": "r-both",
+     "sources": [{"host": "dir.test", "url": "https://dir.test/list?page=1", "at": "2026-11-12T20:37:03Z", "detail_url": "https://dir.test/p/1"}],
+     "notes": {"fill_tried": {"phone_number": "93614015dc6005e4", "website": "93614015dc6005e4"}}},
+    {"id": "r-site", "datasetId": "1f4cea5d9bf73617", "cycle": 1, "fields": {"dentist_name": "Cabinet Exemple Deux"},
+     "source": {"source": "extract", "host": "dir.test", "url": "https://dir.test/list?page=1", "detail_url": "https://dir.test/p/2"},
+     "validation": [], "qualityScore": 50, "reviewState": "pending", "reviewReason": null, "dedupKey": "r-site",
+     "sources": [{"host": "dir.test", "url": "https://dir.test/list?page=1", "at": "2026-11-12T20:37:03Z", "detail_url": "https://dir.test/p/2"}],
+     "notes": {"fill_tried": {"website": "93614015dc6005e4"}, "fill_failed": {"phone_number": "93614015dc6005e4"}}},
+    {"id": "r-detail", "datasetId": "1f4cea5d9bf73617", "cycle": 1, "fields": {"dentist_name": "Cabinet Exemple Trois"},
+     "source": {"source": "extract", "host": "dir.test", "url": "https://dir.test/list?page=1", "detail_url": "https://dir.test/p/3"},
+     "validation": [], "qualityScore": 50, "reviewState": "pending", "reviewReason": null, "dedupKey": "r-detail",
+     "sources": [{"host": "dir.test", "url": "https://dir.test/list?page=1", "at": "2026-11-12T20:37:03Z", "detail_url": "https://dir.test/p/3"}],
+     "notes": {"detail_tried": {"phone_number": "read", "website": "failed"}, "shared_key": [{"key": "website", "value": "example.test", "rows": ["r-both"]}]}}
+  ]
+}

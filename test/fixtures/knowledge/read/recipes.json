@@ -1,0 +1,6 @@
+{"version": "ujb.site-guide/v1", "count": 4, "recipes": [
+ {"recipe": "board/listing", "domain": "board.test", "page_type": "listing", "url_pattern": "https://board.test/{slug}", "fields": ["jobs"], "settings": {"js": false}, "credits": 1},
+ {"recipe": "board/team", "domain": "board.test", "page_type": "listing", "url_pattern": "https://board.test/teams/{slug}", "fields": ["members"], "settings": {"js": true, "wait_for": 500}, "credits": 5},
+ {"recipe": "board/detail", "domain": "board.test", "page_type": "detail", "url_pattern": "https://board.test/jobs/view/{id}", "fields": ["job"], "settings": {"js": false}, "credits": 1},
+ {"recipe": "spa/product", "domain": "spa.test", "page_type": "detail", "url_pattern": "https://spa.test/product/{id}", "fields": ["title", "price"], "settings": {"js": true}, "credits": 5}
+]}

@@ -1,0 +1,8 @@
+{
+  "note": "Social networks, messaging, map apps and link shorteners: never a source of structured rows. Matched as the host or any subdomain of it.",
+  "hosts": [
+    "instagram.com", "facebook.com", "fb.com", "linkedin.com", "youtube.com", "youtu.be",
+    "tiktok.com", "pinterest.com", "x.com", "twitter.com", "t.me", "wa.me", "whatsapp.com", "snapchat.com",
+    "waze.com", "goo.gl", "maps.app.goo.gl", "foursquare.com", "bit.ly"
+  ]
+}

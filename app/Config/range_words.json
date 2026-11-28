@@ -1,0 +1,9 @@
+{
+  "_doc": "Words that make a year in a request a bound, not the period the request is about (\"after 2026\", \"founded before 2010\", \"since 2020\"): a request naming a year next to one of these makes no year range on its own (Validators\\RequestRanges::yearRange). Matched on whole words, case-insensitively. Data, not code: add languages here.",
+  "bounds": ["before", "after", "since", "until", "till", "by", "from", "prior", "earlier", "later", "older", "newer", "than", "pre", "post",
+    "avant", "après", "apres", "depuis", "jusqu", "dès",
+    "antes", "después", "despues", "desde", "hasta",
+    "vor", "nach", "seit", "bis", "ab",
+    "prima", "dopo", "dal", "fino",
+    "antes", "depois", "até"]
+}

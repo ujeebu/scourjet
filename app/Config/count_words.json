@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "about": "Words a column name uses to say it holds a count of something (subscriber_count, number_of_reviews, total_employees). The column's other words name what is counted: a page shows such a count as the entity's only with that word next to it (Validators\\RangeEvidence). Keyed by language (Language\\Vocabulary); data, not code: add words and languages here.",
+  "categories": {
+    "count": {
+      "en": [
+        "count",
+        "counts",
+        "number",
+        "num",
+        "nb",
+        "total",
+        "qty",
+        "quantity",
+        "of"
+      ],
+      "fr": [
+        "nombre",
+        "nbre",
+        "total",
+        "quantite"
+      ],
+      "es": [
+        "numero",
+        "cantidad",
+        "total",
+        "num"
+      ],
+      "de": [
+        "anzahl",
+        "zahl",
+        "gesamt",
+        "menge"
+      ],
+      "ar": [
+        "عدد",
+        "مجموع",
+        "إجمالي"
+      ],
+      "ja": [
+        "数",
+        "件数",
+        "人数",
+        "総数"
+      ]
+    }
+  }
+}

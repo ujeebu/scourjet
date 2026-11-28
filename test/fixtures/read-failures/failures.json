@@ -1,0 +1,1680 @@
+{
+    "_note": "Every failed page read the offline corpus held when exported (bin/corpus.php --failure-fixtures), grouped by what the provider answered: one raw answer each, how often it was recorded, and how the reader handled it then (its requests, the reason its error is read as). ReadFailureFixturesTest serves each answer to the reader again; a change to the reader's failure handling shows here. Export again to take in new failures. The hosts, the sites' names and the addresses in the recorded answers are made-up ones (siteNN.example, a documentation address); a new export writes the real ones, to be replaced the same way before it is committed.",
+    "recorded": 353,
+    "fixtures": [
+        {
+            "id": "8c2060140522",
+            "kind": "the site answered 403",
+            "path": "/markdown",
+            "status": 400,
+            "count": 177,
+            "hosts": [
+                "site01.example",
+                "www.site02.example",
+                "site03.example",
+                "www.site04.example",
+                "www.site05.example"
+            ],
+            "url": "https://site01.example/8_0/exhibitor/exhibitor-list.cfm?export=pdf",
+            "params": {
+                "proxy_country": "FR"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 403",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "site01.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 40",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "site01.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 40",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "3e4f49150199",
+            "kind": "the site answered 404",
+            "path": "/markdown",
+            "status": 400,
+            "count": 21,
+            "hosts": [
+                "www.site06.example",
+                "www.site07.example",
+                "www.site08.example",
+                "www.site09.example",
+                "www.site10.example"
+            ],
+            "url": "https://www.site06.example/appels-a-projets/participez-au-ces-las-vegas-2027-avec-la-teamnaqui",
+            "params": {
+                "proxy_country": "FR"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 404",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 404\",\"success\":false}",
+                    "reason": "not_found",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 404\",\"success\":false}",
+                    "reason": "not_found",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "62a33944e78c",
+            "kind": "the site did not answer",
+            "path": "/markdown",
+            "status": 400,
+            "count": 21,
+            "hosts": [
+                "site11.example",
+                "www.site12.example",
+                "www.site13.example",
+                "www.site14.example",
+                "site15.example"
+            ],
+            "url": "https://site11.example/in/the-makers-latest-products-recognized-by-consumer-technology-association-ahead-of-ces-2027",
+            "params": {
+                "proxy_country": "FR"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site did not answer",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site did not answer\",\"success\":false}",
+                    "reason": "timeout",
+                    "host_fact": true,
+                    "transient": true,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site did not answer\",\"success\":false}",
+                    "reason": "timeout",
+                    "host_fact": true,
+                    "transient": true,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "64ed621153a1",
+            "kind": "the site answered 403",
+            "path": "/scrape",
+            "status": 400,
+            "count": 21,
+            "hosts": [
+                "www.site16.example",
+                "www.site17.example",
+                "www.site18.example",
+                "www.site07.example",
+                "www.site04.example"
+            ],
+            "url": "https://www.site16.example/reiner-gruener-tee-x2v10005",
+            "params": {
+                "js": 1,
+                "auto_proxy": 1,
+                "proxy_country": "DE"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error_code": 403,
+                    "errors": [],
+                    "message": "Invalid status code from URL: 403",
+                    "url": "https://www.site16.example/reiner-gruener-tee-x2v10005"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":403,\"errors\":[],\"message\":\"Invalid status code from URL: 403\",\"url\":\"<url>",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":403,\"errors\":[],\"message\":\"Invalid status code from URL: 403\",\"url\":\"<url>",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "806d8e8259f5",
+            "kind": "could not be fetched",
+            "path": "/markdown",
+            "status": 400,
+            "count": 21,
+            "hosts": [
+                "site19.example",
+                "site20.example",
+                "www.site21.example",
+                "www.site22.example",
+                "www.site23.example"
+            ],
+            "url": "https://site19.example/media/2711787/50_Best.pdf",
+            "params": {
+                "js": 1
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": true,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": true,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "cce94ee1c1b9",
+            "kind": "transport error",
+            "path": "/markdown",
+            "status": null,
+            "count": 15,
+            "hosts": [
+                "www.site24.example",
+                "site25.example",
+                "www.site26.example",
+                "www.site27.example",
+                "site28.example"
+            ],
+            "url": "https://www.site24.example/activities/portugal/festival-outjazz",
+            "params": {
+                "proxy_country": "PT"
+            },
+            "error": {
+                "class": "RuntimeException",
+                "message": "HTTP GET failed for https://api.ujeebu.com/markdown?proxy_country=PT&url=https%3A%2F%2Fwww.site24.example%2Factivities%2Fportugal%2Ffestival-outjazz: Operation timed out after 45005 milliseconds with 0 bytes received"
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "HTTP GET failed for <url> Operation timed out after 45005 milliseconds with 0 bytes received",
+                    "reason": "timeout",
+                    "host_fact": true,
+                    "transient": true,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "HTTP GET failed for <url> Operation timed out after 45005 milliseconds with 0 bytes received",
+                    "reason": "timeout",
+                    "host_fact": true,
+                    "transient": true,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "b91a35d98e05",
+            "kind": "provider error",
+            "path": "/markdown",
+            "status": 500,
+            "count": 14,
+            "hosts": [
+                "www.site29.example",
+                "site30.example",
+                "www.site31.example",
+                "www.site32.example"
+            ],
+            "url": "https://www.site29.example/r/tea/comments/19990mb/best_sites_for_buying_lose_leaf_tea_in_central/",
+            "params": {
+                "proxy_country": "DE",
+                "js": 1
+            },
+            "response": {
+                "status": 500,
+                "credits": 0,
+                "parsed": {
+                    "error": "Failed to fetch the URL",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1",
+                        "/markdown js=1&proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 500: {\"error\":\"Failed to fetch the URL\",\"success\":false}",
+                    "reason": "server_error",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1",
+                        "/markdown js=1&proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 500: {\"error\":\"Failed to fetch the URL\",\"success\":false}",
+                    "reason": "server_error",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "19b60f6d9e80",
+            "kind": "the site answered 404",
+            "path": "/scrape",
+            "status": 400,
+            "count": 9,
+            "hosts": [
+                "site33.example",
+                "site34.example",
+                "www.site24.example"
+            ],
+            "url": "https://site33.example/wiki/Kadeau_Copenhagen?action=edit&redlink=1",
+            "params": {
+                "js": 1,
+                "auto_proxy": 1
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error_code": 404,
+                    "errors": [],
+                    "message": "Invalid status code from URL: 404",
+                    "url": "https://site33.example/wiki/Kadeau_Copenhagen?action=edit&redlink=1"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":404,\"errors\":[],\"message\":\"Invalid status code from URL: 404\",\"url\":\"<url>",
+                    "reason": "not_found",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":404,\"errors\":[],\"message\":\"Invalid status code from URL: 404\",\"url\":\"<url>",
+                    "reason": "not_found",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "536cf5625e8c",
+            "kind": "bot verification page",
+            "path": "/scrape",
+            "status": 400,
+            "count": 8,
+            "hosts": [
+                "www.site29.example"
+            ],
+            "url": "https://www.site29.example/r/tea/comments/19990mb/best_sites_for_buying_lose_leaf_tea_in_central/",
+            "params": {
+                "recipe": "site-recipe",
+                "js": 1,
+                "proxy_country": "DE"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error_code": 403,
+                    "errors": [],
+                    "message": "Target returned a bot verification page instead of the requested content",
+                    "url": "https://www.site29.example/r/tea/comments/19990mb/best_sites_for_buying_lose_leaf_tea_in_central/"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":403,\"errors\":[],\"message\":\"Target returned a bot verification page instead of the requested content\",\"url\":\"<url",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":403,\"errors\":[],\"message\":\"Target returned a bot verification page instead of the requested content\",\"url\":\"<url",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "200e7414814a",
+            "kind": "rate limit",
+            "path": "/scrape",
+            "status": 429,
+            "count": 7,
+            "hosts": [
+                "site35.example",
+                "www.site16.example",
+                "site36.example",
+                "www.site29.example",
+                "www.site37.example"
+            ],
+            "url": "https://site35.example/listing/comprehensive-list-of-95-grant-opportunities-for-asia/?page=3",
+            "params": {
+                "js": 1,
+                "auto_proxy": 1
+            },
+            "response": {
+                "status": 429,
+                "credits": 0,
+                "parsed": {
+                    "message": "API rate limit exceeded",
+                    "request_id": ""
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 429: {\"message\":\"API rate limit exceeded\",\"request_id\":\"\"}",
+                    "reason": "rate_limited",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 429: {\"message\":\"API rate limit exceeded\",\"request_id\":\"\"}",
+                    "reason": "rate_limited",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "f25be5043683",
+            "kind": "the site answered 400",
+            "path": "/markdown",
+            "status": 400,
+            "count": 6,
+            "hosts": [
+                "www.site38.example"
+            ],
+            "url": "https://www.site38.example/p/english-tea-shop-tee-gruener-tee-granatapfel-bio-fairtrade-loser-tee-100g-dose-S0IGF0HV/",
+            "params": {
+                "proxy_country": "DE",
+                "proxy_type": "advanced"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 400",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "www.site38.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answere",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "www.site38.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answere",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "777243330af1",
+            "kind": "block page",
+            "path": "/scrape",
+            "status": 200,
+            "count": 5,
+            "hosts": [
+                "site39.example",
+                "www.site40.example",
+                "www.site41.example"
+            ],
+            "url": "https://site39.example/dk/en/capital-region/copenhagen/restaurants/3-stars/2-stars/1-star",
+            "params": {
+                "js": 1,
+                "auto_proxy": 1
+            },
+            "response": {
+                "status": 200,
+                "credits": 5,
+                "raw": "<!DOCTYPE html><html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title></title>\n    <style>\n        body {\n            font-family: \"Arial\";\n        }\n    </style>\n    <script type=\"text/javascript\">\n    window.awsWafCookieDomainList = [];\n    window.gokuProps = {\n\"key\":\"AQIDAHjcYu/GjX+QlghicBgQ/7bFaQZ+m5FKCMDnO+vTbNg96AHc2mMsO5Pk8YeEGjjC2+8HAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMmyDP2k+JPRWd4JlyAgEQgDuwS0rlZTUhjE8N2Cx0foGJ2jv/+rA+3PNJ4ygOthmsguXKCzmbcFXNPMsNnlQLERUPtk8TG/m4narIow==\",\n          \"iv\":\"D57hQQAPzQAAG5+T\",\n          \"context\":\"ogULxva7uVm5J8MTyns3I7gkki6P11dOCmiW7c2LK4nXaRIj0DPCs/jx88L522cabTju7Y6XuW99WHPWqjQlmUILTXRA1pUs5GIs9VkshB5FwwiKgva8YQDoPKBEHzi1CnIq+q4LlfwqQHHt3w9k5ZHuBQ0zRNLwx03KyOuGpPBfWMo9iQP7f+SM1IfIwJdEXADLiKk3dumeP5YCGFbD7otJc7rjjyE0pK/pBgxO8rh2laMdEwnDZ4ut8YzG4QwGGsUS/uNfDN89NDX64LswAGq68qvgzS3crnjselOJowvNeLAcMzlI/Y2o0pqT2AkS1Gfsq+nJPibekbYvFlhsi7MzBBrIIl2rdtg3xt4/i07P3Ek1HH4t2xxXRICGqKkknNJKCeAA3TSHXv5aBSxsDdKaWJ8vMGf2jrIJLEYim92F41RanBdwJSiK8gRPHWFH4/AxFAhEJJNL3BuZsc8hjAs7dq2FjIKSTCc21lbTMp914Zc6EXH+ghlz6+4X2F+tZCr9Y3pi3ylv3ElAVxV6A12Y6sclSLcD7J/4ujD3ttJwfw1lQk8MLAgvswM8KJYEbyM8n1RBuEeggH2RBT2bCD4Muq8hxmUSgGHx9KNZGCOetxQM7Ghst5FUKIBTK7tLdXKZNetN4iqpdN234/SwlObzjXmoMwGPmqM7yJ8ba4N/dFDzsjK3TwJ0KN0YwWUhDWbgZ8nQ0QHA+3fh1NPwhiox7XBymjrfrzJB/cxv2/xBID2eDx8nIOTCVt/jMGFDXaEOHvCfwOY0CXI902pN0yhWhKOdWWI=\"\n};\n    </script>\n    <script src=\"https://d61af8af3e8b.570b8369.us-east-1.token.awswaf.com/d61af8af3e8b/6e3c5d6a7414/bb4e92e88499/challenge.js\"></script>\n</head>\n<body>\n    <div id=\"challenge-container\"></div>\n    <script type=\"text/javascript\">\n        AwsWafIntegration.saveReferrer();\n        AwsWafIntegration.checkForceRefresh().then((forceRefresh) => {\n            if (forceRefresh) {\n                AwsWafIntegration.forceRefreshToken().then(() => {\n                    window.location.reload(true);\n                });\n            } else {\n                AwsWafIntegration.getToken().then(() => {\n                    window.location.reload(true);\n                });\n            }\n        });\n    </script>\n    <noscript>\n        <h1>JavaScript is disabled</h1>\n        In order to continue, we need to verify that you're not a robot.\n        This requires JavaScript. Enable JavaScript and then reload the page.\n    </noscript>\n\n</body></html>",
+                "headers": {
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Ujb-credits": "5"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": false
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": false
+                }
+            }
+        },
+        {
+            "id": "8c1b4abe0454",
+            "kind": "the site answered 432",
+            "path": "/markdown",
+            "status": 400,
+            "count": 4,
+            "hosts": [
+                "site42.example",
+                "www.site43.example",
+                "site44.example"
+            ],
+            "url": "https://site42.example/events/lisbon--2027-coala-music-festival-20261113/",
+            "params": {
+                "proxy_country": "PT"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 432",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 432\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 432\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "d54258561875",
+            "kind": "bot verification page",
+            "path": "/markdown",
+            "status": 400,
+            "count": 4,
+            "hosts": [
+                "www.site45.example"
+            ],
+            "url": "https://www.site45.example/tee_englishteashop_gruener_tee_bio,p-49531-1.html?srsltid=AYCX9vI3FW2LO7fJX0W3_WfHrKFRHhsN4KeY6u4TZ3R6KPPitABmt3_k",
+            "params": {
+                "proxy_country": "DE"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site refused the request with a bot verification page",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "www.site45.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site refused",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "www.site45.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site refused",
+                    "reason": "blocked",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "ee1b444ce0c3",
+            "kind": "empty page",
+            "path": "/markdown",
+            "status": 200,
+            "count": 4,
+            "hosts": [
+                "site39.example",
+                "www.site41.example"
+            ],
+            "url": "https://site39.example/en/capital-region/kobenhavn/restaurants/starred",
+            "params": {
+                "proxy_country": "DK"
+            },
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "fit_markdown": "<h1>JavaScript is disabled</h1> In order to continue, we need to verify that you're not a robot. This requires JavaScript. Enable JavaScript and then reload the page.",
+                    "markdown": "<h1>JavaScript is disabled</h1> In order to continue, we need to verify that you're not a robot. This requires JavaScript. Enable JavaScript and then reload the page.",
+                    "markdown_with_citations": "<h1>JavaScript is disabled</h1> In order to continue, we need to verify that you're not a robot. This requires JavaScript. Enable JavaScript and then reload the page.",
+                    "metadata": {
+                        "conversion_time_ms": 2,
+                        "filter": "fit",
+                        "html_length": 2416,
+                        "markdown_length": 166
+                    },
+                    "success": true,
+                    "url": "https://site39.example/en/capital-region/kobenhavn/restaurants/starred"
+                },
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Ujb-credits": "30"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "1c6ee7f05309",
+            "kind": "empty page",
+            "path": "/markdown",
+            "status": 200,
+            "count": 3,
+            "hosts": [
+                "www.site40.example"
+            ],
+            "url": "https://www.site40.example/en/content/festival-med",
+            "params": {
+                "proxy_country": "PT"
+            },
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "fit_markdown": "Access Denied: error code 4d1dbaddfcc0f385.\n\nGo home\n\nOh noes!Oh noes!Access Denied: error code 4d1dbaddfcc0f385.Go home",
+                    "markdown": "Access Denied: error code 4d1dbaddfcc0f385.\n\nGo home\n\nOh noes!Oh noes!Access Denied: error code 4d1dbaddfcc0f385.Go home",
+                    "markdown_with_citations": "Access Denied: error code 4d1dbaddfcc0f385.\n\nGo home\n\nOh noes!Oh noes!Access Denied: error code 4d1dbaddfcc0f385.Go home\n\n## References\n\n[1]: / \"Go home\"\n[2]: https://site34.example/TecharoHQ/anubis \"Anubis\"\n[3]: https://techaro.lol \"Techaro\"\n[4]: https://bsky.app/profile/celphase.bsky.social \"CELPHASE\"",
+                    "metadata": {
+                        "conversion_time_ms": 6,
+                        "filter": "fit",
+                        "html_length": 3829,
+                        "markdown_length": 120
+                    },
+                    "references": "\n\n## References\n\n[1]: / \"Go home\"\n[2]: https://site34.example/TecharoHQ/anubis \"Anubis\"\n[3]: https://techaro.lol \"Techaro\"\n[4]: https://bsky.app/profile/celphase.bsky.social \"CELPHASE\"",
+                    "success": true,
+                    "url": "https://www.site40.example/en/content/festival-med"
+                },
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Ujb-credits": "30"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": false
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": false
+                }
+            }
+        },
+        {
+            "id": "3bcc4a026bde",
+            "kind": "the site answered 402",
+            "path": "/markdown",
+            "status": 400,
+            "count": 2,
+            "hosts": [
+                "www.site46.example",
+                "site47.example"
+            ],
+            "url": "https://www.site46.example/story/news/local/ojornal/2026/10/07/festival-portuguese-philharmonic-bands-revival-a-success-2027-host-announced/92107912007/",
+            "params": {
+                "proxy_country": "PT"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 402",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 402\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 402\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "6a9094ec55fe",
+            "kind": "the site answered 429",
+            "path": "/markdown",
+            "status": 400,
+            "count": 2,
+            "hosts": [
+                "site48.example"
+            ],
+            "url": "https://site48.example/pt-pt/festivals/sound-waves-winter-edition-27",
+            "params": {
+                "proxy_country": "PT",
+                "proxy_type": "advanced"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 429",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "site48.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 42",
+                    "reason": "rate_limited",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "site48.example blocked the read, also on the higher proxy tier: Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 42",
+                    "reason": "rate_limited",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "6ca8c6d4cf08",
+            "kind": "other",
+            "path": "/scrape",
+            "status": 404,
+            "count": 2,
+            "hosts": [
+                "www.site32.example"
+            ],
+            "url": "https://www.site32.example/s?k=Saugroboter%20mit%20Wischfunktion",
+            "params": {
+                "recipe": "site-recipe",
+                "js": 1,
+                "device": "mobile",
+                "proxy_country": "DE"
+            },
+            "response": {
+                "status": 404,
+                "credits": 0,
+                "parsed": {
+                    "error_code": 404,
+                    "errors": [
+                        "the recipe has no working version: site-recipe"
+                    ],
+                    "message": "the recipe has no working version: site-recipe",
+                    "url": "https://www.site32.example/s?k=Saugroboter%20mit%20Wischfunktion"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 404: {\"error_code\":404,\"errors\":[\"the recipe has no working version: site-recipe\"],\"message\":\"the recipe has no working version: si",
+                    "reason": "not_found",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 404: {\"error_code\":404,\"errors\":[\"the recipe has no working version: site-recipe\"],\"message\":\"the recipe has no working version: si",
+                    "reason": "not_found",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "1320b8fcd6a3",
+            "kind": "app shell",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "site49.example"
+            ],
+            "url": "https://site49.example/go/thkb/",
+            "params": [],
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "markdown": "Dieses Angebot ist ein freundlicher Service von\n\nsite49.example & Example-Data.example\n\n**Kostenfrei:** Über diese Seite kommst du zum Angebot eines Werbepartners. Wenn du dort einkaufst oder Angebote nutzt, ändert sich für dich nichts. Ich erhalte aber meist eine kleine Provision. Damit das zuverlässig funktioniert, akzeptier bitte die Cookies des Werbepartners. So hilfst du mir, meine Inhalte weiterhin kostenlos verfügbar zu machen. Vielen Dank! Und keine Sorge: Ob oder was du kaufst, erfahre ich nicht."
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "35c1ed0335ce",
+            "kind": "empty page",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "site50.example"
+            ],
+            "url": "https://site50.example/duesseldorf/en/migration-and-integration/counselling-and-help-on-the-topics-of-migration-and-integration/refugee-counselling",
+            "params": {
+                "proxy_country": "DE"
+            },
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "fit_markdown": "<div class=\"no-js\"> <p>Please enable JavaScript to use this page!</p> <p> If you don't know how to activate JavaScript, click <a href=\"https://www.enable-javascript.com/\">here</a> or ask your administrator for help. </p> </div>",
+                    "markdown": "<div class=\"no-js\"> <p>Please enable JavaScript to use this page!</p> <p> If you don't know how to activate JavaScript, click <a href=\"https://www.enable-javascript.com/\">here</a> or ask your administrator for help. </p> </div>",
+                    "markdown_with_citations": "<div class=\"no-js\"> <p>Please enable JavaScript to use this page!</p> <p> If you don't know how to activate JavaScript, click <a href=\"https://www.enable-javascript.com/\">here</a> or ask your administrator for help. </p> </div>",
+                    "metadata": {
+                        "conversion_time_ms": 2,
+                        "filter": "fit",
+                        "html_length": 7054,
+                        "markdown_length": 227
+                    },
+                    "success": true,
+                    "url": "https://site50.example/duesseldorf/en/migration-and-integration/counselling-and-help-on-the-topics-of-migration-and-integration/refugee-counselling"
+                },
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Ujb-credits": "30"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "3925778ae906",
+            "kind": "app shell",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "www.site51.example"
+            ],
+            "url": "https://www.site51.example/",
+            "params": [],
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "markdown": "Example Festival 2027\n\n## Links on the page\n- [Tickets](https://www.site51.example/tickets)\n- [Gallery](https://www.site51.example/gallery)\n- [Getting there](https://www.site51.example/guide/getting-there)\n- [Films](http://films.site51.example)\n- [Vision](https://www.site51.example/vision)\n- [Instagram](https://www.instagram.com/examplefestival/?hl=en)\n- [Facebook](https://www.facebook.com/examplefestivalpage/)\n- [Soundcloud](https://soundcloud.com/examplefestival)\n- [Youtube](https://www.youtube.com/ExampleFestivalPage)\n- [X / Twitter](https://twitter.com/examplefestivalhq)\n- [Contact us](https://www.site51.example/contact)\n- [Privacy Policy](https://www.site51.example/privacy-policy)\n- [Camila Nogueira](https://www.instagram.com/camila_illustration)"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "5708b311a42b",
+            "kind": "provider error",
+            "path": "/markdown",
+            "status": 500,
+            "count": 1,
+            "hosts": [
+                "www.site52.example"
+            ],
+            "url": "http://www.site52.example/tools/knack",
+            "params": [],
+            "response": {
+                "status": 500,
+                "credits": 0,
+                "parsed": {
+                    "error": "Markdown conversion failed: HTML content is required",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1",
+                        "/markdown js=1&proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 500: {\"error\":\"Markdown conversion failed: HTML content is required\",\"success\":false}",
+                    "reason": "server_error",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1",
+                        "/markdown js=1&proxy_type=advanced"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 500: {\"error\":\"Markdown conversion failed: HTML content is required\",\"success\":false}",
+                    "reason": "server_error",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "5cb3a9e70b5a",
+            "kind": "the site answered 405",
+            "path": "/markdown",
+            "status": 400,
+            "count": 1,
+            "hosts": [
+                "www.site53.example"
+            ],
+            "url": "https://www.site53.example/news/2026-11-22/rfm-somnii-intermarche-announces-dates-for-2027/1054780",
+            "params": {
+                "proxy_country": "PT"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 405",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 405\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 405\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "68acbc366838",
+            "kind": "app shell",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "site54.example"
+            ],
+            "url": "https://site54.example/energy-tech-accelerator-start-application",
+            "params": [],
+            "response": {
+                "status": 200,
+                "credits": 5,
+                "parsed": {
+                    "markdown": "The hub uses the information you provide to contact you about relevant programs, events, products, services, and other opportunities that may be of interest to you. You may unsubscribe from these communications at any time. To learn more about how to unsubscribe and how The hub collects, uses, and protects your information, please review our Privacy Policy."
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "82b276c24adc",
+            "kind": "the site answered 503",
+            "path": "/markdown",
+            "status": 400,
+            "count": 1,
+            "hosts": [
+                "site55.example"
+            ],
+            "url": "https://site55.example/en/",
+            "params": {
+                "proxy_country": "DE"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 503",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 503\",\"success\":false}",
+                    "reason": "server_error",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 503\",\"success\":false}",
+                    "reason": "server_error",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "94c5b04b62c0",
+            "kind": "could not be fetched",
+            "path": "/scrape",
+            "status": 400,
+            "count": 1,
+            "hosts": [
+                "www.site56.example"
+            ],
+            "url": "https://www.site56.example/de/page/roborock-irobot-ecovacs-dreame-wer-baut-den-besten-saugroboter-31413",
+            "params": {
+                "js": 1,
+                "auto_proxy": 1,
+                "proxy_country": "AT"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error_code": 400,
+                    "errors": [],
+                    "message": "could not fetch URL https://www.site56.example/de/page/roborock-irobot-ecovacs-dreame-wer-baut-den-besten-saugroboter-31413",
+                    "url": "https://www.site56.example/de/page/roborock-irobot-ecovacs-dreame-wer-baut-den-besten-saugroboter-31413"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":400,\"errors\":[],\"message\":\"could not fetch URL <url>",
+                    "reason": "other",
+                    "host_fact": false,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/scrape js=1"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /scrape returned HTTP 400: {\"error_code\":400,\"errors\":[],\"message\":\"could not fetch URL <url>",
+                    "reason": "other",
+                    "host_fact": false,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        },
+        {
+            "id": "9843a69c0068",
+            "kind": "empty page",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "www.site57.example"
+            ],
+            "url": "https://www.site57.example/",
+            "params": {
+                "proxy_country": "PT"
+            },
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "fit_markdown": "Example Festival 2027 — Mapping the AtlanticYou need to enable JavaScript to run this app.",
+                    "markdown": "Example Festival 2027 — Mapping the AtlanticYou need to enable JavaScript to run this app.",
+                    "markdown_with_citations": "Example Festival 2027 — Mapping the AtlanticYou need to enable JavaScript to run this app.",
+                    "metadata": {
+                        "conversion_time_ms": 4,
+                        "filter": "fit",
+                        "html_length": 2319,
+                        "markdown_length": 91
+                    },
+                    "success": true,
+                    "url": "https://www.site57.example/"
+                },
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Ujb-credits": "30"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "9ad889bd150f",
+            "kind": "app shell",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "www.site58.example"
+            ],
+            "url": "https://www.site58.example/location/nos-primavera-sound/26384",
+            "params": [],
+            "response": {
+                "status": 200,
+                "credits": 30,
+                "parsed": {
+                    "markdown": "Verifying\n\n⚠️ Unable to verify.\n\nReference: 203.0.113.10\n\n203.0.113.10\n\nVerifying ⚠️ Unable to verify. Reference: 203.0.113.10 Retry <p style=\"text-align:center;margin-top:40vh\">JavaScript is required.</p>"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "d5d7001cdbdc",
+            "kind": "app shell",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "www.site59.example"
+            ],
+            "url": "https://www.site59.example/paper/?paper_id=emnlp-2023.emnlp-main.507-2023-12-22",
+            "params": [],
+            "response": {
+                "status": 200,
+                "credits": 5,
+                "parsed": {
+                    "markdown": "Confirm you're a person to continue to the results.\n\nJust a quick check Confirm you're a person to continue to the results. I'm not a robot Privacy Policy · Terms of Use"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "d7b339b51ed2",
+            "kind": "app shell",
+            "path": "/markdown",
+            "status": 200,
+            "count": 1,
+            "hosts": [
+                "site60.example"
+            ],
+            "url": "https://site60.example/signup/audience-builder?v=1&f=DOMAIN_ORG%3Aeq%3Aexample-org.example&name=Example+Org+contacts&tab=results&rb_page=advanced-planning-and-scheduling-software-companies-france&rb_placement=row-7&rb_experiment=directory-layout-d1-d2-v1&rb_variant=d3&rb_assignment=8295187524be06c351b41bfda219ca1c&rb_assigned_at=2026-11-25T10%3A55%3A23.181Z",
+            "params": [],
+            "response": {
+                "status": 200,
+                "credits": 5,
+                "parsed": {
+                    "markdown": "Sign up"
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": true,
+                    "error": null,
+                    "reason": null,
+                    "host_fact": null,
+                    "transient": null,
+                    "app_shell": true
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown",
+                        "/markdown js=1&wait=5000"
+                    ],
+                    "read": false,
+                    "error": "app shell: the page is a JavaScript app that did not show its content in its /markdown read, also after waiting 5 s for it to load",
+                    "reason": "app_shell",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": true
+                }
+            }
+        },
+        {
+            "id": "ff36ed4c24eb",
+            "kind": "the site answered 454",
+            "path": "/markdown",
+            "status": 400,
+            "count": 1,
+            "hosts": [
+                "site61.example"
+            ],
+            "url": "https://site61.example/en-gb/blog/guide-2025-see-where-the-stars-have-landed-in-denmark/",
+            "params": {
+                "proxy_country": "DK"
+            },
+            "response": {
+                "status": 400,
+                "credits": 0,
+                "parsed": {
+                    "error": "The URL could not be fetched: the site answered 454",
+                    "success": false
+                },
+                "headers": {
+                    "Content-Type": "application/json"
+                }
+            },
+            "expect": {
+                "read_retries_off": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 454\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                },
+                "read_retries_on": {
+                    "requests": [
+                        "/markdown"
+                    ],
+                    "read": false,
+                    "error": "Ujeebu /markdown returned HTTP 400: {\"error\":\"The URL could not be fetched: the site answered 454\",\"success\":false}",
+                    "reason": "unfetchable",
+                    "host_fact": true,
+                    "transient": false,
+                    "app_shell": null
+                }
+            }
+        }
+    ]
+}

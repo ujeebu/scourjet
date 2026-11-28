@@ -1,0 +1,94 @@
+{
+  "about": "What each provider adapter of the self-hosted edition implements (Settings\\Adapters): the roles a connection of it can hold, the search types it serves, whether it renders JavaScript, how a request picks a country, what it meters, whether it needs a key or an address, and what its check in setup and Settings costs. Only what is implemented and tested is listed (docs/self-hosted/providers.md); a vendor's other products are not. Roles: serp (web search), page (page read), js_page (a page read with its JavaScript run), crawl (a site section), planner (the AI that plans a search and decides between its sources), reader (the AI that reads pages into rows and checks them).",
+  "version": "2026-11-26",
+  "roles": {
+    "serp": "Web search",
+    "page": "Page reading",
+    "js_page": "JavaScript pages",
+    "crawl": "Site crawls",
+    "planner": "AI planner",
+    "reader": "AI reader"
+  },
+  "adapters": {
+    "ujeebu": {
+      "label": "Ujeebu",
+      "roles": ["serp", "page", "js_page", "crawl"],
+      "serp_types": ["search", "news", "maps", "jobs", "videos"],
+      "js": true,
+      "geo": "a country for each page and search (proxy_country, location)",
+      "meter": "credits",
+      "key": "required",
+      "base_url": "https://api.ujeebu.com",
+      "catalog_type": "ujeebu",
+      "check": {"cost": "free", "what": "reads your account and the credits left (GET /account)"},
+      "recommended": true,
+      "get_key": "https://ujeebu.com/signup?ref=scourjet"
+    },
+    "serper": {
+      "label": "Serper",
+      "roles": ["serp"],
+      "serp_types": ["search", "maps", "news"],
+      "js": false,
+      "geo": "a country (gl) and a language (hl) for each search",
+      "meter": "requests",
+      "key": "required",
+      "base_url": "https://google.serper.dev",
+      "catalog_type": "serper",
+      "check": {"cost": "credits", "what": "Serper has no free check: the check runs one search, which uses one of your Serper credits"},
+      "get_key": "https://serper.dev"
+    },
+    "builtin": {
+      "label": "Built-in fetcher",
+      "roles": ["page"],
+      "serp_types": [],
+      "js": false,
+      "geo": "none: pages are read from this machine's own address",
+      "meter": "requests",
+      "key": "none",
+      "catalog_type": "builtin",
+      "check": {"cost": "none", "what": "nothing to check: it needs no key"}
+    },
+    "anthropic": {
+      "label": "Anthropic",
+      "roles": ["planner", "reader"],
+      "meter": "tokens",
+      "key": "required",
+      "base_url": "https://api.anthropic.com/v1",
+      "models": {"planner": "claude-sonnet-5-5", "reader": "claude-haiku-5-5"},
+      "model_family": "^claude-",
+      "check": {"cost": "free", "what": "lists your models (GET /v1/models) and runs none"},
+      "get_key": "https://console.anthropic.com/settings/keys"
+    },
+    "openai": {
+      "label": "OpenAI",
+      "roles": ["planner", "reader"],
+      "meter": "tokens",
+      "key": "required",
+      "base_url": "https://api.openai.com/v1",
+      "models": {"planner": "gpt-6.2-sol", "reader": "gpt-6-luna"},
+      "model_family": "^(gpt-|chatgpt-|o\\d)",
+      "check": {"cost": "free", "what": "lists your models (GET /v1/models) and runs none"},
+      "get_key": "https://platform.openai.com/api-keys"
+    },
+    "compatible": {
+      "label": "OpenAI-compatible endpoint",
+      "roles": ["planner", "reader"],
+      "meter": "tokens",
+      "key": "optional",
+      "base_url": "",
+      "models": {"planner": "", "reader": ""},
+      "check": {"cost": "free", "what": "lists the endpoint's models (GET <address>/models) and runs none"},
+      "presets": {
+        "Ollama": "http://localhost:11434/v1",
+        "LM Studio": "http://localhost:1234/v1",
+        "vLLM": "http://localhost:8000/v1",
+        "OpenRouter": "https://openrouter.ai/api/v1",
+        "Groq": "https://api.groq.com/openai/v1",
+        "Mistral": "https://api.mistral.ai/v1",
+        "Together": "https://api.together.xyz/v1",
+        "Gemini": "https://generativelanguage.googleapis.com/v1beta/openai"
+      }
+    }
+  },
+  "later": ["ScraperAPI", "Firecrawl", "Zyte API", "Bright Data", "Playwright and Chromium", "Brave Search", "SearXNG", "Gemini (native)"]
+}

@@ -1,0 +1,601 @@
+{
+    "about": "Constructed 2026-11-26, not recorded (no YouTube key yet): the request is the one the description builds, the answer in the shape YouTube's documentation gives (search.list, channels.list, the channel resource). The channel names are channels a web search found in battery run 3 (and a few made up, marked \"(tape)\"); their ids are those run 3 read where it read one, else placeholders (UCtape...); every count, country and handle is illustrative, not YouTube's.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/youtube/v3/channels?part=snippet%2Cstatistics&id=UCMb0O2CdPBNi-QqPk5T3gsQ%2CUCtape000000000000000002%2CUCEkuogE57xac9EPZ3EZwWIg%2CUC9VhfQi-D-7morDdwjVcJPA%2CUCtape000000000000000005%2CUCtape000000000000000006%2CUCtape000000000000000007%2CUCtape000000000000000008%2CUCtape000000000000000009%2CUCtape000000000000000010%2CUCtape000000000000000011%2CUCtape000000000000000012%2CUCcKiojKWOF0Tm7tRrXFSf7Q%2CUCN6R2iBmZ4N30ruHAhG34Kw%2CUCtape000000000000000015%2CUCtape000000000000000016%2CUCtape000000000000000017%2CUCtape000000000000000018%2CUCtape000000000000000019%2CUCvT3R_ZzDkAB2NYDWWJVitw&maxResults=20",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=UTF-8"
+        },
+        "body": {
+            "kind": "youtube#channelListResponse",
+            "etag": "tape-ch1",
+            "pageInfo": {
+                "totalResults": 20,
+                "resultsPerPage": 50
+            },
+            "items": [
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-9dcbb26646c9",
+                    "id": "UCMb0O2CdPBNi-QqPk5T3gsQ",
+                    "snippet": {
+                        "title": "James Hoffmann",
+                        "description": "James Hoffmann: coffee and espresso at home (illustrative).",
+                        "customUrl": "@jameshoffmann",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "James Hoffmann",
+                            "description": ""
+                        },
+                        "country": "GB"
+                    },
+                    "statistics": {
+                        "viewCount": "402000000",
+                        "subscriberCount": "2310000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "298"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-ea9f096c27dc",
+                    "id": "UCtape000000000000000002",
+                    "snippet": {
+                        "title": "Lance Hedrick",
+                        "description": "Lance Hedrick: coffee and espresso at home (illustrative).",
+                        "customUrl": "@lancehedrick",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Lance Hedrick",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "61000000",
+                        "subscriberCount": "548000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "412"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-a2b84e157ffd",
+                    "id": "UCEkuogE57xac9EPZ3EZwWIg",
+                    "snippet": {
+                        "title": "Morgan Eckroth",
+                        "description": "Morgan Eckroth: coffee and espresso at home (illustrative).",
+                        "customUrl": "@morgandrinkscoffee",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Morgan Eckroth",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "210000000",
+                        "subscriberCount": "1400000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "640"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-4b3420899467",
+                    "id": "UC9VhfQi-D-7morDdwjVcJPA",
+                    "snippet": {
+                        "title": "Seattle Coffee Gear",
+                        "description": "Seattle Coffee Gear: coffee and espresso at home (illustrative).",
+                        "customUrl": "@seattlecoffeegear",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Seattle Coffee Gear",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "190000000",
+                        "subscriberCount": "694000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "2800"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-d5c47bcca67c",
+                    "id": "UCtape000000000000000005",
+                    "snippet": {
+                        "title": "Tom's Coffee Corner",
+                        "description": "Tom's Coffee Corner: coffee and espresso at home (illustrative).",
+                        "customUrl": "@tomscoffeecorner",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Tom's Coffee Corner",
+                            "description": ""
+                        },
+                        "country": "CA"
+                    },
+                    "statistics": {
+                        "viewCount": "58000000",
+                        "subscriberCount": "392000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "520"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-f5dc5df2471c",
+                    "id": "UCtape000000000000000006",
+                    "snippet": {
+                        "title": "European Coffee Trip",
+                        "description": "European Coffee Trip: coffee and espresso at home (illustrative).",
+                        "customUrl": "@europeancoffeetrip",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "European Coffee Trip",
+                            "description": ""
+                        },
+                        "country": "CZ"
+                    },
+                    "statistics": {
+                        "viewCount": "120000000",
+                        "subscriberCount": "776000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "700"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-65fc4e34a35e",
+                    "id": "UCtape000000000000000007",
+                    "snippet": {
+                        "title": "Sprometheus",
+                        "description": "Sprometheus: coffee and espresso at home (illustrative).",
+                        "customUrl": "@sprometheus",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Sprometheus",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "35000000",
+                        "subscriberCount": "301000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "150"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-558fd4843983",
+                    "id": "UCtape000000000000000008",
+                    "snippet": {
+                        "title": "Kyle Rowsell",
+                        "description": "Kyle Rowsell: coffee and espresso at home (illustrative).",
+                        "customUrl": "@kylerowsell",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Kyle Rowsell",
+                            "description": ""
+                        },
+                        "country": "CA"
+                    },
+                    "statistics": {
+                        "viewCount": "18000000",
+                        "subscriberCount": "249000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "90"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-4445733475b4",
+                    "id": "UCtape000000000000000009",
+                    "snippet": {
+                        "title": "Whole Latte Love",
+                        "description": "Whole Latte Love: coffee and espresso at home (illustrative).",
+                        "customUrl": "@wholelattelove",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Whole Latte Love",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "140000000",
+                        "subscriberCount": "426000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "3100"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-1eaf43896909",
+                    "id": "UCtape000000000000000010",
+                    "snippet": {
+                        "title": "Daddy Got Coffee",
+                        "description": "Daddy Got Coffee: coffee and espresso at home (illustrative).",
+                        "customUrl": "@daddygotcoffee",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Daddy Got Coffee",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "27000000",
+                        "subscriberCount": "202000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "230"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-dd123f303757",
+                    "id": "UCtape000000000000000011",
+                    "snippet": {
+                        "title": "Coffee Chronicler",
+                        "description": "Coffee Chronicler: coffee and espresso at home (illustrative).",
+                        "customUrl": "@coffeechronicler",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Coffee Chronicler",
+                            "description": ""
+                        },
+                        "country": "GB"
+                    },
+                    "statistics": {
+                        "viewCount": "15000000",
+                        "subscriberCount": "178000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "160"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-abfede370a1e",
+                    "id": "UCtape000000000000000012",
+                    "snippet": {
+                        "title": "Brian Quan",
+                        "description": "Brian Quan: coffee and espresso at home (illustrative).",
+                        "customUrl": "@brianquan",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Brian Quan",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "19000000",
+                        "subscriberCount": "165000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "210"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-445ea82f4aa0",
+                    "id": "UCcKiojKWOF0Tm7tRrXFSf7Q",
+                    "snippet": {
+                        "title": "Wayne Shih",
+                        "description": "Wayne Shih: coffee and espresso at home (illustrative).",
+                        "customUrl": "@wayneshih",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Wayne Shih",
+                            "description": ""
+                        },
+                        "country": "TW"
+                    },
+                    "statistics": {
+                        "viewCount": "9000000",
+                        "subscriberCount": "121000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "330"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-66e74c9d2bbe",
+                    "id": "UCN6R2iBmZ4N30ruHAhG34Kw",
+                    "snippet": {
+                        "title": "Emilee Bryant",
+                        "description": "Emilee Bryant: coffee and espresso at home (illustrative).",
+                        "customUrl": "@emileebryant",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Emilee Bryant",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "8000000",
+                        "subscriberCount": "121000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "180"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-6692f0db4347",
+                    "id": "UCtape000000000000000015",
+                    "snippet": {
+                        "title": "Alternative Brewing",
+                        "description": "Alternative Brewing: coffee and espresso at home (illustrative).",
+                        "customUrl": "@alternativebrewing",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Alternative Brewing",
+                            "description": ""
+                        },
+                        "country": "AU"
+                    },
+                    "statistics": {
+                        "viewCount": "30000000",
+                        "subscriberCount": "271000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "300"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-adbebda60c53",
+                    "id": "UCtape000000000000000016",
+                    "snippet": {
+                        "title": "Home Espresso Diaries (tape)",
+                        "description": "Home Espresso Diaries (tape): coffee and espresso at home (illustrative).",
+                        "customUrl": "@homeespressodiaries",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Home Espresso Diaries (tape)",
+                            "description": ""
+                        },
+                        "country": "DE"
+                    },
+                    "statistics": {
+                        "viewCount": "800000",
+                        "subscriberCount": "12300",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "45"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-a6288b46b1ea",
+                    "id": "UCtape000000000000000017",
+                    "snippet": {
+                        "title": "Espresso Corner at Home (tape)",
+                        "description": "Espresso Corner at Home (tape): coffee and espresso at home (illustrative).",
+                        "customUrl": "@espressocornerhome",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Espresso Corner at Home (tape)",
+                            "description": ""
+                        }
+                    },
+                    "statistics": {
+                        "viewCount": "120000",
+                        "subscriberCount": "4210",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "28"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-8bcdf45b1bf1",
+                    "id": "UCtape000000000000000018",
+                    "snippet": {
+                        "title": "Barista Basics (tape)",
+                        "description": "Barista Basics (tape): coffee and espresso at home (illustrative).",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Barista Basics (tape)",
+                            "description": ""
+                        },
+                        "country": "IT"
+                    },
+                    "statistics": {
+                        "viewCount": "2100000",
+                        "hiddenSubscriberCount": true,
+                        "videoCount": "64"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-7999a61154ef",
+                    "id": "UCtape000000000000000019",
+                    "snippet": {
+                        "title": "Latte Art Lab (tape)",
+                        "description": "Latte Art Lab (tape): coffee and espresso at home (illustrative).",
+                        "customUrl": "@latteartlab",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Latte Art Lab (tape)",
+                            "description": ""
+                        },
+                        "country": "FR"
+                    },
+                    "statistics": {
+                        "viewCount": "6300000",
+                        "subscriberCount": "86400",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "120"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-cfe03daae8c3",
+                    "id": "UCvT3R_ZzDkAB2NYDWWJVitw",
+                    "snippet": {
+                        "title": "Dritan Alsela",
+                        "description": "Dritan Alsela: coffee and espresso at home (illustrative).",
+                        "customUrl": "@dritanalsela",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Dritan Alsela",
+                            "description": ""
+                        },
+                        "country": "DE"
+                    },
+                    "statistics": {
+                        "viewCount": "450000000",
+                        "subscriberCount": "1500000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "800"
+                    }
+                }
+            ]
+        }
+    }
+}

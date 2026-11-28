@@ -1,0 +1,103 @@
+{
+ "_about": "Mutations the proof that every AI call is metered must reject (MeteredAiCallsTest): each takes a metered call out of its meter, or throws a probe's dollars away. The first three are the review's own (2026-11-18), the next three its second round's, the next two the change reading's (2026-11-22), the last six its review's (I2: the wrappers are held to their bodies). Each is applied to the source in memory, never to the tree.",
+ "mutations": [
+  {
+   "name": "RunService::draftPlan put back to the unmetered call (review M5, mutation 1)",
+   "file": "app/Lib/Harvester/Service/RunService.php",
+   "search": "        return $this->plans->draftPlanCounted($datasetId, $hints);",
+   "replace": "        return $this->plans->draftPlan($datasetId, $hints);",
+   "rejects": "RunService::draftPlan"
+  },
+  {
+   "name": "the steering call moved outside act() (review M5, mutation 2)",
+   "file": "app/Lib/Harvester/Service/ReviewWorkflow.php",
+   "search": "        return $this->act($datasetId, 'steer',\n            fn(): SteeringProfile => $this->feedbackInterpreter->interpret($ds->objective, [], $prior, $guidance, AiActions::maxTokens('steer', $prior), $columns),\n            null, '', $deferCharge)->carrying($prior)->onColumns($columns);",
+   "replace": "        $profile = $this->feedbackInterpreter->interpret($ds->objective, [], $prior, $guidance, AiActions::maxTokens('steer', $prior), $columns);\n        return $this->act($datasetId, 'steer', fn(): SteeringProfile => $profile, null, '', $deferCharge);",
+   "rejects": "ReviewWorkflow::steerProfile"
+  },
+  {
+   "name": "a new public caller of applyFeedbackNow (review M5, mutation 3)",
+   "file": "app/Lib/Harvester/Service/ReviewWorkflow.php",
+   "search": "    /** The flags and $guidance folded into the search's profile by the interpreter (its AI): nothing is written here. */",
+   "replace": "    public function applyFeedbackQuietly(string $datasetId, array $rowFlags, string $guidance): SteeringProfile\n    {\n        return $this->applyFeedbackNow($datasetId, $rowFlags, $guidance);\n    }\n\n    /** The flags and $guidance folded into the search's profile by the interpreter (its AI): nothing is written here. */",
+   "rejects": "ReviewWorkflow::applyFeedbackQuietly"
+  },
+  {
+   "name": "the steering call made through a local variable, outside act() (review round two, N8)",
+   "file": "app/Lib/Harvester/Service/ReviewWorkflow.php",
+   "search": "        return $this->act($datasetId, 'steer',\n            fn(): SteeringProfile => $this->feedbackInterpreter->interpret($ds->objective, [], $prior, $guidance, AiActions::maxTokens('steer', $prior), $columns),\n            null, '', $deferCharge)->carrying($prior)->onColumns($columns);",
+   "replace": "        $fi = $this->feedbackInterpreter;\n        $profile = $fi->interpret($ds->objective, [], $prior, $guidance, AiActions::maxTokens('steer', $prior), $columns);\n        return $this->act($datasetId, 'steer', fn(): SteeringProfile => $profile, null, '', $deferCharge);",
+   "rejects": "ReviewWorkflow::steerProfile"
+  },
+  {
+   "name": "a probe that counts the Setup draft's AI (PlanWorkflow::counted) and throws its dollars away (review round two, N8)",
+   "file": "app/Lib/Harvester/Service/PlanWorkflow.php",
+   "search": "            if ($done) { $this->charges?->charge($datasetId, $step, $usd); }\n            else { $this->charges?->absorb($datasetId, $step, $usd); }",
+   "replace": "            // dropped",
+   "rejects": "PlanWorkflow::counted"
+  },
+  {
+   "name": "an empty act() for show, the steering call made after it (review round two)",
+   "file": "app/Lib/Harvester/Service/ReviewWorkflow.php",
+   "search": "        return $this->act($datasetId, 'steer',\n            fn(): SteeringProfile => $this->feedbackInterpreter->interpret($ds->objective, [], $prior, $guidance, AiActions::maxTokens('steer', $prior), $columns),\n            null, '', $deferCharge)->carrying($prior)->onColumns($columns);",
+   "replace": "        $this->act($datasetId, 'steer', fn() => null);\n        return $this->feedbackInterpreter->interpret($ds->objective, [], $prior, $guidance, AiActions::maxTokens('steer', $prior), $columns);",
+   "rejects": "ReviewWorkflow::steerProfile"
+  },
+  {
+   "name": "the Setup draft made outside counted(), its planning's probe (Task 8 of the command center polish)",
+   "file": "app/Lib/Harvester/Service/PlanWorkflow.php",
+   "search": "        return $this->counted($datasetId, fn(): PlanVersion => $this->draftPlan($datasetId, $hints));",
+   "replace": "        return $this->draftPlan($datasetId, $hints);",
+   "rejects": "PlanWorkflow::draftPlanCounted"
+  },
+  {
+   "name": "a change's reading made before its meter, only its answer handed over (Task 8 of the command center polish)",
+   "file": "app/Lib/Harvester/Service/ChangeReader.php",
+   "search": "        $read = fn(): ChangeReading => $this->interpreter->read($context, $words, AiActions::maxTokens('change'));",
+   "replace": "        $answer = $this->interpreter->read($context, $words, AiActions::maxTokens('change'));\n        $read = fn(): ChangeReading => $answer;",
+   "rejects": "ChangeReader::read"
+  },
+  {
+   "name": "counted() with its probe taken out: it calls what it is handed and counts nothing (Task 8 review, I2)",
+   "file": "app/Lib/Harvester/Service/PlanWorkflow.php",
+   "search": "        $probe = \\App\\Lib\\Harvester\\Llm\\SpendProbe::start();\n        $step = bin2hex(random_bytes(8));\n        $done = false;\n        try {\n            $out = $call();\n            $done = true;\n            return $out;\n        } finally {\n            $usd = $probe->stop();\n            if ($done) { $this->charges?->charge($datasetId, $step, $usd); }\n            else { $this->charges?->absorb($datasetId, $step, $usd); }\n        }",
+   "replace": "        return $call();",
+   "rejects": "PlanWorkflow::counted"
+  },
+  {
+   "name": "counted() calls what it is handed before its probe starts (Task 8 review, I2)",
+   "file": "app/Lib/Harvester/Service/PlanWorkflow.php",
+   "search": "        $probe = \\App\\Lib\\Harvester\\Llm\\SpendProbe::start();\n        $step = bin2hex(random_bytes(8));\n        $done = false;\n        try {\n            $out = $call();",
+   "replace": "        $early = $call();\n        $probe = \\App\\Lib\\Harvester\\Llm\\SpendProbe::start();\n        $step = bin2hex(random_bytes(8));\n        $done = false;\n        try {\n            $out = $early;",
+   "rejects": "PlanWorkflow::counted"
+  },
+  {
+   "name": "the change's reading called by ChangeReader itself, past both meters (Task 8 review, I2)",
+   "file": "app/Lib/Harvester/Service/ChangeReader.php",
+   "search": "        return PolicySpend::beforeFirstPass($this->records->get($datasetId))\n            ? $this->plans->counted($datasetId, $read)\n            : $this->actions->run($datasetId, 'change', $read);",
+   "replace": "        return $read();",
+   "rejects": "ChangeReader::read"
+  },
+  {
+   "name": "the change's reading called once outside, as well as handed to its meters (Task 8 review, I2)",
+   "file": "app/Lib/Harvester/Service/ChangeReader.php",
+   "search": "        return PolicySpend::beforeFirstPass(",
+   "replace": "        $read();\n        return PolicySpend::beforeFirstPass(",
+   "rejects": "ChangeReader::read"
+  },
+  {
+   "name": "a counted() of another class, which no probe meters, trusted for its name (Task 8 review, I2)",
+   "file": "app/Lib/Harvester/Service/ChangeReader.php",
+   "search": "        return PolicySpend::beforeFirstPass($this->records->get($datasetId))\n            ? $this->plans->counted($datasetId, $read)\n            : $this->actions->run($datasetId, 'change', $read);\n    }",
+   "replace": "        return $this->counted($datasetId, $read);\n    }\n\n    private function counted(string $datasetId, \\Closure $call): mixed\n    {\n        return $call();\n    }",
+   "rejects": "ChangeReader::read"
+  },
+  {
+   "name": "AiActions::run calls the action itself, outside its probe (Task 8 review, I2)",
+   "file": "app/Lib/Harvester/Service/AiActions.php",
+   "search": "            return $this->runHeld($datasetId, $kind, $call, $actionId, $runId, $defer);",
+   "replace": "            return $call();",
+   "rejects": "AiActions::run"
+  }
+ ]
+}

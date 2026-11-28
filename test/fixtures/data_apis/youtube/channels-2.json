@@ -1,0 +1,140 @@
+{
+    "about": "Constructed 2026-11-26, not recorded (no YouTube key yet): the request is the one the description builds, the answer in the shape YouTube's documentation gives (search.list, channels.list, the channel resource). The channel names are channels a web search found in battery run 3 (and a few made up, marked \"(tape)\"); their ids are those run 3 read where it read one, else placeholders (UCtape...); every count, country and handle is illustrative, not YouTube's.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/youtube/v3/channels?part=snippet%2Cstatistics&id=UCtape000000000000000021%2CUCtape000000000000000022%2CUCMb0O2CdPBNi-QqPk5T3gsQ%2CUCtape000000000000000024&maxResults=4",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=UTF-8"
+        },
+        "body": {
+            "kind": "youtube#channelListResponse",
+            "etag": "tape-ch2",
+            "pageInfo": {
+                "totalResults": 4,
+                "resultsPerPage": 50
+            },
+            "items": [
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-8c0ecf731830",
+                    "id": "UCtape000000000000000021",
+                    "snippet": {
+                        "title": "Espresso Doc.",
+                        "description": "Espresso Doc.: coffee and espresso at home (illustrative).",
+                        "customUrl": "@espressodoc",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Espresso Doc.",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "7000000",
+                        "subscriberCount": "131000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "95"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-b7ce8121f308",
+                    "id": "UCtape000000000000000022",
+                    "snippet": {
+                        "title": "Foremost Picks",
+                        "description": "Foremost Picks: coffee and espresso at home (illustrative).",
+                        "customUrl": "@foremostpicks",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Foremost Picks",
+                            "description": ""
+                        },
+                        "country": "US"
+                    },
+                    "statistics": {
+                        "viewCount": "40000000",
+                        "subscriberCount": "350000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "140"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-9dcbb26646c9",
+                    "id": "UCMb0O2CdPBNi-QqPk5T3gsQ",
+                    "snippet": {
+                        "title": "James Hoffmann",
+                        "description": "James Hoffmann: coffee and espresso at home (illustrative).",
+                        "customUrl": "@jameshoffmann",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "James Hoffmann",
+                            "description": ""
+                        },
+                        "country": "GB"
+                    },
+                    "statistics": {
+                        "viewCount": "402000000",
+                        "subscriberCount": "2310000",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "298"
+                    }
+                },
+                {
+                    "kind": "youtube#channel",
+                    "etag": "tape-c-4e6937b4977b",
+                    "id": "UCtape000000000000000024",
+                    "snippet": {
+                        "title": "Moka Pot Mornings (tape)",
+                        "description": "Moka Pot Mornings (tape): coffee and espresso at home (illustrative).",
+                        "customUrl": "@mokapotmornings",
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg",
+                                "width": 88,
+                                "height": 88
+                            }
+                        },
+                        "localized": {
+                            "title": "Moka Pot Mornings (tape)",
+                            "description": ""
+                        },
+                        "country": "ES"
+                    },
+                    "statistics": {
+                        "viewCount": "400000",
+                        "subscriberCount": "9100",
+                        "hiddenSubscriberCount": false,
+                        "videoCount": "30"
+                    }
+                }
+            ]
+        }
+    }
+}

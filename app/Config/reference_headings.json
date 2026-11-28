@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "about": "Headings under which a document lists the works it cites, in the languages the searches meet. An entry read under one is a citation inside another document: a lead to its own page, never a row of the citing page (Read\\Citations). Folded like names (lower case, no accents). Keyed by language (Language\\Vocabulary); data, not code: add headings and languages here.",
+  "categories": {
+    "headings": {
+      "en": [
+        "references",
+        "reference list",
+        "bibliography",
+        "works cited",
+        "literature cited",
+        "cited literature",
+        "citations",
+        "notes and references",
+        "references and notes",
+        "references cited",
+        "sources",
+        "references bibliography"
+      ],
+      "fr": [
+        "bibliographie",
+        "references bibliographiques"
+      ],
+      "de": [
+        "literatur",
+        "literaturverzeichnis",
+        "quellen"
+      ],
+      "es": [
+        "referencias",
+        "bibliografia",
+        "referencias bibliograficas"
+      ],
+      "it": [
+        "riferimenti",
+        "riferimenti bibliografici"
+      ],
+      "ar": [
+        "المراجع",
+        "المصادر",
+        "المصادر والمراجع",
+        "قائمة المراجع"
+      ],
+      "ja": [
+        "参考文献",
+        "引用文献",
+        "文献"
+      ]
+    }
+  }
+}

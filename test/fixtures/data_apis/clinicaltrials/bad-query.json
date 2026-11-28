@@ -1,0 +1,15 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"words\":\"AND OR\"}, page 1.",
+    "request": {
+        "method": "GET",
+        "url": "https://clinicaltrials.gov/api/v2/studies?query.term=AND%20OR&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CStudyType%2CCondition%2CInterventionName%2CLeadSponsorName%2CStartDate%2CPrimaryCompletionDate%2CCompletionDate%2CEnrollmentCount%2CLocationCountry%2CLocationCity&countTotal=true&pageSize=50",
+        "body": ""
+    },
+    "response": {
+        "status": 400,
+        "headers": {
+            "Content-Type": "text/plain; charset=UTF-8"
+        },
+        "body": "Error parsing query in Other terms: mismatched input 'AND' expecting {<EOF>, '(', ',', 'NOT', 'SEARCH', 'AREA', 'RANGE', 'DISTANCE', Coverage, Expansion, 'TILT', 'ALL', 'MISSING', 'MIN', 'MAX', EscapedKeyword, BooleanLiteral, DecimalLiteral, DateLiteral, TimeLiteral, RadiusLiteral, StringLiteral, Term}"
+    }
+}

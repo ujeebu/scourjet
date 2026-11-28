@@ -1,0 +1,82 @@
+{
+  "about": "Where the users or buyers of a product or category are named (Discovery\\BuyerSources, the parked change buyer_sources, with relation_direction on). customer_pages: the words a seller's site titles the pages that name its customers with, per language (a site's own search for them: site:<host> (word OR word)); English words always, and the search's own language's beside them. vendors_per_query: the sellers one vendor search gives at most (its first result hosts that may be read); vendors_max: the sellers one pass reads the customer pages of at most. vendor_queries: the planner's vendor searches kept at most. platforms: hosts that review, compare, list or discuss products (review and comparison sites, question-and-answer sites, software catalogues), never a seller, beside the platforms the site guides describe (any subdomain counts).",
+  "customer_pages": {
+    "en": [
+      "customers",
+      "case studies",
+      "customer stories",
+      "success stories",
+      "testimonials"
+    ],
+    "fr": [
+      "clients",
+      "cas clients",
+      "témoignages",
+      "références"
+    ],
+    "de": [
+      "Kunden",
+      "Referenzen",
+      "Fallstudien",
+      "Kundenstimmen"
+    ],
+    "es": [
+      "clientes",
+      "casos de éxito",
+      "testimonios"
+    ],
+    "it": [
+      "clienti",
+      "casi di successo",
+      "testimonianze"
+    ],
+    "pt": [
+      "clientes",
+      "casos de sucesso",
+      "depoimentos"
+    ],
+    "nl": [
+      "klanten",
+      "klantverhalen",
+      "referenties"
+    ],
+    "pl": [
+      "klienci",
+      "studia przypadków",
+      "referencje"
+    ],
+    "ja": [
+      "導入事例",
+      "お客様の声"
+    ],
+    "zh": [
+      "客户案例",
+      "成功案例"
+    ],
+    "ar": [
+      "عملاؤنا",
+      "قصص النجاح"
+    ]
+  },
+  "words_per_language": 3,
+  "vendors_per_query": 5,
+  "vendors_max": 12,
+  "vendor_queries": 5,
+  "platforms": [
+    "g2.com",
+    "trustradius.com",
+    "getapp.com",
+    "softwareadvice.com",
+    "gartner.com",
+    "alternativeto.net",
+    "saasworthy.com",
+    "sourceforge.net",
+    "slashdot.org",
+    "quora.com",
+    "stackexchange.com",
+    "wikipedia.org",
+    "tracxn.com",
+    "crunchbase.com",
+    "cbinsights.com"
+  ]
+}

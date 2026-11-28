@@ -1,0 +1,6 @@
+{
+  "_doc": "Identifiers that name their own canonical link: a value of another column matching `pattern` gives the link to the entity's own page (`link`, {value} replaced) when the row's link column is empty. Data, not code: add schemes here.",
+  "schemes": [
+    {"name": "DOI", "pattern": "^10\\.\\d{4,9}/\\S+$", "link": "https://doi.org/{value}"}
+  ]
+}

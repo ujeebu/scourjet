@@ -1,0 +1,40 @@
+{
+  "about": "Which country a page is read from by its host's country-code domain (Read\\PageCountry). A host's last label names the country whose ISO 3166-1 code it is (the country vocabulary's domains: countries.json), or the one `domains` gives it here; a label listed in `generic` (a country's domain sold and used worldwide, so it says nothing of where a site is) or in `not_one_country` names none, and the page is read from the search's own country instead, when the search has one.",
+  "domains": {
+    "uk": "GB"
+  },
+  "generic": {
+    "ac": "Ascension Island's domain, sold worldwide for academic and tech sites",
+    "ad": "Andorra's domain, sold worldwide for advertising sites; Google Search treats it as generic",
+    "ai": "Anguilla's domain, used worldwide by AI companies",
+    "am": "Armenia's domain, used worldwide by radio and media sites",
+    "as": "American Samoa's domain, sold worldwide; Google Search treats it as generic",
+    "bz": "Belize's domain, sold worldwide as a business domain; Google Search treats it as generic",
+    "cc": "the Cocos (Keeling) Islands' domain, sold worldwide; Google Search treats it as generic",
+    "cd": "the Democratic Republic of the Congo's domain, sold worldwide; Google Search treats it as generic",
+    "co": "Colombia's domain, used worldwide as a short company domain; Google Search treats it as generic",
+    "dj": "Djibouti's domain, used worldwide by music sites; Google Search treats it as generic",
+    "fm": "Micronesia's domain, used worldwide by radio and podcast sites; Google Search treats it as generic",
+    "gg": "Guernsey's domain, used worldwide by gaming sites; Google Search treats it as generic",
+    "io": "the British Indian Ocean Territory's domain, used worldwide by tech companies; Google Search treats it as generic",
+    "la": "Laos's domain, sold worldwide; Google Search treats it as generic",
+    "ly": "Libya's domain, used worldwide for short links and app names",
+    "me": "Montenegro's domain, used worldwide for personal sites; Google Search treats it as generic",
+    "ms": "Montserrat's domain, sold worldwide; Google Search treats it as generic",
+    "mu": "Mauritius's domain, used worldwide by music sites",
+    "nu": "Niue's domain, used worldwide (nu means now in several languages); Google Search treats it as generic",
+    "sc": "the Seychelles' domain, sold worldwide; Google Search treats it as generic",
+    "sh": "Saint Helena's domain, used worldwide by tech sites",
+    "so": "Somalia's domain, sold worldwide as a social domain",
+    "st": "Sao Tome and Principe's domain, sold worldwide for store and studio sites",
+    "tk": "Tokelau's domain, given away worldwide; Google Search treats it as generic",
+    "to": "Tonga's domain, used worldwide for short links",
+    "tv": "Tuvalu's domain, used worldwide by video and television sites; Google Search treats it as generic",
+    "vc": "Saint Vincent and the Grenadines' domain, used worldwide by venture capital sites",
+    "ws": "Samoa's domain, sold worldwide as a website domain; Google Search treats it as generic"
+  },
+  "not_one_country": {
+    "eu": "the European Union's domain: a region of several countries, not one",
+    "su": "the former Soviet Union's domain: no country today"
+  }
+}

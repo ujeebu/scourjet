@@ -1,0 +1,3 @@
+base_uri: "${UJEEBU_BASE_URI}"
+api_key_name: "ApiKey"
+api_key: "${UJEEBU_API_KEY}"

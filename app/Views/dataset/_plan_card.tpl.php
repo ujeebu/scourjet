@@ -1,0 +1,350 @@
+<?php
+/**
+ * Details, Plan: the plan card (spec 6.1). While the search waits for its OK ("Before we start"): the engine's open
+ * question first (its options as buttons, or the person's own words; Proceed stays off until it is answered), or its
+ * questions together (several, or one about an assumption: each an option or the person's own words, then one Continue), then
+ * what the search will do, What (one row, what it assumed and what the person chose, columns, where, how many) and How (its sources, each with the tool that runs it
+ * and why it was picked; the sites it skips; how it reads, as this install is configured; keep), each line changed in
+ * place (the pencil or the line opens a small control on it; a cross removes a source or a chip), the cost and Proceed. A
+ * change in the person's words goes in the composer below (it plans again with it before the first run). Outside the
+ * review, "The plan" as it stands, read only.
+ *
+ * A line the last change touched is highlighted (.changed). Each form posts to /datasets/{id}/plan-card/{part}
+ * (PlanCardController) and HTMX puts the card back in place; Proceed and the question's answers post to the
+ * search's own actions (/search/approve, /search/answer). details.js opens and closes the line editors.
+ *
+ * Vars: $card (PlanCard::build), $datasetId, $changed (line keys), $error, $said (one message each, '' for none),
+ * $open (the part whose editor opens: a refused change keeps it open), $since (the changes applied for the next run, as
+ * lines: "Changed since the last plan", PlanCardController::inline; [] for none), $oob (put back out of band). After the content check refused a change:
+ * $errorHtml (RefusalCopy's message with its links) and $typed (the open part's fields as typed, shown again);
+ * $answerRefused (typed, html) for an answer to the question it refused.
+ */
+$h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$id = rawurlencode((string) $datasetId);
+$base = '/datasets/' . $id . '/plan-card/';
+$typed = (array) ($typed ?? []);
+$open = (string) ($open ?? '');
+// A field's value: as typed when the content check refused its part's change (that part's editor is open), else the card's.
+$tv = static fn(string $part, string $k, string $card) => $open === $part && is_string($typed[$k] ?? null) ? $typed[$k] : $card;
+$answerRefused = is_array($answerRefused ?? null) ? $answerRefused : null;
+$q = $card['question'];
+// Several questions (or one about an assumption): each answered, then one Continue. Null: the reading's one question, as before.
+$qs = is_array($card['questions'] ?? null) && $q !== null ? $card['questions'] : null;
+$nq = $qs !== null ? count($qs) : ($q !== null ? 1 : 0);
+$review = (bool) $card['review'];
+$editable = $review || $q !== null;
+$hasPlan = $card['planId'] !== null && $q === null;
+$form = static fn(string $part, string $cls = 'inline'): string => 'class="' . $cls . '" method="post" action="' . $h($base . $part) . '" hx-post="' . $h($base . $part) . '" hx-target="#plan-card" hx-swap="outerHTML"';
+$hi = static fn(string $k): string => in_array($k, (array) $changed, true) ? ' changed' : '';
+// A changed line says so in words too, not only by its look.
+$tag = static fn(string $k): string => in_array($k, (array) $changed, true) ? '<span class="pc-tag">Changed</span>' : '';
+$x = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+$pen = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>';
+// A line: its name, what it says, the pencil that opens its editor (when it can change here) and the editor.
+$line = static function (string $key, string $name, string $shown, ?string $editor) use ($h, $hi, $tag, $pen, $open): string {
+    $edit = $editor !== null;
+    $openNow = $edit && $open === $key;
+    return '<div class="pc-line' . $hi($key) . ($openNow ? ' editing' : '') . '" id="pc-' . $key . '" data-pc-line>'
+        . '<dt>' . $h($name) . $tag($key) . '</dt><dd><span class="pc-v" dir="auto">' . $shown . '</span>'
+        . ($edit ? '<button class="pc-pen" type="button" data-pc-edit aria-expanded="' . ($openNow ? 'true' : 'false') . '" aria-controls="pc-' . $key . '-f" aria-label="Change ' . $h(mb_strtolower($name)) . '" title="Change">' . $pen . '</button>' : '')
+        . ($edit ? '<div class="pc-ed" id="pc-' . $key . '-f"' . ($openNow ? '' : ' hidden') . '>' . $editor . '</div>' : '')
+        . '</dd></div>';
+};
+$acts = static fn(string $busy = 'Saving…'): string => '<span class="pc-acts"><button class="btn sm" type="submit" data-busy="' . $busy . '">Save</button><button class="btn ghost sm" type="button" data-pc-cancel>Cancel</button></span>';
+$remove = static function (string $part, array $fields, string $label) use ($form, $h, $x): string {
+    $in = '';
+    foreach ($fields as $k => $v) { $in .= '<input type="hidden" name="' . $h($k) . '" value="' . $h($v) . '">'; }
+    return '<form ' . $form($part) . '>' . $in . '<button class="chip-x" type="submit" aria-label="' . $h($label) . '" title="Remove" data-busy="…">' . $x . '</button></form>';
+};
+$cost = $card['cost'];
+$since = (array) ($since ?? []);
+// From run 2 the card is the next run's ("Before run 2"): "Nothing has run yet" would be false.
+$next = (int) ($card['wb']['nextRun'] ?? 1);
+$later = $review && $q === null && ($card['planning'] ?? null) === null && $next >= 2;
+$mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_format((int) ceil($sec / 60)) . ' min';
+?>
+<section class="plancard" id="plan-card" aria-labelledby="pc-title" data-plan-card<?= $editable ? ' data-editable' : '' ?><?= !empty($oob) ? ' hx-swap-oob="true"' : '' ?>>
+  <div class="pc-head">
+    <h3 id="pc-title"><?= $later ? 'Before run ' . $next : ($editable || ($card['planning'] ?? null) !== null ? 'Before we start' : 'The plan') ?></h3>
+    <p class="hint"><?php if (($card['planning'] ?? null) !== null): ?>Nothing has run yet.<?php elseif ($q !== null): ?><?= $h([1 => 'One question', 2 => 'Two questions', 3 => 'Three questions'][$nq] ?? $nq . ' questions') ?> first. Nothing has run yet.<?php elseif ($later): ?>Run <?= $next ?> starts when you proceed. Change any line first.<?php elseif ($review): ?>Nothing has run yet. Change any line, then Proceed.<?php else: ?>What the next run reads and keeps. Advanced setup changes it.<?php endif ?></p>
+  </div>
+  <?php if ($since !== []): ?>
+  <section class="pc-since" aria-labelledby="pc-since-title">
+    <h4 id="pc-since-title">Changed since the last plan</h4>
+    <ul class="pr-list"><?php foreach ($since as $c): ?><li class="pr-change"><?php (static function (array $line, \Closure $h): void { include __DIR__ . '/_change_line.tpl.php'; })($c, $h) ?></li><?php endforeach ?></ul>
+  </section>
+  <?php endif ?>
+  <?php if (!$editable && ($adj = $card['adjusted'] ?? null) !== null): $undo = '/datasets/' . $id . '/adjustments/undo'; ?>
+  <section class="pc-adj" aria-labelledby="pc-adj-title">
+    <h4 id="pc-adj-title">Changed for the next run</h4>
+    <p class="hint"><?= $h($adj['when'] !== '' ? $adj['when'] . ', the planner changed the plan:' : 'The planner changed the plan:') ?></p>
+    <ul class="pc-list"><?php foreach ($adj['items'] as $it): ?><li dir="auto"><?= $h($it) ?></li><?php endforeach ?></ul>
+    <?php if ($adj['undone']): ?>
+    <p class="msg info" role="status">Undone: the search runs as planned from the next run.</p>
+    <?php else: ?>
+    <form class="inline" method="post" action="<?= $h($undo) ?>" hx-post="<?= $h($undo) ?>" hx-target="#wb-state" hx-swap="outerHTML"><button class="btn ghost sm" type="submit" data-busy="Undoing…">Undo these changes</button></form>
+    <?php endif ?>
+  </section>
+  <?php endif ?>
+  <?php if (($error ?? '') !== ''): ?><p class="msg err" role="alert"><?= $h($error) ?></p><?php endif ?>
+  <?php if ($review && is_array($rf = $card['wb']['replanFailed'] ?? null)): /* the change could not be planned, the reviewed plan kept (ReplanSnapshot); Edit puts the words back in the prompt */ ?><p class="msg err act" role="alert"><span><?= $h(\App\Lib\Harvester\Service\ReplanSnapshot::said($rf)) ?></span><?php if ($rf['change'] !== ''): ?> <a class="btn ghost sm" href="#cmp-text" data-cc-fill="<?= $h($rf['change']) ?>" aria-label="Edit your change">Edit</a><?php endif ?></p><?php endif ?>
+  <?= (string) ($errorHtml ?? '') /* the content check's refusal, with the policy's (and the review's) link: RefusalCopy */ ?>
+  <?php if (($said ?? '') !== ''): ?><p class="msg ok" role="status"><?= $h($said) ?></p><?php endif ?>
+
+  <?php if ($qs !== null):
+    // The questions together (understand_first: the reading's own and those about its assumptions), each an option or the
+    // person's own words, then one Continue that plans with every answer (DatasetController: answers[id], other[id]).
+    $answerUrl = '/datasets/' . $id . '/search/answer';
+    $typedMap = is_array($answerRefused['typed_map'] ?? null) ? $answerRefused['typed_map'] : [];
+  ?>
+  <form class="pc-qs" method="post" action="<?= $h($answerUrl) ?>" hx-post="<?= $h($answerUrl) ?>" hx-target="#wb-state" hx-swap="outerHTML" data-pc-questions>
+    <?php foreach ($qs as $i => $qq): $qn = 'pc-qq-' . $i; $typedHere = is_string($typedMap[$qq['id']] ?? null) ? $typedMap[$qq['id']] : ''; ?>
+    <fieldset class="pc-qq" data-pc-q>
+      <legend id="<?= $qn ?>-t"><span class="pc-qmark" aria-hidden="true"><?= $i + 1 ?></span><b dir="auto"><?= $h($qq['text']) ?></b></legend>
+      <div class="pc-q-opts">
+        <?php foreach ($qq['options'] as $opt): ?>
+        <label class="pc-opt"><input type="radio" name="answers[<?= $h($qq['id']) ?>]" value="<?= $h($opt) ?>"><span dir="auto"><?= $h($opt) ?></span></label>
+        <?php endforeach ?>
+      </div>
+      <div class="pc-q-other">
+        <label for="<?= $qn ?>-o">Something else</label>
+        <input id="<?= $qn ?>-o" type="text" name="other[<?= $h($qq['id']) ?>]" maxlength="200" dir="auto" placeholder="Say what should count" autocomplete="off" value="<?= $h($typedHere) ?>"<?= $typedHere !== '' && $answerRefused !== null ? ' aria-invalid="true"' : '' ?>>
+      </div>
+    </fieldset>
+    <?php endforeach ?>
+    <?= $answerRefused !== null ? (string) ($answerRefused['html'] ?? '') /* why the answers were not taken: RefusalCopy */ : '' ?>
+    <div class="pc-qs-go"><button class="btn primary" type="submit" data-busy="Planning…" data-pc-continue>Continue</button></div>
+  </form>
+  <?php elseif ($q !== null):
+    $answerUrl = '/datasets/' . $id . '/search/answer';
+    $answerForm = 'method="post" action="' . $h($answerUrl) . '" hx-post="' . $h($answerUrl) . '" hx-target="#wb-state" hx-swap="outerHTML"';
+  ?>
+  <div class="pc-q" role="group" aria-labelledby="pc-q-text">
+    <p id="pc-q-text" dir="auto"><span class="pc-qmark" aria-hidden="true">?</span><b><?= $h($q['text'] ?? '') ?></b></p>
+    <div class="pc-q-opts">
+      <?php foreach ((array) ($q['options'] ?? []) as $opt): ?>
+      <form class="inline" <?= $answerForm ?> data-pc-answer><input type="hidden" name="answer" value="<?= $h($opt) ?>"><button class="btn ghost" type="submit" data-busy="Planning…" dir="auto"><?= $h($opt) ?></button></form>
+      <?php endforeach ?>
+    </div>
+    <form class="pc-q-other" <?= $answerForm ?> data-pc-answer>
+      <label for="pc-q-other">Something else</label>
+      <input id="pc-q-other" type="text" name="other" maxlength="200" dir="auto" placeholder="Say what should count" autocomplete="off" value="<?= $h($answerRefused['typed'] ?? '') ?>"<?= $answerRefused !== null ? ' aria-invalid="true"' : '' ?>>
+      <button class="btn ghost" type="submit" data-busy="Planning…">Answer</button>
+    </form>
+    <?= $answerRefused !== null ? (string) ($answerRefused['html'] ?? '') /* why the answer was not taken: RefusalCopy */ : '' ?>
+  </div>
+  <?php endif ?>
+
+  <?php if (($card['planning'] ?? null) !== null): ?>
+  <p class="msg info pc-planning" role="status"><span class="spin" aria-hidden="true"></span>Planning: <?= $h(lcfirst((string) $card['planning'])) ?>. The plan shows here when it is ready.</p>
+  <?php elseif ($hasPlan): ?>
+  <h4 class="pc-sec">What</h4>
+  <dl class="pc-lines">
+    <?php
+      $row = $card['row'];
+      $rowShown = $row['kind'] !== '' ? $h($row['kind']) . ($row['criteria'] !== '' ? '<small dir="auto">' . $h($row['criteria']) . '</small>' : '') : '<span class="hint">Not said</span>';
+      echo $line('row', 'One row', $rowShown, $editable ? '<form ' . $form('row', 'pc-form') . '>'
+        . '<label class="field"><span>One row is</span><input type="text" name="kind" maxlength="80" required value="' . $h($tv('row', 'kind', $row['kind'])) . '" dir="auto"></label>'
+        . '<label class="field"><span>What makes it count <small>optional</small></span><input type="text" name="criteria" maxlength="' . \App\Lib\Harvester\Understanding\Assignment::MAX_CRITERIA . '" value="' . $h($tv('row', 'criteria', $row['criteria'])) . '" dir="auto"></label>'
+        . $acts() . '</form>' : null);
+
+      // The reading's choices where the request leaves them open (understand_first): its best guesses, then the person's own, one
+      // line each in plain words. Before the first run a choice's pencil opens its options or the person's own words; a change
+      // plans again (PlanCardController 'assumed', PlanWorkflow::changeAssumption).
+      $canChoose = $editable && !empty($card['replannable']);
+      $openChoice = $open === 'assumed' && is_string($typed['id'] ?? null) ? $typed['id'] : '';
+      foreach (['assumed' => 'Assumed', 'chosen' => 'You chose'] as $group => $name) {
+          $items = (array) ($card[$group] ?? []);
+          if ($items === []) { continue; }
+          echo '<div class="pc-line' . $hi('assumed') . '" id="pc-' . $group . '"><dt>' . $h($name) . $tag('assumed') . '</dt><dd><ul class="pc-list pc-as-list">';
+          foreach ($items as $c) {
+              $shown = '<span class="pc-v" dir="auto"><span class="pc-as-k">' . $h($c['label']) . ':</span> ' . $h($c['chose']) . '</span>';
+              if (!$canChoose) { echo '<li class="pc-as">' . $shown . '</li>'; continue; }
+              $lid = 'pc-as-' . $c['id'];
+              $openNow = $openChoice === $c['id'];
+              $opts = '';
+              foreach ($c['options'] as $j => $o) {
+                  $opts .= '<label class="pc-opt"><input type="radio" name="choice" value="' . $h($o) . '"' . ($j === 0 ? ' checked' : '') . '><span dir="auto">' . $h($o) . '</span></label>';
+              }
+              echo '<li class="pc-as' . ($openNow ? ' editing' : '') . '" data-pc-line id="' . $h($lid) . '">' . $shown
+                  . '<button class="pc-pen" type="button" data-pc-edit aria-expanded="' . ($openNow ? 'true' : 'false') . '" aria-controls="' . $h($lid) . '-f" aria-label="Change ' . $h(mb_strtolower($c['label'])) . '" title="Change">' . $pen . '</button>'
+                  . '<div class="pc-ed" id="' . $h($lid) . '-f"' . ($openNow ? '' : ' hidden') . '><form ' . $form('assumed', 'pc-form') . '><input type="hidden" name="id" value="' . $h($c['id']) . '">'
+                  . '<fieldset class="pc-as-opts"><legend class="sr-only">' . $h($c['label']) . '</legend><div class="pc-q-opts">' . $opts . '</div></fieldset>'
+                  . '<label class="field"><span>Something else</span><input type="text" name="other" maxlength="200" dir="auto" autocomplete="off" value="' . $h($openNow && is_string($typed['other'] ?? null) ? $typed['other'] : '') . '"></label>'
+                  . '<span class="pc-acts"><button class="btn sm" type="submit" data-busy="Planning…">Plan again</button><button class="btn ghost sm" type="button" data-pc-cancel>Cancel</button></span>'
+                  . '<small class="hint">A change uses AI.</small></form></div></li>';
+          }
+          echo '</ul></dd></div>';
+      }
+
+      $cols = $card['columns'];
+      $colChips = '';
+      foreach ($cols as $i => $c) {
+          $colChips .= '<span class="pchip"><span dir="auto">' . $h($c['label']) . '</span>'
+              . ($editable ? '<span class="pc-move">'
+                  . ($i > 0 ? '<form ' . $form('columns') . '><input type="hidden" name="op" value="left"><input type="hidden" name="name" value="' . $h($c['name']) . '"><button class="chip-x" type="submit" aria-label="Move ' . $h($c['label']) . ' earlier" title="Move earlier" data-busy="…">‹</button></form>' : '')
+                  . ($i < count($cols) - 1 ? '<form ' . $form('columns') . '><input type="hidden" name="op" value="right"><input type="hidden" name="name" value="' . $h($c['name']) . '"><button class="chip-x" type="submit" aria-label="Move ' . $h($c['label']) . ' later" title="Move later" data-busy="…">›</button></form>' : '')
+                  . '</span>' . $remove('columns', ['op' => 'remove', 'name' => $c['name']], 'Remove the column ' . $c['label']) : '')
+              . '</span>';
+      }
+      $shownCols = $h(implode(', ', array_slice(array_column($cols, 'label'), 0, 5))) . (count($cols) > 5 ? ' <small>+' . (count($cols) - 5) . '</small>' : '');
+      echo $line('columns', 'Columns', $shownCols !== '' ? $shownCols : '<span class="hint">None yet</span>', $editable ? '<div class="pchips">' . $colChips . '</div>'
+        . '<form ' . $form('columns', 'pc-form pc-add') . '><input type="hidden" name="op" value="add"><label class="sr-only" for="pc-col-new">New column</label>'
+        . '<input id="pc-col-new" type="text" name="name" maxlength="60" placeholder="Add a column, e.g. Phone" autocomplete="off" dir="auto" value="' . $h($tv('columns', 'name', '')) . '"><button class="btn sm" type="submit" data-busy="Adding…">Add</button>'
+        . '<button class="btn ghost sm" type="button" data-pc-cancel>Done</button></form>' : null);
+
+      echo $line('where', 'Where', $card['where'] !== '' ? $h($card['where']) : 'Anywhere', $editable ? '<form ' . $form('where', 'pc-form') . '>'
+        . '<label class="field"><span>Where to look <small>empty for anywhere</small></span><input type="text" name="where" maxlength="120" value="' . $h($tv('where', 'where', $card['where'])) . '" placeholder="Anywhere" dir="auto"></label>'
+        . $acts() . '</form>' : null);
+
+      echo $line('rows', 'How many', $card['rows'] > 0 ? 'Up to ' . number_format($card['rows']) . ($card['rows'] === 1 ? ' row' : ' rows') : 'No cap', $editable ? '<form ' . $form('rows', 'pc-form') . '>'
+        . '<label class="field"><span>Up to</span><span class="unit"><input type="number" name="rows" min="1" max="100000" step="1" required value="' . (int) $card['rows'] . '" inputmode="numeric"><small>rows</small></span></label>'
+        . $acts() . '</form>' : null);
+    ?>
+  </dl>
+
+  <h4 class="pc-sec">How</h4>
+  <dl class="pc-lines">
+    <?php
+      // Sources (PlanSources): one line each, its tool's name (or its site's), its words, place and language; a line with a
+      // reason opens on it. The change cards' keys for these lines (sites, searches) mark it too.
+      $srcChanged = array_intersect(['sources', 'sites', 'searches'], (array) $changed) !== [];
+      $chev = '<svg class="pc-src-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
+      // A line that runs on the same tool (or site) as the one above it says its name to screen readers only: the name shows
+      // once over its lines, never down a column of "Google Search".
+      $srcRow = static function (array $l, bool $same = false) use ($h, $editable, $remove, $chev): string {
+          // The words in their own direction (an Arabic search reads right to left), the quotes around them in the line's.
+          $what = $l['words'] !== '' ? '<q><bdi dir="auto">' . $h($l['words']) . '</bdi></q>'
+              : ($l['page'] !== '' ? '<bdi dir="ltr">' . $h($l['page']) . '</bdi>' . $h(\App\Lib\Harvester\Service\PlanSources::pagesSaid($l)) : '');
+          $meta = implode(' · ', array_map(static fn(string $m): string => '<bdi>' . $h($m) . '</bdi>', \App\Lib\Harvester\Service\PlanSources::meta($l)));
+          // A long site name may be cut on a narrow card (CSS): its title says it whole.
+          $body = '<span class="pc-src-n' . ($same ? ' sr-only' : '') . '" dir="auto"' . (mb_strlen($l['name']) > 24 ? ' title="' . $h($l['name']) . '"' : '') . '>' . $h($l['name']) . '</span><span class="pc-src-d">'
+              . ($l['via'] !== '' ? '<span class="pc-src-via">' . $h($l['via']) . ':</span> ' : '') . $what
+              . ($meta !== '' ? '<span class="pc-src-m">' . ($what !== '' ? ' · ' : '') . $meta . '</span>' : '')
+              . ($l['why'] !== '' ? $chev : '') . '</span>';
+          $row = $l['why'] !== ''
+              ? '<details class="pc-src-why"><summary>' . $body . '</summary><p dir="auto"><span class="sr-only">Why: </span>' . $h($l['why']) . '</p></details>'
+              : '<div class="pc-src-l">' . $body . '</div>';
+          $cut = $editable && is_array($l['remove'] ?? null) ? $remove($l['remove']['part'], $l['remove']['fields'], 'Remove ' . \App\Lib\Harvester\Service\PlanSources::text($l)) : '';
+          return '<li class="pc-src">' . $row . $cut . '</li>';
+      };
+      $srcRows = static function (array $list) use ($srcRow): string {
+          $out = '';
+          $prev = null;
+          foreach ($list as $l) { $out .= $srcRow($l, $prev === $l['name']); $prev = $l['name']; }
+          return $out;
+      };
+      $sources = $card['sources'];
+      $shown = \App\Lib\Harvester\Service\PlanCard::SOURCES_SHOWN;
+      echo '<div class="pc-line' . ($srcChanged ? ' changed' : '') . '" id="pc-sources"><dt>Sources' . ($srcChanged ? '<span class="pc-tag">Changed</span>' : '') . '</dt><dd>';
+      if ($sources === []) { echo '<span class="hint">None yet</span>'; }
+      else {
+          echo '<ul class="pc-list pc-srcs">' . $srcRows(array_slice($sources, 0, $shown)) . '</ul>';
+          if (count($sources) > $shown) {
+              echo '<details class="pc-more"><summary>+' . (count($sources) - $shown) . ' more</summary><ul class="pc-list pc-srcs">' . $srcRows(array_slice($sources, $shown)) . '</ul></details>';
+          }
+      }
+      // A data API left out for its own terms (data_api_terms): one short line each, under the sources.
+      foreach ((array) ($card['terms'] ?? []) as $t) { echo '<p class="hint pc-terms" dir="auto">' . $h($t) . '</p>'; }
+      if ($editable) {
+          // A web address is a page to read, anything else a web search (PlanCardController::sites); the words typed come back after a refusal.
+          $addOpen = in_array($open, ['sites', 'searches'], true);
+          echo '<details class="pc-more"' . ($addOpen ? ' open' : '') . '><summary>+ add</summary><form ' . $form('sites', 'pc-form pc-add') . '><input type="hidden" name="op" value="add">'
+            . '<label class="sr-only" for="pc-site-new">A page to read, or a web search</label><input id="pc-site-new" type="text" name="text" maxlength="300" placeholder="A web address, or a web search" autocomplete="off" dir="auto" value="' . $h($addOpen && is_string($typed['text'] ?? null) ? $typed['text'] : '') . '">'
+            . '<button class="btn sm" type="submit" data-busy="Adding…">Add</button></form></details>';
+      }
+      echo '</dd></div>';
+
+      // The sites it skips: read again with their cross.
+      if ($card['skipped'] !== []) {
+          echo '<div class="pc-line' . $hi('skipped') . '" id="pc-skipped"><dt>Skipped' . $tag('skipped') . '</dt><dd><div class="pchips">';
+          foreach ($card['skipped'] as $s) {
+              echo '<span class="pchip skipped"><s dir="auto">' . $h($s['label']) . '</s>' . ($editable ? $remove('sites', ['op' => 'remove', 'kind' => 'skipped', 'value' => $s['value']], 'Read ' . $s['label'] . ' again') : '') . '</span>';
+          }
+          echo '</div></dd></div>';
+      }
+
+      // How it reads, as this install is configured (PlanReading).
+      if ($card['reading'] !== []) {
+          echo '<div class="pc-line" id="pc-reading"><dt>Reading</dt><dd><ul class="pc-list">';
+          foreach ($card['reading'] as $r) { echo '<li><span dir="auto">' . $h($r) . '</span></li>'; }
+          echo '</ul></dd></div>';
+      }
+
+      echo '<div class="pc-line' . $hi('keep') . '" id="pc-keep"><dt>Keep' . $tag('keep') . '</dt><dd>';
+      if ($card['keep'] === []) { echo '<span class="hint">Every row it finds</span>'; }
+      else {
+          echo '<ul class="pc-list">';
+          foreach ($card['keep'] as $k) {
+              echo '<li><span dir="auto">' . $h($k['text']) . '</span>';
+              if ($editable && $k['kind'] === 'row') {
+                  echo '<button class="pc-pen" type="button" data-pc-edit-of="pc-row" aria-label="Change what one row is" title="Change">' . $pen . '</button>';
+              } elseif ($editable) {
+                  echo $remove('keep', ['kind' => $k['kind'], 'value' => $k['value']], 'Remove the rule ' . $k['text']);
+              }
+              echo '</li>';
+          }
+          echo '</ul>';
+      }
+      echo '</dd></div>';
+    ?>
+    <?php $nw = (int) ($card['wb']['notesWaiting'] ?? 0); if ($nw > 0): ?>
+    <div class="pc-line" id="pc-notes"><dt>Your notes</dt><dd><span class="pc-v">Uses your <?= $nw ?> <?= $nw === 1 ? 'new note' : 'new notes' ?></span><a class="pc-adv" href="#steer" data-steer-open="notes">See them</a></dd></div>
+    <?php endif ?>
+    <?php /* One calculation (PlanEstimate): the price, the rows expected with a row's cost over them, what finishing takes. With none,
+       "not run before" only before any run (Estimates::nextRun estimates every search that ran from its runs). */ ?>
+    <div class="pc-line" id="pc-cost"><dt>Cost</dt><dd><?php if ($cost !== null): ?><span class="pc-price"><b class="n"><?= $h($cost['price']) ?></b>, <?= $h($mins((float) $cost['seconds'])) ?></span><?php if ($cost['rows'] !== ''): ?><small data-pc-rows><?= $h($cost['rows']) ?></small><?php endif ?><?php if ($cost['finish'] !== ''): ?><small data-pc-finish><?= $h($cost['finish']) ?></small><?php endif ?><?php elseif ($review): ?><?= (int) ($card['wb']['passes'] ?? 0) === 0 && $next <= 1 ? 'Not estimated yet: this search has not run before.' : 'Not estimated: the runs so far left too little to estimate from.' ?><?php else: ?><span class="hint">Set in Advanced setup</span><?php endif ?><?php if ((string) ($card['planningUsed'] ?? '') !== ''): ?><small data-pc-planning><?= $h($card['planningUsed']) ?></small><?php endif ?></dd></div>
+    <?php
+      // The run's time limit (TimeLimit), beside the cost: changed in place before the first run and between runs (PlanCard::time),
+      // a preset at one click or a whole number in minutes or hours; it plans nothing. Under it, when the plan's work takes longer,
+      // that the run likely stops there before its row target.
+      $t = $card['time'];
+      $timeEditor = null;
+      if ($t['editable']) {
+          $presets = '';
+          foreach (\App\Lib\Harvester\Domain\TimeLimit::PRESETS as $p) {
+              $presets .= '<form ' . $form('time') . '><input type="hidden" name="seconds" value="' . $p . '"><button type="submit" aria-pressed="'
+                  . ($p === $t['seconds'] ? 'true' : 'false') . '">' . $h(\App\Lib\Harvester\Domain\TimeLimit::said($p)) . '</button></form>';
+          }
+          [$num, $unit] = \App\Lib\Harvester\Domain\TimeLimit::formValue($t['seconds']);
+          $num = $tv('time', 'time', (string) $num);
+          $unit = $tv('time', 'unit', $unit);
+          $timeEditor = '<div class="seg pc-time-presets" role="group" aria-label="Time limit">' . $presets . '</div>'
+            . '<form ' . $form('time', 'pc-form pc-time-own') . '><span class="unit"><label class="sr-only" for="pc-time-n">Time limit</label>'
+            . '<input id="pc-time-n" type="number" name="time" min="1" max="1440" step="1" required value="' . $h($num) . '" inputmode="numeric"' . ($open === 'time' ? ' aria-invalid="true"' : '') . '>'
+            . '<label class="sr-only" for="pc-time-u">Unit</label><select id="pc-time-u" name="unit">'
+            . '<option value="min"' . ($unit === 'min' ? ' selected' : '') . '>min</option><option value="h"' . ($unit === 'h' ? ' selected' : '') . '>h</option></select></span>'
+            . $acts() . '</form>';
+      }
+      echo $line('time', 'Time limit', $h($t['said']) . ($t['stop'] !== '' ? '<small data-pc-time-stop>' . $h($t['stop']) . '</small>' : ''), $timeEditor);
+    ?>
+  </dl>
+  <?php elseif ($q === null): ?>
+  <p class="hint">No plan yet. It shows here once the search has planned.</p>
+  <?php else: ?>
+  <p class="hint">The plan is made once you answer.</p>
+  <?php endif ?>
+
+  <?php if ($editable): ?>
+  <div class="pc-sticky">
+  <div class="pc-go">
+    <form id="pc-go" class="inline" method="post" action="/datasets/<?= $h($id) ?>/search/approve" hx-post="/datasets/<?= $h($id) ?>/search/approve" hx-target="#wb-state" hx-swap="outerHTML" data-pc-proceed>
+      <input type="hidden" name="start_right_away_shown" value="1">
+      <label class="check"><input type="checkbox" name="start_right_away" value="1"<?= !empty($card['wb']['ready']['rightAway']) ? ' checked' : '' ?>> Start right away next time when it costs less than my limit</label>
+    </form>
+    <span class="btns">
+      <a class="pc-adv" href="#details=setup" data-details="setup">Advanced setup</a>
+      <?php if ($q !== null): ?>
+      <button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>
+      <?php else: ?>
+      <button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>
+      <?php endif ?>
+    </span>
+    <?php if ($q !== null): ?><p class="hint pc-why" id="pc-why"><?= $nq > 1 ? 'Answer the questions above first.' : 'Answer the question above first.' ?></p><?php endif ?>
+  </div>
+  <?php /* The change in the person's own words: the composer at the panel's foot (spec P2) plans again with it. */ ?>
+  </div>
+  <?php else: ?>
+  <p class="pc-foot"><a class="pc-adv" href="#details=setup" data-details="setup">Advanced setup</a></p>
+  <?php endif ?>
+</section>

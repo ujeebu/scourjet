@@ -1,0 +1,28 @@
+{
+  "_note": "Company registry schemes: how an id of each is written and checked (spec 6.8, R8). The scheme name is a column's registry (ColumnSpec registry) and the middle of its reg: key. The value is NFKC-normalised, then: strip (characters removed), upper (upper-cased, default true), length (the stripped id's length), pattern or patterns (what the stripped id must match in full; named groups feed key), key (the canonical id built from the named groups; default the stripped id), check (luhn, or weights + mod over the leading digits with the last digit as the check digit). An id that fails any of these gives no key: a missed merge costs less than a false one.",
+  "schemes": {
+    "siren": {
+      "_what": "French company number (INSEE SIRENE): 9 digits with a Luhn check digit",
+      "strip": " .-",
+      "length": 9,
+      "pattern": "/^[0-9]{9}$/",
+      "check": {"luhn": true}
+    },
+    "orgnr": {
+      "_what": "Norwegian organisasjonsnummer (Enhetsregisteret): 9 digits, modulus 11 check digit with weights 3 2 7 6 5 4 3 2",
+      "strip": " .-",
+      "length": 9,
+      "pattern": "/^[0-9]{9}$/",
+      "check": {"weights": [3, 2, 7, 6, 5, 4, 3, 2], "mod": 11}
+    },
+    "handelsregister": {
+      "_what": "German Handelsregister: register type (HRA, HRB, GnR, PR, VR) and number, unique only with the register court, so an id without its court gives no key",
+      "strip": " .,-;/()",
+      "patterns": [
+        "/^(?:AMTSGERICHT|REGISTERGERICHT|AG)?(?<court>\\p{Lu}+?)(?<type>HRA|HRB|GNR|PR|VR)(?<num>[1-9][0-9]{0,6})$/u",
+        "/^(?<type>HRA|HRB|GNR|PR|VR)(?<num>[1-9][0-9]{0,6})(?:AMTSGERICHT|REGISTERGERICHT|AG)?(?<court>\\p{Lu}+)$/u"
+      ],
+      "key": "{court} {type} {num}"
+    }
+  }
+}

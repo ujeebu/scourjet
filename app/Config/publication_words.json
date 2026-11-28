@@ -1,0 +1,29 @@
+{
+    "about": "Words that say a date is an entity's publication or posting date (Validators\\PublicationDates): a date column named with one of `words`, or a date column named only with `date_words` in a request that writes one of `words`, holds the date an article, a paper, a job post or a listing was published. When the entity is the page it is read on, the page's own publication date is that column's value (Validators\\RangeEvidence). Matched on folded words (accents off, lower case); a word in a script written with no spaces is matched inside the text.",
+    "words": {
+        "en": ["published", "publish", "publication", "publications", "posted", "pubdate", "dateline"],
+        "fr": ["publié", "publiée", "publiés", "publiées", "publication", "parution", "paru", "parue", "postée", "posté"],
+        "es": ["publicado", "publicada", "publicados", "publicadas", "publicación", "publicacion"],
+        "pt": ["publicado", "publicada", "publicados", "publicadas", "publicação", "publicacao", "postado", "postada"],
+        "de": ["veröffentlicht", "veröffentlichung", "veroeffentlicht", "erschienen", "erscheinungsdatum"],
+        "it": ["pubblicato", "pubblicata", "pubblicati", "pubblicate", "pubblicazione"],
+        "nl": ["gepubliceerd", "publicatie", "publicatiedatum"],
+        "ar": ["نشر", "نشرت", "منشور", "منشورة", "المنشور", "المنشورة", "النشر"],
+        "ja": ["公開", "掲載", "投稿", "発行"],
+        "zh": ["发布", "發布", "发表", "發表"],
+        "ko": ["게시", "발행", "공개"]
+    },
+    "date_words": {
+        "en": ["date", "dates", "day"],
+        "fr": ["date", "jour"],
+        "es": ["fecha", "dia"],
+        "pt": ["data", "dia"],
+        "de": ["datum", "tag"],
+        "it": ["data", "giorno"],
+        "nl": ["datum"],
+        "ar": ["تاريخ", "التاريخ"],
+        "ja": ["日付", "日時", "日"],
+        "zh": ["日期"],
+        "ko": ["날짜"]
+    }
+}

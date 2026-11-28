@@ -1,0 +1,10 @@
+{
+  "_note": "What the local models' uses read besides their thresholds (thresholds.json, group models): ScourJet's small open models on CPU, deploy/models/README.md.",
+  "company_forms": ["gmbh", "mbh", "ag", "kg", "ohg", "ug", "se", "inc", "incorporated", "llc", "ltd", "limited", "plc", "lp", "llp", "corp", "corporation", "co", "company",
+    "sa", "sas", "sasu", "sarl", "eurl", "sca", "srl", "spa", "sl", "slu", "bv", "nv", "vof", "oy", "oyj", "ab", "as", "asa", "aps", "kk", "pty", "pvt", "sp", "zoo", "kft", "doo", "group", "holding", "holdings"],
+  "_descriptive_columns": "Words of a column's name that say it describes a row (its topic, its kind of content) rather than which item it is: two rows of one entity may differ there (a channel read on two video pages, two topics), so model_dedupe never tells them apart by it (Entity\\ModelDuplicates::shortValues).",
+  "descriptive_columns": ["topic", "topics", "category", "categories", "genre", "genres", "description", "summary", "about", "focus", "theme", "themes", "subject",
+    "tags", "tag", "notes", "note", "keywords", "niche", "content", "sector", "industry", "specialty", "specialties", "speciality", "cuisine", "style", "kind", "type",
+    "categorie", "categories", "categoria", "categorias", "kategorie", "kategorien", "thema", "themen", "tema", "temas", "theme", "sujet", "beschreibung", "descripcion",
+    "descricao", "resume", "secteur", "sector", "branche", "rubrique", "rubrik", "genero", "typ", "tipo", "art"]
+}

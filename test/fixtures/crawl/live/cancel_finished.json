@@ -1,0 +1,15 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account), scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "DELETE",
+        "path": "/crawl/c_6c355d8a-b7e7-46fa-9744-e6d60f7e5578"
+    },
+    "status": 409,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "error": "job already finished",
+        "status": "completed"
+    }
+}

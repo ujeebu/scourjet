@@ -1,0 +1,45 @@
+# billing.yml — Taphra billing configuration
+#
+# ${ENV_VAR} placeholders are resolved at runtime from environment variables.
+# Copy this file to your app/Config/ directory and fill in your credentials.
+#
+# Supported providers (v1): stripe, null
+# Adding a new provider: implement BillingProviderInterface, register below.
+
+default_provider: stripe
+
+# Database connection name (from databases.yml) used for billing_customers
+# and billing_subscriptions tables. Defaults to "main".
+# connection: main
+
+providers:
+
+  # ── Stripe ──────────────────────────────────────────────────────────────────
+  stripe:
+    driver: stripe
+
+    # API keys — use test keys (sk_test_*) in dev/staging
+    secret_key: "${STRIPE_SECRET_KEY}"
+
+    # Webhook signing secret — from Stripe Dashboard → Webhooks → Signing secret
+    webhook_secret: "${STRIPE_WEBHOOK_SECRET}"
+
+    # Optional: pin to a specific Stripe API version (default: 2024-06-20)
+    # api_version: "2024-06-20"
+
+    # Optional: cURL timeout in seconds (default: 30)
+    # timeout: 30
+
+  # ── Null (testing / local dev) ───────────────────────────────────────────────
+  # Use provider: null in tests — no network calls, instant stubs.
+  #
+  # null:
+  #   driver: null
+
+  # ── Example: future Paddle provider ─────────────────────────────────────────
+  # paddle:
+  #   driver: paddle
+  #   vendor_id: "${PADDLE_VENDOR_ID}"
+  #   vendor_auth_code: "${PADDLE_AUTH_CODE}"
+  #   public_key_path: "${PADDLE_PUBLIC_KEY_PATH}"
+  #   sandbox: true

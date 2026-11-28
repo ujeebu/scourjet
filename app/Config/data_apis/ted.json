@@ -1,0 +1,223 @@
+{
+    "format": 1,
+    "id": "ted",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is the EU Publications Office's",
+    "name": "TED",
+    "title": "Tenders Electronic Daily, the EU's public procurement notices",
+    "docs": [
+        "https://docs.ted.europa.eu/api/latest/search.html",
+        "https://api.ted.europa.eu/api-v3.yaml",
+        "https://ted.europa.eu/en/help/search-browse",
+        "https://ted.europa.eu/en/news/fair-usage-policy-on-ted"
+    ],
+    "checked": "2026-11-25: the anonymous search answered the tenders request of search 52a7da2e03f4deb1 with 61 notices, free (test/fixtures/data_apis/ted)",
+    "record": {
+        "kind": "a public procurement notice: a call for tenders, a prior information notice, a contract award or a change, published by a public buyer",
+        "id": "publication-number",
+        "page": "https://ted.europa.eu/en/notice/-/detail/{publication-number}",
+        "page_readable": false,
+        "identity": "title"
+    },
+    "fits": {
+        "about": "Words of a request whose rows are public procurement notices (any language the buyers write in): the planner is offered TED when the request's kind of row or its words hold one of them, and its place is in TED's coverage.",
+        "words": [
+            "tender", "tenders", "public tender", "public tenders", "call for tenders", "calls for tenders", "invitation to tender", "request for tender",
+            "public procurement", "procurement notice", "procurement notices", "procurement opportunity", "procurement opportunities", "public contract",
+            "public contracts", "contract notice", "contract notices", "contract award", "contract awards", "awarded contract", "awarded contracts",
+            "framework agreement", "dynamic purchasing system", "government contract", "government contracts", "public bid", "public bids",
+            "licitacion", "licitaciones", "licitacion publica", "licitaciones publicas", "contratacion publica", "concurso publico", "concursos publicos",
+            "appel d offres", "appels d offres", "marche public", "marches publics", "avis de marche",
+            "ausschreibung", "ausschreibungen", "offentliche ausschreibung", "offentliche vergabe", "vergabeverfahren",
+            "aanbesteding", "aanbestedingen", "gara d appalto", "gare d appalto", "bando di gara", "bandi di gara", "appalto pubblico", "appalti pubblici",
+            "przetarg", "przetargi", "zamowienie publiczne", "zamowienia publiczne", "concurso", "contratacao publica",
+            "upphandling", "upphandlingar", "offentlig upphandling", "udbud", "offentligt udbud", "julkinen hankinta", "kilpailutus",
+            "verejna zakazka", "verejne zakazky", "kozbeszerzes", "licitatie", "licitatii", "achizitii publice", "javna nabava", "javni natjecaj",
+            "dimosios diagonismos", "viesieji pirkimai", "publiskais iepirkums", "riigihange", "obshtestvena porachka"
+        ]
+    },
+    "coverage": {
+        "countries": ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK", "IS", "LI", "NO", "CH", "MK", "RS", "ME", "AL"],
+        "about": "the buyers of the EU's 27 member states, the EEA (Iceland, Liechtenstein, Norway), Switzerland and a few candidate countries; EU institutions too",
+        "period": "notices from 2014 on hold most fields; eForms notices (from 2023) hold all of them; a notice's deadline and value are the buyer's own",
+        "updates": "five times a week (the OJ S issues)"
+    },
+    "request": {
+        "method": "POST",
+        "url": "https://api.ted.europa.eu/v3/notices/search",
+        "headers": {"Content-Type": "application/json", "Accept": "application/json"},
+        "body": {"query": "{query}", "fields": "{fields}", "limit": "{limit}", "page": "{page}"},
+        "fields": [
+            "publication-number", "notice-title", "title-proc", "notice-type", "publication-date", "buyer-name", "buyer-country", "buyer-city",
+            "classification-cpv", "deadline-receipt-tender-date-lot", "estimated-value-proc", "estimated-value-cur-proc", "estimated-value-lot", "estimated-value-cur-lot"
+        ],
+        "query": {"join": " AND ", "needs_one_of": ["classification", "buyer_country", "text"]}
+    },
+    "response": {"records": "notices", "total": "totalNoticeCount", "error": "message", "error_type": "error.type"},
+    "paging": {"style": "page_number", "page_size": 50, "max_page_size": 250, "max_records": 15000},
+    "limits": {
+        "requests_per_minute": 700,
+        "min_interval_ms": 250,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 2, "max_wait_seconds": 30},
+        "about": "TED's fair usage policy: 700 requests a minute; a page holds at most 250 notices and 10000 fields (notices times fields); page numbers reach at most 15000 notices"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: TED's legal notice (reuse of the procurement notices)",
+        "docs": ["https://ted.europa.eu/en/legal-notice"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Its procurement notices may be freely reused, for commercial or non-commercial purposes; TED's editorial content is CC BY 4.0 and its metadata CC0; TED's logo is not used. No limit on keeping or selling them."
+    },
+    "filters": {
+        "classification": {
+            "type": "codes",
+            "what": "CPV codes of what is bought: a code or its prefix (72 is every IT service, 722 software programming and consultancy, 72212000 one code; a code's trailing zeros are its level, 72000000 is 72)",
+            "pattern": "^[0-9]{2,8}$",
+            "strip": "-[0-9]$",
+            "trailing_zeros": true,
+            "min_length": 2,
+            "max": 20,
+            "value": "{code}*",
+            "each": "classification-cpv = {value}",
+            "join": " OR "
+        },
+        "buyer_country": {
+            "type": "countries",
+            "what": "the buyer's country: country names or two-letter codes, or a group of countries (European Union)",
+            "code": "alpha3",
+            "clause": "buyer-country IN ({values})",
+            "join": " "
+        },
+        "deadline": {
+            "type": "date_range",
+            "what": "the deadline for tenders, a range of days ({\"from\": \"YYYY-MM-DD\", \"to\": \"YYYY-MM-DD\"}, either may be left out)",
+            "format": "Ymd",
+            "from": "deadline-receipt-tender-date-lot >= {value}",
+            "to": "deadline-receipt-tender-date-lot <= {value}"
+        },
+        "published": {
+            "type": "date_range",
+            "what": "the notice's publication date, a range of days ({\"from\": \"YYYY-MM-DD\", \"to\": \"YYYY-MM-DD\"})",
+            "format": "Ymd",
+            "from": "publication-date >= {value}",
+            "to": "publication-date <= {value}"
+        },
+        "notice_type": {
+            "type": "choice",
+            "what": "which notices, one or more of",
+            "choices": {
+                "call_for_tenders": {"values": ["cn-standard", "cn-social"], "what": "contract notices: calls for tenders, open until their deadline"},
+                "call_by_prior_information": {"values": ["pin-cfc-standard", "pin-cfc-social"], "what": "prior information notices used as a call for competition"},
+                "design_contest": {"values": ["cn-desg"], "what": "design contests"},
+                "prior_information": {"values": ["pin-only", "pin-buyer", "pin-rtl", "pin-tran"], "what": "prior information notices: planned purchases, no call yet"},
+                "award": {"values": ["can-standard", "can-social", "can-desg", "can-tran"], "what": "contract award notices: who won, for how much"},
+                "modification": {"values": ["can-modif"], "what": "changes to an awarded contract"},
+                "voluntary_transparency": {"values": ["veat"], "what": "voluntary ex ante transparency notices"}
+            },
+            "clause": "notice-type IN ({values})",
+            "join": " "
+        },
+        "text": {
+            "type": "text",
+            "what": "words every notice found holds, in any language (only for what no code says)",
+            "max_words": 8,
+            "clause": "FT ~ ({value})"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["title-proc", "notice-title"],
+            "type": "text",
+            "multilingual": true,
+            "what": "the procedure's title (TED's notice title, \"country, what is bought, title\", when the notice gives none)",
+            "columns": ["title", "tender", "name", "subject", "object", "contract", "notice", "procedure", "licitacion", "titulo", "objeto", "objet", "intitule", "titel", "bezeichnung", "gegenstand", "oggetto", "titolo", "opdracht", "przedmiot"]
+        },
+        "buyer": {
+            "from": ["buyer-name"],
+            "type": "text",
+            "multilingual": true,
+            "list": "first",
+            "what": "the public buyer",
+            "columns": ["buyer", "contracting authority", "authority", "contracting entity", "purchaser", "issuer", "issuing body", "organisation", "organization", "agency", "public body", "organismo", "organismo convocante", "comprador", "entidad", "organo de contratacion", "acheteur", "pouvoir adjudicateur", "auftraggeber", "vergabestelle", "amministrazione", "stazione appaltante", "aanbestedende dienst", "zamawiajacy"]
+        },
+        "buyer_country": {
+            "from": ["buyer-country"],
+            "type": "country",
+            "code": "alpha3",
+            "list": "first",
+            "what": "the buyer's country",
+            "columns": ["country", "pais", "pays", "land", "paese", "staat", "nation", "member state"]
+        },
+        "buyer_city": {
+            "from": ["buyer-city"],
+            "type": "text",
+            "multilingual": true,
+            "list": "first",
+            "what": "the buyer's town",
+            "columns": ["city", "town", "ciudad", "localidad", "municipio", "ville", "stadt", "ort", "citta", "comune", "plaats", "miasto"]
+        },
+        "deadline": {
+            "from": ["deadline-receipt-tender-date-lot"],
+            "type": "date",
+            "list": "latest",
+            "what": "the deadline for tenders (a notice of several lots: its last lot's)",
+            "columns": ["deadline", "closing date", "closing", "due date", "submission deadline", "submission", "tender deadline", "fecha limite", "plazo", "fecha de presentacion", "date limite", "date de remise", "frist", "angebotsfrist", "einreichungsfrist", "scadenza", "termijn", "termin"]
+        },
+        "estimated_value": {
+            "from": ["estimated-value-proc"],
+            "lots": "estimated-value-lot",
+            "type": "money",
+            "currency": ["estimated-value-cur-proc", "estimated-value-cur-lot"],
+            "what": "the estimated value without VAT, as the notice states it, in its currency (the procedure's; else its lots' summed, a value every lot repeats once)",
+            "columns": ["estimated value", "value", "budget", "amount", "contract value", "presupuesto", "presupuesto base", "importe", "valor estimado", "valor", "valeur", "montant", "budget estime", "wert", "auftragswert", "geschatzter wert", "importo", "valore", "waarde", "wartosc"]
+        },
+        "currency": {
+            "from": ["estimated-value-cur-proc", "estimated-value-cur-lot"],
+            "type": "text",
+            "list": "first",
+            "what": "the estimated value's currency",
+            "columns": ["currency", "moneda", "divisa", "devise", "wahrung", "valuta"]
+        },
+        "publication_date": {
+            "from": ["publication-date"],
+            "type": "date",
+            "what": "the day TED published the notice",
+            "columns": ["publication date", "published", "published on", "date published", "fecha de publicacion", "publicacion", "date de publication", "veroffentlichung", "veroffentlicht", "data di pubblicazione", "pubblicazione"]
+        },
+        "notice_type": {
+            "from": ["notice-type"],
+            "type": "label",
+            "labels": {
+                "cn-standard": "contract notice", "cn-social": "contract notice (social and other specific services)", "cn-desg": "design contest notice",
+                "pin-cfc-standard": "prior information notice used as a call for competition", "pin-cfc-social": "prior information notice used as a call for competition",
+                "pin-only": "prior information notice", "pin-buyer": "prior information notice", "pin-rtl": "prior information notice", "pin-tran": "prior information notice",
+                "can-standard": "contract award notice", "can-social": "contract award notice", "can-desg": "design contest result", "can-tran": "contract award notice",
+                "can-modif": "contract modification notice", "veat": "voluntary ex ante transparency notice", "corr": "corrigendum"
+            },
+            "what": "the kind of notice",
+            "columns": ["notice type", "type of notice", "kind of notice", "tipo de anuncio", "type d avis", "bekanntmachungsart"]
+        },
+        "cpv": {
+            "from": ["classification-cpv"],
+            "type": "codes",
+            "list": "all",
+            "what": "the notice's CPV codes",
+            "columns": ["cpv", "cpv code", "cpv codes", "classification", "codigo cpv"]
+        },
+        "notice_number": {
+            "from": ["publication-number"],
+            "type": "text",
+            "what": "TED's publication number of the notice",
+            "columns": ["notice number", "publication number", "notice id", "ted number", "ted id", "reference", "numero de anuncio", "numero"]
+        },
+        "link": {
+            "template": "https://ted.europa.eu/en/notice/-/detail/{publication-number}",
+            "type": "url",
+            "what": "the notice's page on TED",
+            "columns": ["link", "url", "notice link", "notice url", "notice page", "source", "enlace", "lien", "verknupfung", "collegamento"]
+        }
+    },
+    "place": {"country": "buyer_country", "city": "buyer_city"}
+}

@@ -1,0 +1,12 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "GET",
+    "path": "/c_note0001/page-000002.md"
+  },
+  "status": 403,
+  "headers": {
+    "Content-Type": "application/xml"
+  },
+  "raw": "<Error><Code>AccessDenied</Code><Message>Request has expired</Message></Error>"
+}

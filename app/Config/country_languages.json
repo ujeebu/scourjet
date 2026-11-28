@@ -1,0 +1,2010 @@
+{
+    "about": "Countries as groups and their languages (Entity\\CountryGroups). `countries` is built by bin/build-country-languages.php from ICU's territory data (CLDR): each country's population and its main languages (official or de facto official) with the share of its people who write each, the most written first. `groups` are the groups of countries a place may name that countries.json's regions (UN M49 and the EU) do not hold, each with its names in the main languages and its members (ISO2); `group_words` are the words around a group's name in a place (\"EU countries\", \"across the Nordics\"), dropped before it is read; `no_place` are the words of a place that is no place at all (\"worldwide\"). These three are edited by hand and kept by the build.",
+    "groups": {
+        "nordic": {
+            "names": [
+                "nordics",
+                "nordic countries",
+                "nordic region",
+                "norden",
+                "pays nordiques",
+                "paises nordicos",
+                "nordische lander",
+                "nordeuropa",
+                "paesi nordici",
+                "noordse landen"
+            ],
+            "countries": [
+                "DK",
+                "FI",
+                "IS",
+                "NO",
+                "SE"
+            ]
+        },
+        "scandinavia": {
+            "names": [
+                "scandinavia",
+                "scandinavian countries",
+                "scandinavie",
+                "escandinavia",
+                "skandinavien",
+                "scandinavie",
+                "escandinavia",
+                "scandinavie",
+                "scandinavië"
+            ],
+            "countries": [
+                "DK",
+                "NO",
+                "SE"
+            ]
+        },
+        "dach": {
+            "names": [
+                "dach",
+                "d a ch",
+                "dach region"
+            ],
+            "countries": [
+                "AT",
+                "CH",
+                "DE"
+            ]
+        },
+        "benelux": {
+            "names": [
+                "benelux"
+            ],
+            "countries": [
+                "BE",
+                "LU",
+                "NL"
+            ]
+        },
+        "baltics": {
+            "names": [
+                "baltics",
+                "baltic states",
+                "baltic countries",
+                "pays baltes",
+                "paises balticos",
+                "baltikum",
+                "paesi baltici",
+                "baltische staten"
+            ],
+            "countries": [
+                "EE",
+                "LT",
+                "LV"
+            ]
+        },
+        "iberia": {
+            "names": [
+                "iberia",
+                "iberian peninsula",
+                "peninsule iberique",
+                "peninsula iberica",
+                "iberische halbinsel"
+            ],
+            "countries": [
+                "ES",
+                "PT"
+            ]
+        },
+        "eurozone": {
+            "names": [
+                "eurozone",
+                "euro zone",
+                "euro area",
+                "zone euro",
+                "zona euro",
+                "eurozona",
+                "euroraum",
+                "eurogebied"
+            ],
+            "countries": [
+                "AT",
+                "BE",
+                "CY",
+                "DE",
+                "EE",
+                "ES",
+                "FI",
+                "FR",
+                "GR",
+                "HR",
+                "IE",
+                "IT",
+                "LT",
+                "LU",
+                "LV",
+                "MT",
+                "NL",
+                "PT",
+                "SI",
+                "SK"
+            ]
+        },
+        "central_eastern_europe": {
+            "names": [
+                "cee",
+                "central and eastern europe",
+                "central eastern europe",
+                "europe centrale et orientale",
+                "europa central y oriental",
+                "mittel und osteuropa",
+                "mittelosteuropa"
+            ],
+            "countries": [
+                "BG",
+                "CZ",
+                "EE",
+                "HR",
+                "HU",
+                "LT",
+                "LV",
+                "PL",
+                "RO",
+                "SI",
+                "SK"
+            ]
+        },
+        "balkans": {
+            "names": [
+                "balkans",
+                "the balkans",
+                "western balkans",
+                "balkan countries",
+                "balkan",
+                "balcanes",
+                "balcani",
+                "balkanlander"
+            ],
+            "countries": [
+                "AL",
+                "BA",
+                "BG",
+                "GR",
+                "HR",
+                "ME",
+                "MK",
+                "RS",
+                "SI"
+            ]
+        },
+        "gulf": {
+            "names": [
+                "gulf",
+                "gulf states",
+                "gulf countries",
+                "gulf region",
+                "gcc",
+                "gcc countries",
+                "gulf cooperation council",
+                "arabian gulf",
+                "persian gulf",
+                "pays du golfe",
+                "paises del golfo",
+                "golfstaaten",
+                "دول الخليج",
+                "الخليج",
+                "الخليج العربي"
+            ],
+            "countries": [
+                "AE",
+                "BH",
+                "KW",
+                "OM",
+                "QA",
+                "SA"
+            ]
+        },
+        "middle_east": {
+            "names": [
+                "middle east",
+                "moyen orient",
+                "oriente medio",
+                "medio oriente",
+                "oriente medio",
+                "naher osten",
+                "nahost",
+                "midden oosten",
+                "الشرق الاوسط",
+                "ближний восток"
+            ],
+            "countries": [
+                "AE",
+                "BH",
+                "EG",
+                "IL",
+                "IQ",
+                "IR",
+                "JO",
+                "KW",
+                "LB",
+                "OM",
+                "PS",
+                "QA",
+                "SA",
+                "SY",
+                "TR",
+                "YE"
+            ]
+        },
+        "mena": {
+            "names": [
+                "mena",
+                "mena region",
+                "middle east and north africa",
+                "moyen orient et afrique du nord",
+                "oriente medio y norte de africa",
+                "الشرق الاوسط وشمال افريقيا"
+            ],
+            "countries": [
+                "AE",
+                "BH",
+                "DZ",
+                "EG",
+                "IL",
+                "IQ",
+                "IR",
+                "JO",
+                "KW",
+                "LB",
+                "LY",
+                "MA",
+                "OM",
+                "PS",
+                "QA",
+                "SA",
+                "SY",
+                "TN",
+                "TR",
+                "YE"
+            ]
+        },
+        "latin_america": {
+            "names": [
+                "latin america",
+                "latam",
+                "latin american countries",
+                "amerique latine",
+                "america latina",
+                "latinoamerica",
+                "lateinamerika",
+                "latijns amerika",
+                "امريكا اللاتينية",
+                "латинская америка"
+            ],
+            "countries": [
+                "AR",
+                "BO",
+                "BR",
+                "CL",
+                "CO",
+                "CR",
+                "CU",
+                "DO",
+                "EC",
+                "GT",
+                "HN",
+                "MX",
+                "NI",
+                "PA",
+                "PE",
+                "PR",
+                "PY",
+                "SV",
+                "UY",
+                "VE"
+            ]
+        },
+        "asia_pacific": {
+            "names": [
+                "apac",
+                "asia pacific",
+                "asia pacific region",
+                "asie pacifique",
+                "asia pacifico",
+                "asien pazifik"
+            ],
+            "countries": [
+                "AU",
+                "CN",
+                "HK",
+                "ID",
+                "IN",
+                "JP",
+                "KR",
+                "MY",
+                "NZ",
+                "PH",
+                "SG",
+                "TH",
+                "TW",
+                "VN"
+            ]
+        }
+    },
+    "group_words": {
+        "before": [
+            "the",
+            "all",
+            "any",
+            "every",
+            "each",
+            "across",
+            "throughout",
+            "within",
+            "in",
+            "les",
+            "la",
+            "le",
+            "los",
+            "las",
+            "die",
+            "der",
+            "den",
+            "tous",
+            "toutes",
+            "todos",
+            "todas",
+            "alle",
+            "tutti"
+        ],
+        "after": [
+            "countries",
+            "country",
+            "member states",
+            "member countries",
+            "states",
+            "nations",
+            "region",
+            "regions",
+            "area",
+            "markets",
+            "market",
+            "wide",
+            "pays",
+            "pays membres",
+            "etats membres",
+            "paises",
+            "paises miembros",
+            "estados miembros",
+            "lander",
+            "mitgliedstaaten",
+            "staaten",
+            "paesi",
+            "stati membri",
+            "landen",
+            "lidstaten"
+        ]
+    },
+    "no_place": [
+        "worldwide",
+        "world wide",
+        "world",
+        "the world",
+        "global",
+        "globally",
+        "international",
+        "internationally",
+        "anywhere",
+        "everywhere",
+        "any country",
+        "all countries",
+        "monde",
+        "le monde",
+        "monde entier",
+        "mondial",
+        "international",
+        "mundial",
+        "mundo",
+        "todo el mundo",
+        "weltweit",
+        "welt",
+        "international",
+        "mondo",
+        "mondiale",
+        "in tutto il mondo",
+        "wereldwijd",
+        "mundo inteiro",
+        "العالم",
+        "весь мир"
+    ],
+    "countries": {
+        "AD": {
+            "population": 77000,
+            "languages": {
+                "ca": 0.51
+            }
+        },
+        "AE": {
+            "population": 9992080,
+            "languages": {
+                "ar": 0.78
+            }
+        },
+        "AF": {
+            "population": 36643800,
+            "languages": {
+                "fa": 0.5,
+                "ps": 0.43
+            }
+        },
+        "AG": {
+            "population": 98179,
+            "languages": {
+                "en": 0.86
+            }
+        },
+        "AI": {
+            "population": 18090,
+            "languages": {
+                "en": 0.95
+            }
+        },
+        "AL": {
+            "population": 3074580,
+            "languages": {
+                "sq": 1
+            }
+        },
+        "AM": {
+            "population": 3021320,
+            "languages": {
+                "hy": 0.98
+            }
+        },
+        "AO": {
+            "population": 32522300,
+            "languages": {
+                "pt": 0.67
+            }
+        },
+        "AQ": {
+            "population": 300,
+            "languages": {
+                "und": 1
+            }
+        },
+        "AR": {
+            "population": 45479100,
+            "languages": {
+                "es": 1
+            }
+        },
+        "AS": {
+            "population": 49437,
+            "languages": {
+                "sm": 0.99,
+                "en": 0.97
+            }
+        },
+        "AT": {
+            "population": 8859450,
+            "languages": {
+                "de": 0.97
+            }
+        },
+        "AU": {
+            "population": 25466500,
+            "languages": {
+                "en": 0.96
+            }
+        },
+        "AW": {
+            "population": 119428,
+            "languages": {
+                "nl": 0.97,
+                "pap": 0.61
+            }
+        },
+        "AX": {
+            "population": 26200,
+            "languages": {
+                "sv": 0.99
+            }
+        },
+        "AZ": {
+            "population": 10205800,
+            "languages": {
+                "az": 0.89
+            }
+        },
+        "BA": {
+            "population": 3835590,
+            "languages": {
+                "bs": 0.99,
+                "hr": 0.12,
+                "sr": 0.1
+            }
+        },
+        "BB": {
+            "population": 294560,
+            "languages": {
+                "en": 1
+            }
+        },
+        "BD": {
+            "population": 162651000,
+            "languages": {
+                "bn": 0.98
+            }
+        },
+        "BE": {
+            "population": 11720700,
+            "languages": {
+                "nl": 0.55,
+                "fr": 0.38,
+                "de": 0.22
+            }
+        },
+        "BF": {
+            "population": 20835400,
+            "languages": {
+                "fr": 0.22
+            }
+        },
+        "BG": {
+            "population": 6966900,
+            "languages": {
+                "bg": 1
+            }
+        },
+        "BH": {
+            "population": 1505000,
+            "languages": {
+                "ar": 0.87
+            }
+        },
+        "BI": {
+            "population": 11865800,
+            "languages": {
+                "rn": 0.63,
+                "fr": 0.59,
+                "en": 0.001
+            }
+        },
+        "BJ": {
+            "population": 12864600,
+            "languages": {
+                "fr": 0.35
+            }
+        },
+        "BL": {
+            "population": 7122,
+            "languages": {
+                "fr": 0.96
+            }
+        },
+        "BM": {
+            "population": 71750,
+            "languages": {
+                "en": 0.92
+            }
+        },
+        "BN": {
+            "population": 464478,
+            "languages": {
+                "ms": 0.93
+            }
+        },
+        "BO": {
+            "population": 11639900,
+            "languages": {
+                "es": 0.61,
+                "qu": 0.32,
+                "ay": 0.2
+            }
+        },
+        "BQ": {
+            "population": 20000,
+            "languages": {
+                "nl": 0.08
+            }
+        },
+        "BR": {
+            "population": 211716000,
+            "languages": {
+                "pt": 0.91
+            }
+        },
+        "BS": {
+            "population": 337721,
+            "languages": {
+                "en": 1
+            }
+        },
+        "BT": {
+            "population": 782318,
+            "languages": {
+                "dz": 0.47
+            }
+        },
+        "BV": {
+            "population": 1,
+            "languages": {
+                "und": 1
+            }
+        },
+        "BW": {
+            "population": 2317230,
+            "languages": {
+                "en": 0.81,
+                "tn": 0.62
+            }
+        },
+        "BY": {
+            "population": 9477920,
+            "languages": {
+                "be": 1,
+                "ru": 0.12
+            }
+        },
+        "BZ": {
+            "population": 399598,
+            "languages": {
+                "en": 1
+            }
+        },
+        "CA": {
+            "population": 37694100,
+            "languages": {
+                "en": 0.86,
+                "fr": 0.3
+            }
+        },
+        "CC": {
+            "population": 596,
+            "languages": {
+                "en": 0.17
+            }
+        },
+        "CD": {
+            "population": 101780000,
+            "languages": {
+                "fr": 0.038
+            }
+        },
+        "CF": {
+            "population": 5990860,
+            "languages": {
+                "fr": 0.49,
+                "sg": 0.49
+            }
+        },
+        "CG": {
+            "population": 5293070,
+            "languages": {
+                "fr": 0.84
+            }
+        },
+        "CH": {
+            "population": 8403990,
+            "languages": {
+                "de": 0.73,
+                "fr": 0.21,
+                "gsw": 0.05,
+                "it": 0.043
+            }
+        },
+        "CI": {
+            "population": 27481100,
+            "languages": {
+                "fr": 0.49
+            }
+        },
+        "CK": {
+            "population": 8574,
+            "languages": {
+                "en": 1
+            }
+        },
+        "CL": {
+            "population": 18186800,
+            "languages": {
+                "es": 0.98
+            }
+        },
+        "CM": {
+            "population": 27745000,
+            "languages": {
+                "fr": 0.68,
+                "en": 0.38
+            }
+        },
+        "CN": {
+            "population": 1394020000,
+            "languages": {
+                "zh": 0.9
+            }
+        },
+        "CO": {
+            "population": 49084800,
+            "languages": {
+                "es": 0.93
+            }
+        },
+        "CR": {
+            "population": 5097990,
+            "languages": {
+                "es": 0.95
+            }
+        },
+        "CU": {
+            "population": 11059100,
+            "languages": {
+                "es": 1
+            }
+        },
+        "CV": {
+            "population": 583255,
+            "languages": {
+                "pt": 0.76
+            }
+        },
+        "CW": {
+            "population": 151345,
+            "languages": {
+                "pap": 0.81,
+                "nl": 0.08
+            }
+        },
+        "CX": {
+            "population": 2205,
+            "languages": {
+                "en": 0.63
+            }
+        },
+        "CY": {
+            "population": 1266680,
+            "languages": {
+                "el": 0.95,
+                "tr": 0.23
+            }
+        },
+        "CZ": {
+            "population": 10702500,
+            "languages": {
+                "cs": 0.98
+            }
+        },
+        "DE": {
+            "population": 80159700,
+            "languages": {
+                "de": 0.91
+            }
+        },
+        "DJ": {
+            "population": 921804,
+            "languages": {
+                "ar": 0.073,
+                "fr": 0.021
+            }
+        },
+        "DK": {
+            "population": 5869410,
+            "languages": {
+                "da": 0.93
+            }
+        },
+        "DM": {
+            "population": 74243,
+            "languages": {
+                "en": 0.94
+            }
+        },
+        "DO": {
+            "population": 10499700,
+            "languages": {
+                "es": 0.78
+            }
+        },
+        "DZ": {
+            "population": 42972900,
+            "languages": {
+                "ar": 0.74,
+                "fr": 0.2
+            }
+        },
+        "EC": {
+            "population": 16904900,
+            "languages": {
+                "es": 0.96,
+                "qu": 0.17
+            }
+        },
+        "EE": {
+            "population": 1228620,
+            "languages": {
+                "et": 0.71
+            }
+        },
+        "EG": {
+            "population": 104124000,
+            "languages": {
+                "ar": 0.94
+            }
+        },
+        "EH": {
+            "population": 652271,
+            "languages": {
+                "ar": 1
+            }
+        },
+        "ER": {
+            "population": 6081200,
+            "languages": {
+                "ti": 0.6,
+                "en": 0.59,
+                "ar": 0.05
+            }
+        },
+        "ES": {
+            "population": 50015800,
+            "languages": {
+                "es": 0.99
+            }
+        },
+        "ET": {
+            "population": 108113000,
+            "languages": {
+                "am": 0.33
+            }
+        },
+        "FI": {
+            "population": 5571670,
+            "languages": {
+                "fi": 0.94,
+                "sv": 0.44
+            }
+        },
+        "FJ": {
+            "population": 935974,
+            "languages": {
+                "en": 0.94,
+                "hif": 0.41,
+                "fj": 0.39
+            }
+        },
+        "FK": {
+            "population": 3198,
+            "languages": {
+                "en": 0.88
+            }
+        },
+        "FM": {
+            "population": 102436,
+            "languages": {
+                "en": 0.57
+            }
+        },
+        "FO": {
+            "population": 51628,
+            "languages": {
+                "fo": 0.95
+            }
+        },
+        "FR": {
+            "population": 67848200,
+            "languages": {
+                "fr": 0.99
+            }
+        },
+        "GA": {
+            "population": 2230910,
+            "languages": {
+                "fr": 0.63
+            }
+        },
+        "GB": {
+            "population": 65761100,
+            "languages": {
+                "en": 0.98
+            }
+        },
+        "GD": {
+            "population": 113094,
+            "languages": {
+                "en": 0.96
+            }
+        },
+        "GE": {
+            "population": 3997000,
+            "languages": {
+                "ka": 0.86
+            }
+        },
+        "GF": {
+            "population": 199509,
+            "languages": {
+                "fr": 0.77
+            }
+        },
+        "GG": {
+            "population": 67052,
+            "languages": {
+                "en": 1
+            }
+        },
+        "GH": {
+            "population": 29340200,
+            "languages": {
+                "en": 0.21
+            }
+        },
+        "GI": {
+            "population": 29581,
+            "languages": {
+                "en": 0.8
+            }
+        },
+        "GL": {
+            "population": 57616,
+            "languages": {
+                "kl": 0.84
+            }
+        },
+        "GM": {
+            "population": 2174000,
+            "languages": {
+                "en": 0.4
+            }
+        },
+        "GN": {
+            "population": 12527400,
+            "languages": {
+                "fr": 0.29
+            }
+        },
+        "GP": {
+            "population": 452776,
+            "languages": {
+                "fr": 0.9
+            }
+        },
+        "GQ": {
+            "population": 836178,
+            "languages": {
+                "es": 0.87,
+                "fr": 0.088,
+                "pt": 0
+            }
+        },
+        "GR": {
+            "population": 10607100,
+            "languages": {
+                "el": 0.99
+            }
+        },
+        "GS": {
+            "population": 20,
+            "languages": {
+                "und": 1
+            }
+        },
+        "GT": {
+            "population": 17153300,
+            "languages": {
+                "es": 0.93
+            }
+        },
+        "GU": {
+            "population": 168485,
+            "languages": {
+                "en": 0.91,
+                "ch": 0.22
+            }
+        },
+        "GW": {
+            "population": 1927100,
+            "languages": {
+                "pt": 1
+            }
+        },
+        "GY": {
+            "population": 750204,
+            "languages": {
+                "en": 1
+            }
+        },
+        "HK": {
+            "population": 7249910,
+            "languages": {
+                "zh": 0.95,
+                "en": 0.51
+            }
+        },
+        "HM": {
+            "population": 1,
+            "languages": {
+                "und": 1
+            }
+        },
+        "HN": {
+            "population": 9235340,
+            "languages": {
+                "es": 0.78
+            }
+        },
+        "HR": {
+            "population": 4227750,
+            "languages": {
+                "hr": 0.99
+            }
+        },
+        "HT": {
+            "population": 11067800,
+            "languages": {
+                "ht": 0.81,
+                "fr": 0.047
+            }
+        },
+        "HU": {
+            "population": 9771830,
+            "languages": {
+                "hu": 1
+            }
+        },
+        "ID": {
+            "population": 267026000,
+            "languages": {
+                "id": 0.64
+            }
+        },
+        "IE": {
+            "population": 5176570,
+            "languages": {
+                "en": 0.98,
+                "ga": 0.22
+            }
+        },
+        "IL": {
+            "population": 8675480,
+            "languages": {
+                "he": 1,
+                "ar": 0.2
+            }
+        },
+        "IM": {
+            "population": 90499,
+            "languages": {
+                "en": 1,
+                "gv": 0.019
+            }
+        },
+        "IN": {
+            "population": 1326090000,
+            "languages": {
+                "hi": 0.41,
+                "en": 0.19
+            }
+        },
+        "IO": {
+            "population": 3500,
+            "languages": {
+                "en": 1
+            }
+        },
+        "IQ": {
+            "population": 38872700,
+            "languages": {
+                "ar": 0.68
+            }
+        },
+        "IR": {
+            "population": 84923300,
+            "languages": {
+                "fa": 0.75
+            }
+        },
+        "IS": {
+            "population": 350734,
+            "languages": {
+                "is": 1
+            }
+        },
+        "IT": {
+            "population": 62402700,
+            "languages": {
+                "it": 0.95
+            }
+        },
+        "JE": {
+            "population": 101073,
+            "languages": {
+                "en": 0.95
+            }
+        },
+        "JM": {
+            "population": 2808570,
+            "languages": {
+                "en": 0.98
+            }
+        },
+        "JO": {
+            "population": 10820600,
+            "languages": {
+                "ar": 1
+            }
+        },
+        "JP": {
+            "population": 125507000,
+            "languages": {
+                "ja": 0.95
+            }
+        },
+        "KE": {
+            "population": 53527900,
+            "languages": {
+                "sw": 0.66,
+                "en": 0.19
+            }
+        },
+        "KG": {
+            "population": 5964900,
+            "languages": {
+                "ky": 0.48,
+                "ru": 0.36
+            }
+        },
+        "KH": {
+            "population": 16927000,
+            "languages": {
+                "km": 0.89
+            }
+        },
+        "KI": {
+            "population": 111796,
+            "languages": {
+                "en": 1,
+                "gil": 0.6
+            }
+        },
+        "KM": {
+            "population": 846281,
+            "languages": {
+                "ar": 0.66,
+                "fr": 0.56,
+                "zdj": 0.37,
+                "wni": 0.34
+            }
+        },
+        "KN": {
+            "population": 53821,
+            "languages": {
+                "en": 0.98
+            }
+        },
+        "KP": {
+            "population": 25643500,
+            "languages": {
+                "ko": 0.88
+            }
+        },
+        "KR": {
+            "population": 51835100,
+            "languages": {
+                "ko": 1
+            }
+        },
+        "KW": {
+            "population": 2993710,
+            "languages": {
+                "ar": 1
+            }
+        },
+        "KY": {
+            "population": 61944,
+            "languages": {
+                "en": 0.98
+            }
+        },
+        "KZ": {
+            "population": 19091900,
+            "languages": {
+                "ru": 0.72,
+                "kk": 0.64
+            }
+        },
+        "LA": {
+            "population": 7447400,
+            "languages": {
+                "lo": 0.69
+            }
+        },
+        "LB": {
+            "population": 5469610,
+            "languages": {
+                "ar": 0.86
+            }
+        },
+        "LC": {
+            "population": 166487,
+            "languages": {
+                "en": 0.9
+            }
+        },
+        "LI": {
+            "population": 39137,
+            "languages": {
+                "de": 1,
+                "gsw": 0.05
+            }
+        },
+        "LK": {
+            "population": 22889200,
+            "languages": {
+                "si": 0.68,
+                "ta": 0.15
+            }
+        },
+        "LR": {
+            "population": 5073300,
+            "languages": {
+                "en": 0.83
+            }
+        },
+        "LS": {
+            "population": 1969330,
+            "languages": {
+                "st": 0.98,
+                "en": 0.27
+            }
+        },
+        "LT": {
+            "population": 2731460,
+            "languages": {
+                "lt": 0.86
+            }
+        },
+        "LU": {
+            "population": 628381,
+            "languages": {
+                "fr": 0.87,
+                "de": 0.63,
+                "lb": 0.05
+            }
+        },
+        "LV": {
+            "population": 1881230,
+            "languages": {
+                "lv": 0.61
+            }
+        },
+        "LY": {
+            "population": 6890540,
+            "languages": {
+                "ar": 0.74
+            }
+        },
+        "MA": {
+            "population": 35561700,
+            "languages": {
+                "ar": 0.62,
+                "fr": 0.2,
+                "tzm": 0.098
+            }
+        },
+        "MC": {
+            "population": 39000,
+            "languages": {
+                "fr": 0.99
+            }
+        },
+        "MD": {
+            "population": 3364500,
+            "languages": {
+                "ro": 0.63
+            }
+        },
+        "ME": {
+            "population": 609859,
+            "languages": {
+                "sr": 1
+            }
+        },
+        "MF": {
+            "population": 32556,
+            "languages": {
+                "fr": 1
+            }
+        },
+        "MG": {
+            "population": 26955700,
+            "languages": {
+                "mg": 0.9,
+                "fr": 0.69,
+                "en": 0.18
+            }
+        },
+        "MH": {
+            "population": 77917,
+            "languages": {
+                "en": 0.93,
+                "mh": 0.73
+            }
+        },
+        "MK": {
+            "population": 2125970,
+            "languages": {
+                "mk": 0.67
+            }
+        },
+        "ML": {
+            "population": 19553400,
+            "languages": {
+                "fr": 0.46
+            }
+        },
+        "MM": {
+            "population": 56590100,
+            "languages": {
+                "my": 0.64
+            }
+        },
+        "MN": {
+            "population": 3168030,
+            "languages": {
+                "mn": 0.93
+            }
+        },
+        "MO": {
+            "population": 614458,
+            "languages": {
+                "zh": 0.98,
+                "pt": 0.05
+            }
+        },
+        "MP": {
+            "population": 51433,
+            "languages": {
+                "en": 0.97
+            }
+        },
+        "MQ": {
+            "population": 436131,
+            "languages": {
+                "fr": 0.98
+            }
+        },
+        "MR": {
+            "population": 4005480,
+            "languages": {
+                "ar": 0.85
+            }
+        },
+        "MS": {
+            "population": 5373,
+            "languages": {
+                "en": 0.65
+            }
+        },
+        "MT": {
+            "population": 457267,
+            "languages": {
+                "mt": 1,
+                "en": 0.88
+            }
+        },
+        "MU": {
+            "population": 1379370,
+            "languages": {
+                "en": 0.72,
+                "fr": 0.03
+            }
+        },
+        "MV": {
+            "population": 391904,
+            "languages": {
+                "dv": 0.98
+            }
+        },
+        "MW": {
+            "population": 21196600,
+            "languages": {
+                "en": 0.63,
+                "ny": 0.63
+            }
+        },
+        "MX": {
+            "population": 128650000,
+            "languages": {
+                "es": 0.83
+            }
+        },
+        "MY": {
+            "population": 32652100,
+            "languages": {
+                "ms": 0.75
+            }
+        },
+        "MZ": {
+            "population": 30098200,
+            "languages": {
+                "pt": 0.27
+            }
+        },
+        "NA": {
+            "population": 2630070,
+            "languages": {
+                "en": 0.07
+            }
+        },
+        "NC": {
+            "population": 290009,
+            "languages": {
+                "fr": 0.96
+            }
+        },
+        "NE": {
+            "population": 22772400,
+            "languages": {
+                "fr": 0.29
+            }
+        },
+        "NF": {
+            "population": 1748,
+            "languages": {
+                "en": 0.96
+            }
+        },
+        "NG": {
+            "population": 214028000,
+            "languages": {
+                "en": 0.53,
+                "yo": 0.13
+            }
+        },
+        "NI": {
+            "population": 6203440,
+            "languages": {
+                "es": 0.78
+            }
+        },
+        "NL": {
+            "population": 17280400,
+            "languages": {
+                "nl": 1
+            }
+        },
+        "NO": {
+            "population": 5467440,
+            "languages": {
+                "no": 1
+            }
+        },
+        "NP": {
+            "population": 30327900,
+            "languages": {
+                "ne": 0.44
+            }
+        },
+        "NR": {
+            "population": 11000,
+            "languages": {
+                "en": 0.85,
+                "na": 0.63
+            }
+        },
+        "NU": {
+            "population": 2000,
+            "languages": {
+                "en": 0.56,
+                "niu": 0.56
+            }
+        },
+        "NZ": {
+            "population": 4925480,
+            "languages": {
+                "en": 0.98,
+                "mi": 0.028
+            }
+        },
+        "OM": {
+            "population": 4664840,
+            "languages": {
+                "ar": 0.81
+            }
+        },
+        "PA": {
+            "population": 3894080,
+            "languages": {
+                "es": 0.69
+            }
+        },
+        "PE": {
+            "population": 31915000,
+            "languages": {
+                "es": 0.73,
+                "qu": 0.15
+            }
+        },
+        "PF": {
+            "population": 295121,
+            "languages": {
+                "fr": 0.61,
+                "ty": 0.31
+            }
+        },
+        "PG": {
+            "population": 7259460,
+            "languages": {
+                "tpi": 0.71,
+                "en": 0.5,
+                "ho": 0.05
+            }
+        },
+        "PH": {
+            "population": 109181000,
+            "languages": {
+                "en": 0.64,
+                "fil": 0.6
+            }
+        },
+        "PK": {
+            "population": 233501000,
+            "languages": {
+                "ur": 0.95,
+                "en": 0.5
+            }
+        },
+        "PL": {
+            "population": 38282300,
+            "languages": {
+                "pl": 0.96
+            }
+        },
+        "PM": {
+            "population": 5347,
+            "languages": {
+                "fr": 0.96
+            }
+        },
+        "PN": {
+            "population": 50,
+            "languages": {
+                "en": 0.92
+            }
+        },
+        "PR": {
+            "population": 3189070,
+            "languages": {
+                "es": 0.87,
+                "en": 0.49
+            }
+        },
+        "PS": {
+            "population": 4818260,
+            "languages": {
+                "ar": 1
+            }
+        },
+        "PT": {
+            "population": 10302700,
+            "languages": {
+                "pt": 0.96
+            }
+        },
+        "PW": {
+            "population": 21685,
+            "languages": {
+                "pau": 0.74,
+                "en": 0.087
+            }
+        },
+        "PY": {
+            "population": 7191690,
+            "languages": {
+                "gn": 0.8,
+                "es": 0.032
+            }
+        },
+        "QA": {
+            "population": 2444170,
+            "languages": {
+                "ar": 0.89
+            }
+        },
+        "RE": {
+            "population": 787584,
+            "languages": {
+                "fr": 0.89
+            }
+        },
+        "RO": {
+            "population": 21302900,
+            "languages": {
+                "ro": 0.9
+            }
+        },
+        "RS": {
+            "population": 7012170,
+            "languages": {
+                "sr": 0.99
+            }
+        },
+        "RU": {
+            "population": 141722000,
+            "languages": {
+                "ru": 0.94
+            }
+        },
+        "RW": {
+            "population": 12712400,
+            "languages": {
+                "rw": 0.77,
+                "en": 0.15,
+                "fr": 0
+            }
+        },
+        "SA": {
+            "population": 34173500,
+            "languages": {
+                "ar": 1
+            }
+        },
+        "SB": {
+            "population": 685097,
+            "languages": {
+                "en": 1
+            }
+        },
+        "SC": {
+            "population": 95981,
+            "languages": {
+                "fr": 0.6,
+                "en": 0.38
+            }
+        },
+        "SD": {
+            "population": 45561600,
+            "languages": {
+                "ar": 0.61,
+                "en": 0.61
+            }
+        },
+        "SE": {
+            "population": 10202500,
+            "languages": {
+                "sv": 0.95
+            }
+        },
+        "SG": {
+            "population": 6209660,
+            "languages": {
+                "en": 0.93,
+                "zh": 0.77,
+                "ms": 0.14,
+                "ta": 0.021
+            }
+        },
+        "SH": {
+            "population": 7862,
+            "languages": {
+                "en": 0.69
+            }
+        },
+        "SI": {
+            "population": 2102680,
+            "languages": {
+                "sl": 0.87
+            }
+        },
+        "SJ": {
+            "population": 2926,
+            "languages": {
+                "nb": 0.51
+            }
+        },
+        "SK": {
+            "population": 5440600,
+            "languages": {
+                "sk": 0.9
+            }
+        },
+        "SL": {
+            "population": 6624930,
+            "languages": {
+                "en": 0.35
+            }
+        },
+        "SM": {
+            "population": 34232,
+            "languages": {
+                "it": 0.89
+            }
+        },
+        "SN": {
+            "population": 15736400,
+            "languages": {
+                "wo": 0.7,
+                "fr": 0.39
+            }
+        },
+        "SO": {
+            "population": 11757100,
+            "languages": {
+                "so": 0.78,
+                "ar": 0.34
+            }
+        },
+        "SR": {
+            "population": 609569,
+            "languages": {
+                "nl": 0.9
+            }
+        },
+        "SS": {
+            "population": 10561200,
+            "languages": {
+                "en": 0.27
+            }
+        },
+        "ST": {
+            "population": 211122,
+            "languages": {
+                "pt": 0.85
+            }
+        },
+        "SV": {
+            "population": 6481100,
+            "languages": {
+                "es": 0.89
+            }
+        },
+        "SX": {
+            "population": 43847,
+            "languages": {
+                "en": 0.68,
+                "nl": 0.036
+            }
+        },
+        "SY": {
+            "population": 19398400,
+            "languages": {
+                "ar": 0.8,
+                "fr": 0.059
+            }
+        },
+        "SZ": {
+            "population": 1104480,
+            "languages": {
+                "en": 0.8,
+                "ss": 0.58
+            }
+        },
+        "TC": {
+            "population": 55926,
+            "languages": {
+                "en": 0.98
+            }
+        },
+        "TD": {
+            "population": 16877400,
+            "languages": {
+                "fr": 0.26,
+                "ar": 0.17
+            }
+        },
+        "TF": {
+            "population": 140,
+            "languages": {
+                "fr": 1
+            }
+        },
+        "TG": {
+            "population": 8608440,
+            "languages": {
+                "fr": 0.61
+            }
+        },
+        "TH": {
+            "population": 68977400,
+            "languages": {
+                "th": 0.8
+            }
+        },
+        "TJ": {
+            "population": 8873670,
+            "languages": {
+                "tg": 1
+            }
+        },
+        "TK": {
+            "population": 1647,
+            "languages": {
+                "en": 0.78,
+                "tkl": 0.05
+            }
+        },
+        "TL": {
+            "population": 1383720,
+            "languages": {
+                "pt": 0.59,
+                "tet": 0.59
+            }
+        },
+        "TM": {
+            "population": 5528630,
+            "languages": {
+                "tk": 0.7
+            }
+        },
+        "TN": {
+            "population": 11721200,
+            "languages": {
+                "ar": 0.9,
+                "fr": 0.74
+            }
+        },
+        "TO": {
+            "population": 106095,
+            "languages": {
+                "to": 0.95,
+                "en": 0.28
+            }
+        },
+        "TR": {
+            "population": 82017500,
+            "languages": {
+                "tr": 0.93
+            }
+        },
+        "TT": {
+            "population": 1208790,
+            "languages": {
+                "en": 0.88
+            }
+        },
+        "TV": {
+            "population": 11342,
+            "languages": {
+                "tvl": 0.87,
+                "en": 0.094
+            }
+        },
+        "TW": {
+            "population": 23603000,
+            "languages": {
+                "zh": 0.95
+            }
+        },
+        "TZ": {
+            "population": 58552800,
+            "languages": {
+                "sw": 0.9,
+                "en": 0.69
+            }
+        },
+        "UA": {
+            "population": 43922900,
+            "languages": {
+                "uk": 0.65,
+                "ru": 0.46
+            }
+        },
+        "UG": {
+            "population": 43253000,
+            "languages": {
+                "sw": 0.75,
+                "en": 0.039
+            }
+        },
+        "UM": {
+            "population": 316,
+            "languages": {
+                "en": 1
+            }
+        },
+        "US": {
+            "population": 332639000,
+            "languages": {
+                "en": 0.96
+            }
+        },
+        "UY": {
+            "population": 3387610,
+            "languages": {
+                "es": 0.88
+            }
+        },
+        "UZ": {
+            "population": 30565400,
+            "languages": {
+                "uz": 0.85
+            }
+        },
+        "VA": {
+            "population": 1000,
+            "languages": {
+                "it": 0.82
+            }
+        },
+        "VC": {
+            "population": 101390,
+            "languages": {
+                "en": 0.96
+            }
+        },
+        "VE": {
+            "population": 28644600,
+            "languages": {
+                "es": 0.82
+            }
+        },
+        "VG": {
+            "population": 37381,
+            "languages": {
+                "en": 0.98
+            }
+        },
+        "VI": {
+            "population": 106235,
+            "languages": {
+                "en": 0.75
+            }
+        },
+        "VN": {
+            "population": 98721300,
+            "languages": {
+                "vi": 0.86
+            }
+        },
+        "VU": {
+            "population": 298333,
+            "languages": {
+                "bi": 0.9,
+                "en": 0.83,
+                "fr": 0.5
+            }
+        },
+        "WF": {
+            "population": 15854,
+            "languages": {
+                "fr": 0.48
+            }
+        },
+        "WS": {
+            "population": 203774,
+            "languages": {
+                "sm": 1,
+                "en": 0.021
+            }
+        },
+        "YE": {
+            "population": 29884400,
+            "languages": {
+                "ar": 0.74
+            }
+        },
+        "YT": {
+            "population": 194000,
+            "languages": {
+                "fr": 0.57
+            }
+        },
+        "ZA": {
+            "population": 56463600,
+            "languages": {
+                "en": 0.31
+            }
+        },
+        "ZM": {
+            "population": 17426600,
+            "languages": {
+                "en": 0.16
+            }
+        },
+        "ZW": {
+            "population": 14546300,
+            "languages": {
+                "sn": 0.81,
+                "en": 0.42,
+                "nd": 0.12
+            }
+        }
+    }
+}

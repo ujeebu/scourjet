@@ -1,0 +1,237 @@
+{
+    "format": 1,
+    "id": "wikidata",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is the Wikimedia Foundation's (Wikidata Query Service v2), its data the Wikidata community's",
+    "name": "Wikidata",
+    "title": "the free knowledge base of the Wikimedia projects: notable organisations, universities, museums, festivals and conferences, with their websites, read by a SPARQL query",
+    "docs": [
+        "https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/API",
+        "https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual",
+        "https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_graph_split",
+        "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy",
+        "https://www.wikidata.org/wiki/Wikidata:Licensing"
+    ],
+    "checked": "2026-11-26: the v2 endpoint's API page and the user manual, and anonymous calls to https://query-next.wikidata.org/sparql with the contact User-Agent (test/fixtures/data_apis/wikidata), its class ids first confirmed by one query",
+    "record": {
+        "kind": "a notable organisation, place or event in Wikidata (a university, a museum, a festival, a conference, a company, an association or a member of one), with its website, country, town and founding day; never a person",
+        "id": "qid",
+        "page": "https://www.wikidata.org/wiki/{qid}",
+        "page_readable": false,
+        "identity": "name",
+        "derive": {
+            "qid": {"from": ["item.value"], "extract": "/entity/(Q\\d+)$"},
+            "employee_count": {"from": ["employees.value"], "extract": "^\\+?(\\d+)(?:\\.0+)?$"}
+        },
+        "keys": ["wikidata:{qid}"]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are notable institutions or recurring events Wikidata describes (any language); never small businesses (its coverage is the notable ones).",
+        "words": [
+            "university", "universities", "public universities", "research institute", "research institutes", "research institution", "research institutions",
+            "museum", "museums", "art museum", "art museums", "gallery museums", "festival", "festivals", "music festival", "music festivals", "film festival", "film festivals",
+            "conferences", "academic conferences", "scientific conferences", "trade fair", "trade fairs",
+            "members of", "member companies", "member organisations", "member organizations", "member universities", "members list",
+            "universite", "universites", "musee", "musees", "festivals de musique", "congres", "conferences scientifiques", "salons professionnels", "membres de",
+            "universidad", "universidades", "museo", "museos", "festivales", "congresos", "ferias", "miembros de",
+            "universitat", "universitaten", "hochschule", "hochschulen", "museen", "konferenzen", "messen", "mitglieder",
+            "universita", "musei", "festival musicali", "universidade", "universidades", "museus", "festivais"
+        ]
+    },
+    "coverage": {
+        "about": "about 120 million items, worldwide; strong for notable institutions (universities, museums, research institutes, festivals, conferences, large companies and associations), absent for small businesses; recurring events rarely with next year's dates",
+        "period": "items as they are now",
+        "updates": "live (the query service lags by minutes)"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://query-next.wikidata.org/sparql",
+        "headers": {"Accept": "application/sparql-results+json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"query": "{template:sparql}"},
+        "templates": {
+            "sparql": [
+                "PREFIX wd: <http://www.wikidata.org/entity/>",
+                "PREFIX wdt: <http://www.wikidata.org/prop/direct/>",
+                "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>",
+                "PREFIX schema: <http://schema.org/>",
+                "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>",
+                "SELECT ?item (SAMPLE(?l) AS ?label) (SAMPLE(?w) AS ?website) (SAMPLE(?cc) AS ?country) (SAMPLE(?cl) AS ?city) (SAMPLE(?inc) AS ?inception) (SAMPLE(?st) AS ?start) (SAMPLE(?emp) AS ?employees) (SAMPLE(?ph) AS ?phone) (SAMPLE(?em) AS ?email) (SAMPLE(?d) AS ?description) WHERE {",
+                "  {query:class}",
+                "  {query:member_of}",
+                "  {query:country}",
+                "  {query:located_in}",
+                "  {query:start}",
+                "  FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }",
+                "  OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l) = \"en\" || LANG(?l) = \"mul\") }",
+                "  OPTIONAL { ?item wdt:P856 ?w }",
+                "  OPTIONAL { ?item wdt:P17 ?co . ?co wdt:P17?/wdt:P297 ?cc }",
+                "  OPTIONAL { ?item wdt:P131 ?ci . ?ci rdfs:label ?cl . FILTER(LANG(?cl) = \"en\") }",
+                "  OPTIONAL { ?item wdt:P571 ?inc }",
+                "  OPTIONAL { ?item wdt:P580 ?st }",
+                "  OPTIONAL { ?item wdt:P1128 ?emp }",
+                "  OPTIONAL { ?item wdt:P1329 ?ph }",
+                "  OPTIONAL { ?item wdt:P968 ?em }",
+                "  OPTIONAL { ?item schema:description ?d . FILTER(LANG(?d) = \"en\") }",
+                "}",
+                "GROUP BY ?item",
+                "ORDER BY ?item",
+                "LIMIT {limit} OFFSET {offset}"
+            ]
+        },
+        "query": {"join": "\n", "needs_one_of": ["class", "member_of"]}
+    },
+    "response": {"records": "results.bindings", "error": ["exception", "message", "detail"]},
+    "paging": {"style": "offset", "page_size": 100, "max_page_size": 1000, "max_records": 5000},
+    "limits": {
+        "queries_per_minute": 240,
+        "min_interval_ms": 500,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 60},
+        "about": "the v2 query service: about 4 queries a second and 240 a minute for an anonymous client (by address or User-Agent), a query stopped at 60 seconds (504); a client without a descriptive User-Agent with a contact may be blocked without notice (Wikimedia's User-Agent policy): ScourJet's names its product and a role mailbox"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous, with a contact User-Agent"},
+    "terms": {
+        "checked": "2026-11-26: Wikidata's licensing page (structured data CC0), the query service's API page and Wikimedia's User-Agent policy",
+        "docs": ["https://www.wikidata.org/wiki/Wikidata:Licensing", "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Its structured data is CC0: stored, changed, shared and sold freely, nothing to attribute (crediting Wikidata is a courtesy). Its descriptions are CC0 too; Wikipedia's article text (CC BY-SA) is never read. No person is described (the query leaves out every human, Q5); an organisation's phone and e-mail are its published contact, an e-mail only a role mailbox."
+    },
+    "filters": {
+        "class": {
+            "type": "choice",
+            "in": "class",
+            "what": "what the items are (each with its subclasses)",
+            "choices": {
+                "university": {"values": ["wd:Q3918"], "what": "universities"},
+                "educational_institution": {"values": ["wd:Q2385804"], "what": "any educational institution (schools, colleges, universities)"},
+                "research_institute": {"values": ["wd:Q31855"], "what": "research institutes"},
+                "museum": {"values": ["wd:Q33506"], "what": "museums"},
+                "art_museum": {"values": ["wd:Q207694"], "what": "art museums"},
+                "festival": {"values": ["wd:Q132241"], "what": "festivals of any kind"},
+                "music_festival": {"values": ["wd:Q868557"], "what": "music festivals"},
+                "film_festival": {"values": ["wd:Q220505"], "what": "film festivals"},
+                "academic_conference": {"values": ["wd:Q2020153"], "what": "academic conferences (series and editions)"},
+                "trade_fair": {"values": ["wd:Q57305"], "what": "trade fairs"},
+                "business": {"values": ["wd:Q4830453"], "what": "businesses and companies (notable ones only)"},
+                "nonprofit": {"values": ["wd:Q163740"], "what": "nonprofit organisations"},
+                "ngo": {"values": ["wd:Q79913"], "what": "non-governmental organisations"},
+                "association": {"values": ["wd:Q15911314", "wd:Q48204"], "what": "associations"}
+            },
+            "clause": "{ ?item wdt:P31/wdt:P279* {values} . }",
+            "join": " . } UNION { ?item wdt:P31/wdt:P279* ",
+            "about": "a UNION, one class each: on the v2 service a VALUES-bound class at the end of the P31/P279* path matched 1 Dutch university of 48 (2026-11-26)"
+        },
+        "member_of": {
+            "type": "text",
+            "in": "member_of",
+            "what": "the exact English name of an organisation the items are members of, as Wikidata labels it (Russell Group, techUK, European University Association)",
+            "max_words": 8,
+            "clause": "?forg rdfs:label \"{value}\"@en . ?item wdt:P463 ?forg ."
+        },
+        "country": {
+            "type": "countries",
+            "in": "country",
+            "what": "the items' countries: country names or two-letter codes, or a group (European Union)",
+            "code": "alpha2",
+            "max": 30,
+            "join": "\" \"",
+            "clause": "VALUES ?fcc { \"{values}\" } ?item wdt:P17 ?fco . ?fco wdt:P17?/wdt:P297 ?fcc .",
+            "about": "by its ISO code through the item's country, or that country's own country: Dutch items name the Netherlands (Q55), whose code NL is the Kingdom's (Q29999)"
+        },
+        "located_in": {
+            "type": "text",
+            "in": "located_in",
+            "what": "the exact English name of the town or region the items are in (Lyon, Bavaria), with the country filter to tell apart two places of one name",
+            "max_words": 5,
+            "clause": "?fplace rdfs:label \"{value}\"@en . ?item wdt:P131+ ?fplace ."
+        },
+        "start": {
+            "type": "date_range",
+            "in": "start",
+            "what": "an event's start day, a range of days ({\"from\": \"2027-01-01\", \"to\": \"2027-12-31\"}: events with a start day only; series rarely have next year's)",
+            "format": "Y-m-d",
+            "both": "?item wdt:P580 ?fs . FILTER(?fs >= \"{from}T00:00:00Z\"^^xsd:dateTime && ?fs <= \"{to}T23:59:59Z\"^^xsd:dateTime)",
+            "from": "?item wdt:P580 ?fs . FILTER(?fs >= \"{value}T00:00:00Z\"^^xsd:dateTime)",
+            "to": "?item wdt:P580 ?fs . FILTER(?fs <= \"{value}T23:59:59Z\"^^xsd:dateTime)"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["label.value"],
+            "type": "text",
+            "what": "its name (its English label)",
+            "columns": ["name", "organisation", "organization", "institution", "university", "museum", "festival", "conference", "event", "company", "association", "member",
+                "nom", "universite", "musee", "nombre", "universidad", "museo", "evento", "einrichtung", "museum name", "festival name", "event name"]
+        },
+        "website": {
+            "from": ["website.value"],
+            "type": "url",
+            "what": "its official website (P856)",
+            "columns": ["website", "web site", "site", "official website", "homepage", "url", "link", "site web", "sitio web", "webseite", "sito"]
+        },
+        "country": {
+            "from": ["country.value"],
+            "type": "country",
+            "what": "its country (its ISO code in Wikidata, as a name)",
+            "columns": ["country", "pays", "pais", "land", "paese"]
+        },
+        "city": {
+            "from": ["city.value"],
+            "type": "text",
+            "what": "the town or area it is located in (P131, its English label)",
+            "columns": ["city", "town", "location", "locality", "ville", "ciudad", "stadt", "citta", "cidade"]
+        },
+        "founded": {
+            "from": ["inception.value"],
+            "type": "date",
+            "what": "the day it was founded (P571; often only a year, written as its first day)",
+            "columns": ["founded", "founding date", "founded on", "inception", "established", "year founded", "date de fondation", "fundacion", "gegrundet"]
+        },
+        "start": {
+            "from": ["start.value"],
+            "type": "date",
+            "what": "an event's start day (P580)",
+            "columns": ["start", "start date", "dates", "date", "begins", "date de debut", "fecha de inicio", "beginn"]
+        },
+        "employees": {
+            "from": ["employee_count"],
+            "type": "number",
+            "what": "its number of employees (P1128), when said (Wikidata writes 2200.0: its whole number)",
+            "columns": ["employees", "staff", "headcount", "effectif", "empleados", "mitarbeiter"]
+        },
+        "phone": {
+            "from": ["phone.value"],
+            "type": "phone",
+            "contact": "organisation",
+            "what": "its published phone number (P1329), when said",
+            "columns": ["phone", "telephone", "phone number", "telefono", "telefon"]
+        },
+        "email": {
+            "from": ["email.value"],
+            "type": "email",
+            "contact": "organisation",
+            "what": "its published e-mail (P968), a role mailbox only",
+            "columns": ["email", "e-mail", "contact email", "courriel", "correo"]
+        },
+        "description": {
+            "from": ["description.value"],
+            "type": "text",
+            "what": "its short English description",
+            "columns": ["description", "about", "summary", "descripcion", "beschreibung"]
+        },
+        "wikidata": {
+            "template": "https://www.wikidata.org/wiki/{qid}",
+            "type": "url",
+            "what": "its Wikidata page",
+            "columns": ["wikidata", "wikidata page", "wikidata link", "source"]
+        },
+        "qid": {
+            "from": ["qid"],
+            "type": "text",
+            "what": "its Wikidata id (Q...)",
+            "columns": ["qid", "wikidata id"]
+        }
+    },
+    "place": {"country": "country", "city": "city"}
+}

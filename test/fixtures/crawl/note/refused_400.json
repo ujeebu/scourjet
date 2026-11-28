@@ -1,0 +1,14 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "POST",
+    "path": "/crawl"
+  },
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "error": "invalid json body: unknown field \"max_page\""
+  }
+}

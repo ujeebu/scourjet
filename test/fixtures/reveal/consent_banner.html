@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Example Firm - Directory</title>
+<!-- Structure from a directory detail page whose cookie-consent banner (a third-party consent
+     script, fixed at the bottom) carries an "AFFICHER LES DÉTAILS" toggle (anonymised; ids and
+     classes kept generic). A second consent box is a role=dialog with no telling id or class:
+     only its text says what it is. The page's own "Afficher le téléphone" is the one control to click. -->
+<script src="_clicks.js"></script>
+<style>
+#cs_injected{position:fixed;bottom:0;left:0;right:0;background:#eee;padding:8px}
+.box{position:fixed;top:10px;right:10px;width:260px;background:#fff;border:1px solid #999;padding:8px}
+.hide{display:none}
+</style></head>
+<body>
+<div class="card">
+  <h1>Example Firm</h1>
+  <address>1 Example Street, Example City</address>
+  <div class="btns">
+    <button class="tel" type="button" onclick="reveal(this)"><span>Afficher le téléphone</span></button>
+  </div>
+</div>
+<div id="cs_injected" class="cookiescript_injected_wrapper">
+  <div id="cs_title">Ce site utilise des cookies</div>
+  <div id="cs_description">Nous utilisons des cookies d'audience et de publicité. <a href="#cs_more">En savoir plus</a></div>
+  <div id="cs_buttons"><div id="cookiescript_accept" role="button" onclick="sjMark('accept')">Tout accepter</div></div>
+  <div id="cookiescript_manage_wrap" role="button" tabindex="0" onclick="toggleDetails(this)"><span>AFFICHER LES DÉTAILS</span></div>
+  <div id="cs_details" class="hide"><p>Cookies de performance, de ciblage et de fonctionnalité.</p></div>
+</div>
+<div class="box" role="dialog" aria-label="Préférences">
+  <p>Nous et nos partenaires utilisons des cookies pour mesurer l'audience.</p>
+  <button type="button" onclick="sjMark('dialog-more')">Voir plus</button>
+</div>
+<script>
+function reveal(btn) {
+  setTimeout(function () {
+    var p = document.createElement('p');
+    p.className = 'num';
+    p.textContent = '05 00 00 00 07';
+    btn.parentNode.appendChild(p);
+    btn.remove();
+  }, 150);
+}
+function toggleDetails(el) {
+  sjMark('details');
+  var d = document.getElementById('cs_details');
+  d.className = d.className === 'hide' ? '' : 'hide';
+}
+</script>
+</body></html>

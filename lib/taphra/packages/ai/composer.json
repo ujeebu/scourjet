@@ -1,0 +1,19 @@
+{
+    "name": "taphra/ai",
+    "description": "AI layer for Taphra — providers (Anthropic, OpenAI, Ollama), AgentLoop, MCP, tool use, structured output, conversations.",
+    "keywords": ["ai", "llm", "anthropic", "openai", "ollama", "mcp", "agent"],
+    "type": "library",
+    "version": "1.0.0",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Taphra\\Ai\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}

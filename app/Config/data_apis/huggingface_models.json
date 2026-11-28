@@ -1,0 +1,244 @@
+{
+    "format": 1,
+    "id": "huggingface_models",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is Hugging Face's (the Hub API)",
+    "name": "Hugging Face models",
+    "title": "the Hugging Face Hub's public machine learning models (open-weight LLMs, embeddings, speech, vision), with their task, licence, size and downloads",
+    "docs": [
+        "https://huggingface.co/docs/hub/api",
+        "https://huggingface.co/docs/hub/rate-limits",
+        "https://huggingface.co/terms-of-service"
+    ],
+    "checked": "2026-11-26: the Hub API documentation and 5 anonymous calls (test/fixtures/data_apis/huggingface_models keeps 2): num_parameters takes whole numbers, expand[] picks the fields, language= is ignored (a language is a tag of filter, comma meaning and)",
+    "record": {
+        "kind": "a public model repository on the Hugging Face Hub (an open-weight LLM, an embedding, speech or vision model), with its task, library, licence, parameter count and downloads",
+        "id": "id",
+        "page": "https://huggingface.co/{repo_owner}/{repo_name}",
+        "page_readable": true,
+        "identity": "name",
+        "derive": {
+            "repo_owner": {"from": ["id"], "extract": "^([^/]+)/"},
+            "repo_name": {"from": ["id"], "extract": "^[^/]+/(.+)$"}
+        },
+        "keys": [{"template": "hf:{id}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are machine learning models on the Hub (any language): the planner is offered it when the request's kind of row or its words hold one of them.",
+        "words": [
+            "hugging face", "huggingface", "hugging face models", "hf models", "llm", "llms", "open llm", "open llms", "open-source llm", "open-source llms", "open source llms",
+            "open-weight", "open-weight models", "open weight models", "open models", "language models", "large language models", "small language models", "ai models", "ml models",
+            "machine learning models", "embedding models", "text embedding models", "speech recognition models", "text-to-speech models", "vision models", "image generation models",
+            "diffusion models", "gguf models", "fine-tuned models", "pretrained models", "pre-trained models", "transformer models",
+            "modeles de langage", "grands modeles de langage", "modeles d ia", "modeles open source", "modeles ouverts",
+            "modelos de lenguaje", "modelos de ia", "modelos abiertos", "sprachmodelle", "ki-modelle", "offene modelle", "modelli linguistici", "modelli di ia", "modelos de linguagem"
+        ]
+    },
+    "coverage": {
+        "about": "every public model repository on the Hugging Face Hub (about 2 million), worldwide; downloads are the last 30 days'",
+        "period": "models as they are now",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://huggingface.co/api/models?expand%5B%5D=author&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=library_name&expand%5B%5D=tags&expand%5B%5D=createdAt&expand%5B%5D=lastModified&expand%5B%5D=gated&expand%5B%5D=safetensors&expand%5B%5D=cardData",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {
+            "search": "{query:text}",
+            "author": "{query:author}",
+            "pipeline_tag": "{query:task}",
+            "library": "{query:library}",
+            "filter": "{query:tags}",
+            "num_parameters": "{query:parameters}",
+            "sort": "{query:sort}",
+            "direction": "-1",
+            "limit": "{limit}"
+        },
+        "query": {"join": " ", "joins": {"parameters": ",", "tags": ","}, "needs_one_of": ["text", "author", "task", "library", "license", "language"]},
+        "about": "the fields it asks for are repeated expand[] params, which a params map cannot write: they are part of its address"
+    },
+    "response": {"records": "*", "error": ["error", "message"]},
+    "paging": {"style": "none", "page_size": 200, "max_page_size": 1000, "max_records": 200,
+        "about": "one call of up to 1,000 models (200 asked): the Hub gives its next page only in the Link header, which format 1 does not read"},
+    "limits": {
+        "calls_per_five_minutes": 500,
+        "min_interval_ms": 700,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 10, "max_wait_seconds": 60},
+        "about": "anonymous: 500 calls every 5 minutes per address (a free token raises it, not needed at a search's sizes); at most 1,000 models a call"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: Hugging Face's terms of service and the Hub API documentation",
+        "docs": ["https://huggingface.co/terms-of-service", "https://huggingface.co/docs/hub/api"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "A repository's metadata (its name, task, tags, counts) may be stored, each row linking its model's page; nothing to attribute. Each model has its own licence (the licence column says it), which binds the model's weights, not its metadata; gated models are listed, never downloaded."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words of the model's name (its repository id: qwen, llama, mistral, whisper, bge), not its task",
+            "max_words": 3,
+            "clause": "{value}"
+        },
+        "author": {
+            "type": "terms",
+            "in": "author",
+            "what": "the account or organisation that publishes it, as the Hub writes it (meta-llama, Qwen, mistralai, google, microsoft)",
+            "lower": false,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no Hub account"
+        },
+        "task": {
+            "type": "terms",
+            "in": "task",
+            "what": "its task (pipeline tag), one: text-generation, text-classification, token-classification, question-answering, summarization, translation, feature-extraction, sentence-similarity, automatic-speech-recognition, text-to-speech, text-to-image, image-classification, object-detection, image-text-to-text",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$",
+            "space": "-",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no task tag"
+        },
+        "library": {
+            "type": "terms",
+            "in": "library",
+            "what": "the library it runs with, one: transformers, gguf, diffusers, sentence-transformers, mlx, onnx, peft, timm",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,40}$",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no library"
+        },
+        "license": {
+            "type": "terms",
+            "in": "tags",
+            "what": "its licence, one, as the Hub's tag writes it: apache-2.0, mit, llama3.1, gemma, cc-by-4.0, cc-by-nc-4.0, openrail, other",
+            "pattern": "^[a-z0-9][a-z0-9.-]{1,40}$",
+            "max": 1,
+            "clause": "license:{values}",
+            "none": "no licence tag"
+        },
+        "language": {
+            "type": "terms",
+            "in": "tags",
+            "what": "a language it is made for, one ISO 639-1 code (en, fr, de, es, ar, zh)",
+            "pattern": "^[a-z]{2,3}$",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no language code"
+        },
+        "parameters": {
+            "type": "number_range",
+            "in": "parameters",
+            "what": "its number of parameters, a range ({\"to\": 10000000000}: under 10B; {\"from\": 1000000000, \"to\": 10000000000}: 1B to 10B; 1.5B written 1500000000)",
+            "both": "min:{from},max:{to}",
+            "from": "min:{value}",
+            "to": "max:{value}"
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: the Hub's trending)",
+            "choices": {
+                "downloads": {"values": ["downloads"], "what": "most downloaded (30 days) first"},
+                "likes": {"values": ["likes"], "what": "most liked first"},
+                "updated": {"values": ["lastModified"], "what": "most recently updated first"},
+                "created": {"values": ["createdAt"], "what": "newest first"}
+            },
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["id"],
+            "type": "text",
+            "what": "its repository id (owner/name: Qwen/Qwen3-8B)",
+            "columns": ["name", "model", "models", "model name", "llm", "repository", "repo", "model id", "nom", "modele", "nombre", "modelo", "modell", "modello"]
+        },
+        "link": {
+            "template": "https://huggingface.co/{repo_owner}/{repo_name}",
+            "type": "url",
+            "what": "its page on the Hub",
+            "columns": ["link", "url", "page", "model page", "hugging face", "hugging face link", "hub link", "source", "lien", "enlace"]
+        },
+        "author": {
+            "from": ["author", "repo_owner"],
+            "type": "text",
+            "what": "the account or organisation that publishes it",
+            "columns": ["author", "publisher", "organisation", "organization", "developer", "owner", "provider", "lab", "company", "auteur", "editeur", "autor", "entwickler"]
+        },
+        "task": {
+            "from": ["pipeline_tag"],
+            "type": "text",
+            "what": "its task (pipeline tag)",
+            "columns": ["task", "pipeline", "pipeline tag", "use case", "modality", "tache", "tarea", "aufgabe"]
+        },
+        "library": {
+            "from": ["library_name"],
+            "type": "text",
+            "what": "the library it runs with",
+            "columns": ["library", "framework", "format", "bibliotheque", "libreria", "bibliothek"]
+        },
+        "license": {
+            "from": ["cardData.license"],
+            "none": ["unknown"],
+            "type": "text",
+            "what": "its licence as its card says (apache-2.0, mit, llama3.1, other)",
+            "columns": ["licence", "license", "licencia", "lizenz", "licenza", "licenca"]
+        },
+        "parameters": {
+            "from": ["safetensors.total"],
+            "type": "number",
+            "what": "its number of parameters (from its safetensors weights; none when it has none)",
+            "columns": ["parameters", "parameter count", "params", "size", "model size", "number of parameters", "parametres", "taille", "parametros", "parameter"]
+        },
+        "downloads": {
+            "from": ["downloads"],
+            "type": "number",
+            "what": "its downloads in the last 30 days",
+            "columns": ["downloads", "monthly downloads", "popularity", "telechargements", "descargas"]
+        },
+        "likes": {
+            "from": ["likes"],
+            "type": "number",
+            "what": "its likes",
+            "columns": ["likes", "stars", "hearts"]
+        },
+        "created": {
+            "from": ["createdAt"],
+            "type": "date",
+            "what": "the day its repository was created",
+            "columns": ["created", "release date", "released", "published", "date", "creation date", "date de creation", "fecha de creacion"]
+        },
+        "last_modified": {
+            "from": ["lastModified"],
+            "type": "date",
+            "what": "the day it was last updated",
+            "columns": ["last modified", "last updated", "updated", "last update", "derniere mise a jour", "ultima actualizacion"]
+        },
+        "gated": {
+            "from": ["gated"],
+            "type": "label",
+            "labels": {"false": "open", "auto": "gated (access granted automatically)", "manual": "gated (access approved by its owner)"},
+            "what": "whether its files need an access request",
+            "columns": ["gated", "access", "open access"]
+        },
+        "languages": {
+            "from": ["cardData.language"],
+            "type": "text",
+            "list": "all",
+            "what": "the languages its card names",
+            "columns": ["languages", "language", "langues", "langue", "idiomas", "sprachen"]
+        },
+        "tags": {
+            "from": ["tags"],
+            "type": "text",
+            "list": "all",
+            "what": "its Hub tags",
+            "columns": ["tags", "keywords", "topics"]
+        }
+    }
+}

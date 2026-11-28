@@ -1,0 +1,55 @@
+{
+  "about": "Playbook patterns (Engine\\Plan\\Playbook\\Playbooks; the parked playbook_parts): common kinds of request, each a composition of parts (parts.json). The source plan's model names the patterns a request combines (\"French startups exhibiting at a trade show\" is organisations_by_attribute and members_of_named_source); none fits, and the generic pattern applies. Chosen from the kinds of battery runs 1 and 2 (planner phase 1, 2026-11-25). Owner, version and supporting cases as for parts.",
+  "version": 1,
+  "generic": "generic",
+  "patterns": {
+    "places": {
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "when": "rows are places people visit in a city or district (studios, shops with a counter, restaurants, hotels, practices)",
+      "parts": ["entity.place", "discover.maps_and_local_listings", "detail.own_site_pages", "verify.address_in_place", "locale.place_languages"],
+      "supporting_cases": ["yoga-barcelona", "ramen-shibuya", "hotels-marrakech-medina"]
+    },
+    "organisations_by_attribute": {
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "when": "rows are organisations chosen by what they are, do, sell or offer (startups of a sector or stage, online shops of a product, services, software with a given plan), not by being somewhere to visit",
+      "parts": ["entity.organisation", "qualify.attribute_on_own_page", "discover.lists_then_own_sites", "detail.own_site_pages", "locale.place_languages", "access.no_guessed_addresses"],
+      "supporting_cases": ["startups-paris-ai", "saas-free-plan-europe", "tea-shops-germany", "refugee-legal-aid-germany", "airtable-alternatives"]
+    },
+    "event_editions": {
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "when": "rows are editions of events or programmes in a period (festivals, fairs, calls, cohorts)",
+      "parts": ["entity.event_edition", "qualify.in_period", "discover.own_sites_and_official_calendars", "detail.event_page", "locale.period_in_words", "locale.place_languages"],
+      "supporting_cases": ["festivals-portugal-2027", "accelerators-europe-2027"]
+    },
+    "members_of_named_source": {
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "when": "the request names the source that defines the rows (an event's exhibitors, a ranking, a guide's selection, a register)",
+      "parts": ["entity.member_of_named_source", "qualify.listed_by_named_source", "discover.named_source_first", "access.no_guessed_addresses", "locale.period_in_words"],
+      "supporting_cases": ["exposants-ces-2027-france", "fifty-best-restaurants-2025", "michelin-copenhagen"]
+    },
+    "open_postings": {
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "when": "rows are open postings (jobs, tenders, calls for applications) with their requirements",
+      "parts": ["entity.posting", "discover.postings_search_and_boards", "detail.posting_page", "locale.place_languages"],
+      "supporting_cases": ["remote-go-jobs-eu", "licitaciones-limpieza-espana"]
+    },
+    "generic": {
+      "version": 1,
+      "owner": "operator",
+      "status": "draft",
+      "when": "no other pattern fits the request",
+      "parts": ["discover.generic", "detail.own_site_pages", "locale.place_languages", "access.no_guessed_addresses"],
+      "supporting_cases": []
+    }
+  }
+}

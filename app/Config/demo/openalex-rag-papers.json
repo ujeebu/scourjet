@@ -1,0 +1,587 @@
+{
+ "version": 1,
+ "about": "The demo search shipped with ScourJet: 40 research papers from OpenAlex, recorded 2026-11-26 by bin/data-api-tape.php (the free API, no key) for the rag-papers-2023-2025 case (test/fixtures/data_apis/openalex/rag-qa-p1.json and -p2.json), the most cited first. Only work fields are kept: no author or other person is named, and no page was recorded. OpenAlex data is CC0 (public domain): https://openalex.org. Imported once by its version (scourjet demo:import); deleting the search does not bring it back.",
+ "recorded_at": "2026-11-26T11:00:00Z",
+ "name": "Demo: research papers on retrieval-augmented generation",
+ "objective": "Demo: research papers on retrieval-augmented generation for question answering, 2023 to 2025",
+ "request": "Research papers on retrieval-augmented generation for question answering, published 2023 to 2025, with the year, kind, venue, citations, a free-to-read link and the DOI link",
+ "columns": [
+  {
+   "name": "title",
+   "type": "string",
+   "required": true,
+   "description": "The paper's title"
+  },
+  {
+   "name": "year",
+   "type": "integer",
+   "description": "The year it was published"
+  },
+  {
+   "name": "kind",
+   "type": "string",
+   "description": "Journal article, conference paper or preprint"
+  },
+  {
+   "name": "venue",
+   "type": "string",
+   "description": "The journal, conference or archive"
+  },
+  {
+   "name": "citations",
+   "type": "integer",
+   "description": "How many works cite it (OpenAlex, on the day it was recorded)"
+  },
+  {
+   "name": "free_to_read",
+   "type": "url",
+   "description": "Where it can be read for free"
+  },
+  {
+   "name": "link",
+   "type": "url",
+   "description": "Its DOI link, else its landing page"
+  },
+  {
+   "name": "topic",
+   "type": "string",
+   "description": "Its main topic in OpenAlex"
+  }
+ ],
+ "queries": [
+  "retrieval-augmented generation question answering"
+ ],
+ "data_api": {
+  "api": "openalex",
+  "version": "1.0.0",
+  "filters": {
+   "text": "retrieval-augmented generation question answering",
+   "published": {
+    "from": "2023-01-01",
+    "to": "2025-12-31"
+   }
+  }
+ },
+ "rows": [
+  {
+   "openalex_id": "W4415800738",
+   "fields": {
+    "title": "G-Retriever: Retrieval-Augmented Generation for Textual Graph Understanding and Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "neural information processing systems",
+    "citations": 835,
+    "free_to_read": "https://doi.org/10.52202/079017-4224",
+    "link": "https://doi.org/10.52202/079017-4224",
+    "topic": "Advanced Graph Neural Networks"
+   }
+  },
+  {
+   "openalex_id": "W4317898419",
+   "fields": {
+    "title": "Improving the Domain Adaptation of Retrieval Augmented Generation (RAG) Models for Open Domain Question Answering",
+    "year": 2023,
+    "kind": "Journal article",
+    "venue": "Transactions of the Association for Computational Linguistics",
+    "citations": 643,
+    "free_to_read": "https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00530/2067834/tacl_a_00530.pdf",
+    "link": "https://doi.org/10.1162/tacl_a_00530",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4396823873",
+   "fields": {
+    "title": "Retrieval-Augmented Generation with Knowledge Graphs for Customer Service Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)",
+    "citations": 378,
+    "free_to_read": "https://arxiv.org/pdf/2404.17723",
+    "link": "https://doi.org/10.1145/3626772.3661370",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4399932275",
+   "fields": {
+    "title": "CBR-RAG: Case-Based Reasoning for Retrieval Augmented Generation in LLMs for Legal Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "Lecture notes in computer science",
+    "citations": 284,
+    "free_to_read": "https://rgu-repository.worktribe.com/file/2383595/1/WIRATUNGA%202024%20CBR-RAG%20%28AAM%29",
+    "link": "https://doi.org/10.1007/978-3-031-63646-2_29",
+    "topic": "Artificial Intelligence in Law"
+   }
+  },
+  {
+   "openalex_id": "W4402671930",
+   "fields": {
+    "title": "Generate-then-Ground in Retrieval-Augmented Generation for Multi-hop Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "citations": 145,
+    "free_to_read": "https://aclanthology.org/2024.acl-long.397.pdf",
+    "link": "https://doi.org/10.18653/v1/2024.acl-long.397",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4407189925",
+   "fields": {
+    "title": "Retrieval augmented generation-driven information retrieval and question answering in construction management",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Advanced Engineering Informatics",
+    "citations": 128,
+    "free_to_read": "",
+    "link": "https://doi.org/10.1016/j.aei.2025.103158",
+    "topic": "Information Retrieval and Search Behavior"
+   }
+  },
+  {
+   "openalex_id": "W4402669975",
+   "fields": {
+    "title": "RetrievalQA: Assessing Adaptive Retrieval-Augmented Generation for Short-form Open-Domain Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "Findings of the Association for Computational Linguistics: ACL (Findings of ACL)",
+    "citations": 114,
+    "free_to_read": "https://aclanthology.org/2024.findings-acl.415.pdf",
+    "link": "https://doi.org/10.18653/v1/2024.findings-acl.415",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4411120331",
+   "fields": {
+    "title": "Rationale-Guided Retrieval Augmented Generation for Medical Question Answering",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)",
+    "citations": 114,
+    "free_to_read": "https://aclanthology.org/2025.naacl-long.635.pdf",
+    "link": "https://doi.org/10.18653/v1/2025.naacl-long.635",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4387427595",
+   "fields": {
+    "title": "Retrieval-augmented Generation to Improve Math Question-Answering: Trade-offs Between Groundedness and Human Preference",
+    "year": 2023,
+    "kind": "Preprint",
+    "venue": "arXiv",
+    "citations": 110,
+    "free_to_read": "https://arxiv.org/pdf/2310.03184",
+    "link": "https://doi.org/10.48550/arxiv.2310.03184",
+    "topic": "Intelligent Tutoring Systems and Adaptive Learning"
+   }
+  },
+  {
+   "openalex_id": "W4404781754",
+   "fields": {
+    "title": "LongRAG: A Dual-Perspective Retrieval-Augmented Generation Paradigm for Long-Context Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "citations": 110,
+    "free_to_read": "https://aclanthology.org/2024.emnlp-main.1259.pdf",
+    "link": "https://doi.org/10.18653/v1/2024.emnlp-main.1259",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4406477144",
+   "fields": {
+    "title": "Enhancing textual textbook question answering with large language models and retrieval augmented generation",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Pattern Recognition",
+    "citations": 110,
+    "free_to_read": "https://doi.org/10.1016/j.patcog.2024.111332",
+    "link": "https://doi.org/10.1016/j.patcog.2024.111332",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4411181503",
+   "fields": {
+    "title": "Answering real-world clinical questions using large language model, retrieval-augmented generation, and agentic systems",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Digital Health",
+    "citations": 104,
+    "free_to_read": "https://doi.org/10.1177/20552076251348850",
+    "link": "https://doi.org/10.1177/20552076251348850",
+    "topic": "Artificial Intelligence in Healthcare and Education"
+   }
+  },
+  {
+   "openalex_id": "W4410600121",
+   "fields": {
+    "title": "Document GraphRAG: Knowledge Graph Enhanced Retrieval Augmented Generation for Document Question Answering Within the Manufacturing Domain",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Electronics",
+    "citations": 99,
+    "free_to_read": "https://www.mdpi.com/2079-9292/14/11/2102/pdf?version=1747904257",
+    "link": "https://doi.org/10.3390/electronics14112102",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4410761148",
+   "fields": {
+    "title": "MKRAG: Medical Knowledge Retrieval Augmented Generation for Medical Question Answering",
+    "year": 2023,
+    "kind": "Preprint",
+    "venue": "PubMed Central",
+    "citations": 90,
+    "free_to_read": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12099378/",
+    "link": "https://doi.org/10.48550/arxiv.2309.16035",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4416354085",
+   "fields": {
+    "title": "Knowledge graph-extended retrieval augmented generation for question answering",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Applied Intelligence",
+    "citations": 86,
+    "free_to_read": "https://link.springer.com/content/pdf/10.1007/s10489-025-06885-5.pdf",
+    "link": "https://doi.org/10.1007/s10489-025-06885-5",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4416233039",
+   "fields": {
+    "title": "FinDER: Financial Dataset for Question Answering and Evaluating Retrieval-Augmented Generation",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "ACM International Conference on AI in Finance (ICAIF)",
+    "citations": 84,
+    "free_to_read": "https://arxiv.org/pdf/2504.15800",
+    "link": "https://doi.org/10.1145/3768292.3770361",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4403493226",
+   "fields": {
+    "title": "Evaluating Retrieval-Augmented Generation Models for Financial Report Question and Answering",
+    "year": 2024,
+    "kind": "Journal article",
+    "venue": "Applied Sciences",
+    "citations": 83,
+    "free_to_read": "https://www.mdpi.com/2076-3417/14/20/9318/pdf?version=1728883923",
+    "link": "https://doi.org/10.3390/app14209318",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4393621491",
+   "fields": {
+    "title": "Retrieval-Augmented Generation Approach: Document Question Answering using Large Language Model",
+    "year": 2024,
+    "kind": "Journal article",
+    "venue": "International Journal of Advanced Computer Science and Applications",
+    "citations": 80,
+    "free_to_read": "http://thesai.org/Downloads/Volume15No3/Paper_79-Retrieval_Augmented_Generation_Approach.pdf",
+    "link": "https://doi.org/10.14569/ijacsa.2024.0150379",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4394619840",
+   "fields": {
+    "title": "Nanjing Yunjin intelligent question-answering system based on knowledge graphs and retrieval augmented generation technology",
+    "year": 2024,
+    "kind": "Journal article",
+    "venue": "Heritage Science",
+    "citations": 73,
+    "free_to_read": "https://heritagesciencejournal.springeropen.com/counter/pdf/10.1186/s40494-024-01231-3",
+    "link": "https://doi.org/10.1186/s40494-024-01231-3",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4415329582",
+   "fields": {
+    "title": "Benchmarking Retrieval-Augmented Multimomal Generation for Document Question Answering",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "neural information processing systems",
+    "citations": 68,
+    "free_to_read": "https://doi.org/10.52202/085713-0619",
+    "link": "https://doi.org/10.52202/085713-0619",
+    "topic": "Multimodal Machine Learning Applications"
+   }
+  },
+  {
+   "openalex_id": "W4402853403",
+   "fields": {
+    "title": "RadioRAG: Online Retrieval-Augmented Generation for Radiology Question Answering",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Radiology Artificial Intelligence",
+    "citations": 66,
+    "free_to_read": "https://arxiv.org/pdf/2407.15621",
+    "link": "https://doi.org/10.1148/ryai.240476",
+    "topic": "Artificial Intelligence in Healthcare and Education"
+   }
+  },
+  {
+   "openalex_id": "W4395443378",
+   "fields": {
+    "title": "Retrieval Augmented Generation for Domain-specific Question Answering",
+    "year": 2024,
+    "kind": "Preprint",
+    "venue": "arXiv",
+    "citations": 61,
+    "free_to_read": "https://arxiv.org/pdf/2404.14760",
+    "link": "https://doi.org/10.48550/arxiv.2404.14760",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4399911186",
+   "fields": {
+    "title": "FoRAG: Factuality-optimized Retrieval Augmented Generation for Web-enhanced Long-form Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+    "citations": 45,
+    "free_to_read": "https://dl.acm.org/doi/pdf/10.1145/3637528.3672065",
+    "link": "https://doi.org/10.1145/3637528.3672065",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4401043289",
+   "fields": {
+    "title": "Retrieval augmented text-to-SQL generation for epidemiological question answering using electronic health records",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "Clinical Natural Language Processing Workshop (ClinicalNLP)",
+    "citations": 45,
+    "free_to_read": "https://aclanthology.org/2024.clinicalnlp-1.4.pdf",
+    "link": "https://doi.org/10.18653/v1/2024.clinicalnlp-1.4",
+    "topic": "Machine Learning in Healthcare"
+   }
+  },
+  {
+   "openalex_id": "W4399694203",
+   "fields": {
+    "title": "DR-RAG: Applying Dynamic Document Relevance to Retrieval-Augmented Generation for Question-Answering",
+    "year": 2024,
+    "kind": "Preprint",
+    "venue": "arXiv",
+    "citations": 39,
+    "free_to_read": "https://arxiv.org/pdf/2406.07348",
+    "link": "https://doi.org/10.48550/arxiv.2406.07348",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4414902886",
+   "fields": {
+    "title": "Optimizing Retrieval Strategies for Financial Question Answering Documents in Retrieval-Augmented Generation Systems",
+    "year": 2025,
+    "kind": "Preprint",
+    "venue": "arXiv",
+    "citations": 39,
+    "free_to_read": "https://arxiv.org/pdf/2503.15191",
+    "link": "https://doi.org/10.48550/arxiv.2503.15191",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4403577942",
+   "fields": {
+    "title": "Time-Sensitve Retrieval-Augmented Generation for Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "ACM International Conference on Information and Knowledge Management (CIKM)",
+    "citations": 37,
+    "free_to_read": "",
+    "link": "https://doi.org/10.1145/3627673.3679800",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4416034991",
+   "fields": {
+    "title": "RGAR: Recurrence Generation-augmented Retrieval for Factual-aware Medical Question Answering",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP)",
+    "citations": 34,
+    "free_to_read": "https://aclanthology.org/2025.findings-emnlp.214.pdf",
+    "link": "https://doi.org/10.18653/v1/2025.findings-emnlp.214",
+    "topic": "Artificial Intelligence in Healthcare and Education"
+   }
+  },
+  {
+   "openalex_id": "W4404450474",
+   "fields": {
+    "title": "Comprehensive and Practical Evaluation of Retrieval-Augmented Generation Systems for Medical Question Answering",
+    "year": 2024,
+    "kind": "Preprint",
+    "venue": "arXiv",
+    "citations": 32,
+    "free_to_read": "https://arxiv.org/pdf/2411.09213",
+    "link": "https://doi.org/10.48550/arxiv.2411.09213",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4414692788",
+   "fields": {
+    "title": "Fusion-Based Retrieval-Augmented Generation for Complex Question Answering with LLMs",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "International Conference on Computer Information Science and Application Technology (CISAT)",
+    "citations": 31,
+    "free_to_read": "https://www.preprints.org/frontend/manuscript/f1692e04e368d768abca6a69e8b392fe/download_pub",
+    "link": "https://doi.org/10.1109/cisat66811.2025.11181772",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4412962792",
+   "fields": {
+    "title": "Efficient and Reproducible Biomedical Question Answering Using Retrieval Augmented Generation",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "IEEE Swiss Conference on Data Science (SDS)",
+    "citations": 29,
+    "free_to_read": "https://arxiv.org/pdf/2505.07917",
+    "link": "https://doi.org/10.1109/sds66131.2025.00029",
+    "topic": "Information Retrieval and Search Behavior"
+   }
+  },
+  {
+   "openalex_id": "W4405621431",
+   "fields": {
+    "title": "Hierarchical Retrieval-Augmented Generation Model with Rethink for Multi-hop Question Answering",
+    "year": 2024,
+    "kind": "Preprint",
+    "venue": "arXiv",
+    "citations": 28,
+    "free_to_read": "https://arxiv.org/pdf/2408.11875",
+    "link": "https://doi.org/10.48550/arxiv.2408.11875",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4410301020",
+   "fields": {
+    "title": "Retrieval-Augmented Generation for Multiple-Choice Questions and Answers Generation",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "Procedia Computer Science",
+    "citations": 28,
+    "free_to_read": "https://doi.org/10.1016/j.procs.2025.03.352",
+    "link": "https://doi.org/10.1016/j.procs.2025.03.352",
+    "topic": "Artificial Intelligence in Education"
+   }
+  },
+  {
+   "openalex_id": "W4406617454",
+   "fields": {
+    "title": "Using the Retrieval-Augmented Generation to Improve the Question-Answering System in Human Health Risk Assessment: The Development and Application",
+    "year": 2025,
+    "kind": "Journal article",
+    "venue": "Electronics",
+    "citations": 27,
+    "free_to_read": "https://www.mdpi.com/2079-9292/14/2/386/pdf?version=1737346678",
+    "link": "https://doi.org/10.3390/electronics14020386",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4404783042",
+   "fields": {
+    "title": "Multi-Level Information Retrieval Augmented Generation for Knowledge-based Visual Question Answering",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "citations": 26,
+    "free_to_read": "https://aclanthology.org/2024.emnlp-main.922.pdf",
+    "link": "https://doi.org/10.18653/v1/2024.emnlp-main.922",
+    "topic": "Multimodal Machine Learning Applications"
+   }
+  },
+  {
+   "openalex_id": "W4410145911",
+   "fields": {
+    "title": "Leveraging the Domain Adaptation of Retrieval Augmented Generation Models for Question Answering and for Hallucination Reduction",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "Advances in intelligent systems and computing",
+    "citations": 26,
+    "free_to_read": "https://arxiv.org/pdf/2410.17783",
+    "link": "https://doi.org/10.1007/978-3-031-89063-5_42",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4416035020",
+   "fields": {
+    "title": "D-RAG: Differentiable Retrieval-Augmented Generation for Knowledge Graph Question Answering",
+    "year": 2025,
+    "kind": "Conference paper",
+    "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "citations": 26,
+    "free_to_read": "https://aclanthology.org/2025.emnlp-main.1793.pdf",
+    "link": "https://doi.org/10.18653/v1/2025.emnlp-main.1793",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4403678805",
+   "fields": {
+    "title": "A Comparative Analysis of Large Language Models with Retrieval-Augmented Generation based Question Answering System",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC)",
+    "citations": 25,
+    "free_to_read": "",
+    "link": "https://doi.org/10.1109/i-smac61858.2024.10714814",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4413361197",
+   "fields": {
+    "title": "Optimizing Retrieval-Augmented Generation with Elasticsearch for Enhanced Question-Answering Systems",
+    "year": 2024,
+    "kind": "Conference paper",
+    "venue": "International Conference on Big Data, Artificial Intelligence and Internet of Things Engineering (ICBAIE)",
+    "citations": 25,
+    "free_to_read": "https://arxiv.org/pdf/2410.14167",
+    "link": "https://doi.org/10.1109/icbaie63306.2024.11117089",
+    "topic": "Topic Modeling"
+   }
+  },
+  {
+   "openalex_id": "W4416466501",
+   "fields": {
+    "title": "A Question Answering Dataset for Temporal-Sensitive Retrieval-Augmented Generation",
+    "year": 2025,
+    "kind": "Data paper",
+    "venue": "Scientific Data",
+    "citations": 24,
+    "free_to_read": "https://www.nature.com/articles/s41597-025-06098-y.pdf",
+    "link": "https://doi.org/10.1038/s41597-025-06098-y",
+    "topic": "Topic Modeling"
+   }
+  }
+ ]
+}

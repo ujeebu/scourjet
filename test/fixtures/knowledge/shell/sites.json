@@ -1,0 +1,4 @@
+{"version": "ujb.site-guide/v1", "count": 2, "sites": [
+ {"site": "App", "domain": "app.test", "category": "jobs", "status": "working"},
+ {"site": "Slow App", "domain": "slowapp.test", "category": "jobs", "status": "working"}
+]}

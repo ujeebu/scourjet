@@ -1,0 +1,829 @@
+{
+ "about": "Requests labelled 'ask' or 'no_ask' for the side question (relation_direction with understand_first: Understander::sided). A request whose own words say which side of its subject the rows are on, or that names no subject, asks nothing; one tied to a subject whose words do not say it asks, however sure the reading is. 'side' is what the request's own words state (Assignment::statedSide). 'reading' stands in for the reader's answer; the live check records the real readings (the canary run). 'field' keeps the set varied: at most a third of the cases come from scraping, proxies or SERP. 'question' is the fallback question asked when the reading gives none, in the request's language. The leads search 49adfae16af5bead's request must read as buyers or ask.",
+ "cases": [
+  {
+   "request": "Customers of Shopify in France with their website",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "e-commerce",
+   "reading": {
+    "kind": "online store",
+    "subject": "Shopify",
+    "relation": "customers",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Competitors of Ujeebu with what they offer",
+   "language": "en",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "scraping",
+   "reading": {
+    "kind": "web scraping API",
+    "subject": "Ujeebu",
+    "relation": "competitors",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Dentists in Lyon with phone and website",
+   "language": "en",
+   "label": "no_ask",
+   "side": null,
+   "field": "health",
+   "reading": {
+    "kind": "dentist",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Companies that use web scraping APIs, with a decision maker's email",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "scraping",
+   "reading": {
+    "kind": "company",
+    "subject": "web scraping APIs",
+    "relation": "users",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Web scraping API providers with their pricing",
+   "language": "en",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "scraping",
+   "reading": {
+    "kind": "web scraping API provider",
+    "subject": "web scraping APIs",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Suppliers of organic flour to bakeries in Belgium",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "bakeries",
+   "why": "a supplier's side depends on its subject (suppliers of flour sell it, suppliers of a bakery chain sell to it): the engine asks",
+   "question": {
+    "text": "Do you want suppliers that buy or use organic flour, or suppliers that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "flour supplier",
+    "subject": "organic flour",
+    "relation": "suppliers",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Clientes de Salesforce en España con su sitio web",
+   "language": "es",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "CRM",
+   "reading": {
+    "kind": "empresa",
+    "subject": "Salesforce",
+    "relation": "clientes",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Concurrents de Doctolib en France avec leur site web",
+   "language": "fr",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "health SaaS",
+   "reading": {
+    "kind": "plateforme de prise de rendez-vous",
+    "subject": "Doctolib",
+    "relation": "concurrents",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Kunden von SAP in Deutschland mit Ansprechpartner",
+   "language": "de",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "SaaS",
+   "reading": {
+    "kind": "Unternehmen",
+    "subject": "SAP",
+    "relation": "Kunden",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Tech conferences in Europe in 2027 with dates and city",
+   "language": "en",
+   "label": "no_ask",
+   "side": null,
+   "field": "events",
+   "reading": {
+    "kind": "tech conference",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Remote PHP jobs that require a master's degree",
+   "language": "en",
+   "label": "no_ask",
+   "side": null,
+   "field": "jobs",
+   "reading": {
+    "kind": "remote PHP job",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Startups that sell price monitoring software, with their founders",
+   "language": "en",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "SaaS",
+   "reading": {
+    "kind": "startup",
+    "subject": "price monitoring software",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "medium",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Leads (emails preferably or LinkedIn profiles) of users that need web scraping, Google SERP, article extraction or AI-powered data extraction APIs",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "scraping",
+   "reading": {
+    "kind": "company",
+    "subject": "web scraping, Google SERP, article extraction and AI data extraction APIs",
+    "relation": "users",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "عملاء شركة أرامكس في المغرب مع رقم الهاتف",
+   "language": "ar",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "logistics",
+   "reading": {
+    "kind": "شركة",
+    "subject": "أرامكس",
+    "relation": "عملاء",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Utilisateurs de logiciels de comptabilité en ligne en France",
+   "language": "fr",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "SaaS",
+   "reading": {
+    "kind": "entreprise",
+    "subject": "logiciels de comptabilité en ligne",
+    "relation": "utilisateurs",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Leads in the web scraping API market, with emails",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "scraping",
+   "question": {
+    "text": "Do you want companies that buy or use web scraping API market, or companies that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "company",
+    "subject": "web scraping API market",
+    "relation": "",
+    "direction": "",
+    "confidence": "medium",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Entreprises liées aux API de scraping web en France, avec un contact",
+   "language": "fr",
+   "label": "ask",
+   "side": null,
+   "field": "scraping",
+   "reading": {
+    "kind": "entreprise",
+    "subject": "API de scraping web",
+    "relation": "",
+    "direction": "",
+    "confidence": "medium",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading",
+    "side_question": {
+     "text": "Voulez-vous les entreprises qui achètent des API de scraping web, ou celles qui en vendent ?",
+     "options": [
+      "Acheteurs : elles en utilisent",
+      "Vendeurs : elles en proposent"
+     ]
+    }
+   }
+  },
+  {
+   "request": "Empresas relacionadas con los servicios de proxies, con su email",
+   "language": "es",
+   "label": "ask",
+   "side": null,
+   "field": "scraping",
+   "why": "read live as the subject's own kind with high confidence; the words say no side, so the engine asks",
+   "question": {
+    "text": "¿Quiere empresas que compran o usan servicios de proxies, o empresas que lo venden?",
+    "options": [
+     "Compradores: lo usan o lo necesitan",
+     "Vendedores: lo ofrecen"
+    ]
+   },
+   "reading": {
+    "kind": "empresa",
+    "subject": "servicios de proxies",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Unternehmen rund um KI-Datenextraktion mit Ansprechpartner",
+   "language": "de",
+   "label": "ask",
+   "side": null,
+   "field": "scraping",
+   "why": "read live as the subject's own kind with high confidence; the words say no side, so the engine asks",
+   "question": {
+    "text": "Möchten Sie Unternehmen, die KI-Datenextraktion kaufen oder nutzen, oder Unternehmen, die es verkaufen?",
+    "options": [
+     "Käufer: sie nutzen oder brauchen es",
+     "Verkäufer: sie bieten es an"
+    ]
+   },
+   "reading": {
+    "kind": "Unternehmen",
+    "subject": "KI-Datenextraktion",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Contacts at companies around CRM software",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "CRM",
+   "question": {
+    "text": "Do you want companies that buy or use CRM software, or companies that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "company",
+    "subject": "CRM software",
+    "relation": "",
+    "direction": "",
+    "confidence": "medium",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "I need a list of web scraping API providers",
+   "language": "en",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "scraping",
+   "why": "the person's 'need' is not the rows': the seller noun at the head says the side (review example)",
+   "reading": {
+    "kind": "web scraping API provider",
+    "subject": "web scraping APIs",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "J'ai besoin d'une liste de fournisseurs de farine bio pour boulangeries",
+   "language": "fr",
+   "label": "ask",
+   "side": null,
+   "field": "bakeries",
+   "why": "'besoin' is the person's; 'fournisseurs' depends on its subject: the engine asks (review example)",
+   "question": {
+    "text": "Voulez-vous des fournisseurs qui achètent ou utilisent farine bio, ou des fournisseurs qui le vendent ?",
+    "options": [
+     "Acheteurs : ils l'utilisent ou en ont besoin",
+     "Vendeurs : ils le proposent"
+    ]
+   },
+   "reading": {
+    "kind": "fournisseur",
+    "subject": "farine bio",
+    "relation": "fournisseurs",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Where to buy the iPhone 17 Pro in Morocco",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "retail",
+   "why": "'buy' is the person's, never the rows': the words say no side of the iPhone, so a reading tied to it asks (review example)",
+   "question": {
+    "text": "Do you want companies that buy or use iPhone 17 Pro, or companies that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "shop",
+    "subject": "iPhone 17 Pro",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "CRM providers used by Fortune 500 companies",
+   "language": "en",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "CRM",
+   "why": "'used by' is said of the providers, a seller noun at the head (review example)",
+   "reading": {
+    "kind": "CRM provider",
+    "subject": "CRM software",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Used car dealers in Lyon",
+   "language": "en",
+   "label": "no_ask",
+   "side": null,
+   "field": "retail",
+   "why": "'used' qualifies the cars: a kind of thing (review example)",
+   "reading": {
+    "kind": "used car dealer",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Distributors in Germany with their website",
+   "language": "en",
+   "label": "no_ask",
+   "side": null,
+   "field": "logistics",
+   "why": "a common kind, tied to no subject",
+   "reading": {
+    "kind": "distributor",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Investors in fintech startups in London",
+   "language": "en",
+   "label": "no_ask",
+   "side": null,
+   "field": "finance",
+   "why": "a common kind, tied to no subject",
+   "reading": {
+    "kind": "investor",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Bakeries in Lyon that buy organic flour",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "bakeries",
+   "reading": {
+    "kind": "bakery",
+    "subject": "organic flour",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Boulangeries à Paris avec leur site web",
+   "language": "fr",
+   "label": "no_ask",
+   "side": null,
+   "field": "bakeries",
+   "reading": {
+    "kind": "boulangerie",
+    "subject": "",
+    "relation": "",
+    "direction": "",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Hospitals in Spain that use Epic for patient records",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "hospitals",
+   "reading": {
+    "kind": "hospital",
+    "subject": "Epic",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Distributors of medical devices for hospitals in Germany",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "hospitals",
+   "why": "a distributor's side depends on its subject: the engine asks",
+   "question": {
+    "text": "Do you want distributors that buy or use medical devices, or distributors that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "distributor",
+    "subject": "medical devices",
+    "relation": "distributors",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Hospitales relacionados con la telemedicina en México",
+   "language": "es",
+   "label": "ask",
+   "side": null,
+   "field": "hospitals",
+   "question": {
+    "text": "¿Quiere hospitales que compran o usan telemedicina, o hospitales que lo venden?",
+    "options": [
+     "Compradores: lo usan o lo necesitan",
+     "Vendedores: lo ofrecen"
+    ]
+   },
+   "reading": {
+    "kind": "hospital",
+    "subject": "telemedicina",
+    "relation": "",
+    "direction": "",
+    "confidence": "medium",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Hôpitaux qui utilisent Doctolib en France",
+   "language": "fr",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "hospitals",
+   "reading": {
+    "kind": "hôpital",
+    "subject": "Doctolib",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "SaaS companies using Stripe for billing",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "SaaS",
+   "reading": {
+    "kind": "SaaS company",
+    "subject": "Stripe",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Logistics companies that need warehouse management software",
+   "language": "en",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "logistics",
+   "reading": {
+    "kind": "logistics company",
+    "subject": "warehouse management software",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Companies around last-mile delivery in Morocco, with a contact",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "logistics",
+   "question": {
+    "text": "Do you want companies that buy or use last-mile delivery, or companies that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "company",
+    "subject": "last-mile delivery",
+    "relation": "",
+    "direction": "",
+    "confidence": "medium",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Freight forwarders that offer customs brokerage in Rotterdam",
+   "language": "en",
+   "label": "no_ask",
+   "side": "same_kind",
+   "field": "logistics",
+   "reading": {
+    "kind": "freight forwarder",
+    "subject": "customs brokerage",
+    "relation": "",
+    "direction": "same_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Unternehmen, die SAP nutzen, mit Ansprechpartner",
+   "language": "de",
+   "label": "no_ask",
+   "side": "other_kind",
+   "field": "SaaS",
+   "reading": {
+    "kind": "Unternehmen",
+    "subject": "SAP",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Companies that buy and sell used IT equipment",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "IT",
+   "why": "both sides are said: the engine asks",
+   "question": {
+    "text": "Do you want companies that buy or use used IT equipment, or companies that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "company",
+    "subject": "used IT equipment",
+    "relation": "",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  },
+  {
+   "request": "Resellers of residential proxies in Europe",
+   "language": "en",
+   "label": "ask",
+   "side": null,
+   "field": "scraping",
+   "why": "a reseller's side depends on its subject: the engine asks (review example)",
+   "question": {
+    "text": "Do you want resellers that buy or use residential proxies, or resellers that sell it?",
+    "options": [
+     "Buyers: they use or need it",
+     "Sellers: they offer it"
+    ]
+   },
+   "reading": {
+    "kind": "reseller",
+    "subject": "residential proxies",
+    "relation": "resellers",
+    "direction": "other_kind",
+    "confidence": "high",
+    "criteria": "",
+    "named": [],
+    "lookups": [],
+    "reason": "stand-in reading"
+   }
+  }
+ ]
+}

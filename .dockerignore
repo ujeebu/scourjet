@@ -1,0 +1,25 @@
+# The image's build context: only what the Dockerfile copies (composer files, lib/, app/, bin/, the licences, deploy/selfhost/).
+# Never local state, secrets or a dev vendor/ (its Taphra links point outside the tree).
+.git
+.github
+.claude
+.superpowers
+.env
+.env.*
+!.env.example
+vendor/
+storage/
+# The hosted edition's overlay never goes in the community image, even when built from the private tree.
+hosted/
+node_modules/
+test/
+docs/
+go/
+deploy/
+!deploy/selfhost/
+app/tmp/
+app/storage/
+*.log
+.phpunit.result.cache
+Dockerfile
+.dockerignore

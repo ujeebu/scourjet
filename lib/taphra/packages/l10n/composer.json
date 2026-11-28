@@ -1,0 +1,21 @@
+{
+    "name": "taphra/l10n",
+    "description": "Localisation engine for PHP — dot-notation keys or source text as the key, ICU MessageFormat through intl (built-in plural subset without it), PHP-array cache.",
+    "keywords": ["l10n", "i18n", "translation", "localisation", "localization", "plural"],
+    "type": "library",
+    "version": "1.0.0",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "symfony/yaml": "^7.0"
+    },
+    "suggest": {
+        "ext-intl": "CLDR plural rules, digits and number formats (MessageFormatter, NumberFormatter); without it a built-in subset is used"
+    },
+    "autoload": {
+        "psr-4": {
+            "Taphra\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}

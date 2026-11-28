@@ -1,0 +1,71 @@
+{
+    "version": 1,
+    "imported": {"sha1": "0000000000000000000000000000000000000000", "at": 1794611761},
+    "facts_at": 1794727443,
+    "hosts": {
+        "alpha.example": {
+            "facts": {
+                "updated_at": "2026-11-15T05:12:03Z",
+                "credits": 720,
+                "pages": 41,
+                "detail_fields_seen": {"url": 0, "price": 3},
+                "detail_yield": {"phone": [21, 19], "url": [16, 0]},
+                "detail_yield_at": {"phone": "2026-11-14T10:00:00Z"},
+                "site_contacts": {"phone:11111111": {"pages": 1, "schema": 1, "at": "2026-11-14T10:00:00Z"}}
+            }
+        },
+        "beta.example": {
+            "facts": {"updated_at": "2026-11-13T08:30:00Z", "credits": 12, "pages": 5, "detail_fields_seen": {}, "detail_yield": {}},
+            "layouts": {
+                "/item/{slug}": {
+                    "facts": {"consent": {"meta": {"source": "learned", "last_verified": 1794692809}}},
+                    "recipes": {
+                        "record": {
+                            "rules": {
+                                "text:title": {"type": "jsonld", "path": "name", "node_type": "Thing", "field": "title", "field_type": "string"},
+                                "url": {"type": "jsonld", "path": "offers.url", "node_type": "Thing", "field": "website", "field_type": "url"}
+                            },
+                            "block": null,
+                            "block_path": "",
+                            "fingerprint": "35baed2d0bca0509",
+                            "empty": ["price"],
+                            "meta": {"source": "learned", "confirmed_on": ["https://beta.example/item/one"], "last_verified": 1794692809, "expires_at": 4102444800, "failures": 0, "confidence": 0.8, "learned_at": 1794692809}
+                        },
+                        "list": {
+                            "rules": {"text:title": {"type": "css", "path": "h1", "field": "title", "field_type": "string"}},
+                            "block": null,
+                            "block_path": "",
+                            "fingerprint": "ffffffffffffffff",
+                            "empty": [],
+                            "meta": {"source": "learned", "confirmed_on": [], "last_verified": 1700000000, "expires_at": 1702592000, "failures": 0, "confidence": 0.6, "learned_at": 1700000000}
+                        }
+                    }
+                }
+            }
+        },
+        "gamma.example": {
+            "facts": {"updated_at": "2026-11-12T08:30:00Z", "credits": 0, "pages": 2, "site_contacts": {}}
+        }
+    },
+    "productive": {
+        "sample kind one": {
+            "alpha.example": {
+                "ff79fbbc675b": {"rows": 1, "offered": 10, "confirmed": 0, "at": "2026-11-15T05:12:03Z"},
+                "a1a35218d21a": {"rows": 6, "offered": 6, "confirmed": 4, "at": "2026-11-15T05:12:03Z"}
+            },
+            "beta.example": {
+                "1b37da389619": {"rows": 3, "offered": 8, "confirmed": 1, "at": "2026-11-15T05:12:03Z"}
+            }
+        },
+        "sample kind two": {
+            "alpha.example": {
+                "49cd2ee25c05": {"rows": 2, "offered": 3, "confirmed": 2, "at": "2026-11-15T05:57:59Z"}
+            }
+        }
+    },
+    "productive_terms": {"sample kind one": {"term": 2}},
+    "productive_subjects": {"sample kind one": {"subject": 1}},
+    "search_types": {"a search": "sample kind one"},
+    "layout_keys": {"beta.example": {"/item/{slug}": 1}},
+    "tools": {"fetch": {"sample kind one": {"calls": 4, "rows": 9}}}
+}

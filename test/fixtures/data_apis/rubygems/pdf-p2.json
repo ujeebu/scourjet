@@ -1,0 +1,384 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"pdf\"}, page 2. Each gem trimmed to the fields the description reads (its authors, people, never kept).",
+    "request": {
+        "method": "GET",
+        "url": "https://rubygems.org/api/v1/search.json?query=pdf&page=2",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": [
+            {
+                "name": "pdf_matcher-testing",
+                "project_uri": "https://rubygems.org/gems/pdf_matcher-testing",
+                "version": "1.1.0",
+                "info": "This gem allows testing frameworks such as Test::Unit, RSpec and Minitest to perform PDF matching tests with the pdf_matcher gem.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 56100,
+                "homepage_uri": "https://github.com/hidakatsuya/pdf_matcher-testing",
+                "source_code_uri": "https://github.com/hidakatsuya/pdf_matcher-testing",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_maker",
+                "project_uri": "https://rubygems.org/gems/pdf_maker",
+                "version": "0.0.4",
+                "info": "Turn your Rails actions/views into PDFs without a web browser",
+                "licenses": null,
+                "downloads": 15836,
+                "homepage_uri": "http://github.com/gristmill/pdf_maker",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_reader",
+                "project_uri": "https://rubygems.org/gems/pdf_reader",
+                "version": "0.0.1",
+                "info": "PDF Reader",
+                "licenses": null,
+                "downloads": 14040,
+                "homepage_uri": "http://github.com/finalist/pdf_reader",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-labels",
+                "project_uri": "https://rubygems.org/gems/pdf-labels",
+                "version": "2.0.1",
+                "info": "== DESCRIPTION:  Welcome to the PDF-Labels project.  Our aim is to make creating labels programmatically easy in Ruby.  This Library builds on top of &quot;PDF::Writer&quot;:http://ruby-pdf.rubyforge.org/ and uses the templates from &quot;gLabels&quot;:http://glabels.sourceforge.org.  What this means is easy, clean Ruby code to create many common label types without measuring the labels yourself!  All of this in pure Ruby (we use the XML templates from gLabels, we do NOT have a dependancy on gLabels, nor on Gnome)  == FEATURES/PROBLEMS:  * Works with all gLabels supported templates for rectangular labels * Does not yet work for CD labels (circles)  == SYNOPSIS:  p = PDFLabelPage.new(&quot;Avery  8160&quot;) # label is 2 x 10 #Some examples of adding labels p.add_label() # should add to col 1, row 1 p.add_label(:position =&gt; 1) # should add col 1, row 2 p.add_label(:text =&gt; &quot;Positoin 15&quot;, :position =&gt; 15) # should add col 2, row 1 p.add_label(:text =&gt; 'No Margin', :position =&gt; 5, :use_margin =&gt; false) #this doesn't use a margin p.add_label(:position =&gt; 9, :text =&gt; &quot;X Offset = 4, Y Offset = -6&quot;, :offset_x =&gt; 4, :offset_y =&gt; -6) p.add_label(:text =&gt; &quot;Centered&quot;, :position =&gt; 26, :justification =&gt; :center) # should add col 2, row 15 p.add_label(:text =&gt; &quot;[Right justified]&quot;, :justification =&gt; :right, :position =&gt; 28)# col 2, row 14, right justified. p.add_label(:position =&gt; 29) # should add col 2, row 15 p.add_label(:position =&gt; 8, :text =&gt; &quot;This was added last and has a BIG font&quot;, :font_size =&gt; 18)",
+                "licenses": null,
+                "downloads": 13727,
+                "homepage_uri": null,
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-labels/2.0.1"
+            },
+            {
+                "name": "pdf_gen",
+                "project_uri": "https://rubygems.org/gems/pdf_gen",
+                "version": "0.8",
+                "info": "  Sph_pdf_gen is a wrapper on PDF Writer generator for Ruby\n",
+                "licenses": null,
+                "downloads": 13187,
+                "homepage_uri": "https://github.com/SphereConsultingInc/pdf_gen/",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "ferrum_pdf",
+                "project_uri": "https://rubygems.org/gems/ferrum_pdf",
+                "version": "3.2.1",
+                "info": "Export PDFs & screenshots from HTML in Rails using Ferrum & headless Chrome",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 1055136,
+                "homepage_uri": "https://github.com/excid3/ferrum_pdf",
+                "source_code_uri": "https://github.com/excid3/ferrum_pdf",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf",
+                "project_uri": "https://rubygems.org/gems/pdf",
+                "version": "0.1.1",
+                "info": "A Ruby library for generating and manipulating PDF documents",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 2534,
+                "homepage_uri": "https://github.com/getnvoi/pdf",
+                "source_code_uri": "https://github.com/getnvoi/pdf",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-storycards",
+                "project_uri": "https://rubygems.org/gems/pdf-storycards",
+                "version": "0.1.0",
+                "info": "== DESCRIPTION:  Provides a script and library to parse stories saved in the RSpec plain text story format and creates a PDF file with printable 3&quot;x5&quot; index cards suitable for using in Agile planning and prioritization.  == FEATURES/PROBLEMS:  * Create a PDF with each page as a 3x5 sheet, or as 4 cards per 8.5 x 11 sheet * Included script reads stories from STDIN and writes PDF to STDOUT * TODO: Improve test coverage * TODO: Improve documentation  == SYNOPSIS:  From the command line with stories2cards &lt; /path/to/stories.txt  Or via Ruby story_text = File.read('my_story') pdf_content = PDF::Storycards::Writer.make_pdf(story_text, :style =&gt; :card_1up)  == REQUIREMENTS:",
+                "licenses": null,
+                "downloads": 9434,
+                "homepage_uri": "http://rubyforge.org/projects/pdf-storycards/",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-burst",
+                "project_uri": "https://rubygems.org/gems/pdf-burst",
+                "version": "0.2.0",
+                "info": "Creates a PDF for each page from a PDF with multiple pages. Uses Ghostscript for the actual bursting. You'll need the following commands available on your system: gs (Ghostscript), pdfinfo (Poppler), grep and convert (ImageMagick) if you want thumbnails.",
+                "licenses": null,
+                "downloads": 9082,
+                "homepage_uri": "http://github.com/kiskolabs/pdf-burst",
+                "source_code_uri": "http://github.com/kiskolabs/pdf-burst",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_thumbnailer",
+                "project_uri": "https://rubygems.org/gems/pdf_thumbnailer",
+                "version": "1.2.0",
+                "info": "Takes a folder structure of PDF files and generates thumbnail images for all pages of all pdfs.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 8557,
+                "homepage_uri": "https://github.com/seanhuber/pdf_thumbnailer",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_thumbnailer/1.2.0"
+            },
+            {
+                "name": "pdf-service",
+                "project_uri": "https://rubygems.org/gems/pdf-service",
+                "version": "0.0.3",
+                "info": "Much longer explanation of the example!",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 8211,
+                "homepage_uri": null,
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-service/0.0.3"
+            },
+            {
+                "name": "pdf_tools",
+                "project_uri": "https://rubygems.org/gems/pdf_tools",
+                "version": "0.1.2",
+                "info": "Ruby wrapper for the PDF Tools command-line utils. https://www.pdf-tools.com/",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 7550,
+                "homepage_uri": "https://github.com/ldrner/pdf_tools",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_colored_pages",
+                "project_uri": "https://rubygems.org/gems/pdf_colored_pages",
+                "version": "0.1.2",
+                "info": "Gets the colored pages of a PDF by parsing Ghostscript (&gt;9.05) output",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 19472,
+                "homepage_uri": "https://github.com/RedRoosterMobile/pdf-colored-pages",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_colored_pages/0.1.2"
+            },
+            {
+                "name": "pdf-parser",
+                "project_uri": "https://rubygems.org/gems/pdf-parser",
+                "version": "0.2.0",
+                "info": "This RubyGem is intended to be used with Adobe XFA/Acroform PDFs and relies heavily on both Nokogiri and Origami. It returns an XML object, that can be used throughout your application. ",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 5349,
+                "homepage_uri": "https://github.com/jameshamann/pdf-parser",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-parser/0.2.0"
+            },
+            {
+                "name": "pdf_renderer",
+                "project_uri": "https://rubygems.org/gems/pdf_renderer",
+                "version": "0.0.2",
+                "info": "Framework for rendering PDFs using LaTeX",
+                "licenses": null,
+                "downloads": 5229,
+                "homepage_uri": "http://www.imedo.de/",
+                "source_code_uri": "http://github.com/tkadauke/pdf_renderer",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf-textstream",
+                "project_uri": "https://rubygems.org/gems/pdf-textstream",
+                "version": "0.1.1",
+                "info": "JRuby gem converting PDF to text keeping the layout",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 4817,
+                "homepage_uri": "https://github.com/mic-kul/pdf-textstream",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-textstream/0.1.1"
+            },
+            {
+                "name": "pdf_extract",
+                "project_uri": "https://rubygems.org/gems/pdf_extract",
+                "version": "0.5.0",
+                "info": "description yo ",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 4529,
+                "homepage_uri": "http://github.com/noahpryor/pdf_extract",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_extract/0.5.0"
+            },
+            {
+                "name": "pdf-reader-html",
+                "project_uri": "https://rubygems.org/gems/pdf-reader-html",
+                "version": "0.1.0",
+                "info": "convert .pdf files into html",
+                "licenses": null,
+                "downloads": 12353,
+                "homepage_uri": "https://github.com/mportiz08/pdf-reader-html",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_validator",
+                "project_uri": "https://rubygems.org/gems/pdf_validator",
+                "version": "0.0.1",
+                "info": "PDF/A Validation using Apache PDFbox",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 4123,
+                "homepage_uri": "",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_validator/0.0.1"
+            },
+            {
+                "name": "pdf-struct",
+                "project_uri": "https://rubygems.org/gems/pdf-struct",
+                "version": "1.0.0",
+                "info": "PDF::Extractor is a library that provides high level access to the text objects of a PDF document.",
+                "licenses": [],
+                "downloads": 4084,
+                "homepage_uri": "http://rubygems.org/gems/pdf-struct",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_form_filler",
+                "project_uri": "https://rubygems.org/gems/pdf_form_filler",
+                "version": "0.0.3",
+                "info": "pdf_form_filler is a very simple tool for filling in PDF forms",
+                "licenses": [],
+                "downloads": 11453,
+                "homepage_uri": "https://github.com/chrismear/pdf_form_filler",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_form_filler/0.0.3"
+            },
+            {
+                "name": "pdf_editor",
+                "project_uri": "https://rubygems.org/gems/pdf_editor",
+                "version": "0.0.1",
+                "info": "Edits Pdf's",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 3936,
+                "homepage_uri": "",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_editor/0.0.1"
+            },
+            {
+                "name": "pdf_render",
+                "project_uri": "https://rubygems.org/gems/pdf_render",
+                "version": "0.0.1",
+                "info": "simple render pdf in the rails view",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 3895,
+                "homepage_uri": "https://github.com/WhiteCrow/pdf_render",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_render/0.0.1"
+            },
+            {
+                "name": "pdf_scrap",
+                "project_uri": "https://rubygems.org/gems/pdf_scrap",
+                "version": "0.0.2",
+                "info": "Scrap text from pdf file.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 3826,
+                "homepage_uri": "",
+                "source_code_uri": "https://github.com/sekizo/pdf_scrap",
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_scrap/0.0.2"
+            },
+            {
+                "name": "pdf-impose",
+                "project_uri": "https://rubygems.org/gems/pdf-impose",
+                "version": "1.0.0",
+                "info": "    Arrange pages of existing PDF documents so they fit on a single page, and\n    so they can be folded and cut to produce signatures that may then be assembled\n    to form a bound book.\n",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 3684,
+                "homepage_uri": "http://github.com/jamis/impose",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf-impose/1.0.0"
+            },
+            {
+                "name": "pdf-page-count",
+                "project_uri": "https://rubygems.org/gems/pdf-page-count",
+                "version": "1.0.2",
+                "info": "Counts the pages in single and multiple PDFs. Capable of recursively finding PDFs in directories.",
+                "licenses": [
+                    "BSD-3-Clause"
+                ],
+                "downloads": 10025,
+                "homepage_uri": "http://rubygems.org/gems/pdf-page-count",
+                "source_code_uri": "https://github.com/leighmcculloch/pdf-page-count",
+                "documentation_uri": "https://github.com/leighmcculloch/pdf-page-count"
+            },
+            {
+                "name": "pdf_ocr",
+                "project_uri": "https://rubygems.org/gems/pdf_ocr",
+                "version": "0.1.4",
+                "info": "OCR is a Ruby gem that allows you to easily extract text from image files (JPG, PNG, PDF) using Tesseract OCR engine. It provides a simple, intuitive interface for integrating OCR capabilities into your Ruby or Rails applications.",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 3338,
+                "homepage_uri": "https://github.com/RaviShankarSinghal/ocr_gem",
+                "source_code_uri": "https://github.com/RaviShankarSinghal/ocr_gem",
+                "documentation_uri": "https://rubydoc.info/gems/pdf_ocr/0.1.4"
+            },
+            {
+                "name": "pdf-my-url",
+                "project_uri": "https://rubygems.org/gems/pdf-my-url",
+                "version": "1.0.1",
+                "info": "PDF my URL is a Ruby on Rails view helper for easily creating attachments from the online web service with the same name.",
+                "licenses": null,
+                "downloads": 9001,
+                "homepage_uri": "http://github.com/ksylvest/pdf-my-url",
+                "source_code_uri": null,
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_extractor",
+                "project_uri": "https://rubygems.org/gems/pdf_extractor",
+                "version": "0.1.1",
+                "info": "PDFTk wrapper to extract form fiels",
+                "licenses": [
+                    "MIT"
+                ],
+                "downloads": 3198,
+                "homepage_uri": "https://github.com/jindrichskupa/pdf-extractor",
+                "source_code_uri": "https://github.com/jindrichskupa/pdf-extractor",
+                "documentation_uri": null
+            },
+            {
+                "name": "pdf_outline_editor",
+                "project_uri": "https://rubygems.org/gems/pdf_outline_editor",
+                "version": "0.2.1",
+                "info": "Set PDF outlines from a JSON/YAML definition file",
+                "licenses": [
+                    "Apache-2.0"
+                ],
+                "downloads": 8640,
+                "homepage_uri": "https://github.com/healthypackrat/pdf_outline_editor",
+                "source_code_uri": null,
+                "documentation_uri": "https://www.rubydoc.info/gems/pdf_outline_editor/0.2.1"
+            }
+        ]
+    }
+}

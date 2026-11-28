@@ -1,0 +1,195 @@
+{
+    "format": 1,
+    "id": "openlibrary",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is the Internet Archive's (Open Library search)",
+    "name": "Open Library",
+    "title": "the Internet Archive's open catalogue of books: works with their authors, first publication year, subjects and editions",
+    "docs": [
+        "https://openlibrary.org/dev/docs/api/search",
+        "https://openlibrary.org/developers/api",
+        "https://openlibrary.org/developers/licensing",
+        "https://openlibrary.org/search/howto"
+    ],
+    "checked": "2026-11-26: the search API's documentation and Open Library's developer and licensing pages, and anonymous calls with the contact User-Agent it asks for (test/fixtures/data_apis/openlibrary)",
+    "record": {
+        "kind": "a book (a work in Open Library, every edition of it together), with its authors, first publication year, subjects, number of editions and ratings",
+        "id": "work_id",
+        "page": "https://openlibrary.org/works/{work_id}",
+        "page_readable": true,
+        "identity": "title",
+        "derive": {
+            "work_id": {"from": ["key"], "extract": "^/works/(OL\\d+W)$"},
+            "rating": {"from": ["ratings_average"], "extract": "^(\\d+(?:\\.\\d{1,2})?)"}
+        },
+        "keys": ["openlibrary:{work_id}"]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are books (any language); never a library building nor a software library.",
+        "words": [
+            "books", "books on", "books about", "novels", "nonfiction books", "non-fiction books", "fiction books", "biographies", "poetry books",
+            "textbooks", "isbn", "editions", "reading list", "bibliography",
+            "livres", "romans", "ouvrages", "bibliographie", "libros", "novelas", "bibliografia", "bucher", "buecher", "romane",
+            "libri", "romanzi", "livros"
+        ]
+    },
+    "coverage": {
+        "about": "about 40 million works, every language and country, from library records and its readers' contributions; ratings are Open Library readers'",
+        "period": "works as the catalogue holds them now",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://openlibrary.org/search.json",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"q": "{query}", "sort": "{query:sort}", "fields": "{fields}", "limit": "{limit}", "page": "{page}"},
+        "fields": ["key", "title", "author_name", "first_publish_year", "subject", "edition_count", "isbn", "ratings_average", "ratings_count", "language", "publisher", "number_of_pages_median"],
+        "query": {"join": " AND ", "needs_one_of": ["text", "subject", "author", "title"]}
+    },
+    "response": {"records": "docs", "total": "numFound", "error": ["error", "message"]},
+    "paging": {"style": "page_number", "page_size": 50, "max_page_size": 100, "max_records": 5000},
+    "limits": {
+        "min_interval_ms": 1000,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 30},
+        "about": "1 request a second anonymous, 3 with a User-Agent naming the application and a contact (ScourJet's): ScourJet keeps a second between calls; bulk reads go to its monthly dumps, not the API"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous, with a contact User-Agent"},
+    "terms": {
+        "checked": "2026-11-26: Open Library's licensing and developer pages",
+        "docs": ["https://openlibrary.org/developers/licensing", "https://openlibrary.org/developers/api"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Open Library asserts no new copyright on its catalogue records and asks no attribution: its works' metadata may be stored and reused, each row linking the work's page. Cover images and book texts are not read nor kept. A search's few pages only: bulk use goes to its dumps."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "what": "words the books found hold in their title, authors or subjects",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "subject": {
+            "type": "terms",
+            "what": "subjects, any of them (stoicism, science fiction, cooking, world war 1939-1945)",
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} ,'-]{1,59}$",
+            "lower": false,
+            "max": 3,
+            "each": "subject:\"{value}\"",
+            "join": " OR ",
+            "none": "no subject"
+        },
+        "author": {
+            "type": "text",
+            "what": "an author's name, as words (Seneca, Ursula K. Le Guin)",
+            "max_words": 5,
+            "clause": "author:\"{value}\""
+        },
+        "title": {
+            "type": "text",
+            "what": "words of the title",
+            "max_words": 8,
+            "clause": "title:\"{value}\""
+        },
+        "first_published": {
+            "type": "number_range",
+            "what": "the year it was first published, a range ({\"from\": 1950, \"to\": 1999})",
+            "both": "first_publish_year:[{from} TO {to}]",
+            "from": "first_publish_year:[{value} TO *]",
+            "to": "first_publish_year:[* TO {value}]"
+        },
+        "language": {
+            "type": "terms",
+            "what": "the language of an edition, any of them, as MARC codes (eng English, fre French, spa Spanish, ger German, ita Italian, por Portuguese)",
+            "pattern": "^[a-z]{3}$",
+            "max": 3,
+            "each": "language:{value}",
+            "join": " OR ",
+            "none": "no MARC language code"
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: relevance)",
+            "choices": {"new": {"values": ["new"], "what": "the newest first"}, "old": {"values": ["old"], "what": "the oldest first"}, "rating": {"values": ["rating"], "what": "the best rated first"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["title"],
+            "type": "text",
+            "what": "its title",
+            "columns": ["title", "book", "book title", "name", "work", "titre", "livre", "titulo", "libro", "titel", "buch", "titolo"]
+        },
+        "authors": {
+            "from": ["author_name"],
+            "type": "text",
+            "list": "all",
+            "what": "its authors, every one",
+            "columns": ["authors", "author", "writer", "writers", "auteur", "auteurs", "autor", "autores", "autoren", "autore", "autori"]
+        },
+        "year": {
+            "from": ["first_publish_year"],
+            "type": "number",
+            "what": "the year it was first published",
+            "columns": ["year", "first published", "publication year", "year published", "published", "first publish year", "annee", "ano", "jahr", "anno"]
+        },
+        "subjects": {
+            "from": ["subject"],
+            "type": "text",
+            "list": "all",
+            "what": "its subjects",
+            "columns": ["subjects", "subject", "topics", "topic", "genre", "genres", "sujets", "temas", "themen", "argomenti"]
+        },
+        "editions": {
+            "from": ["edition_count"],
+            "type": "number",
+            "what": "how many editions it has",
+            "columns": ["editions", "edition count", "number of editions", "ediciones", "auflagen"]
+        },
+        "isbn": {
+            "from": ["isbn"],
+            "type": "text",
+            "what": "one of its editions' ISBNs (Open Library lists them all, in no set order)",
+            "columns": ["isbn", "isbn13", "isbn 13", "isbn10"]
+        },
+        "rating": {
+            "from": ["rating"],
+            "type": "number",
+            "what": "its Open Library readers' average rating out of 5 (two decimals, cut)",
+            "columns": ["rating", "average rating", "score", "stars", "note", "valoracion", "bewertung"]
+        },
+        "ratings": {
+            "from": ["ratings_count"],
+            "type": "number",
+            "what": "how many readers rated it",
+            "columns": ["ratings", "number of ratings", "rating count", "votes", "reviews"]
+        },
+        "languages": {
+            "from": ["language"],
+            "type": "text",
+            "list": "all",
+            "what": "the languages of its editions (MARC codes: eng, fre)",
+            "columns": ["languages", "language", "langue", "langues", "idioma", "idiomas", "sprache", "lingua"]
+        },
+        "publisher": {
+            "from": ["publisher"],
+            "type": "text",
+            "what": "a publisher of one of its editions (the first Open Library lists)",
+            "columns": ["publisher", "publishers", "editeur", "editorial", "verlag", "editore"]
+        },
+        "pages": {
+            "from": ["number_of_pages_median"],
+            "type": "number",
+            "what": "its editions' median number of pages",
+            "columns": ["pages", "page count", "number of pages", "length", "nombre de pages", "paginas", "seiten"]
+        },
+        "link": {
+            "template": "https://openlibrary.org/works/{work_id}",
+            "type": "url",
+            "what": "its page on Open Library",
+            "columns": ["link", "url", "open library", "openlibrary", "source", "page", "lien", "enlace"]
+        }
+    }
+}

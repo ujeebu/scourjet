@@ -1,0 +1,464 @@
+{
+  "version": 2,
+  "about": "Price bases other than the item's one-time price, in the languages the searches meet. 'month', 'week', 'year': marks a page writes next to a price that recurs (an instalment, a contract's monthly price, a subscription): such a price is no value of a plain price column, and is flagged as a different price basis (Validators\\PriceBasis), unless the request or the column asks for that basis ('asks', or the period's own words), or the column is named for pay ('pay'). A mark that starts with '/' is matched right after the amount, spaces allowed; other marks as whole words, or inside the text in a script written without spaces. 'instalment': a price paid in a number of parts (\"$45.79 x 24\", \"24 x 45,79 €\", \"12 cuotas de\", \"en 3 fois\"): a mark with '#' stands for a number (any script's digits: Language\\\\LocaleNumbers), matched where it stands next to the amount. 'pay': words a column's name uses for pay for work (compensation, pay, remuneration, earnings, income, a stipend, an hourly rate): pay recurs by nature (a year, a month, an hour), so such a column keeps a yearly, monthly or weekly amount whatever the drafter names it. Read in the column's name only: in a request \"pay\" is a verb too, and a request's \"income\" or \"compensation\" may be another amount than the column's. Per hour, per day or per night is a rate, not an instalment: not here (range_columns.json periods flags it). Keyed by language (Language\\Vocabulary, the shape of reveal_deny.json); data, not code: add words and languages here.",
+  "categories": {
+    "month": {
+      "en": [
+        "/mth",
+        "/mnth",
+        "/mo",
+        "/month",
+        "per month",
+        "a month",
+        "per mth",
+        "a mth",
+        "monthly",
+        "pcm",
+        "p/m",
+        "per calendar month"
+      ],
+      "fr": [
+        "/mois",
+        "par mois",
+        "mensuel",
+        "mensuels",
+        "mensuelle",
+        "mensuellement"
+      ],
+      "es": [
+        "/mes",
+        "al mes",
+        "por mes",
+        "mensual",
+        "mensuales",
+        "mensualmente"
+      ],
+      "de": [
+        "/monat",
+        "/mon.",
+        "pro monat",
+        "im monat",
+        "monatlich",
+        "mtl."
+      ],
+      "it": [
+        "/mese",
+        "al mese",
+        "mensile"
+      ],
+      "pt": [
+        "/mês",
+        "por mês",
+        "ao mês",
+        "mensal"
+      ],
+      "ar": [
+        "/شهر",
+        "شهريا",
+        "شهرياً",
+        "في الشهر",
+        "بالشهر",
+        "شهري"
+      ],
+      "ja": [
+        "/月",
+        "月額",
+        "毎月",
+        "月々",
+        "ヶ月"
+      ]
+    },
+    "week": {
+      "en": [
+        "/wk",
+        "/week",
+        "per week",
+        "a week",
+        "weekly",
+        "pw",
+        "p/w"
+      ],
+      "fr": [
+        "/semaine",
+        "par semaine",
+        "hebdomadaire"
+      ],
+      "es": [
+        "/semana",
+        "por semana",
+        "a la semana",
+        "semanal"
+      ],
+      "de": [
+        "/woche",
+        "pro woche",
+        "wöchentlich"
+      ],
+      "it": [
+        "/settimana",
+        "a settimana",
+        "settimanale"
+      ],
+      "pt": [
+        "/semana",
+        "por semana",
+        "semanal"
+      ],
+      "ar": [
+        "/أسبوع",
+        "أسبوعيا",
+        "أسبوعياً",
+        "في الأسبوع"
+      ],
+      "ja": [
+        "/週",
+        "週額",
+        "毎週"
+      ]
+    },
+    "year": {
+      "en": [
+        "/yr",
+        "/year",
+        "per year",
+        "a year",
+        "per annum",
+        "p.a.",
+        "yearly",
+        "annually"
+      ],
+      "fr": [
+        "/an",
+        "par an",
+        "annuel",
+        "annuellement"
+      ],
+      "es": [
+        "/año",
+        "al año",
+        "por año",
+        "anual"
+      ],
+      "de": [
+        "/jahr",
+        "pro jahr",
+        "im jahr",
+        "jährlich",
+        "p.a."
+      ],
+      "it": [
+        "/anno",
+        "all'anno",
+        "annuale"
+      ],
+      "pt": [
+        "/ano",
+        "por ano",
+        "ao ano",
+        "anual"
+      ],
+      "ar": [
+        "/سنة",
+        "سنويا",
+        "سنوياً",
+        "في السنة"
+      ],
+      "ja": [
+        "/年",
+        "年額",
+        "毎年"
+      ]
+    },
+    "asks": {
+      "en": [
+        "rent",
+        "rents",
+        "rental",
+        "rentals",
+        "renting",
+        "lease",
+        "leases",
+        "leasing",
+        "subscription",
+        "subscriptions",
+        "contract",
+        "contracts",
+        "plan",
+        "plans",
+        "membership",
+        "memberships",
+        "instalment",
+        "instalments",
+        "installment",
+        "installments",
+        "salary",
+        "salaries",
+        "wage",
+        "wages",
+        "tuition",
+        "financed"
+      ],
+      "fr": [
+        "louer",
+        "location",
+        "locations",
+        "loyer",
+        "loyers",
+        "abonnement",
+        "abonnements",
+        "forfait",
+        "forfaits",
+        "contrat",
+        "contrats",
+        "leasing",
+        "mensualite",
+        "mensualites",
+        "salaire",
+        "salaires",
+        "cotisation"
+      ],
+      "es": [
+        "alquiler",
+        "alquileres",
+        "arriendo",
+        "renta",
+        "suscripcion",
+        "suscripciones",
+        "contrato",
+        "contratos",
+        "plan",
+        "planes",
+        "cuota",
+        "cuotas",
+        "salario",
+        "salarios",
+        "sueldo"
+      ],
+      "de": [
+        "miete",
+        "mieten",
+        "mietpreis",
+        "vermietung",
+        "abo",
+        "abonnement",
+        "vertrag",
+        "vertrage",
+        "tarif",
+        "tarife",
+        "leasing",
+        "raten",
+        "gehalt",
+        "lohn"
+      ],
+      "it": [
+        "affitto",
+        "affitti",
+        "noleggio",
+        "abbonamento",
+        "contratto",
+        "rata",
+        "rate",
+        "stipendio"
+      ],
+      "pt": [
+        "aluguel",
+        "aluguer",
+        "arrendamento",
+        "assinatura",
+        "contrato",
+        "plano",
+        "prestacao",
+        "salario"
+      ],
+      "ar": [
+        "إيجار",
+        "ايجار",
+        "للإيجار",
+        "للايجار",
+        "اشتراك",
+        "اشتراكات",
+        "عقد",
+        "قسط",
+        "أقساط",
+        "راتب",
+        "رواتب"
+      ],
+      "ja": [
+        "賃貸",
+        "家賃",
+        "レンタル",
+        "リース",
+        "サブスク",
+        "定額",
+        "契約",
+        "プラン",
+        "分割",
+        "給与",
+        "月給",
+        "年収"
+      ]
+    },
+    "pay": {
+      "en": [
+        "compensation",
+        "pay",
+        "remuneration",
+        "earnings",
+        "income",
+        "incomes",
+        "stipend",
+        "stipends",
+        "hourly rate",
+        "hourly rates",
+        "pay rate",
+        "pay rates"
+      ],
+      "fr": [
+        "rémunération",
+        "rémunérations",
+        "rétribution",
+        "revenu",
+        "revenus",
+        "gratification",
+        "indemnité",
+        "paie",
+        "taux horaire"
+      ],
+      "es": [
+        "compensación",
+        "remuneración",
+        "remuneraciones",
+        "retribución",
+        "paga",
+        "ingreso",
+        "ingresos",
+        "estipendio",
+        "sueldos",
+        "tarifa por hora",
+        "pago por hora"
+      ],
+      "de": [
+        "vergütung",
+        "verguetung",
+        "bezahlung",
+        "entgelt",
+        "einkommen",
+        "verdienst",
+        "stipendium",
+        "stundenlohn",
+        "stundensatz",
+        "jahresgehalt",
+        "monatsgehalt",
+        "bruttogehalt"
+      ],
+      "it": [
+        "retribuzione",
+        "compenso",
+        "compensi",
+        "remunerazione",
+        "paga",
+        "reddito",
+        "guadagno",
+        "guadagni",
+        "tariffa oraria",
+        "paga oraria"
+      ],
+      "pt": [
+        "remuneração",
+        "compensação",
+        "rendimento",
+        "rendimentos",
+        "renda",
+        "ganhos",
+        "ordenado",
+        "valor por hora",
+        "valor hora"
+      ],
+      "ar": [
+        "الراتب",
+        "الرواتب",
+        "أجر",
+        "أجور",
+        "الأجر",
+        "الأجور",
+        "مكافأة",
+        "المكافأة",
+        "تعويض",
+        "التعويض",
+        "تعويضات",
+        "دخل",
+        "الدخل",
+        "أجر الساعة"
+      ],
+      "ja": [
+        "報酬",
+        "給料",
+        "時給",
+        "日給",
+        "年俸",
+        "賃金",
+        "収入"
+      ]
+    },
+    "instalment": {
+      "en": [
+        "x #",
+        "× #",
+        "# x",
+        "#x",
+        "# ×",
+        "#×",
+        "# payments",
+        "# monthly payments",
+        "# instalments",
+        "# installments",
+        "instalments",
+        "installments",
+        "monthly payments"
+      ],
+      "fr": [
+        "en # fois",
+        "# mensualités",
+        "# mensualites",
+        "mensualités",
+        "mensualites",
+        "x # mois"
+      ],
+      "es": [
+        "# cuotas",
+        "cuotas de",
+        "# meses sin intereses",
+        "a # meses",
+        "en # pagos"
+      ],
+      "de": [
+        "# raten",
+        "# monatsraten",
+        "monatsrate",
+        "ratenzahlung"
+      ],
+      "it": [
+        "in # rate",
+        "# rate da",
+        "rate da"
+      ],
+      "pt": [
+        "# parcelas",
+        "em #x",
+        "#x de",
+        "parcelas de"
+      ],
+      "ar": [
+        "أقساط",
+        "على # أقساط",
+        "قسط شهري"
+      ],
+      "ja": [
+        "#回払い",
+        "回払い",
+        "分割払い",
+        "分割"
+      ]
+    }
+  }
+}

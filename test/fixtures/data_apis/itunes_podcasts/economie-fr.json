@@ -1,0 +1,588 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"économie\",\"country\":[\"FR\"],\"explicit\":[\"clean\"]}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). The answer cut to its first 30 podcasts; resultCount kept as Apple wrote it.",
+    "request": {
+        "method": "GET",
+        "url": "https://itunes.apple.com/search?term=%C3%A9conomie&media=podcast&entity=podcast&country=FR&explicit=No&limit=200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "text/javascript; charset=utf-8"
+        },
+        "body": {
+            "resultCount": 100,
+            "results": [
+                {
+                    "collectionId": 1500012542,
+                    "artistName": "Choses à Savoir",
+                    "collectionName": "Choses à Savoir ÉCONOMIE",
+                    "trackName": "Choses à Savoir ÉCONOMIE",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/choses-%C3%A0-savoir-%C3%A9conomie/id1500012542?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/660667e653b2df00165976ed",
+                    "releaseDate": "2026-06-05T04:14:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1285,
+                    "country": "FRA",
+                    "primaryGenreName": "Affaires",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Affaires",
+                        "Podcasts",
+                        "Éducation"
+                    ]
+                },
+                {
+                    "collectionId": 1634825864,
+                    "artistName": "Salomé Saqué, Blast le souffle de l’info",
+                    "collectionName": "Blast - L’économie",
+                    "trackName": "Blast - L’économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/blast-l%C3%A9conomie/id1634825864?uo=4",
+                    "feedUrl": "https://feeds.transistor.fm/l-economie-saison-1",
+                    "releaseDate": "2025-03-04T15:34:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 56,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité économique",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité économique",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1645109619,
+                    "artistName": "Challenges",
+                    "collectionName": "L’économie de demain est l’affaire de tous, avec Patrick Artus",
+                    "trackName": "L’économie de demain est l’affaire de tous, avec Patrick Artus",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/l%C3%A9conomie-de-demain-est-laffaire-de-tous-avec-patrick-artus/id1645109619?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/64be71e20e38e90011b044a6",
+                    "releaseDate": "2025-06-18T05:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 42,
+                    "country": "FRA",
+                    "primaryGenreName": "Gouvernement",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Gouvernement",
+                        "Podcasts",
+                        "Actualités",
+                        "Actualité économique"
+                    ]
+                },
+                {
+                    "collectionId": 1719302582,
+                    "artistName": "Université de l'Épargne",
+                    "collectionName": "L'économie expliquée par mon père",
+                    "trackName": "L'économie expliquée par mon père",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/l%C3%A9conomie-expliqu%C3%A9e-par-mon-p%C3%A8re/id1719302582?uo=4",
+                    "feedUrl": "https://feeds.castos.com/xwz11",
+                    "releaseDate": "2026-11-23T08:42:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 100,
+                    "country": "FRA",
+                    "primaryGenreName": "Entrepreneuriat",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Entrepreneuriat",
+                        "Podcasts",
+                        "Affaires",
+                        "Investissement"
+                    ]
+                },
+                {
+                    "collectionId": 1547077076,
+                    "artistName": "Max Labadie",
+                    "collectionName": "Economie & Finance",
+                    "trackName": "Economie & Finance",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/economie-finance/id1547077076?uo=4",
+                    "feedUrl": "https://anchor.fm/s/46272a18/podcast/rss",
+                    "releaseDate": "2021-01-01T10:45:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 4,
+                    "country": "FRA",
+                    "primaryGenreName": "Investissement",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Investissement",
+                        "Podcasts",
+                        "Affaires"
+                    ]
+                },
+                {
+                    "collectionId": 1584656852,
+                    "artistName": "Cité de l'Économie",
+                    "collectionName": "Cité de l'Économie - PODCASTS",
+                    "trackName": "Cité de l'Économie - PODCASTS",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/cit%C3%A9-de-l%C3%A9conomie-podcasts/id1584656852?uo=4",
+                    "feedUrl": "https://feed.ausha.co/yXJ4vS2kAwdR",
+                    "releaseDate": "2026-04-22T09:16:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 18,
+                    "country": "FRA",
+                    "primaryGenreName": "Éducation",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Éducation",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1049359847,
+                    "artistName": "Collège de France",
+                    "collectionName": "Économie des institutions, de l'innovation et de la croissance - Philippe Aghion",
+                    "trackName": "Économie des institutions, de l'innovation et de la croissance - Philippe Aghion",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/%C3%A9conomie-des-institutions-de-linnovation-et-de/id1049359847?uo=4",
+                    "feedUrl": "https://podcast.college-de-france.fr/xml2/cdf15-94.xml",
+                    "releaseDate": "2026-11-03T17:02:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 149,
+                    "country": "FRA",
+                    "primaryGenreName": "Cours",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Cours",
+                        "Podcasts",
+                        "Éducation"
+                    ]
+                },
+                {
+                    "collectionId": 1858968173,
+                    "artistName": "Institut de recherche et d'informations socioéconomiques (IRIS)",
+                    "collectionName": "Comprendre l'économie et la transformer",
+                    "trackName": "Comprendre l'économie et la transformer",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/comprendre-l%C3%A9conomie-et-la-transformer/id1858968173?uo=4",
+                    "feedUrl": "https://feed.ausha.co/MW8JKsE9AkeM",
+                    "releaseDate": "2025-12-06T21:29:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 5,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité : analyses",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité : analyses",
+                        "Podcasts",
+                        "Actualités",
+                        "Actualité économique"
+                    ]
+                },
+                {
+                    "collectionId": 537267006,
+                    "artistName": "TED",
+                    "collectionName": "TEDTalks Economie",
+                    "trackName": "TEDTalks Economie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/tedtalks-economie/id537267006?uo=4",
+                    "feedUrl": "https://feeds.feedburner.com/FrenchPodcastBusiness",
+                    "releaseDate": "2023-04-12T14:24:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 138,
+                    "country": "FRA",
+                    "primaryGenreName": "Éducation",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Éducation",
+                        "Podcasts",
+                        "Sciences"
+                    ]
+                },
+                {
+                    "collectionId": 1195868007,
+                    "artistName": "Radio Classique",
+                    "collectionName": "Le Journal de l'Economie",
+                    "trackName": "Le Journal de l'Economie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/le-journal-de-leconomie/id1195868007?uo=4",
+                    "feedUrl": "https://feeds.audiomeans.fr/feed/3209f671-fa1f-41e3-9e29-73a4b8f9c776.xml",
+                    "releaseDate": "2026-11-25T05:29:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1285,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité économique",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité économique",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1706081528,
+                    "artistName": "Radio Classique",
+                    "collectionName": "Les Coulisses de l'économie",
+                    "trackName": "Les Coulisses de l'économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/les-coulisses-de-l%C3%A9conomie/id1706081528?uo=4",
+                    "feedUrl": "https://feeds.audiomeans.fr/feed/ab0192a7-42ae-4631-8d95-d2ef6025640a.xml",
+                    "releaseDate": "2026-11-25T05:14:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 721,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité économique",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité économique",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1195872680,
+                    "artistName": "Radio classique",
+                    "collectionName": "Les voix de l’économie",
+                    "trackName": "Les voix de l’économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/les-voix-de-l%C3%A9conomie/id1195872680?uo=4",
+                    "feedUrl": "https://feeds.audiomeans.fr/feed/44d7fdbd-d603-4ae6-ba04-00ca6f44dba0.xml",
+                    "releaseDate": "2026-11-25T06:14:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1358,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité économique",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité économique",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1748298377,
+                    "artistName": "Laboratoire EconomiX - Unité de Recherche Mixte CNRS / Université Paris Nanterre",
+                    "collectionName": "EconomiX - Comprendre l'économie à vos côtés !",
+                    "trackName": "EconomiX - Comprendre l'économie à vos côtés !",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/economix-comprendre-l%C3%A9conomie-%C3%A0-vos-c%C3%B4t%C3%A9s/id1748298377?uo=4",
+                    "feedUrl": "https://anchor.fm/s/f2481410/podcast/rss",
+                    "releaseDate": "2025-12-09T17:50:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 15,
+                    "country": "FRA",
+                    "primaryGenreName": "Sciences",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Sciences",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 588195639,
+                    "artistName": "BFM Business",
+                    "collectionName": "Doze d'économie",
+                    "trackName": "Doze d'économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/doze-d%C3%A9conomie/id588195639?uo=4",
+                    "feedUrl": "https://feeds.simplecast.com/eqUIjnI9",
+                    "releaseDate": "2025-07-03T08:48:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 2000,
+                    "country": "FRA",
+                    "primaryGenreName": "Affaires",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Affaires",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 6813556560,
+                    "artistName": "Maëlle Turbide",
+                    "collectionName": "Et si l'économie était un jeu?",
+                    "trackName": "Et si l'économie était un jeu?",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/et-si-l%C3%A9conomie-%C3%A9tait-un-jeu/id6813556560?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/6aad51133544546cb8573bca",
+                    "releaseDate": "2026-09-18T19:31:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 4,
+                    "country": "FRA",
+                    "primaryGenreName": "Culture et société",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Culture et société",
+                        "Podcasts",
+                        "Affaires"
+                    ]
+                },
+                {
+                    "collectionId": 1195881800,
+                    "artistName": "Radio classique",
+                    "collectionName": "L’édito de l'économie",
+                    "trackName": "L’édito de l'économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/l%C3%A9dito-de-l%C3%A9conomie/id1195881800?uo=4",
+                    "feedUrl": "https://feeds.audiomeans.fr/feed/6fb78493-89e0-4f0a-b677-0a965d4a3f8a.xml",
+                    "releaseDate": "2026-11-26T06:11:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 1369,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité économique",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité économique",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1667401007,
+                    "artistName": "amine Nasrallah",
+                    "collectionName": "Podcast en économie générale bac 2023",
+                    "trackName": "Podcast en économie générale bac 2023",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/podcast-en-%C3%A9conomie-g%C3%A9n%C3%A9rale-bac-2023/id1667401007?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/63cf072b51cf700010b157a3",
+                    "releaseDate": "2023-02-20T15:17:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 31,
+                    "country": "FRA",
+                    "primaryGenreName": "Cours",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Cours",
+                        "Podcasts",
+                        "Éducation",
+                        "Tuto"
+                    ]
+                },
+                {
+                    "collectionId": 1844383546,
+                    "artistName": "éconoclaste - L'économie pour les nuls et les autres. Depuis 1999.",
+                    "collectionName": "Les écorruptibles",
+                    "trackName": "Les écorruptibles",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/les-%C3%A9corruptibles/id1844383546?uo=4",
+                    "feedUrl": "https://anchor.fm/s/10832a7e0/podcast/rss",
+                    "releaseDate": "2026-03-09T19:43:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 13,
+                    "country": "FRA",
+                    "primaryGenreName": "Sciences sociales",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Sciences sociales",
+                        "Podcasts",
+                        "Sciences"
+                    ]
+                },
+                {
+                    "collectionId": 1435741180,
+                    "artistName": "Les Affaires",
+                    "collectionName": "Économie 101",
+                    "trackName": "Économie 101",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/%C3%A9conomie-101/id1435741180?uo=4",
+                    "feedUrl": "https://feeds.soundcloud.com/users/soundcloud:users:503980170/sounds.rss",
+                    "releaseDate": "2018-10-09T21:48:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 6,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualités",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualités",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1773772448,
+                    "artistName": "Bonnet Doyen Conseil : Investir, Bourse, Economie, Finance",
+                    "collectionName": "L'Art de la Gestion Financière",
+                    "trackName": "L'Art de la Gestion Financière",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/lart-de-la-gestion-financi%C3%A8re/id1773772448?uo=4",
+                    "feedUrl": "https://anchor.fm/s/fc1be868/podcast/rss",
+                    "releaseDate": "2026-11-16T17:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 111,
+                    "country": "FRA",
+                    "primaryGenreName": "Investissement",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Investissement",
+                        "Podcasts",
+                        "Affaires"
+                    ]
+                },
+                {
+                    "collectionId": 1500234607,
+                    "artistName": "RFI",
+                    "collectionName": "Aujourd'hui l'économie",
+                    "trackName": "Aujourd'hui l'économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/aujourdhui-l%C3%A9conomie/id1500234607?uo=4",
+                    "feedUrl": "https://apis.rfi.fr/products/get_product/rfi_getpodcast_by_nid?token_application=975d23b8-7a07-11e8-9f62-005056a90194&program.entrepriseId=WB912692-RFI-FR-20130121",
+                    "releaseDate": "2026-11-26T09:07:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 26,
+                    "country": "FRA",
+                    "primaryGenreName": "Affaires",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Affaires",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1500234492,
+                    "artistName": "RFI",
+                    "collectionName": "Aujourd'hui l'économie, le portrait",
+                    "trackName": "Aujourd'hui l'économie, le portrait",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/aujourdhui-l%C3%A9conomie-le-portrait/id1500234492?uo=4",
+                    "feedUrl": "https://apis.rfi.fr/products/get_product/rfi_getpodcast_by_nid?token_application=975d23b8-7a07-11e8-9f62-005056a90194&program.entrepriseId=WB1556500-RFI-FR-20171116",
+                    "releaseDate": "2023-10-27T07:18:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 25,
+                    "country": "FRA",
+                    "primaryGenreName": "Affaires",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Affaires",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1844321492,
+                    "artistName": "Bpifrance Université",
+                    "collectionName": "Génération Economie Circulaire par Bpifrance Université",
+                    "trackName": "Génération Economie Circulaire par Bpifrance Université",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/g%C3%A9n%C3%A9ration-economie-circulaire-par-bpifrance-universit%C3%A9/id1844321492?uo=4",
+                    "feedUrl": "https://feeds.360.audion.fm/nBaJ99gM40nRGcE-CZUiC",
+                    "releaseDate": "2025-10-03T08:21:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 8,
+                    "country": "FRA",
+                    "primaryGenreName": "Affaires",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Affaires",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1767073026,
+                    "artistName": "Habib François-Chalabi",
+                    "collectionName": "STMG Terminale - Économie & Droit",
+                    "trackName": "STMG Terminale - Économie & Droit",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/stmg-terminale-%C3%A9conomie-droit/id1767073026?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/66dbbbba9ed366d664e267d5",
+                    "releaseDate": "2025-05-21T08:47:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 15,
+                    "country": "FRA",
+                    "primaryGenreName": "Cours",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Cours",
+                        "Podcasts",
+                        "Éducation",
+                        "Tuto"
+                    ]
+                },
+                {
+                    "collectionId": 1419872675,
+                    "artistName": "Lucie Diez",
+                    "collectionName": "Économie intuitive",
+                    "trackName": "Économie intuitive",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/%C3%A9conomie-intuitive/id1419872675?uo=4",
+                    "feedUrl": "https://anchor.fm/s/5051d10/podcast/rss",
+                    "releaseDate": "2023-10-04T15:30:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 190,
+                    "country": "FRA",
+                    "primaryGenreName": "Entrepreneuriat",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Entrepreneuriat",
+                        "Podcasts",
+                        "Affaires"
+                    ]
+                },
+                {
+                    "collectionId": 1714354651,
+                    "artistName": "BIP radio",
+                    "collectionName": "Le journal de l'économie",
+                    "trackName": "Le journal de l'économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/le-journal-de-l%C3%A9conomie/id1714354651?uo=4",
+                    "feedUrl": "https://anchor.fm/s/ebfb1454/podcast/rss",
+                    "releaseDate": "2023-11-09T06:37:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 17,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité économique",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité économique",
+                        "Podcasts",
+                        "Actualités"
+                    ]
+                },
+                {
+                    "collectionId": 1636898309,
+                    "artistName": "VERACASH",
+                    "collectionName": "Valeur refuge - tout comprendre de l'économie",
+                    "trackName": "Valeur refuge - tout comprendre de l'économie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/valeur-refuge-tout-comprendre-de-l%C3%A9conomie/id1636898309?uo=4",
+                    "feedUrl": "https://feeds.acast.com/public/shows/62e292645ea535001290c8af",
+                    "releaseDate": "2024-09-24T09:06:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 16,
+                    "country": "FRA",
+                    "primaryGenreName": "Actualité : analyses",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Actualité : analyses",
+                        "Podcasts",
+                        "Actualités",
+                        "Affaires",
+                        "Investissement"
+                    ]
+                },
+                {
+                    "collectionId": 1520204372,
+                    "artistName": "Radio Lac",
+                    "collectionName": "Parlons Economie",
+                    "trackName": "Parlons Economie",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/parlons-economie/id1520204372?uo=4",
+                    "feedUrl": "https://rss.buzzsprout.com/2299387.rss",
+                    "releaseDate": "2026-05-26T12:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 83,
+                    "country": "FRA",
+                    "primaryGenreName": "Affaires",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Affaires",
+                        "Podcasts"
+                    ]
+                },
+                {
+                    "collectionId": 1647581310,
+                    "artistName": "Société Générale | Podcast sur l'économie, les tendances de marché et la durabilité",
+                    "collectionName": "2050 Investors (en français) — Les tendances économiques et de marché de demain, au regard des objectifs de neutralité",
+                    "trackName": "2050 Investors (en français) — Les tendances économiques et de marché de demain, au regard des objectifs de neutralité",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/2050-investors-en-fran%C3%A7ais-les-tendances-%C3%A9conomiques/id1647581310?uo=4",
+                    "feedUrl": "https://feed.ausha.co/owQW7TK787VM",
+                    "releaseDate": "2026-11-11T23:01:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 64,
+                    "country": "FRA",
+                    "primaryGenreName": "Investissement",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Investissement",
+                        "Podcasts",
+                        "Affaires"
+                    ]
+                },
+                {
+                    "collectionId": 1770791439,
+                    "artistName": "RCJ",
+                    "collectionName": "Économie – Christopher Dembik",
+                    "trackName": "Économie – Christopher Dembik",
+                    "collectionViewUrl": "https://podcasts.apple.com/fr/podcast/%C3%A9conomie-christopher-dembik/id1770791439?uo=4",
+                    "feedUrl": "https://radiorcj.info/emissions/eco-christopher-dembik/?flux=rss",
+                    "releaseDate": "2026-11-18T00:00:00Z",
+                    "collectionExplicitness": "notExplicit",
+                    "trackCount": 45,
+                    "country": "FRA",
+                    "primaryGenreName": "Culture et société",
+                    "contentAdvisoryRating": "Clean",
+                    "genres": [
+                        "Culture et société",
+                        "Podcasts"
+                    ]
+                }
+            ]
+        }
+    }
+}

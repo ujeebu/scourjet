@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Example list</title></head>
+<body>
+<ul id="items"><li>Item 1</li><li>Item 2</li><li>Item 3</li></ul>
+<button type="button" id="more" onclick="more()">Load more</button>
+<script>
+var n = 3;
+function more() {
+  setTimeout(function () {
+    var ul = document.getElementById('items');
+    for (var i = 0; i < 3; i++) { n++; var li = document.createElement('li'); li.textContent = 'Item ' + n; ul.appendChild(li); }
+    if (n >= 9) document.getElementById('more').remove();
+  }, 100);
+}
+</script>
+</body></html>

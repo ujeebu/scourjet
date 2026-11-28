@@ -1,0 +1,2525 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "classification-cpv = 72* AND buyer-country IN (AUT BEL BGR CYP CZE DEU DNK EST ESP FIN FRA GRC HRV HUN IRL ITA LTU LUX LVA MLT NLD POL PRT ROU SWE SVN SVK) AND deadline-receipt-tender-date-lot >= 20270201 AND notice-type IN (cn-standard cn-social)",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 50,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 200,
+  "body": {
+   "notices": [
+    {
+     "title-proc": {
+      "eng": "DPS for the Provision of Library Databases and Online Resources for Technological Universities"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z",
+      "2028-08-30Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "666560-2023",
+     "estimated-value-lot": [
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000",
+      "14000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "22200000",
+      "22211100",
+      "72320000",
+      "22113000",
+      "92511000",
+      "73110000"
+     ],
+     "publication-date": "2023-11-02Z",
+     "buyer-name": {
+      "eng": [
+       "Education Procurement Service (EPS)"
+      ]
+     },
+     "estimated-value-proc": "14000000",
+     "notice-title": {
+      "fra": "Irlande – Journaux, revues spécialisées, périodiques et magazines – DPS for the Provision of Library Databases and Online Resources for Technological Universities",
+      "deu": "Irland – Zeitungen, Fachzeitschriften, Periodika und Zeitschriften – DPS for the Provision of Library Databases and Online Resources for Technological Universities",
+      "eng": "Ireland – Newspapers, journals, periodicals and magazines – DPS for the Provision of Library Databases and Online Resources for Technological Universities"
+     },
+     "buyer-city": {
+      "mul": [
+       "Limerick"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Dynamic Purchasing System (DPS) for Consultancy Services to Atlantic Technological University (ATU)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-11-02Z",
+      "2028-11-02Z",
+      "2028-11-02Z",
+      "2028-11-02Z",
+      "2028-11-02Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "672930-2023",
+     "estimated-value-lot": [
+      "3000000",
+      "3000000",
+      "3000000",
+      "3000000",
+      "3000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "79412000",
+      "72224000",
+      "72220000",
+      "79341100",
+      "79411000",
+      "79411100",
+      "73000000",
+      "73220000",
+      "79221000",
+      "79410000",
+      "79400000",
+      "79413000",
+      "73210000",
+      "73200000",
+      "79414000",
+      "79419000",
+      "90713000",
+      "71621000",
+      "66171000",
+      "72221000",
+      "66523000",
+      "66519310"
+     ],
+     "publication-date": "2023-11-06Z",
+     "buyer-name": {
+      "eng": [
+       "Atlantic Technological University"
+      ]
+     },
+     "estimated-value-proc": "3000000",
+     "notice-title": {
+      "fra": "Irlande – Services de conseil en gestion financière – Dynamic Purchasing System (DPS) for Consultancy Services to Atlantic Technological University (ATU)",
+      "deu": "Irland – Beratung im Bereich Finanzverwaltung – Dynamic Purchasing System (DPS) for Consultancy Services to Atlantic Technological University (ATU)",
+      "eng": "Ireland – Financial management consultancy services – Dynamic Purchasing System (DPS) for Consultancy Services to Atlantic Technological University (ATU)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Letterkenny"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "FK IT Konsultavtal ITP 2024"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-07-31+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "673057-2023",
+     "estimated-value-lot": [
+      "450000000"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "72000000"
+     ],
+     "publication-date": "2023-11-06Z",
+     "buyer-name": {
+      "swe": [
+       "Försäkringskassan"
+      ]
+     },
+     "estimated-value-proc": "450000000",
+     "notice-title": {
+      "swe": "Sverige – IT-tjänster: konsultverksamhet, programvaruutveckling, Internet och stöd – FK IT Konsultavtal ITP 2024",
+      "fra": "Suède – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – FK IT Konsultavtal ITP 2024",
+      "deu": "Schweden – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – FK IT Konsultavtal ITP 2024",
+      "eng": "Sweden – IT services: consulting, software development, Internet and support – FK IT Konsultavtal ITP 2024"
+     },
+     "buyer-city": {
+      "mul": [
+       "Stockholm"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "deu": "Aufforderung zur Abgabe eines Teilnahmeantrags für das dynamische Beschaffungssystem zur Beschaffung von Dienstleistungen in den technischen Bereichen der BITBW"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "687837-2023",
+     "classification-cpv": [
+      "72000000",
+      "72200000"
+     ],
+     "publication-date": "2023-11-13Z",
+     "buyer-name": {
+      "deu": [
+       "IT Baden-Württemberg"
+      ]
+     },
+     "buyer-country": [
+      "DEU"
+     ],
+     "notice-title": {
+      "fra": "Allemagne – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – Aufforderung zur Abgabe eines Teilnahmeantrags für das dynamische Beschaffungssystem zur Beschaffung von Dienstleistungen in den technischen Bereichen der BITBW",
+      "deu": "Deutschland – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – Aufforderung zur Abgabe eines Teilnahmeantrags für das dynamische Beschaffungssystem zur Beschaffung von Dienstleistungen in den technischen Bereichen der BITBW",
+      "eng": "Germany – IT services: consulting, software development, Internet and support – Aufforderung zur Abgabe eines Teilnahmeantrags für das dynamische Beschaffungssystem zur Beschaffung von Dienstleistungen in den technischen Bereichen der BITBW"
+     },
+     "buyer-city": {
+      "mul": [
+       "Stuttgart"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "DPS Qualification__Provision of Remote Health Monitoring Technologies to Support the Implementation of Virtual Ward Care Model Solutions (HSE ref. 23112)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-11-15Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "700508-2023",
+     "estimated-value-lot": [
+      "500000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "72600000",
+      "72000000",
+      "85000000",
+      "48000000",
+      "80000000",
+      "98000000",
+      "48500000",
+      "48100000",
+      "48900000",
+      "72212222"
+     ],
+     "publication-date": "2023-11-17Z",
+     "buyer-name": {
+      "eng": [
+       "Health Service Executive (HSE)"
+      ]
+     },
+     "estimated-value-proc": "500000000",
+     "notice-title": {
+      "fra": "Irlande – Services d'assistance et de conseils informatiques – DPS Qualification__Provision of Remote Health Monitoring Technologies to Support the Implementation of Virtual Ward Care Model Solutions (HSE ref. 23112)",
+      "deu": "Irland – Computerunterstützung und -beratung – DPS Qualification__Provision of Remote Health Monitoring Technologies to Support the Implementation of Virtual Ward Care Model Solutions (HSE ref. 23112)",
+      "eng": "Ireland – Computer support and consultancy services – DPS Qualification__Provision of Remote Health Monitoring Technologies to Support the Implementation of Virtual Ward Care Model Solutions (HSE ref. 23112)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Kildare"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Dynamic Purchasing System for the Provision of Compliance Management Information System (CMIS) Solution HSE ref. 19232"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2034-03-31Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "737962-2023",
+     "estimated-value-lot": [
+      "10000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "72600000",
+      "72330000",
+      "72800000",
+      "48170000",
+      "72212170"
+     ],
+     "publication-date": "2023-12-05Z",
+     "buyer-name": {
+      "eng": [
+       "Health Service Executive (HSE)"
+      ]
+     },
+     "estimated-value-proc": "10000000",
+     "notice-title": {
+      "fra": "Irlande – Services d'assistance et de conseils informatiques – Dynamic Purchasing System for the Provision of Compliance Management Information System (CMIS) Solution HSE ref. 19232",
+      "deu": "Irland – Computerunterstützung und -beratung – Dynamic Purchasing System for the Provision of Compliance Management Information System (CMIS) Solution HSE ref. 19232",
+      "eng": "Ireland – Computer support and consultancy services – Dynamic Purchasing System for the Provision of Compliance Management Information System (CMIS) Solution HSE ref. 19232"
+     },
+     "buyer-city": {
+      "mul": [
+       "Kildare"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "deu": "DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-01-31+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "749402-2023",
+     "classification-cpv": [
+      "72212100",
+      "72211000",
+      "72212190",
+      "72212517",
+      "72212610",
+      "72224000",
+      "72227000",
+      "72232000",
+      "72240000",
+      "72243000",
+      "72254000",
+      "72260000",
+      "72266000"
+     ],
+     "publication-date": "2023-12-11Z",
+     "buyer-name": {
+      "deu": [
+       "Bayerisches Landesamt für Digitalisierung, Breitband und Vermessung"
+      ]
+     },
+     "buyer-country": [
+      "DEU"
+     ],
+     "notice-title": {
+      "fra": "Allemagne – Services de développement de logiciels spécifiques à l'industrie – DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe.",
+      "deu": "Deutschland – Entwicklung von branchenspezifischer Software – DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe.",
+      "eng": "Germany – Industry specific software development services – DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe."
+     },
+     "buyer-city": {
+      "mul": [
+       "München"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Provision of Compliance Management Information System (CMIS) Solution"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2034-02-28Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "774734-2023",
+     "estimated-value-lot": [
+      "0"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "72200000",
+      "72210000",
+      "72212170",
+      "48170000",
+      "72225000",
+      "72224200"
+     ],
+     "publication-date": "2023-12-21Z",
+     "buyer-name": {
+      "eng": [
+       "Health Service Executive (HSE)"
+      ]
+     },
+     "estimated-value-proc": "0",
+     "notice-title": {
+      "fra": "Irlande – Services de programmation et de conseil en logiciels – Provision of Compliance Management Information System (CMIS) Solution",
+      "deu": "Irland – Softwareprogrammierung und -beratung – Provision of Compliance Management Information System (CMIS) Solution",
+      "eng": "Ireland – Software programming and consultancy services – Provision of Compliance Management Information System (CMIS) Solution"
+     },
+     "buyer-city": {
+      "mul": [
+       "Kildare"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "The provision of mentoring and related services for Local Enterprise Office Westmeath"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z",
+      "2027-03-31Z"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "775477-2023",
+     "estimated-value-lot": [
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000",
+      "400000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "79412000",
+      "66171000",
+      "72221000",
+      "72610000",
+      "73000000",
+      "80570000",
+      "79633000",
+      "79413000",
+      "79414000",
+      "79415200",
+      "79417000",
+      "79420000",
+      "79418000",
+      "79416200",
+      "90713000",
+      "71317210"
+     ],
+     "publication-date": "2023-12-21Z",
+     "buyer-name": {
+      "eng": [
+       "Westmeath County Council"
+      ]
+     },
+     "estimated-value-proc": "400000",
+     "notice-title": {
+      "fra": "Irlande – Services de conseil en gestion financière – The provision of mentoring and related services for Local Enterprise Office Westmeath",
+      "deu": "Irland – Beratung im Bereich Finanzverwaltung – The provision of mentoring and related services for Local Enterprise Office Westmeath",
+      "eng": "Ireland – Financial management consultancy services – The provision of mentoring and related services for Local Enterprise Office Westmeath"
+     },
+     "buyer-city": {
+      "mul": [
+       "Mullingar"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "deu": "DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-01-31+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "788011-2023",
+     "classification-cpv": [
+      "72212100",
+      "72211000",
+      "72212190",
+      "72212517",
+      "72212610",
+      "72224000",
+      "72227000",
+      "72232000",
+      "72240000",
+      "72243000",
+      "72254000",
+      "72260000",
+      "72266000"
+     ],
+     "publication-date": "2023-12-26Z",
+     "buyer-name": {
+      "deu": [
+       "Bayerisches Landesamt für Digitalisierung, Breitband und Vermessung"
+      ]
+     },
+     "buyer-country": [
+      "DEU"
+     ],
+     "notice-title": {
+      "fra": "Allemagne – Services de développement de logiciels spécifiques à l'industrie – DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe.",
+      "deu": "Deutschland – Entwicklung von branchenspezifischer Software – DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe.",
+      "eng": "Germany – Industry specific software development services – DL20230719-018100: Ausgeschrieben wird ein dynamisches Beschaffungssystem gemäß §§ 22 bis 24 VgV für diverse Tätigkeiten aus dem IT-Dienstleistungs- und Projektumfeld, die der Unterstützung des Schulrechenzentrums im IT-DLZ dienen. Das dynamische Beschaffungssystem soll für einen Zeitraum von fünf Jahren gelten. Startzeitpunkt ist der Zuschlag auf die erste Einzelvergabe."
+     },
+     "buyer-city": {
+      "mul": [
+       "München"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "DAS Inhuur Externen"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-12-31Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "300960-2024",
+     "estimated-value-lot": [
+      "24750000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "79000000"
+     ],
+     "publication-date": "2024-05-22Z",
+     "buyer-name": {
+      "nld": [
+       "Stichting Geonovum"
+      ]
+     },
+     "estimated-value-proc": "24750000",
+     "notice-title": {
+      "nld": "Nederland – IT-diensten: adviezen, softwareontwikkeling, internet en ondersteuning – DAS Inhuur Externen",
+      "fra": "Pays-Bas – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – DAS Inhuur Externen",
+      "deu": "Niederlande – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – DAS Inhuur Externen",
+      "eng": "Netherlands – IT services: consulting, software development, Internet and support – DAS Inhuur Externen"
+     },
+     "buyer-city": {
+      "mul": [
+       "Amersfoort"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "DAS Inhuur Externen"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-12-31Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "310532-2024",
+     "estimated-value-lot": [
+      "24750000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "79000000"
+     ],
+     "publication-date": "2024-05-27Z",
+     "buyer-name": {
+      "nld": [
+       "Stichting Geonovum"
+      ]
+     },
+     "estimated-value-proc": "24750000",
+     "notice-title": {
+      "nld": "Nederland – IT-diensten: adviezen, softwareontwikkeling, internet en ondersteuning – DAS Inhuur Externen",
+      "fra": "Pays-Bas – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – DAS Inhuur Externen",
+      "deu": "Niederlande – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – DAS Inhuur Externen",
+      "eng": "Netherlands – IT services: consulting, software development, Internet and support – DAS Inhuur Externen"
+     },
+     "buyer-city": {
+      "mul": [
+       "Amersfoort"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "E24_0700_SYSTÈME D'ACQUISITION DYNAMIQUE_FOURNITURE D'ASSISTANCE TECHNIQUE EN PRESTATIONS INFORMATIQUES POUR LES HCL ET LE GIE HOPSIS"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2031-07-15+02:00",
+      "2031-07-15+02:00",
+      "2031-07-15+02:00",
+      "2031-07-15+02:00",
+      "2031-07-15+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "344897-2024",
+     "classification-cpv": [
+      "72611000"
+     ],
+     "publication-date": "2024-06-11Z",
+     "buyer-name": {
+      "fra": [
+       "Hospices Civils de Lyon Établissement support du GHT Val Rhône Centre Direction des Achats"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Services d'assistance technique informatique – E24_0700_SYSTÈME D'ACQUISITION DYNAMIQUE_FOURNITURE D'ASSISTANCE TECHNIQUE EN PRESTATIONS INFORMATIQUES POUR LES HCL ET LE GIE HOPSIS",
+      "deu": "Frankreich – Technische Computerunterstützung – E24_0700_SYSTÈME D'ACQUISITION DYNAMIQUE_FOURNITURE D'ASSISTANCE TECHNIQUE EN PRESTATIONS INFORMATIQUES POUR LES HCL ET LE GIE HOPSIS",
+      "eng": "France – Technical computer support services – E24_0700_SYSTÈME D'ACQUISITION DYNAMIQUE_FOURNITURE D'ASSISTANCE TECHNIQUE EN PRESTATIONS INFORMATIQUES POUR LES HCL ET LE GIE HOPSIS"
+     },
+     "buyer-city": {
+      "mul": [
+       "Lyon cedex 08"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "IT-konsulter inom data engineering och data science - Dynamiskt inköpssytem (DIS)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-09-30+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "530886-2024",
+     "estimated-value-lot": [
+      "0"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "72000000"
+     ],
+     "publication-date": "2024-09-04+02:00",
+     "buyer-name": {
+      "swe": [
+       "Trafikverket Myndighet"
+      ]
+     },
+     "estimated-value-proc": "0",
+     "notice-title": {
+      "swe": "Sverige – IT-tjänster: konsultverksamhet, programvaruutveckling, Internet och stöd – IT-konsulter inom data engineering och data science - Dynamiskt inköpssytem (DIS)",
+      "fra": "Suède – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – IT-konsulter inom data engineering och data science - Dynamiskt inköpssytem (DIS)",
+      "deu": "Schweden – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – IT-konsulter inom data engineering och data science - Dynamiskt inköpssytem (DIS)",
+      "eng": "Sweden – IT services: consulting, software development, Internet and support – IT-konsulter inom data engineering och data science - Dynamiskt inköpssytem (DIS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "BORLÄNGE"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "Dynamiskt inköpssystem: Projektstöd"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2036-11-03+01:00",
+      "2036-11-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "684489-2024",
+     "estimated-value-lot": [
+      "100000000",
+      "50000000"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "71541000",
+      "71310000",
+      "71311000",
+      "71311210",
+      "71311300",
+      "71313100",
+      "71313200",
+      "71315200",
+      "71530000",
+      "71621000",
+      "72000000",
+      "72212450",
+      "72220000",
+      "72224000",
+      "72228000",
+      "72246000",
+      "79421000",
+      "79910000"
+     ],
+     "publication-date": "2024-11-11+01:00",
+     "buyer-name": {
+      "swe": [
+       "Trafikkontoret"
+      ]
+     },
+     "estimated-value-proc": "150000000",
+     "notice-title": {
+      "swe": "Sverige – Byggteknisk projektledning – Dynamiskt inköpssystem: Projektstöd",
+      "fra": "Suède – Services de gestion de projets de construction – Dynamiskt inköpssystem: Projektstöd",
+      "deu": "Schweden – Projektmanagement im Bauwesen – Dynamiskt inköpssystem: Projektstöd",
+      "eng": "Sweden – Construction project management services – Dynamiskt inköpssystem: Projektstöd"
+     },
+     "buyer-city": {
+      "mul": [
+       "Stockholm"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "ita": "ISTITUZIONE DEL SISTEMA DINAMICO DI ACQUISIZIONE AI SENSI DELLART. 32 DEL D. LGS. N. 36/2023"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-11-12+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "688489-2024",
+     "estimated-value-lot": [
+      "30000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ITA"
+     ],
+     "classification-cpv": [
+      "32300000",
+      "32412100",
+      "48440000",
+      "48311000",
+      "48311100",
+      "48730000",
+      "30213000",
+      "30213100",
+      "30213200",
+      "32250000",
+      "50300000",
+      "72110000",
+      "72611000",
+      "72400000",
+      "72413000",
+      "72415000",
+      "72212730",
+      "72317000",
+      "72200000",
+      "72100000",
+      "48430000",
+      "48900000",
+      "45314320"
+     ],
+     "publication-date": "2024-11-12+01:00",
+     "buyer-name": {
+      "ita": [
+       "Presidenza del Consiglio dei ministri - Dipartimento per i servizi strumentali"
+      ]
+     },
+     "estimated-value-proc": "30000000",
+     "notice-title": {
+      "fra": "Italie – Récepteurs de télévision et de radio et appareils d'enregistrement ou de reproduction du son ou de l'image – ISTITUZIONE DEL SISTEMA DINAMICO DI ACQUISIZIONE AI SENSI DELLART. 32 DEL D. LGS. N. 36/2023",
+      "deu": "Italien – Rundfunk- und Fernsehgeräte sowie Ton- und Bildaufnahme- und -wiedergabegeräte – ISTITUZIONE DEL SISTEMA DINAMICO DI ACQUISIZIONE AI SENSI DELLART. 32 DEL D. LGS. N. 36/2023",
+      "ita": "Italia – Ricevitori radiofonici e televisivi e apparecchi per la registrazione o la riproduzione del suono o dell'immagine – ISTITUZIONE DEL SISTEMA DINAMICO DI ACQUISIZIONE AI SENSI DELLART. 32 DEL D. LGS. N. 36/2023",
+      "eng": "Italy – Television and radio receivers, and sound or video recording or reproducing apparatus – ISTITUZIONE DEL SISTEMA DINAMICO DI ACQUISIZIONE AI SENSI DELLART. 32 DEL D. LGS. N. 36/2023"
+     },
+     "buyer-city": {
+      "mul": [
+       "Roma"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "deu": "Externe Projektleitung für KONSENS Softwareentwicklungsprojekte"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-12-08+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "746515-2024",
+     "classification-cpv": [
+      "72200000"
+     ],
+     "publication-date": "2024-12-06+01:00",
+     "buyer-name": {
+      "deu": [
+       "Zentrale Vergabestelle im Bayerischen Landesamt für Steuern"
+      ]
+     },
+     "buyer-country": [
+      "DEU"
+     ],
+     "notice-title": {
+      "fra": "Allemagne – Services de programmation et de conseil en logiciels – Externe Projektleitung für KONSENS Softwareentwicklungsprojekte",
+      "deu": "Deutschland – Softwareprogrammierung und -beratung – Externe Projektleitung für KONSENS Softwareentwicklungsprojekte",
+      "eng": "Germany – Software programming and consultancy services – Externe Projektleitung für KONSENS Softwareentwicklungsprojekte"
+     },
+     "buyer-city": {
+      "mul": [
+       "München"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "lit": "RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "750809-2024",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "LTU"
+     ],
+     "classification-cpv": [
+      "72262000"
+     ],
+     "publication-date": "2024-12-09+01:00",
+     "buyer-name": {
+      "lit": [
+       "Lietuvos Respublikos socialinės apsaugos ir darbo ministerija"
+      ]
+     },
+     "estimated-value-proc": "3553719.01",
+     "notice-title": {
+      "fra": "Lituanie – Services de développement de logiciels – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "deu": "Litauen – Software-Entwicklung – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "lit": "Lietuva – Programinės įrangos kūrimo paslaugos – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "eng": "Lithuania – Software development services – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "buyer-city": {
+      "mul": [
+       "Vilniaus"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "lit": "RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "788379-2024",
+     "estimated-value-lot": [
+      "3553719.01",
+      "3553719.01",
+      "3553719.01",
+      "3553719.01",
+      "3553719.01",
+      "3553719.01"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "LTU"
+     ],
+     "classification-cpv": [
+      "72262000"
+     ],
+     "publication-date": "2024-12-23+01:00",
+     "buyer-name": {
+      "lit": [
+       "Lietuvos Respublikos socialinės apsaugos ir darbo ministerija"
+      ]
+     },
+     "estimated-value-proc": "3553719.01",
+     "notice-title": {
+      "fra": "Lituanie – Services de développement de logiciels – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "deu": "Litauen – Software-Entwicklung – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "lit": "Lietuva – Programinės įrangos kūrimo paslaugos – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "eng": "Lithuania – Software development services – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "buyer-city": {
+      "mul": [
+       "Vilniaus"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "lit": "RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00",
+      "2029-12-11+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "801292-2024",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "LTU"
+     ],
+     "classification-cpv": [
+      "72262000"
+     ],
+     "publication-date": "2024-12-31+01:00",
+     "buyer-name": {
+      "lit": [
+       "Lietuvos Respublikos socialinės apsaugos ir darbo ministerija"
+      ]
+     },
+     "estimated-value-proc": "3553719.01",
+     "notice-title": {
+      "fra": "Lituanie – Services de développement de logiciels – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "deu": "Litauen – Software-Entwicklung – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "lit": "Lietuva – Programinės įrangos kūrimo paslaugos – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "eng": "Lithuania – Software development services – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "buyer-city": {
+      "mul": [
+       "Vilniaus"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "lit": "RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00",
+      "2030-01-27+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "45704-2025",
+     "estimated-value-lot": [
+      "236364.00",
+      "1983471.00",
+      "295041.00",
+      "237190.00",
+      "504132.00",
+      "297521.00"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "LTU"
+     ],
+     "classification-cpv": [
+      "72262000"
+     ],
+     "publication-date": "2025-01-22+01:00",
+     "buyer-name": {
+      "lit": [
+       "Lietuvos Respublikos socialinės apsaugos ir darbo ministerija"
+      ]
+     },
+     "estimated-value-proc": "3553719.01",
+     "notice-title": {
+      "fra": "Lituanie – Services de développement de logiciels – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "deu": "Litauen – Software-Entwicklung – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "lit": "Lietuva – Programinės įrangos kūrimo paslaugos – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos",
+      "eng": "Lithuania – Software development services – RRF „Socialinių paslaugų prieinamumo didinimas“ programinės įrangos kūrimo ir Socialinės paramos šeimai informacinės sistemos programinės įrangos vystymo paslaugos"
+     },
+     "buyer-city": {
+      "mul": [
+       "Vilniaus"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "IT-konsulter inom produktsviterna IBM Maximo - Dynamiskt inköpssystem (DIS)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-03-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "95576-2025",
+     "estimated-value-lot": [
+      "0"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "72000000"
+     ],
+     "publication-date": "2025-02-12+01:00",
+     "buyer-name": {
+      "swe": [
+       "Trafikverket Myndighet"
+      ]
+     },
+     "estimated-value-proc": "0",
+     "notice-title": {
+      "swe": "Sverige – IT-tjänster: konsultverksamhet, programvaruutveckling, Internet och stöd – IT-konsulter inom produktsviterna IBM Maximo - Dynamiskt inköpssystem (DIS)",
+      "fra": "Suède – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – IT-konsulter inom produktsviterna IBM Maximo - Dynamiskt inköpssystem (DIS)",
+      "deu": "Schweden – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – IT-konsulter inom produktsviterna IBM Maximo - Dynamiskt inköpssystem (DIS)",
+      "eng": "Sweden – IT services: consulting, software development, Internet and support – IT-konsulter inom produktsviterna IBM Maximo - Dynamiskt inköpssystem (DIS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "BORLÄNGE"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "CT7001/2024 - Dynamic Purchasing System for the Provision of Specialised Resources for The Malta Digital Innovation Authority (MDIA) (Eu Funded)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-03-24+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "117589-2025",
+     "estimated-value-lot": [
+      "2500000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "MLT"
+     ],
+     "classification-cpv": [
+      "80000000",
+      "80522000",
+      "80530000",
+      "80533100",
+      "80500000",
+      "72590000",
+      "72222300",
+      "71333000",
+      "72000000",
+      "71334000",
+      "71700000",
+      "79632000",
+      "79212100",
+      "79311400",
+      "71241000",
+      "48730000",
+      "48732000",
+      "72212732",
+      "79212000",
+      "79100000",
+      "79112000",
+      "79413000",
+      "80570000",
+      "79412000",
+      "79414000",
+      "79415000",
+      "79415200",
+      "79416200",
+      "98200000",
+      "71621000",
+      "72246000",
+      "66170000",
+      "66171000",
+      "45214800",
+      "71314300",
+      "71316000",
+      "72221000",
+      "72224000",
+      "72227000",
+      "72226000",
+      "72220000",
+      "71600000",
+      "72100000",
+      "72110000",
+      "80532000",
+      "72130000",
+      "72140000",
+      "72150000",
+      "72200000",
+      "72228000",
+      "79341100",
+      "72600000",
+      "79411000",
+      "79411100",
+      "79120000",
+      "80531200",
+      "79121100",
+      "79121000",
+      "73000000",
+      "73220000",
+      "73200000",
+      "72266000",
+      "79221000",
+      "79400000",
+      "79410000",
+      "73210000",
+      "80510000",
+      "79111000",
+      "79110000",
+      "79140000",
+      "80511000",
+      "80520000",
+      "80521000",
+      "98300000"
+     ],
+     "publication-date": "2025-02-21+01:00",
+     "buyer-name": {
+      "eng": [
+       "Department of Contracts"
+      ]
+     },
+     "estimated-value-proc": "2500000",
+     "notice-title": {
+      "fra": "Malte – Services d'enseignement et de formation – CT7001/2024 - Dynamic Purchasing System for the Provision of Specialised Resources for The Malta Digital Innovation Authority (MDIA) (Eu Funded)",
+      "deu": "Malta – Allgemeine und berufliche Bildung – CT7001/2024 - Dynamic Purchasing System for the Provision of Specialised Resources for The Malta Digital Innovation Authority (MDIA) (Eu Funded)",
+      "eng": "Malta – Education and training services – CT7001/2024 - Dynamic Purchasing System for the Provision of Specialised Resources for The Malta Digital Innovation Authority (MDIA) (Eu Funded)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Floriana"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Establishment of Consultant Panel for Enhancing Processes, Systems, Teams, and Structures under title III services for Technological University Dublin at Technological University Dublin"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-03-10Z",
+      "2030-03-10Z",
+      "2030-03-10Z",
+      "2030-03-10Z"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "165090-2025",
+     "classification-cpv": [
+      "79414000",
+      "79416200",
+      "72246000",
+      "72221000",
+      "72224000",
+      "79411000"
+     ],
+     "publication-date": "2025-03-13+01:00",
+     "buyer-name": {
+      "eng": [
+       "Technological University Dublin (TU Dublin)"
+      ]
+     },
+     "buyer-country": [
+      "IRL"
+     ],
+     "notice-title": {
+      "fra": "Irlande – Services de conseil en gestion des ressources humaines – Establishment of Consultant Panel for Enhancing Processes, Systems, Teams, and Structures under title III services for Technological University Dublin at Technological University Dublin",
+      "deu": "Irland – Beratung im Bereich Personalverwaltung – Establishment of Consultant Panel for Enhancing Processes, Systems, Teams, and Structures under title III services for Technological University Dublin at Technological University Dublin",
+      "eng": "Ireland – Human resources management consultancy services – Establishment of Consultant Panel for Enhancing Processes, Systems, Teams, and Structures under title III services for Technological University Dublin at Technological University Dublin"
+     },
+     "buyer-city": {
+      "mul": [
+       "Dublin"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "ita": "Istituzione del Sistema Dinamico di Acquisizione per la fornitura di servizi di gestione, manutenzione, supporto specialistico/progettuale, fornitura hardware/software di base per le infrastrutture IC."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-03-19+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "174799-2025",
+     "estimated-value-lot": [
+      "500000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ITA"
+     ],
+     "classification-cpv": [
+      "72227000"
+     ],
+     "publication-date": "2025-03-18+01:00",
+     "buyer-name": {
+      "ita": [
+       "Intercent-ER — Agenzia regionale per lo sviluppo dei mercati telematici"
+      ]
+     },
+     "estimated-value-proc": "500000000",
+     "notice-title": {
+      "fra": "Italie – Services de conseil en intégration de logiciels – Istituzione del Sistema Dinamico di Acquisizione per la fornitura di servizi di gestione, manutenzione, supporto specialistico/progettuale, fornitura hardware/software di base per le infrastrutture IC.",
+      "deu": "Italien – Beratung im Bereich Software-Integration – Istituzione del Sistema Dinamico di Acquisizione per la fornitura di servizi di gestione, manutenzione, supporto specialistico/progettuale, fornitura hardware/software di base per le infrastrutture IC.",
+      "ita": "Italia – Servizi di consulenza di integrazione software – Istituzione del Sistema Dinamico di Acquisizione per la fornitura di servizi di gestione, manutenzione, supporto specialistico/progettuale, fornitura hardware/software di base per le infrastrutture IC.",
+      "eng": "Italy – Software integration consultancy services – Istituzione del Sistema Dinamico di Acquisizione per la fornitura di servizi di gestione, manutenzione, supporto specialistico/progettuale, fornitura hardware/software di base per le infrastrutture IC."
+     },
+     "buyer-city": {
+      "mul": [
+       "Bologna"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Copernicus - User - Support technique à la coordination des activités d'engagement des utilisateurs de Copernicus Marine"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-09-29+02:00",
+      "2028-09-29+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "509791-2025",
+     "estimated-value-lot": [
+      "340000",
+      "260000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "71351920",
+      "71351900",
+      "72224000",
+      "72253100"
+     ],
+     "publication-date": "2025-08-04+02:00",
+     "buyer-name": {
+      "fra": [
+       "MERCATOR OCEAN"
+      ]
+     },
+     "estimated-value-proc": "600000",
+     "notice-title": {
+      "fra": "France – Services d'océanographie et d'hydrologie – Copernicus - User - Support technique à la coordination des activités d'engagement des utilisateurs de Copernicus Marine",
+      "deu": "Frankreich – Ozeanografische und hydrologische Untersuchungen – Copernicus - User - Support technique à la coordination des activités d'engagement des utilisateurs de Copernicus Marine",
+      "eng": "France – Oceanography and hydrology services – Copernicus - User - Support technique à la coordination des activités d'engagement des utilisateurs de Copernicus Marine"
+     },
+     "buyer-city": {
+      "mul": [
+       "Toulouse"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fin": "Kuntoutustoiminnan harjoitejärjestelmän hankinta, UUSI"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2049-12-31Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "554652-2025",
+     "classification-cpv": [
+      "48000000",
+      "72000000"
+     ],
+     "publication-date": "2025-08-26+02:00",
+     "buyer-name": {
+      "fin": [
+       "Istekki Oy"
+      ]
+     },
+     "buyer-country": [
+      "FIN"
+     ],
+     "notice-title": {
+      "fin": "Suomi – Ohjelmatuotteet ja tietojärjestelmät – Kuntoutustoiminnan harjoitejärjestelmän hankinta, UUSI",
+      "fra": "Finlande – Logiciels et systèmes d'information – Kuntoutustoiminnan harjoitejärjestelmän hankinta, UUSI",
+      "deu": "Finnland – Softwarepaket und Informationssysteme – Kuntoutustoiminnan harjoitejärjestelmän hankinta, UUSI",
+      "eng": "Finland – Software package and information systems – Kuntoutustoiminnan harjoitejärjestelmän hankinta, UUSI"
+     },
+     "buyer-city": {
+      "mul": [
+       "Kuopio"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Sistema dinámico de adquisición de servicios de consultoría, desarrollo, mantenimiento, soporte y asistencia técnica"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-17+02:00",
+      "2027-02-17+02:00",
+      "2027-02-17+02:00",
+      "2027-02-17+02:00",
+      "2027-02-17+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "695875-2025",
+     "estimated-value-lot": [
+      "45000000",
+      "5000000",
+      "1500000",
+      "3500000",
+      "4000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "72200000",
+      "50320000",
+      "72610000",
+      "72611000",
+      "72250000",
+      "72267000",
+      "79342320"
+     ],
+     "publication-date": "2025-10-22+02:00",
+     "buyer-name": {
+      "spa": [
+       "IZFE - Sociedad Foral de Servicios Informáticos - IZFE - Sociedad Foral de Servicios Informáticos"
+      ]
+     },
+     "estimated-value-proc": "59000000",
+     "notice-title": {
+      "spa": "España – Servicios de programación de software y de consultoría – Sistema dinámico de adquisición de servicios de consultoría, desarrollo, mantenimiento, soporte y asistencia técnica",
+      "fra": "Espagne – Services de programmation et de conseil en logiciels – Sistema dinámico de adquisición de servicios de consultoría, desarrollo, mantenimiento, soporte y asistencia técnica",
+      "deu": "Spanien – Softwareprogrammierung und -beratung – Sistema dinámico de adquisición de servicios de consultoría, desarrollo, mantenimiento, soporte y asistencia técnica",
+      "eng": "Spain – Software programming and consultancy services – Sistema dinámico de adquisición de servicios de consultoría, desarrollo, mantenimiento, soporte y asistencia técnica"
+     },
+     "buyer-city": {
+      "mul": [
+       "Donostia / San Sebastián"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Prestations intellectuelles informatiques de la DSI-RC"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00",
+      "2029-12-31+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "36327-2026",
+     "classification-cpv": [
+      "72600000",
+      "72000000"
+     ],
+     "publication-date": "2026-01-19+01:00",
+     "buyer-name": {
+      "fra": [
+       "Fédération AGIRC-ARRCO"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Services d'assistance et de conseils informatiques – Prestations intellectuelles informatiques de la DSI-RC",
+      "deu": "Frankreich – Computerunterstützung und -beratung – Prestations intellectuelles informatiques de la DSI-RC",
+      "eng": "France – Computer support and consultancy services – Prestations intellectuelles informatiques de la DSI-RC"
+     },
+     "buyer-city": {
+      "mul": [
+       "PARIS"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-12-31Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "41829-2026",
+     "estimated-value-lot": [
+      "1300000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "48000000",
+      "72000000",
+      "72200000",
+      "72261000",
+      "72268000"
+     ],
+     "publication-date": "2026-01-20+01:00",
+     "buyer-name": {
+      "nld": [
+       "Ministerie van Justitie en Veiligheid"
+      ]
+     },
+     "estimated-value-proc": "1300000000",
+     "notice-title": {
+      "nld": "Nederland – Software en informatiesystemen – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie.",
+      "fra": "Pays-Bas – Logiciels et systèmes d'information – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie.",
+      "deu": "Niederlande – Softwarepaket und Informationssysteme – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie.",
+      "eng": "Netherlands – Software package and information systems – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie."
+     },
+     "buyer-city": {
+      "mul": [
+       "'s-Gravenhage"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-12-31Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "57413-2026",
+     "estimated-value-lot": [
+      "1300000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "48000000",
+      "72000000",
+      "72200000",
+      "72261000",
+      "72268000"
+     ],
+     "publication-date": "2026-01-27+01:00",
+     "buyer-name": {
+      "nld": [
+       "Ministerie van Justitie en Veiligheid"
+      ]
+     },
+     "estimated-value-proc": "1300000000",
+     "notice-title": {
+      "nld": "Nederland – Software en informatiesystemen – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie.",
+      "fra": "Pays-Bas – Logiciels et systèmes d'information – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie.",
+      "deu": "Niederlande – Softwarepaket und Informationssysteme – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie.",
+      "eng": "Netherlands – Software package and information systems – Dynamisch aankoopsysteem (DAS) voor de levering van Standaardprogrammatuur ten behoeve van het ministerie van Defensie."
+     },
+     "buyer-city": {
+      "mul": [
+       "'s-Gravenhage"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "IT-konsulter (DIS)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "117628-2026",
+     "estimated-value-lot": [
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "72220000",
+      "72222100",
+      "72222200",
+      "72222300",
+      "72224000",
+      "72224100",
+      "72224200",
+      "72266000"
+     ],
+     "publication-date": "2026-02-19+01:00",
+     "buyer-name": {
+      "swe": [
+       "Uppsala kommun"
+      ]
+     },
+     "estimated-value-proc": "200000000",
+     "notice-title": {
+      "swe": "Sverige – IT-tjänster: konsultverksamhet, programvaruutveckling, Internet och stöd – IT-konsulter (DIS)",
+      "fra": "Suède – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – IT-konsulter (DIS)",
+      "deu": "Schweden – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – IT-konsulter (DIS)",
+      "eng": "Sweden – IT services: consulting, software development, Internet and support – IT-konsulter (DIS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "UPPSALA"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Système d'acquisition dynamique ayant pour objet la fourniture de matériels et la réalisation de prestations informatiques au profit du G.H.T. 36"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00",
+      "2028-02-25+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "135855-2026",
+     "estimated-value-lot": [
+      "3000000",
+      "60000",
+      "600000",
+      "2700000",
+      "900000",
+      "900000",
+      "900000",
+      "900000",
+      "900000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "30200000",
+      "32424000",
+      "72500000"
+     ],
+     "publication-date": "2026-02-26+01:00",
+     "buyer-name": {
+      "fra": [
+       "Groupement Hospitalier de Territoire de l'Indre"
+      ]
+     },
+     "estimated-value-proc": "10860000",
+     "notice-title": {
+      "fra": "France – Matériel et fournitures informatiques – Système d'acquisition dynamique ayant pour objet la fourniture de matériels et la réalisation de prestations informatiques au profit du G.H.T. 36",
+      "deu": "Frankreich – Computeranlagen und Zubehör – Système d'acquisition dynamique ayant pour objet la fourniture de matériels et la réalisation de prestations informatiques au profit du G.H.T. 36",
+      "eng": "France – Computer equipment and supplies – Système d'acquisition dynamique ayant pour objet la fourniture de matériels et la réalisation de prestations informatiques au profit du G.H.T. 36"
+     },
+     "buyer-city": {
+      "mul": [
+       "Châteauroux"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Prestation de maîtrise d'uvre - Expert Talend / BI"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-04-06+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "158737-2026",
+     "estimated-value-lot": [
+      "0.00"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "72611000"
+     ],
+     "publication-date": "2026-03-06+01:00",
+     "buyer-name": {
+      "fra": [
+       "Institut d’émission des départements d’outre-mer (IEDOM)"
+      ]
+     },
+     "estimated-value-proc": "0.00",
+     "notice-title": {
+      "fra": "France – Services d'assistance technique informatique – Prestation de maîtrise d'uvre - Expert Talend / BI",
+      "deu": "Frankreich – Technische Computerunterstützung – Prestation de maîtrise d'uvre - Expert Talend / BI",
+      "eng": "France – Technical computer support services – Prestation de maîtrise d'uvre - Expert Talend / BI"
+     },
+     "buyer-city": {
+      "mul": [
+       "Paris"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "IT-konsulter (DIS)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z",
+      "2030-04-29Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "314003-2026",
+     "estimated-value-lot": [
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000",
+      "500000000"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "72220000",
+      "72222100",
+      "72222200",
+      "72222300",
+      "72224000",
+      "72224100",
+      "72224200",
+      "72266000"
+     ],
+     "publication-date": "2026-05-07+02:00",
+     "buyer-name": {
+      "swe": [
+       "Uppsala kommun"
+      ]
+     },
+     "estimated-value-proc": "500000000",
+     "notice-title": {
+      "swe": "Sverige – IT-tjänster: konsultverksamhet, programvaruutveckling, Internet och stöd – IT-konsulter (DIS)",
+      "fra": "Suède – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – IT-konsulter (DIS)",
+      "deu": "Schweden – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – IT-konsulter (DIS)",
+      "eng": "Sweden – IT services: consulting, software development, Internet and support – IT-konsulter (DIS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "UPPSALA"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "The provision of Training Services for Local Enterprise Office Leitrim"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "323607-2026",
+     "estimated-value-lot": [
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000",
+      "210000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "79632000",
+      "80540000",
+      "80570000",
+      "48931000",
+      "80532000",
+      "80521000",
+      "80522000",
+      "80500000",
+      "80510000",
+      "80533100",
+      "79413000",
+      "79414000",
+      "79412000",
+      "79420000",
+      "79421000",
+      "79211110",
+      "79415200",
+      "79418000",
+      "79416200",
+      "66171000",
+      "72266000",
+      "79410000",
+      "79400000"
+     ],
+     "publication-date": "2026-05-12+02:00",
+     "buyer-name": {
+      "eng": [
+       "Leitrim County Council_2136"
+      ]
+     },
+     "estimated-value-proc": "210000",
+     "notice-title": {
+      "fra": "Irlande – Services de formation de personnel – The provision of Training Services for Local Enterprise Office Leitrim",
+      "deu": "Irland – Personalschulung – The provision of Training Services for Local Enterprise Office Leitrim",
+      "eng": "Ireland – Personnel-training services – The provision of Training Services for Local Enterprise Office Leitrim"
+     },
+     "buyer-city": {
+      "mul": [
+       "Carrick on Shannon"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "swe": "DIS IoT (Internet of things)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-04-29Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "331913-2026",
+     "estimated-value-lot": [
+      "30000000"
+     ],
+     "estimated-value-cur-lot": [
+      "SEK"
+     ],
+     "estimated-value-cur-proc": "SEK",
+     "buyer-country": [
+      "SWE"
+     ],
+     "classification-cpv": [
+      "38500000",
+      "31611000",
+      "32500000",
+      "32581000",
+      "38550000",
+      "48000000",
+      "48200000",
+      "51110000",
+      "72220000"
+     ],
+     "publication-date": "2026-05-15+02:00",
+     "buyer-name": {
+      "swe": [
+       "Uppsalahem Aktiebolag"
+      ]
+     },
+     "estimated-value-proc": "30000000",
+     "notice-title": {
+      "swe": "Sverige – Apparater för kontroll och provning – DIS IoT (Internet of things)",
+      "fra": "Suède – Appareils de contrôle et d'essai – DIS IoT (Internet of things)",
+      "deu": "Schweden – Apparate und Geräte zum Prüfen und Testen – DIS IoT (Internet of things)",
+      "eng": "Sweden – Checking and testing apparatus – DIS IoT (Internet of things)"
+     },
+     "buyer-city": {
+      "mul": [
+       "UPPSALA"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Panel for Provision of mentoring and related services for the Local Enterprise Office in Leitrim County Council"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00",
+      "2029-07-31+01:00"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "339056-2026",
+     "estimated-value-lot": [
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000",
+      "15000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "79412000",
+      "79413000",
+      "79415000",
+      "79414000",
+      "79993000",
+      "79420000",
+      "48783000",
+      "48421000",
+      "48411000",
+      "48781000",
+      "72212311",
+      "72224000",
+      "48480000",
+      "79342000",
+      "79340000",
+      "79000000",
+      "72212481",
+      "72212450",
+      "48440000"
+     ],
+     "publication-date": "2026-05-18+02:00",
+     "buyer-name": {
+      "eng": [
+       "Leitrim County Council_2136"
+      ]
+     },
+     "estimated-value-proc": "210000",
+     "notice-title": {
+      "fra": "Irlande – Services de conseil en gestion financière – Panel for Provision of mentoring and related services for the Local Enterprise Office in Leitrim County Council",
+      "deu": "Irland – Beratung im Bereich Finanzverwaltung – Panel for Provision of mentoring and related services for the Local Enterprise Office in Leitrim County Council",
+      "eng": "Ireland – Financial management consultancy services – Panel for Provision of mentoring and related services for the Local Enterprise Office in Leitrim County Council"
+     },
+     "buyer-city": {
+      "mul": [
+       "Leitrim"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "ita": "ID 8173 - Servizio di assistenza software on site a richiesta con emissione di ticket presso le sedi dell’Amministrazione e degli Enti della Regione Autonoma Friuli Venezia Giulia"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-06-30+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "344858-2026",
+     "estimated-value-lot": [
+      "7650176"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ITA"
+     ],
+     "classification-cpv": [
+      "72510000"
+     ],
+     "publication-date": "2026-05-20+02:00",
+     "buyer-name": {
+      "ita": [
+       "Insiel SpA con socio unico Regione Autonoma Friuli Venezia Giulia"
+      ]
+     },
+     "estimated-value-proc": "7650176",
+     "notice-title": {
+      "fra": "Italie – Services de gestion relatifs à l'informatique – ID 8173 - Servizio di assistenza software on site a richiesta con emissione di ticket presso le sedi dell’Amministrazione e degli Enti della Regione Autonoma Friuli Venezia Giulia",
+      "deu": "Italien – Mit der Datenverarbeitung verbundene Verwaltungsdienste – ID 8173 - Servizio di assistenza software on site a richiesta con emissione di ticket presso le sedi dell’Amministrazione e degli Enti della Regione Autonoma Friuli Venezia Giulia",
+      "ita": "Italia – Servizi di gestione connessi all'informatica – ID 8173 - Servizio di assistenza software on site a richiesta con emissione di ticket presso le sedi dell’Amministrazione e degli Enti della Regione Autonoma Friuli Venezia Giulia",
+      "eng": "Italy – Computer-related management services – ID 8173 - Servizio di assistenza software on site a richiesta con emissione di ticket presso le sedi dell’Amministrazione e degli Enti della Regione Autonoma Friuli Venezia Giulia"
+     },
+     "buyer-city": {
+      "mul": [
+       "Trieste"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Obtenir l’accès aux données des bases de données maritimes",
+      "nld": "Toegang te verkrijgen tot de gegevens van maritieme databanken"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-10-13+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "627494-2026",
+     "classification-cpv": [
+      "72320000"
+     ],
+     "publication-date": "2026-09-11+02:00",
+     "buyer-name": {
+      "fra": [
+       "SPF Finances"
+      ],
+      "nld": [
+       "FOD Financiën"
+      ]
+     },
+     "buyer-country": [
+      "BEL"
+     ],
+     "notice-title": {
+      "nld": "België – Databasediensten – Toegang te verkrijgen tot de gegevens van maritieme databanken",
+      "fra": "Belgique – Services de bases de données – Obtenir l’accès aux données des bases de données maritimes",
+      "deu": "Belgien – Datenbankdienste – Obtenir l’accès aux données des bases de données maritimes",
+      "eng": "Belgium – Database services – Obtenir l’accès aux données des bases de données maritimes"
+     },
+     "buyer-city": {
+      "mul": [
+       "Schaerbeek"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Provision of Microsoft 365 Copilot related solutions and services - DPS 060/26"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-09-23+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "658155-2026",
+     "estimated-value-lot": [
+      "1000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "MLT"
+     ],
+     "classification-cpv": [
+      "72200000",
+      "72000000",
+      "72230000",
+      "72263000",
+      "72265000"
+     ],
+     "publication-date": "2026-09-24+02:00",
+     "buyer-name": {
+      "eng": [
+       "Malta Information Technology Agency (MITA)"
+      ]
+     },
+     "estimated-value-proc": "1000000",
+     "notice-title": {
+      "fra": "Malte – Services de programmation et de conseil en logiciels – Provision of Microsoft 365 Copilot related solutions and services - DPS 060/26",
+      "deu": "Malta – Softwareprogrammierung und -beratung – Provision of Microsoft 365 Copilot related solutions and services - DPS 060/26",
+      "eng": "Malta – Software programming and consultancy services – Provision of Microsoft 365 Copilot related solutions and services - DPS 060/26"
+     },
+     "buyer-city": {
+      "mul": [
+       "Blata Bajda"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Sistema Dinámico de Compras para Consultoría en desarrollo organizacional"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2030-09-28+02:00",
+      "2030-09-28+02:00",
+      "2030-09-28+02:00",
+      "2030-09-28+02:00",
+      "2030-09-28+02:00",
+      "2030-09-28+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "663036-2026",
+     "estimated-value-lot": [
+      "176000",
+      "220000",
+      "220000",
+      "165000",
+      "176000",
+      "110000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "79400000",
+      "72220000",
+      "72230000",
+      "79421000",
+      "79411100",
+      "72221000",
+      "79560000",
+      "72512000"
+     ],
+     "publication-date": "2026-09-25+02:00",
+     "buyer-name": {
+      "spa": [
+       "NAVARRA DE SUELO Y VIVIENDA, S.A."
+      ]
+     },
+     "estimated-value-proc": "1067000",
+     "notice-title": {
+      "spa": "España – Servicios de consultoría comercial y de gestión y servicios afines – Sistema Dinámico de Compras para Consultoría en desarrollo organizacional",
+      "fra": "Espagne – Conseil en affaires et en gestion et services connexes – Sistema Dinámico de Compras para Consultoría en desarrollo organizacional",
+      "deu": "Spanien – Unternehmens- und Managementberatung und zugehörige Dienste – Sistema Dinámico de Compras para Consultoría en desarrollo organizacional",
+      "eng": "Spain – Business and management consultancy and related services – Sistema Dinámico de Compras para Consultoría en desarrollo organizacional"
+     },
+     "buyer-city": {
+      "mul": [
+       "Pamplona"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "deu": "Vertriebspartnerschaft KI-Produkte"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2029-10-08+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "701477-2026",
+     "classification-cpv": [
+      "72260000"
+     ],
+     "publication-date": "2026-10-12+02:00",
+     "buyer-name": {
+      "deu": [
+       "Dataport AöR"
+      ]
+     },
+     "buyer-country": [
+      "DEU"
+     ],
+     "notice-title": {
+      "fra": "Allemagne – Services relatifs aux logiciels – Vertriebspartnerschaft KI-Produkte",
+      "deu": "Deutschland – Dienstleistungen in Verbindung mit Software – Vertriebspartnerschaft KI-Produkte",
+      "eng": "Germany – Software-related services – Vertriebspartnerschaft KI-Produkte"
+     },
+     "buyer-city": {
+      "mul": [
+       "Altenholz"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Sociaal Domein-software"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-08+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "757888-2026",
+     "estimated-value-lot": [
+      "3335.0"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "48000000",
+      "48610000",
+      "72000000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "nld": [
+       "Gemeente Nijkerk"
+      ]
+     },
+     "estimated-value-proc": "3335.0",
+     "notice-title": {
+      "nld": "Nederland – Software en informatiesystemen – Sociaal Domein-software",
+      "fra": "Pays-Bas – Logiciels et systèmes d'information – Sociaal Domein-software",
+      "deu": "Niederlande – Softwarepaket und Informationssysteme – Sociaal Domein-software",
+      "eng": "Netherlands – Software package and information systems – Sociaal Domein-software"
+     },
+     "buyer-city": {
+      "mul": [
+       "Nijkerk"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Implementatiepartner Financiën, Inkoop en Projectadministratie (FIP)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-08Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "759928-2026",
+     "estimated-value-lot": [
+      "6000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "72200000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "nld": [
+       "Gemeente Den Haag"
+      ]
+     },
+     "estimated-value-proc": "6000000",
+     "notice-title": {
+      "nld": "Nederland – IT-diensten: adviezen, softwareontwikkeling, internet en ondersteuning – Implementatiepartner Financiën, Inkoop en Projectadministratie (FIP)",
+      "fra": "Pays-Bas – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – Implementatiepartner Financiën, Inkoop en Projectadministratie (FIP)",
+      "deu": "Niederlande – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – Implementatiepartner Financiën, Inkoop en Projectadministratie (FIP)",
+      "eng": "Netherlands – IT services: consulting, software development, Internet and support – Implementatiepartner Financiën, Inkoop en Projectadministratie (FIP)"
+     },
+     "buyer-city": {
+      "mul": [
+       "'s-Gravenhage"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Europees openbare aanbesteding Websitebeheer"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-03-05+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "764870-2026",
+     "estimated-value-lot": [
+      "2700000.0"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72410000",
+      "72413000",
+      "72415000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "nld": [
+       "Stichting 113 Zelfmoordpreventie"
+      ]
+     },
+     "estimated-value-proc": "2700000.0",
+     "notice-title": {
+      "nld": "Nederland – Providerdiensten – Europees openbare aanbesteding Websitebeheer",
+      "fra": "Pays-Bas – Services de fournisseurs – Europees openbare aanbesteding Websitebeheer",
+      "deu": "Niederlande – Diensteanbieter – Europees openbare aanbesteding Websitebeheer",
+      "eng": "Netherlands – Provider services – Europees openbare aanbesteding Websitebeheer"
+     },
+     "buyer-city": {
+      "mul": [
+       "Amsterdam"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "nld": "Burgerzaken applicatie"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-01Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "768114-2026",
+     "estimated-value-lot": [
+      "2150000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "NLD"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "48000000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "nld": [
+       "Bizob"
+      ]
+     },
+     "estimated-value-proc": "2150000",
+     "notice-title": {
+      "nld": "Nederland – IT-diensten: adviezen, softwareontwikkeling, internet en ondersteuning – Burgerzaken applicatie",
+      "fra": "Pays-Bas – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – Burgerzaken applicatie",
+      "deu": "Niederlande – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – Burgerzaken applicatie",
+      "eng": "Netherlands – IT services: consulting, software development, Internet and support – Burgerzaken applicatie"
+     },
+     "buyer-city": {
+      "mul": [
+       "Oirschot"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Call for Tenders for the selection of Artificial Intelligence Gigafactory Consortia and the establishment of AI Gigafactories"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-04+01:00",
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "775149-2026",
+     "estimated-value-lot": [
+      "4000000000",
+      "6000000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "LUX"
+     ],
+     "classification-cpv": [
+      "72500000",
+      "72211000",
+      "72310000",
+      "72317000",
+      "72416000"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "eng": [
+       "European High-Performance Computing Joint Undertaking"
+      ]
+     },
+     "estimated-value-proc": "10000000000",
+     "notice-title": {
+      "fra": "Luxembourg – Services informatiques – Call for Tenders for the selection of Artificial Intelligence Gigafactory Consortia and the establishment of AI Gigafactories",
+      "deu": "Luxemburg – Datenverarbeitungsdienste – Call for Tenders for the selection of Artificial Intelligence Gigafactory Consortia and the establishment of AI Gigafactories",
+      "eng": "Luxembourg – Computer-related services – Call for Tenders for the selection of Artificial Intelligence Gigafactory Consortia and the establishment of AI Gigafactories"
+     },
+     "buyer-city": {
+      "mul": [
+       "Luxembourg"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Call for expression of interest (CEI) for the establishment of a list of external expert"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2031-11-09+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "784392-2026",
+     "classification-cpv": [
+      "72000000",
+      "79000000"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "eng": [
+       "European Union Agency for Cybersecurity"
+      ]
+     },
+     "buyer-country": [
+      "GRC"
+     ],
+     "notice-title": {
+      "fra": "Grèce – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – Call for expression of interest (CEI) for the establishment of a list of external expert",
+      "deu": "Griechenland – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – Call for expression of interest (CEI) for the establishment of a list of external expert",
+      "eng": "Greece – IT services: consulting, software development, Internet and support – Call for expression of interest (CEI) for the establishment of a list of external expert"
+     },
+     "buyer-city": {
+      "mul": [
+       "CHALANDRI"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "pol": "Podróż na Wschód – nowa oferta kulturalna Muzeum Azji i Pacyfiku (część 2) – etap II – wykonanie"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-02-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "793337-2026",
+     "classification-cpv": [
+      "39154000",
+      "31500000",
+      "32321200",
+      "32321300",
+      "32322000",
+      "39133000",
+      "39150000",
+      "39154100",
+      "39171000",
+      "45212310",
+      "45212313",
+      "45450000",
+      "45311000",
+      "45312000",
+      "51100000",
+      "51120000",
+      "51313000",
+      "71243000",
+      "71245000",
+      "72212520",
+      "79530000",
+      "79822500",
+      "79956000",
+      "92520000"
+     ],
+     "publication-date": "2026-11-16+01:00",
+     "buyer-name": {
+      "pol": [
+       "Muzeum Azji i Pacyfiku im. Andrzeja Wawrzyniaka"
+      ]
+     },
+     "buyer-country": [
+      "POL"
+     ],
+     "notice-title": {
+      "pol": "Polska – Sprzęt wystawowy – Podróż na Wschód – nowa oferta kulturalna Muzeum Azji i Pacyfiku (część 2) – etap II – wykonanie",
+      "fra": "Pologne – Équipements d'exposition – Podróż na Wschód – nowa oferta kulturalna Muzeum Azji i Pacyfiku (część 2) – etap II – wykonanie",
+      "deu": "Polen – Messeeinrichtungen – Podróż na Wschód – nowa oferta kulturalna Muzeum Azji i Pacyfiku (część 2) – etap II – wykonanie",
+      "eng": "Poland – Exhibition equipment – Podróż na Wschód – nowa oferta kulturalna Muzeum Azji i Pacyfiku (część 2) – etap II – wykonanie"
+     },
+     "buyer-city": {
+      "mul": [
+       "Warszawa"
+      ]
+     }
+    }
+   ],
+   "totalNoticeCount": 61,
+   "iterationNextToken": null,
+   "timedOut": false
+  }
+ }
+}

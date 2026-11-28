@@ -1,0 +1,60 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "GET",
+    "path": "/crawl/c_note0001/pages?after=0&limit=2&content=true"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "job_id": "c_note0001",
+    "status": "completed",
+    "finished": true,
+    "pages": [
+      {
+        "seq": 1,
+        "url": "https://books.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "done",
+        "http_status": 200,
+        "credits": 10,
+        "elapsed_ms": 2140,
+        "bytes": 51234,
+        "title": "All products | Books Example",
+        "links": [
+          "https://books.example.test/catalogue/page-2.html",
+          "https://books.example.test/catalogue/a-light-in-the-attic_1000/index.html"
+        ],
+        "links_total": 73,
+        "sha256": "a100000000000000000000000000000000000000000000000000000000000000",
+        "markdown": "# All products\n\n[A Light in the Attic](https://books.example.test/catalogue/a-light-in-the-attic_1000/index.html) £51.77"
+      },
+      {
+        "seq": 2,
+        "url": "https://books.example.test/catalogue/page-2.html",
+        "depth": 1,
+        "discovered_from": "https://books.example.test/",
+        "state": "done",
+        "http_status": 200,
+        "credits": 10,
+        "elapsed_ms": 1890,
+        "bytes": 50110,
+        "title": "All products | Books Example",
+        "links": [
+          {
+            "url": "https://books.example.test/catalogue/page-3.html",
+            "text": "next"
+          }
+        ],
+        "links_total": 71,
+        "sha256": "a200000000000000000000000000000000000000000000000000000000000000",
+        "markdown": "# All products, page 2"
+      }
+    ],
+    "next_after": 2,
+    "has_more": true
+  }
+}

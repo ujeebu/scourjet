@@ -1,0 +1,290 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "publication-date >= 20261101 AND classification-cpv = 72* AND buyer-country = IRL",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 5,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 200,
+  "body": {
+   "notices": [
+    {
+     "title-proc": {
+      "eng": "HSE 29798 Dynamic Purchasing System Invitation for Wound Care, Tissue Viability and Associated Products"
+     },
+     "notice-type": "cn-standard",
+     "publication-number": "756472-2026",
+     "estimated-value-lot": [
+      "245000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "33141110",
+      "33140000",
+      "33141111",
+      "33141113",
+      "33141114",
+      "33141115",
+      "33141117",
+      "33190000",
+      "33100000",
+      "44424200",
+      "42122410",
+      "42122450",
+      "42122000",
+      "18315000",
+      "33711500",
+      "80561000",
+      "85100000",
+      "85140000",
+      "72212180"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "eng": [
+       "Health Service Executive (HSE)"
+      ]
+     },
+     "estimated-value-proc": "199187000",
+     "notice-title": {
+      "fra": "Irlande – Pansements – HSE 29798 Dynamic Purchasing System Invitation for Wound Care, Tissue Viability and Associated Products",
+      "deu": "Irland – Verbandsmaterial – HSE 29798 Dynamic Purchasing System Invitation for Wound Care, Tissue Viability and Associated Products",
+      "eng": "Ireland – Dressings – HSE 29798 Dynamic Purchasing System Invitation for Wound Care, Tissue Viability and Associated Products"
+     },
+     "buyer-city": {
+      "mul": [
+       "Kildare"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Multi Operator Framework Agreement for Local Enterprise Office - Kerry, Cork City, South Cork, Cork North and West Local Enterprise Offices Lean For Business Programme"
+     },
+     "notice-type": "can-standard",
+     "publication-number": "756645-2026",
+     "estimated-value-lot": [
+      "500000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "79400000",
+      "72000000",
+      "72600000",
+      "73000000",
+      "79000000",
+      "79410000",
+      "79411000",
+      "79412000",
+      "79413000",
+      "79420000",
+      "79411100",
+      "80500000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "eng": [
+       "Kerry County Council_1204"
+      ]
+     },
+     "estimated-value-proc": "500000",
+     "notice-title": {
+      "fra": "Irlande – Conseil en affaires et en gestion et services connexes – Multi Operator Framework Agreement for Local Enterprise Office - Kerry, Cork City, South Cork, Cork North and West Local Enterprise Offices Lean For Business Programme",
+      "deu": "Irland – Unternehmens- und Managementberatung und zugehörige Dienste – Multi Operator Framework Agreement for Local Enterprise Office - Kerry, Cork City, South Cork, Cork North and West Local Enterprise Offices Lean For Business Programme",
+      "eng": "Ireland – Business and management consultancy and related services – Multi Operator Framework Agreement for Local Enterprise Office - Kerry, Cork City, South Cork, Cork North and West Local Enterprise Offices Lean For Business Programme"
+     },
+     "buyer-city": {
+      "mul": [
+       "Tralee"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "Provision of a Case Management and Reporting Solution and Related Services"
+     },
+     "notice-type": "cn-standard",
+     "publication-number": "756744-2026",
+     "estimated-value-lot": [
+      "12500000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "79700000",
+      "79720000",
+      "72000000",
+      "72230000",
+      "72250000",
+      "72240000",
+      "48612000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "eng": [
+       "Fiosrú - Office of the Police Ombudsman"
+      ]
+     },
+     "estimated-value-proc": "12500000",
+     "notice-title": {
+      "fra": "Irlande – Services d'enquête et de sécurité – Provision of a Case Management and Reporting Solution and Related Services",
+      "deu": "Irland – Dienstleistungen von Detekteien und Sicherheitsdiensten – Provision of a Case Management and Reporting Solution and Related Services",
+      "eng": "Ireland – Investigation and security services – Provision of a Case Management and Reporting Solution and Related Services"
+     },
+     "buyer-city": {
+      "mul": [
+       "Dublin 1"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "HSE 28439 - Restricted Procedure to procure a HSE Enterprise Integration Platform as a Service ( EiPaaS)"
+     },
+     "notice-type": "cn-standard",
+     "publication-number": "757162-2026",
+     "estimated-value-lot": [
+      "0"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "72000000",
+      "72222300",
+      "72224000",
+      "72224100",
+      "72260000",
+      "72261000",
+      "72262000",
+      "72263000",
+      "72265000",
+      "72266000",
+      "72267000",
+      "72267100",
+      "48180000",
+      "48600000",
+      "48814000",
+      "48814200",
+      "48000000",
+      "48800000",
+      "48810000",
+      "48100000",
+      "48611000",
+      "72268000",
+      "48900000",
+      "48814400",
+      "48612000",
+      "48613000",
+      "48614000",
+      "48814100"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "eng": [
+       "Health Service Executive (HSE)"
+      ]
+     },
+     "estimated-value-proc": "0",
+     "notice-title": {
+      "fra": "Irlande – Services de technologies de l'information, conseil, développement de logiciels, internet et appui – HSE 28439 - Restricted Procedure to procure a HSE Enterprise Integration Platform as a Service ( EiPaaS)",
+      "deu": "Irland – IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung – HSE 28439 - Restricted Procedure to procure a HSE Enterprise Integration Platform as a Service ( EiPaaS)",
+      "eng": "Ireland – IT services: consulting, software development, Internet and support – HSE 28439 - Restricted Procedure to procure a HSE Enterprise Integration Platform as a Service ( EiPaaS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Kildare"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "eng": "ENQEIR944 –Telecoms Consultancy, Network Support Services, Asset Management, Telecoms and Networks Devices and Works Framework"
+     },
+     "notice-type": "can-standard",
+     "publication-number": "757927-2026",
+     "estimated-value-lot": [
+      "18000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "IRL"
+     ],
+     "classification-cpv": [
+      "64200000",
+      "72000000",
+      "72300000",
+      "71300000",
+      "65300000",
+      "51300000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "eng": [
+       "EirGrid plc"
+      ]
+     },
+     "estimated-value-proc": "18000000",
+     "notice-title": {
+      "fra": "Irlande – Services de télécommunications – ENQEIR944 –Telecoms Consultancy, Network Support Services, Asset Management, Telecoms and Networks Devices and Works Framework",
+      "deu": "Irland – Fernmeldedienste – ENQEIR944 –Telecoms Consultancy, Network Support Services, Asset Management, Telecoms and Networks Devices and Works Framework",
+      "eng": "Ireland – Telecommunications services – ENQEIR944 –Telecoms Consultancy, Network Support Services, Asset Management, Telecoms and Networks Devices and Works Framework"
+     },
+     "buyer-city": {
+      "mul": [
+       "Dublin"
+      ]
+     }
+    }
+   ],
+   "totalNoticeCount": 105,
+   "iterationNextToken": null,
+   "timedOut": false
+  }
+ }
+}

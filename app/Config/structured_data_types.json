@@ -1,0 +1,185 @@
+{
+  "_comment": "schema.org @type names and keys for reading a page's JSON-LD. A type matches a listed one when it is listed or ends with its words (MedicalWebPage ends with WebPage, MedicalBusiness with Business). 'not_entity': nodes that describe the page or site, or are only a part of an entity (its address, rating, offer), never an entry on the page. 'entity': generic entity types, ranked above any other type; 'low_rank': generic types ranked below every other (a page's publisher or author is often one). 'name_keys': the keys that carry a node's name (with the schema's identity field). 'part_keys': the keys under which a node references another as its part (a job's hiring organization, an article's publisher): that node is never the page's entity. 'availability': an offer's availability as stock words (lower-case, matched inside the value), in order: the first list with a word in the value gives the value its state.",
+  "not_entity": [
+    "WebSite",
+    "WebPage",
+    "CollectionPage",
+    "SearchResultsPage",
+    "AboutPage",
+    "ContactPage",
+    "BreadcrumbList",
+    "SearchAction",
+    "ReadAction",
+    "EntryPoint",
+    "ImageObject",
+    "VideoObject",
+    "SiteNavigationElement",
+    "WPHeader",
+    "WPFooter",
+    "ItemList",
+    "ListItem",
+    "PostalAddress",
+    "GeoCoordinates",
+    "ContactPoint",
+    "OpeningHoursSpecification",
+    "AggregateRating",
+    "Rating",
+    "Review",
+    "Offer",
+    "AggregateOffer",
+    "PriceSpecification",
+    "Brand",
+    "Country",
+    "City",
+    "State",
+    "Language"
+  ],
+  "entity": [
+    "Organization",
+    "Corporation",
+    "NGO",
+    "LocalBusiness",
+    "Business",
+    "ProfessionalService",
+    "Store",
+    "Person",
+    "Product",
+    "Place",
+    "Event",
+    "Service"
+  ],
+  "low_rank": [
+    "Organization",
+    "Corporation",
+    "NGO",
+    "Person"
+  ],
+  "name_keys": [
+    "name",
+    "headline",
+    "title"
+  ],
+  "part_keys": [
+    "publisher",
+    "organizer",
+    "hiringOrganization",
+    "seller",
+    "author",
+    "creator",
+    "brand",
+    "manufacturer",
+    "provider",
+    "sponsor",
+    "funder",
+    "performer",
+    "sourceOrganization",
+    "parentOrganization",
+    "memberOf",
+    "worksFor",
+    "affiliation",
+    "location",
+    "jobLocation",
+    "contentLocation",
+    "isPartOf"
+  ],
+  "availability": [
+    {
+      "state": "out of stock",
+      "words": [
+        "outofstock",
+        "soldout",
+        "sold out",
+        "discontinued",
+        "rupture",
+        "épuisé",
+        "epuise",
+        "indisponible",
+        "agotado",
+        "esgotado",
+        "esaurito",
+        "ausverkauft",
+        "نفذ",
+        "غير متوفر",
+        "unavailable",
+        "not available",
+        "nicht verfügbar"
+      ]
+    },
+    {
+      "state": "preorder",
+      "words": [
+        "preorder",
+        "pre-order",
+        "précommande",
+        "precommande",
+        "reserva",
+        "vorbestellung"
+      ]
+    },
+    {
+      "state": "in stock",
+      "words": [
+        "instock",
+        "in stock",
+        "limitedavailability",
+        "en stock",
+        "disponible",
+        "available",
+        "disponível",
+        "disponibile",
+        "auf lager",
+        "lieferbar",
+        "متوفر"
+      ]
+    }
+  ],
+  "_comment_dates": "'dates': the date a page's own entity carries in its structured data, read for a requested range's date column its text did not give (Read\\UjeebuPageReader). 'jsonld': per kind of node (its @types, matched as above), the keys holding that node's own date, in order; the first node of a listed kind that is not a page node gives the date. 'meta': the page's meta tags (property or name) holding its own publication date, read only when the page says it is an article ('article_types': og:type values).",
+  "dates": {
+    "jsonld": [
+      {
+        "types": [
+          "Article",
+          "NewsArticle",
+          "BlogPosting",
+          "Report",
+          "ScholarlyArticle",
+          "PressRelease",
+          "AnalysisNewsArticle",
+          "OpinionNewsArticle",
+          "ReportageNewsArticle",
+          "LiveBlogPosting"
+        ],
+        "keys": [
+          "datePublished",
+          "dateCreated"
+        ]
+      },
+      {
+        "types": [
+          "Event"
+        ],
+        "keys": [
+          "startDate"
+        ]
+      },
+      {
+        "types": [
+          "JobPosting"
+        ],
+        "keys": [
+          "datePosted"
+        ]
+      }
+    ],
+    "meta": [
+      "article:published_time",
+      "og:article:published_time",
+      "datePublished",
+      "pubdate",
+      "publish-date"
+    ],
+    "article_types": [
+      "article"
+    ]
+  }
+}

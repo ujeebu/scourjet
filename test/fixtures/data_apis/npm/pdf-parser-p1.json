@@ -1,0 +1,801 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"pdf parser\",\"keyword\":[\"pdf\"]}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Kept its first 25 packages; each package without its publisher and maintainers (people: never mapped nor kept).",
+    "request": {
+        "method": "GET",
+        "url": "https://registry.npmjs.org/-/v1/search?text=pdf%20parser%20keywords%3Apdf&size=50&from=0",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "objects": [
+                {
+                    "downloads": {
+                        "monthly": 101737,
+                        "weekly": 33387
+                    },
+                    "dependents": "3",
+                    "package": {
+                        "name": "@firecrawl/pdf-inspector-wasm",
+                        "keywords": [
+                            "pdf",
+                            "pdf-parser",
+                            "webassembly",
+                            "wasm",
+                            "markdown",
+                            "rust",
+                            "firecrawl"
+                        ],
+                        "version": "1.27.1",
+                        "description": "Browser WebAssembly bindings for the pdf-inspector Rust PDF parser",
+                        "license": "MIT",
+                        "date": "2026-11-24T17:53:37.746Z",
+                        "links": {
+                            "homepage": "https://github.com/firecrawl/pdf-inspector/tree/main/wasm",
+                            "repository": "git+https://github.com/firecrawl/pdf-inspector.git",
+                            "npm": "https://www.npmjs.com/package/@firecrawl/pdf-inspector-wasm"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 3111,
+                        "weekly": 619
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "pdfnano",
+                        "keywords": [
+                            "pdf",
+                            "parser",
+                            "typescript",
+                            "javascript",
+                            "text extraction",
+                            "image extraction"
+                        ],
+                        "version": "0.2.11",
+                        "description": "A pure JavaScript/TypeScript PDF parser with no external dependencies",
+                        "license": "MIT",
+                        "date": "2025-12-29T04:42:03.473Z",
+                        "links": {
+                            "homepage": "https://github.com/martinhollstrand/pdfnano#readme",
+                            "repository": "git+https://github.com/martinhollstrand/pdfnano.git",
+                            "npm": "https://www.npmjs.com/package/pdfnano"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 1781,
+                        "weekly": 301
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "afpp",
+                        "keywords": [
+                            "parse-pdf",
+                            "parser-pdf",
+                            "pdf",
+                            "pdf-parser",
+                            "pdf-to-text",
+                            "pdf.js",
+                            "pdf2json",
+                            "pdf2text",
+                            "pdfreader"
+                        ],
+                        "version": "3.3.0",
+                        "description": "Async Fast PDF Parser for Node.js — dependency-light, TypeScript-first, production-ready.",
+                        "license": "MIT",
+                        "date": "2026-10-29T14:03:02.655Z",
+                        "links": {
+                            "homepage": "https://github.com/l2ysho/afpp#readme",
+                            "repository": "git+ssh://git@github.com/l2ysho/afpp.git",
+                            "npm": "https://www.npmjs.com/package/afpp"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 82,
+                        "weekly": 5
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "@pixdif/pdf-parser",
+                        "keywords": [
+                            "pdf",
+                            "parser",
+                            "image"
+                        ],
+                        "version": "0.10.3",
+                        "description": "PDF Parser",
+                        "license": "MIT",
+                        "date": "2025-04-04T08:05:18.518Z",
+                        "links": {
+                            "homepage": "https://github.com/pixdif/pdf-parser#readme",
+                            "repository": "git+https://github.com/pixdif/pdf-parser.git",
+                            "npm": "https://www.npmjs.com/package/@pixdif/pdf-parser"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 8545,
+                        "weekly": 2030
+                    },
+                    "dependents": "5",
+                    "package": {
+                        "name": "pdf-parser",
+                        "keywords": [
+                            "pdf",
+                            "parser",
+                            "convertor",
+                            "pdf.js"
+                        ],
+                        "version": "1.0.5",
+                        "description": "Convert PDF content and layout information with pdf.js",
+                        "license": "Apache-2.0",
+                        "date": "2018-10-07T16:39:14.585Z",
+                        "links": {
+                            "homepage": "https://github.com/dunso/pdf-parser#readme",
+                            "repository": "git+https://github.com/dunso/pdf-parser.git",
+                            "npm": "https://www.npmjs.com/package/pdf-parser"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 1795,
+                        "weekly": 71
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "okrapdf",
+                        "keywords": [
+                            "pdf",
+                            "parser",
+                            "ocr",
+                            "parsebench",
+                            "ollama",
+                            "lm-studio",
+                            "llamaparse",
+                            "local-llm",
+                            "vlm",
+                            "document-ai"
+                        ],
+                        "version": "0.18.3",
+                        "description": "Local PDF parser dashboard. Run npx okrapdf report.pdf for side-by-side source mapping with local models, your own API keys, or LlamaParse, and ParseBench scoring.",
+                        "license": "MIT",
+                        "date": "2026-11-11T06:22:47.455Z",
+                        "links": {
+                            "homepage": "https://okrapdf.com",
+                            "repository": "git+https://github.com/steventsao/okra.git",
+                            "npm": "https://www.npmjs.com/package/okrapdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 76509894,
+                        "weekly": 19142040
+                    },
+                    "dependents": "1443",
+                    "package": {
+                        "name": "pdfkit",
+                        "keywords": [
+                            "pdf",
+                            "pdf writer",
+                            "pdf generator",
+                            "graphics",
+                            "document",
+                            "vector"
+                        ],
+                        "version": "0.21.0",
+                        "description": "A JavaScript PDF generation library",
+                        "license": "MIT",
+                        "date": "2026-11-20T03:58:22.664Z",
+                        "links": {
+                            "homepage": "http://pdfkit.org/",
+                            "repository": "git+https://github.com/foliojs/pdfkit.git",
+                            "npm": "https://www.npmjs.com/package/pdfkit"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 6904209,
+                        "weekly": 1851713
+                    },
+                    "dependents": "136",
+                    "package": {
+                        "name": "officeparser",
+                        "keywords": [
+                            "office",
+                            "docx",
+                            "pptx",
+                            "xlsx",
+                            "odt",
+                            "odp",
+                            "ods",
+                            "odg",
+                            "pdf",
+                            "rtf",
+                            "csv",
+                            "parser",
+                            "text extraction",
+                            "document parser",
+                            "word",
+                            "excel",
+                            "powerpoint",
+                            "spreadsheet",
+                            "presentation",
+                            "slides",
+                            "ast",
+                            "ocr",
+                            "typescript",
+                            "browser",
+                            "metadata",
+                            "formatting",
+                            "attachments",
+                            "tesseract",
+                            "pdf.js",
+                            "structured-data",
+                            "openoffice",
+                            "libreoffice",
+                            "generator",
+                            "rag",
+                            "chunking",
+                            "markdown",
+                            "html",
+                            "epub",
+                            "ebook",
+                            "latex",
+                            "tex",
+                            "beamer",
+                            "overleaf"
+                        ],
+                        "version": "8.9.0",
+                        "description": "A robust, strictly-typed Node.js and Browser library for parsing office files (.docx, .pptx, .xlsx, .odt, .odp, .ods, .odg, .pdf, .rtf, .csv, .md, .html, .epub, .tex) and generating high-fidelity outputs in DOCX, ODT, XLSX, ODS, PPTX, ODP, LaTeX, Markdown",
+                        "license": "MIT",
+                        "date": "2026-11-18T10:24:13.517Z",
+                        "links": {
+                            "homepage": "https://officeparser.harshankur.com",
+                            "repository": "git+https://github.com/harshankur/officeParser.git",
+                            "npm": "https://www.npmjs.com/package/officeparser"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 153,
+                        "weekly": 91
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "simple-pdf",
+                        "keywords": [
+                            "pdf",
+                            "pdf.js",
+                            "parser"
+                        ],
+                        "version": "0.1.14",
+                        "description": "A simple PDF parser based on PDF.js",
+                        "license": "MIT",
+                        "date": "2023-01-09T11:03:54.650Z",
+                        "links": {
+                            "homepage": "https://github.com/scriptcoded/simple-pdf#readme",
+                            "repository": "git+https://github.com/scriptcoded/simple-pdf.git",
+                            "npm": "https://www.npmjs.com/package/simple-pdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 2583,
+                        "weekly": 750
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "pdf-parser-client-side",
+                        "keywords": [
+                            "pdf",
+                            "parser",
+                            "to",
+                            "text",
+                            "client",
+                            "side",
+                            "react",
+                            "reader"
+                        ],
+                        "version": "1.1.1",
+                        "description": "A lightweight easy to use package to parse text from PDF files on client side without any server dependency.",
+                        "license": "MIT",
+                        "date": "2024-06-16T16:23:06.353Z",
+                        "links": {
+                            "homepage": "https://github.com/VishwaGauravIn/pdf-parser-client-side#readme",
+                            "repository": "git+https://github.com/VishwaGauravIn/pdf-parser-client-side.git",
+                            "npm": "https://www.npmjs.com/package/pdf-parser-client-side"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 2727,
+                        "weekly": 86
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "rasgapdf",
+                        "keywords": [
+                            "pdf",
+                            "pdf-parser",
+                            "pdf-to-json",
+                            "pdf-table-extractor",
+                            "spatial",
+                            "spatial-pdf",
+                            "parser",
+                            "bounding-box",
+                            "coordinates",
+                            "layout-analysis",
+                            "document-parsing",
+                            "rag",
+                            "llm",
+                            "document-ai",
+                            "rust"
+                        ],
+                        "version": "0.4.2",
+                        "description": "Ultra-fast 2D spatial PDF parser powered by pure Rust — extract exact [x0, y0, x1, y1] bounding boxes, text blocks, tables, images & vector paths in milliseconds for RAG & LLMs",
+                        "license": "AGPL-3.0-or-later",
+                        "date": "2026-11-05T01:36:25.785Z",
+                        "links": {
+                            "homepage": "https://martinsmessias.github.io/rasgapdf/",
+                            "repository": "git+https://github.com/MartinsMessias/rasgapdf.git",
+                            "npm": "https://www.npmjs.com/package/rasgapdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 1772,
+                        "weekly": 262
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "@heripo/pdf-parser",
+                        "keywords": [
+                            "heripo",
+                            "pdf",
+                            "parser",
+                            "ocr",
+                            "docling",
+                            "archaeology",
+                            "macos"
+                        ],
+                        "version": "0.2.9",
+                        "description": "PDF parsing library using Docling SDK with OCR support for macOS",
+                        "license": "Apache-2.0",
+                        "date": "2026-11-26T00:42:49.453Z",
+                        "links": {
+                            "homepage": "https://github.com/heripo-lab/heripo-engine/tree/main/packages/pdf-parser",
+                            "repository": "git+https://github.com/heripo-lab/heripo-engine.git",
+                            "npm": "https://www.npmjs.com/package/@heripo/pdf-parser"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 139446359,
+                        "weekly": 34016495
+                    },
+                    "dependents": "2200",
+                    "package": {
+                        "name": "pdf-lib",
+                        "keywords": [
+                            "pdf-lib",
+                            "pdf",
+                            "document",
+                            "create",
+                            "modify",
+                            "creation",
+                            "modification",
+                            "edit",
+                            "editing",
+                            "typescript",
+                            "javascript",
+                            "library"
+                        ],
+                        "version": "1.17.1",
+                        "description": "Create and modify PDF files with JavaScript",
+                        "license": "MIT",
+                        "date": "2021-11-06T22:29:49.065Z",
+                        "links": {
+                            "homepage": "https://pdf-lib.js.org/",
+                            "repository": "git+https://github.com/Hopding/pdf-lib.git",
+                            "npm": "https://www.npmjs.com/package/pdf-lib"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 56661996,
+                        "weekly": 13346374
+                    },
+                    "dependents": "1566",
+                    "package": {
+                        "name": "pdf-parse",
+                        "keywords": [
+                            "pdf",
+                            "pdf-parser",
+                            "pdf-parse",
+                            "pdf.js",
+                            "pdfjs",
+                            "pdfjs-dist",
+                            "pdf2text",
+                            "pdf2json",
+                            "pdf2image",
+                            "pdf2pic",
+                            "pdf-to-text",
+                            "pdf-to-image",
+                            "pdf-viewer",
+                            "pdf-table",
+                            "pdf-tools",
+                            "pdf-utils",
+                            "pdf-screenshot",
+                            "pdf-thumbnail"
+                        ],
+                        "version": "2.4.5",
+                        "description": "Pure TypeScript, cross-platform module for extracting text, images, and tabular data from PDFs. Run directly in your browser or in Node!",
+                        "license": "Apache-2.0",
+                        "date": "2025-10-20T17:35:03.325Z",
+                        "links": {
+                            "homepage": "https://mehmet-kozan.github.io/pdf-parse/",
+                            "repository": "git+https://github.com/mehmet-kozan/pdf-parse.git",
+                            "npm": "https://www.npmjs.com/package/pdf-parse"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 148295114,
+                        "weekly": 36239265
+                    },
+                    "dependents": "84",
+                    "package": {
+                        "name": "@pdf-lib/standard-fonts",
+                        "keywords": [
+                            "afm",
+                            "adobe",
+                            "font",
+                            "metrics",
+                            "ascii",
+                            "pdf"
+                        ],
+                        "version": "1.0.0",
+                        "description": "Metrics for the Standard 14 PDF fonts and their encodings",
+                        "license": "MIT",
+                        "date": "2020-09-13T19:16:24.798Z",
+                        "links": {
+                            "homepage": "https://github.com/Hopding/standard-fonts",
+                            "repository": "https://github.com/Hopding/standard-fonts.git",
+                            "npm": "https://www.npmjs.com/package/@pdf-lib/standard-fonts"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 43415338,
+                        "weekly": 10498548
+                    },
+                    "dependents": "1130",
+                    "package": {
+                        "name": "react-pdf",
+                        "keywords": [
+                            "pdf",
+                            "pdf-viewer",
+                            "react"
+                        ],
+                        "version": "11.1.0",
+                        "description": "Display PDFs in your React app as easily as if they were images.",
+                        "license": "MIT",
+                        "date": "2026-11-14T23:14:47.881Z",
+                        "links": {
+                            "homepage": "https://github.com/wojtekmaj/react-pdf#readme",
+                            "repository": "git+https://github.com/wojtekmaj/react-pdf.git",
+                            "npm": "https://www.npmjs.com/package/react-pdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 401,
+                        "weekly": 401
+                    },
+                    "dependents": "1",
+                    "package": {
+                        "name": "@platformcosmo/pdf",
+                        "keywords": [
+                            "platformcosmo",
+                            "architecture-diagram",
+                            "isometric",
+                            "svg",
+                            "diagram",
+                            "pdf",
+                            "pdf-parser",
+                            "pdf-images"
+                        ],
+                        "version": "0.1.2",
+                        "description": "Minimal hardened PDF parser for platformcosmo: pages, image placements, image extraction and text runs, with every hostile input bounded by a diagnostic.",
+                        "license": "Apache-2.0",
+                        "date": "2026-11-25T18:24:10.011Z",
+                        "links": {
+                            "homepage": "https://platformcosmo.io",
+                            "repository": "git+https://github.com/mirastacklabs-ai/platformcosmo.git",
+                            "npm": "https://www.npmjs.com/package/@platformcosmo/pdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 8938108,
+                        "weekly": 2095950
+                    },
+                    "dependents": "24",
+                    "package": {
+                        "name": "@foliojs-fork/pdfkit",
+                        "keywords": [
+                            "pdf",
+                            "pdf writer",
+                            "pdf generator",
+                            "graphics",
+                            "document",
+                            "vector"
+                        ],
+                        "version": "0.15.3",
+                        "description": "A PDF generation library for Node.js",
+                        "license": "MIT",
+                        "date": "2025-01-01T11:28:42.751Z",
+                        "links": {
+                            "homepage": "http://pdfkit.org/",
+                            "repository": "git+https://github.com/foliojs-fork/pdfkit.git",
+                            "npm": "https://www.npmjs.com/package/@foliojs-fork/pdfkit"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 886,
+                        "weekly": 210
+                    },
+                    "dependents": "1",
+                    "package": {
+                        "name": "easy-pdf-parser",
+                        "keywords": [
+                            "pdf",
+                            "text",
+                            "pdf2text",
+                            "pdf to text",
+                            "lightweight",
+                            "promise",
+                            "functional"
+                        ],
+                        "version": "0.0.5",
+                        "description": "a lightweight, promise style, functional wrapper of pdf2json, extract text from pdf easily",
+                        "license": "Apache-2.0",
+                        "date": "2021-12-03T08:02:02.053Z",
+                        "links": {
+                            "homepage": "https://github.com/luochen1990/nodejs-easy-pdf-parser#readme",
+                            "repository": "git+https://github.com/luochen1990/nodejs-easy-pdf-parser.git",
+                            "npm": "https://www.npmjs.com/package/easy-pdf-parser"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 51007726,
+                        "weekly": 12892911
+                    },
+                    "dependents": "695",
+                    "package": {
+                        "name": "unpdf",
+                        "keywords": [
+                            "cloudflare",
+                            "edge",
+                            "extract",
+                            "parse",
+                            "pdf",
+                            "pdf.js",
+                            "pdfjs-dist",
+                            "rendering",
+                            "serverless",
+                            "text-extraction",
+                            "workers"
+                        ],
+                        "version": "2.2.3",
+                        "description": "PDF extraction and rendering across all JavaScript runtimes",
+                        "license": "MIT",
+                        "date": "2026-11-26T13:58:23.454Z",
+                        "links": {
+                            "homepage": "https://github.com/unjs/unpdf#readme",
+                            "repository": "git+https://github.com/unjs/unpdf.git",
+                            "npm": "https://www.npmjs.com/package/unpdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 16957415,
+                        "weekly": 4513866
+                    },
+                    "dependents": "68",
+                    "package": {
+                        "name": "@cantoo/pdf-lib",
+                        "keywords": [
+                            "pdf-lib",
+                            "pdf",
+                            "document",
+                            "create",
+                            "modify",
+                            "creation",
+                            "modification",
+                            "edit",
+                            "editing",
+                            "typescript",
+                            "javascript",
+                            "library"
+                        ],
+                        "version": "2.11.1",
+                        "description": "Create and modify PDF files with JavaScript",
+                        "license": "MIT",
+                        "date": "2026-09-15T11:39:27.933Z",
+                        "links": {
+                            "homepage": "https://pdf-lib.js.org",
+                            "repository": "git+https://github.com/cantoo-scribe/pdf-lib.git",
+                            "npm": "https://www.npmjs.com/package/@cantoo/pdf-lib"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 369,
+                        "weekly": 69
+                    },
+                    "dependents": "3",
+                    "package": {
+                        "name": "@siliph/pdf-engine-core",
+                        "keywords": [
+                            "pdf",
+                            "pdf-editor",
+                            "pdf-parser",
+                            "pdf-renderer",
+                            "pdf-merge",
+                            "pdf-split",
+                            "pdf-rotate",
+                            "pdf-crop",
+                            "pdf-encrypt",
+                            "pdf-decrypt",
+                            "pdf-sign",
+                            "pdf-annotations",
+                            "pdf-forms",
+                            "pdf-text-edit",
+                            "pdf-watermark",
+                            "pdf-redact",
+                            "pdf-compress",
+                            "pdf-viewer",
+                            "browser-pdf",
+                            "client-side-pdf",
+                            "javascript-pdf",
+                            "typescript-pdf",
+                            "pdf-sdk",
+                            "pdf-library",
+                            "pdf-toolkit",
+                            "pdf-manipulation",
+                            "document-editor",
+                            "acroform",
+                            "digital-signatures",
+                            "pdf-a",
+                            "truetype",
+                            "canvas-pdf"
+                        ],
+                        "version": "0.3.0",
+                        "description": "Browser-native PDF parser, renderer, and editor engine. Merge, split, rotate, crop, encrypt, sign, annotate, and edit PDFs entirely client-side with zero server dependencies.",
+                        "license": "MIT",
+                        "date": "2026-07-16T20:53:49.846Z",
+                        "links": {
+                            "homepage": "https://siliph.com",
+                            "repository": "https://github.com/anupam-pradhan/PDF-Manger-Tool.git",
+                            "npm": "https://www.npmjs.com/package/@siliph/pdf-engine-core"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 250458830,
+                        "weekly": 61586442
+                    },
+                    "dependents": "4291",
+                    "package": {
+                        "name": "pdfjs-dist",
+                        "keywords": [
+                            "Mozilla",
+                            "pdf",
+                            "pdf.js"
+                        ],
+                        "version": "6.5.438",
+                        "description": "Generic build of Mozilla's PDF.js library.",
+                        "license": "Apache-2.0",
+                        "date": "2026-11-01T18:22:21.690Z",
+                        "links": {
+                            "homepage": "https://mozilla.github.io/pdf.js/",
+                            "repository": "git+https://github.com/mozilla/pdf.js.git",
+                            "npm": "https://www.npmjs.com/package/pdfjs-dist"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 280,
+                        "weekly": 12
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "@dionaditya/wasm-pdf-reader",
+                        "keywords": [
+                            "pdf",
+                            "pdf-viewer",
+                            "pdf-reader",
+                            "wasm",
+                            "webassembly",
+                            "react",
+                            "canvas",
+                            "document"
+                        ],
+                        "version": "0.3.0",
+                        "description": "A PDF parser, rasterizer and text extractor in WebAssembly — plain-JS viewer plus React components, no server and no CDN.",
+                        "license": "MIT",
+                        "date": "2026-10-26T15:23:28.334Z",
+                        "links": {
+                            "homepage": "https://github.com/dionaditya/wasm-pdf-reader#readme",
+                            "repository": "git+https://github.com/dionaditya/wasm-pdf-reader.git",
+                            "npm": "https://www.npmjs.com/package/@dionaditya/wasm-pdf-reader"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 830733,
+                        "weekly": 237604
+                    },
+                    "dependents": "21",
+                    "package": {
+                        "name": "@firecrawl/pdf-inspector",
+                        "keywords": [
+                            "pdf",
+                            "pdf-extraction",
+                            "pdf-parser",
+                            "text-extraction",
+                            "ocr",
+                            "pdf-classification",
+                            "napi",
+                            "rust",
+                            "firecrawl"
+                        ],
+                        "version": "1.27.1",
+                        "description": "Fast PDF classification and text extraction. Detect text-based vs scanned PDFs, extract text by region with quality checks. Native Rust performance via napi-rs.",
+                        "license": "MIT",
+                        "date": "2026-11-24T18:00:12.104Z",
+                        "links": {
+                            "homepage": "https://github.com/firecrawl/pdf-inspector",
+                            "repository": "git+https://github.com/firecrawl/pdf-inspector.git",
+                            "npm": "https://www.npmjs.com/package/@firecrawl/pdf-inspector"
+                        }
+                    }
+                }
+            ],
+            "total": 9858,
+            "time": "2026-11-26T19:57:40.808Z"
+        }
+    }
+}

@@ -1,0 +1,4 @@
+<?php
+
+require('./Static/indexcommon.php');
+Taphra\Console\Application::boot()->run();

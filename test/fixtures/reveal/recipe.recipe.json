@@ -1,0 +1,1 @@
+{"kinds": ["contact"], "click": [{"selector": "span[data-phone-reveal]", "role": "button"}], "wait_for": "p.shown-number", "max_clicks": 1, "source": "learned"}

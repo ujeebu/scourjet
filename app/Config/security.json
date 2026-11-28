@@ -1,0 +1,8 @@
+{
+  "_comment": "HTTP security settings read by App\\Lib\\Production\\HttpSecurity and ClientAddress. See docs/launch/beta-launch-plan.md.",
+  "allowed_origins": [],
+  "_allowed_origins_note": "Other sites (scheme://host[:port]) that may call the app from a browser (CORS). Production: this list, or SCOURJET_ALLOWED_ORIGINS (comma separated) when set; '*' is never allowed there and is dropped with a log line. Empty: same-origin only (the hosted web app needs nothing else). Dev: any origin, as before.",
+  "trusted_proxies": [],
+  "_trusted_proxies_note": "Addresses or CIDR ranges of the reverse proxies in front of PHP (SCOURJET_TRUSTED_PROXIES, comma separated, when set). Only a request from one of them may name the client's address (X-Forwarded-For) and https (X-Forwarded-Proto); otherwise REMOTE_ADDR is the client. The rate limits count per client address.",
+  "hsts_max_age": 31536000
+}

@@ -1,0 +1,12 @@
+{
+    "connection_note": "Engine v2's PostgreSQL 16. host, port and user are defaults: SCOURJET_V2_DB_HOST, SCOURJET_V2_DB_PORT and SCOURJET_V2_DB_USER override them, from the environment or else the git-ignored settings file <storage>/settings/v2-db.env (bin/v2-db-dev.sh writes the dev one). The password is only in SCOURJET_V2_DB_PASSWORD (the environment or that file), never here.",
+    "host": "127.0.0.1",
+    "port": 5432,
+    "user": "scourjet",
+    "maintenance_database": "postgres",
+    "database": {"dev": "scourjet_dev", "prod": "scourjet_v2"},
+    "name_prefix": "scourjet_",
+    "test_prefix": "scourjet_t_",
+    "person_fields_note": "Words that mark a field or a stored key as about a person, matched as whole tokens (ceo_name holds ceo); a phrase matches its tokens in order. A backstop to the column types person and role and the column person flag: a match keeps the field out of the shared graph and its hard keys (a missed fact costs less than a person stored).",
+    "person_fields": ["ceo", "cfo", "cto", "coo", "cmo", "founder", "cofounder", "co founder", "owner", "director", "manager", "contact", "contact name", "contact person", "person", "people", "president", "chairman", "chairwoman", "decision maker", "linkedin", "daglig leder", "rolle", "geschäftsführer", "geschaeftsfuehrer", "inhaber", "gérant", "gerant", "dirigeant", "fondateur", "directeur", "directrice", "responsable"]
+}

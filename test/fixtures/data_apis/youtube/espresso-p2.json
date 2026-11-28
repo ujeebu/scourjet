@@ -1,0 +1,114 @@
+{
+    "about": "Constructed 2026-11-26, not recorded (no YouTube key yet): the request is the one the description builds, the answer in the shape YouTube's documentation gives (search.list, channels.list, the channel resource). The channel names are channels a web search found in battery run 3 (and a few made up, marked \"(tape)\"); their ids are those run 3 read where it read one, else placeholders (UCtape...); every count, country and handle is illustrative, not YouTube's.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=home%20espresso&maxResults=50&pageToken=CBQQAA",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=UTF-8"
+        },
+        "body": {
+            "kind": "youtube#searchListResponse",
+            "etag": "tape-p2",
+            "prevPageToken": "CBQQAQ",
+            "regionCode": "US",
+            "pageInfo": {
+                "totalResults": 1000000,
+                "resultsPerPage": 50
+            },
+            "items": [
+                {
+                    "kind": "youtube#searchResult",
+                    "etag": "tape-8c0ecf731830",
+                    "id": {
+                        "kind": "youtube#channel",
+                        "channelId": "UCtape000000000000000021"
+                    },
+                    "snippet": {
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "channelId": "UCtape000000000000000021",
+                        "title": "Espresso Doc.",
+                        "description": "Espresso Doc.: coffee and espresso at home (illustrative).",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg"
+                            }
+                        },
+                        "channelTitle": "Espresso Doc.",
+                        "liveBroadcastContent": "none",
+                        "publishTime": "2015-03-01T00:00:00Z"
+                    }
+                },
+                {
+                    "kind": "youtube#searchResult",
+                    "etag": "tape-b7ce8121f308",
+                    "id": {
+                        "kind": "youtube#channel",
+                        "channelId": "UCtape000000000000000022"
+                    },
+                    "snippet": {
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "channelId": "UCtape000000000000000022",
+                        "title": "Foremost Picks",
+                        "description": "Foremost Picks: coffee and espresso at home (illustrative).",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg"
+                            }
+                        },
+                        "channelTitle": "Foremost Picks",
+                        "liveBroadcastContent": "none",
+                        "publishTime": "2015-03-01T00:00:00Z"
+                    }
+                },
+                {
+                    "kind": "youtube#searchResult",
+                    "etag": "tape-9dcbb26646c9",
+                    "id": {
+                        "kind": "youtube#channel",
+                        "channelId": "UCMb0O2CdPBNi-QqPk5T3gsQ"
+                    },
+                    "snippet": {
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "channelId": "UCMb0O2CdPBNi-QqPk5T3gsQ",
+                        "title": "James Hoffmann",
+                        "description": "James Hoffmann: coffee and espresso at home (illustrative).",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg"
+                            }
+                        },
+                        "channelTitle": "James Hoffmann",
+                        "liveBroadcastContent": "none",
+                        "publishTime": "2015-03-01T00:00:00Z"
+                    }
+                },
+                {
+                    "kind": "youtube#searchResult",
+                    "etag": "tape-4e6937b4977b",
+                    "id": {
+                        "kind": "youtube#channel",
+                        "channelId": "UCtape000000000000000024"
+                    },
+                    "snippet": {
+                        "publishedAt": "2015-03-01T00:00:00Z",
+                        "channelId": "UCtape000000000000000024",
+                        "title": "Moka Pot Mornings (tape)",
+                        "description": "Moka Pot Mornings (tape): coffee and espresso at home (illustrative).",
+                        "thumbnails": {
+                            "default": {
+                                "url": "https://yt3.ggpht.example/tape.jpg"
+                            }
+                        },
+                        "channelTitle": "Moka Pot Mornings (tape)",
+                        "liveBroadcastContent": "none",
+                        "publishTime": "2015-03-01T00:00:00Z"
+                    }
+                }
+            ]
+        }
+    }
+}

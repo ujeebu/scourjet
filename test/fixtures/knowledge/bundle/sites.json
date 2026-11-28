@@ -1,0 +1,336 @@
+{
+ "version": "ujb.site-guide/v1",
+ "note": "Ujeebu scrapes any public website. These guides are a selection of popular sites we test every day, with settings that work today; a site that is not listed works with the same API: try any URL in the Playground (https://ujeebu.com/playground) or send us the URL (https://ujeebu.com/contact) and we will check it.",
+ "count": 5,
+ "order": "search demand for a scraper of the site first, news sites last",
+ "price_note": "price = credits a page with the settings that work (the recipe's when it has one); USD per 1,000 pages on the Pro plan, from https://ujeebu.com/pricing. Successful responses are billed; blocked, timed-out and failed requests are free.",
+ "with_recipe": 4,
+ "recipes_note": "Call a recipe by name: GET https://api.ujeebu.com/scrape?url=<page>&recipe=<recipe> with the header ApiKey. The recipe brings its extract_rules and settings; anything you send wins. Credits = a normal /scrape call with those settings. Docs: https://ujeebu.com/docs/apis/scrape/recipes",
+ "with_search": 3,
+ "search_note": "search = one call with search parameters instead of a URL: GET /scrape?recipe=<site>/search&<params> (no url) builds the listing URL from url_template (RFC 6570, params with their transforms, pagination), applies result_recipe and answers its JSON plus \"url\" (also in the Ujb-Url header), billed as the listing page call. A missing or invalid parameter answers 400 with \"param\" (not billed). Your own URL still works: GET /scrape?url=<listing URL>&recipe=<result_recipe>. Docs: https://ujeebu.com/docs/apis/scrape/recipes#search",
+ "sites": [
+  {
+   "site": "LinkedIn",
+   "domain": "linkedin.com",
+   "category": "social",
+   "status": "working",
+   "guide_url": "https://ujeebu.com/scrape/linkedin",
+   "json_url": "https://ujeebu.com/scrape/linkedin.json",
+   "search": {
+    "recipe": "linkedin/search",
+    "result_recipe": "linkedin/listing",
+    "params": [
+     {
+      "name": "query",
+      "type": "string",
+      "required": true,
+      "description": "Job title, skill or company.",
+      "example": "data analyst",
+      "transform": [
+       "collapse_spaces"
+      ],
+      "var": "keywords"
+     },
+     {
+      "name": "location",
+      "type": "string",
+      "required": false,
+      "default": "United States",
+      "description": "City, region or country as LinkedIn spells it (default United States).",
+      "example": "Austin, Texas",
+      "transform": [
+       "collapse_spaces"
+      ],
+      "var": "location"
+     },
+     {
+      "name": "posted",
+      "type": "enum",
+      "required": false,
+      "default": "any",
+      "enum": [
+       "any",
+       "day",
+       "week",
+       "month"
+      ],
+      "values": {
+       "any": null,
+       "day": "r86400",
+       "week": "r604800",
+       "month": "r2592000"
+      },
+      "description": "Posted in the last day, week or month (default any time).",
+      "example": "week",
+      "var": "f_TPR"
+     }
+    ],
+    "url_template": "https://www.linkedin.com/jobs/search{?keywords,location,f_TPR}",
+    "pagination": null,
+    "example": {
+     "params": {
+      "query": "data analyst"
+     },
+     "url": "https://www.linkedin.com/jobs/search?keywords=data%20analyst&location=United%20States"
+    },
+    "call": "GET https://api.ujeebu.com/scrape?recipe=linkedin/search&query=data%20analyst",
+    "checked_at": "2026-11-03 23:41:18"
+   },
+   "recipe": "linkedin",
+   "recipes": [
+    {
+     "page_type": "page",
+     "recipe": "linkedin/page",
+     "credits": 5,
+     "example_fields": [
+      "company.name",
+      "company.employees",
+      "company.city",
+      "company.country"
+     ],
+     "url_pattern": "https://www.linkedin.com/company/{slug}/"
+    },
+    {
+     "page_type": "detail",
+     "recipe": "linkedin/detail",
+     "credits": 5,
+     "example_fields": [
+      "job.title",
+      "job.company",
+      "job.city",
+      "job.posted"
+     ],
+     "url_pattern": "https://www.linkedin.com/jobs/view/{slug}"
+    },
+    {
+     "page_type": "listing",
+     "recipe": "linkedin/listing",
+     "credits": 5,
+     "example_fields": [
+      "results[].title",
+      "results[].company",
+      "results[].location"
+     ],
+     "url_pattern": null
+    }
+   ]
+  },
+  {
+   "site": "eBay",
+   "domain": "ebay.com",
+   "category": "ecommerce",
+   "status": "blocked",
+   "guide_url": "https://ujeebu.com/scrape/ebay",
+   "json_url": "https://ujeebu.com/scrape/ebay.json",
+   "recipe": null,
+   "recipes": []
+  },
+  {
+   "site": "Google Play",
+   "domain": "play.google.com",
+   "category": "software",
+   "status": "working",
+   "guide_url": "https://ujeebu.com/scrape/google-play",
+   "json_url": "https://ujeebu.com/scrape/google-play.json",
+   "search": {
+    "recipe": "google-play/search",
+    "result_recipe": "google-play/listing",
+    "params": [
+     {
+      "name": "query",
+      "type": "string",
+      "required": true,
+      "description": "Search words.",
+      "example": "vpn",
+      "transform": [
+       "collapse_spaces"
+      ],
+      "var": "q"
+     },
+     {
+      "name": "country",
+      "type": "string",
+      "required": false,
+      "default": "US",
+      "pattern": "^[A-Z]{2}$",
+      "pattern_hint": "must be a 2-letter country code (US, GB, DE)",
+      "description": "Store country, two letters (default US).",
+      "example": "GB",
+      "transform": [
+       "uppercase"
+      ],
+      "var": "gl"
+     },
+     {
+      "name": "language",
+      "type": "string",
+      "required": false,
+      "default": "en_US",
+      "pattern": "^[a-z]{2}(_[A-Z]{2})?$",
+      "pattern_hint": "must be a language code (en, en_US, de)",
+      "description": "Language of the store page (default en_US).",
+      "example": "en_GB",
+      "var": "hl"
+     }
+    ],
+    "url_template": "https://play.google.com/store/search?c=apps{&q,hl,gl}",
+    "pagination": null,
+    "example": {
+     "params": {
+      "query": "vpn"
+     },
+     "url": "https://play.google.com/store/search?c=apps&q=vpn&hl=en_US&gl=US"
+    },
+    "call": "GET https://api.ujeebu.com/scrape?recipe=google-play/search&query=vpn",
+    "checked_at": "2026-11-04 09:44:19"
+   },
+   "recipe": "google-play",
+   "recipes": [
+    {
+     "page_type": "listing",
+     "recipe": "google-play/listing",
+     "credits": 5,
+     "example_fields": [
+      "apps[].name",
+      "apps[].rating",
+      "apps[].app_id"
+     ],
+     "url_pattern": "https://play.google.com/store/search?q={q}&c=apps&hl=en_US&gl=US"
+    },
+    {
+     "page_type": "page",
+     "recipe": "google-play/page",
+     "credits": 5,
+     "example_fields": [
+      "app.name",
+      "app.rating",
+      "app.category",
+      "app.currency"
+     ],
+     "url_pattern": "https://play.google.com/store/apps/details?id={id}&hl=en_US"
+    }
+   ]
+  },
+  {
+   "site": "AutoScout24",
+   "domain": "autoscout24.com",
+   "category": "automotive",
+   "status": "working",
+   "guide_url": "https://ujeebu.com/scrape/autoscout24",
+   "json_url": "https://ujeebu.com/scrape/autoscout24.json",
+   "search": {
+    "recipe": "autoscout24/search",
+    "result_recipe": "autoscout24/listing",
+    "params": [
+     {
+      "name": "make",
+      "type": "string",
+      "required": true,
+      "description": "Car make (toyota, bmw, mercedes-benz).",
+      "example": "Toyota",
+      "transform": [
+       "slugify"
+      ],
+      "var": "make"
+     },
+     {
+      "name": "model",
+      "type": "string",
+      "required": false,
+      "description": "Model as in AutoScout24 URLs (yaris, 3-series, golf).",
+      "example": "Yaris",
+      "transform": [
+       "slugify"
+      ],
+      "var": "model"
+     },
+     {
+      "name": "max_price",
+      "type": "int",
+      "required": false,
+      "min": 0,
+      "max": 10000000,
+      "description": "Highest price in euros.",
+      "example": 10000,
+      "var": "priceto"
+     },
+     {
+      "name": "year_from",
+      "type": "int",
+      "required": false,
+      "min": 1950,
+      "max": 2030,
+      "description": "First registration from this year.",
+      "example": 2018,
+      "var": "fregfrom"
+     },
+     {
+      "name": "page",
+      "type": "int",
+      "required": false,
+      "default": 1,
+      "min": 1,
+      "max": 20,
+      "description": "Result page, 1 is the first page.",
+      "example": 2,
+      "var": "page"
+     }
+    ],
+    "url_template": "https://www.autoscout24.com/lst/{make}{/model}{?priceto,fregfrom,page}",
+    "pagination": {
+     "param": "page",
+     "var": "page",
+     "start": 1,
+     "max": 20,
+     "how": "query",
+     "first": "omit"
+    },
+    "example": {
+     "params": {
+      "make": "Toyota",
+      "model": "Yaris"
+     },
+     "url": "https://www.autoscout24.com/lst/toyota/yaris"
+    },
+    "call": "GET https://api.ujeebu.com/scrape?recipe=autoscout24/search&make=Toyota&model=Yaris",
+    "checked_at": "2026-11-04 09:42:38"
+   },
+   "recipe": "autoscout24",
+   "recipes": [
+    {
+     "page_type": "listing",
+     "recipe": "autoscout24",
+     "credits": 5,
+     "example_fields": [
+      "cars[].title",
+      "cars[].price",
+      "cars[].mileage"
+     ],
+     "url_pattern": "https://www.autoscout24.com/lst/{slug}/{slug}"
+    }
+   ]
+  },
+  {
+   "site": "AFP Fact Check",
+   "domain": "afp.com",
+   "category": "news",
+   "status": "working",
+   "guide_url": "https://ujeebu.com/scrape/afp",
+   "json_url": "https://ujeebu.com/scrape/afp.json",
+   "recipe": "afp",
+   "recipes": [
+    {
+     "page_type": "detail",
+     "recipe": "afp",
+     "credits": 5,
+     "example_fields": [
+      "title",
+      "published",
+      "read_time"
+     ],
+     "url_pattern": "https://factcheck.afp.com/doc.afp.com.D29D69E"
+    }
+   ]
+  }
+ ]
+}

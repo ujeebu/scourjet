@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "_comment": "Premium-rate and surcharged number ranges per country (ISO 3166-1 alpha-2): the country calling code, the national trunk prefix, and the ranges in national form (trunk prefix included). A revealed number in one of these ranges is flagged possible_premium_relay. Data only; extend as countries come up.",
+  "countries": {
+    "FR": {"dial": "33", "trunk": "0", "prefixes": ["081", "082", "089"]},
+    "BE": {"dial": "32", "trunk": "0", "prefixes": ["070", "077", "078", "090"]},
+    "CH": {"dial": "41", "trunk": "0", "prefixes": ["0900", "0901", "0906"]},
+    "LU": {"dial": "352", "trunk": "", "prefixes": ["900", "901", "905"]},
+    "MA": {"dial": "212", "trunk": "0", "prefixes": ["089"]},
+    "TN": {"dial": "216", "trunk": "", "prefixes": ["8"]},
+    "DZ": {"dial": "213", "trunk": "0", "prefixes": ["089"]},
+    "ES": {"dial": "34", "trunk": "", "prefixes": ["803", "806", "807", "905"]},
+    "PT": {"dial": "351", "trunk": "", "prefixes": ["607", "646", "707", "760", "761", "762", "768"]},
+    "IT": {"dial": "39", "trunk": "", "prefixes": ["892", "894", "895", "899"]},
+    "DE": {"dial": "49", "trunk": "0", "prefixes": ["0137", "0180", "0900"]},
+    "AT": {"dial": "43", "trunk": "0", "prefixes": ["0900", "0901", "0930", "0931", "0939"]},
+    "NL": {"dial": "31", "trunk": "0", "prefixes": ["0900", "0906", "0909"]},
+    "GB": {"dial": "44", "trunk": "0", "prefixes": ["084", "087", "09"]},
+    "IE": {"dial": "353", "trunk": "0", "prefixes": ["1520", "1530", "1540", "1550", "1560", "1570", "1580", "1590"]},
+    "US": {"dial": "1", "trunk": "1", "prefixes": ["1900", "1976"]},
+    "CA": {"dial": "1", "trunk": "1", "prefixes": ["1900", "1976"]},
+    "AU": {"dial": "61", "trunk": "0", "prefixes": ["190"]}
+  }
+}

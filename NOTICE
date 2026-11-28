@@ -1,0 +1,62 @@
+ScourJet
+Copyright (C) 2026 Prodacity LLC
+
+ScourJet is licensed under the GNU Affero General Public License, version 3 (see LICENSE), except for the parts
+named in LICENSING.md, which are licensed under the Apache License 2.0 (see LICENSE-APACHE) or the MIT License.
+
+This repository includes the following third-party works, each under its own licence. The list of Composer, Go and
+Python dependencies, which are downloaded at install time and not stored here, is in THIRD-PARTY.md.
+
+
+Taphra framework
+  lib/taphra/
+  Copyright (c) 2026 Prodacity LLC. MIT License (lib/taphra/LICENSE).
+
+Public Suffix List
+  app/Config/engine/public_suffix_list.dat
+  Maintained by the Public Suffix List project, https://publicsuffix.org/list/
+  Mozilla Public License, version 2.0 (https://mozilla.org/MPL/2.0/). The file keeps its licence header; it is used
+  unmodified.
+
+iso-codes
+  ISO 3166-1 country codes and names and ISO 639-2 language codes, through bin/build-countries.php and
+  bin/build-iso-codes.php, in app/Config/countries.json and app/Config/iso_codes.json
+  From the iso-codes project, https://salsa.debian.org/iso-codes-team/iso-codes
+  GNU Lesser General Public License, version 2.1 or later.
+
+Unicode CLDR (through ICU)
+  Country and region names, territory containment, populations and language shares, through
+  bin/build-countries.php and bin/build-country-languages.php, in app/Config/countries.json and
+  app/Config/country_languages.json
+  Copyright Unicode, Inc. Unicode License v3, https://www.unicode.org/license.txt
+
+htmx 2.0.4
+  app/Static/js/htmx.min.js
+  https://htmx.org. Zero-Clause BSD licence (0BSD).
+
+Manrope
+  app/Static/fonts/manrope-latin.woff2
+  Copyright 2018 The Manrope Project Authors. SIL Open Font License 1.1 (app/Static/fonts/OFL.txt).
+
+axe-core 4.14.0
+  test/Http/browser/third-party/axe-core/axe.min.js
+  Copyright (c) 2015 - 2026 Deque Systems, Inc. Mozilla Public License, version 2.0
+  (test/Http/browser/third-party/axe-core/LICENSE). Used unmodified, by the browser tests only; the file keeps its
+  licence header.
+
+Cloudflare address ranges
+  app/Config/cloudflare_ips.json
+  Cloudflare's published edge address ranges (https://www.cloudflare.com/ips/), listed as facts.
+
+Provider icons
+  app/Static/img/providers/
+  From Simple Icons (https://simpleicons.org), CC0 1.0, and Lobe Icons (https://github.com/lobehub/lobe-icons),
+  Copyright (c) 2023 LobeHub, MIT License; each file's source, and the MIT notice, in
+  app/Static/img/providers/SOURCES.md. The marks they show belong to their owners.
+
+
+Trademarks
+  "ScourJet", "Ujeebu" and their logos (app/Static/img/ except the other providers' marks in
+  app/Static/img/providers/, app/Static/favicon.svg, app/Static/apple-touch-icon.*) are trademarks of Prodacity LLC.
+  The other providers' names and marks belong to their owners and are used only to identify their services. None of
+  the licences above grants any right to use them.

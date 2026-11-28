@@ -1,0 +1,15 @@
+# Generic starter template — a local/business directory. The user's prompt
+# supplies the category + location; this provides the structure & guardrails.
+name: "Local directory"
+description: "Businesses or places with contact details — phone, address, website."
+objective: "A local directory of businesses with contact details"
+schema:
+  - {name: name,     type: string, required: true,  priority: high, role: identity}
+  - {name: phone,    type: phone,  required: true,  priority: high, role: contact}
+  - {name: address,  type: string, required: false, priority: med,  role: contact}
+  - {name: website,  type: url,    required: false, priority: med,  role: meta}
+  - {name: email,    type: email,  required: false, priority: low,  role: contact, validator: email}
+  - {name: category, type: string, required: false, priority: low,  role: value}
+sources: {mode: search, single_record: true}
+providers: {serp: [ujeebu-qa, ujeebu-prod], scrape: [ujeebu-qa, ujeebu-prod], extract: [ujeebu-qa, ujeebu-prod]}
+dedup_key: [phone, "name+address"]

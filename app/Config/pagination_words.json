@@ -1,0 +1,4 @@
+{
+  "_comment": "Words that name a listing's page in a URL path before its number (/list/page/2, /liste/seite-3): a link whose path is the current page's with only that number changed is pagination, not an entry. Without such a word, numbered siblings are pagination only when their numbers form a small consecutive run around the current page's.",
+  "words": ["page", "pages", "p", "pg", "seite", "pagina", "página", "pagine", "strona", "sayfa", "side", "sivu", "sida", "صفحة"]
+}

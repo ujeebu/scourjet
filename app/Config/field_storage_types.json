@@ -1,0 +1,4 @@
+{
+  "_comment": "Field types that say only how a value is stored, not what it is. A field of such a type is learned per host under its name (text:<name>); any other type (phone, email, url, price, date, ...) is learned under the type.",
+  "types": ["", "string", "text", "number", "integer", "int", "float", "decimal", "boolean", "bool", "array", "list", "object"]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. The latest_release details of pdf-table-p1's records. One call a repository, for the first 18 of the 30 (the tests answer the other 12 as unrecorded). The answer trimmed to tag_name, name, published_at, html_url (what the description reads, and its page).",
+    "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/atlanhq/camelot/releases/latest",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": {
+            "html_url": "https://github.com/atlanhq/camelot/releases/tag/v0.7.2",
+            "tag_name": "v0.7.2",
+            "name": "v0.7.2",
+            "published_at": "2019-01-17T04:21:43Z"
+        }
+    }
+}

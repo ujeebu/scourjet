@@ -1,0 +1,210 @@
+{
+    "format": 1,
+    "id": "arxiv",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is arXiv's (Cornell University). Thank you to arXiv for use of its open access interoperability.",
+    "name": "arXiv",
+    "title": "the open repository of preprints in physics, mathematics, computer science, statistics, quantitative biology and finance, economics and electrical engineering",
+    "docs": [
+        "https://info.arxiv.org/help/api/user-manual.html",
+        "https://info.arxiv.org/help/api/tou.html",
+        "https://info.arxiv.org/help/api/index.html",
+        "https://arxiv.org/category_taxonomy"
+    ],
+    "checked": "2026-11-26: anonymous calls (test/fixtures/data_apis/arxiv) 3 seconds apart: a search by phrase, words and submission days, its second page, a refused query",
+    "record": {
+        "kind": "an arXiv e-print (a preprint, often a conference or journal paper's version), with its authors, abstract, categories and submission day",
+        "id": "arxiv_id",
+        "page": "https://arxiv.org/abs/{arxiv_id}",
+        "page_readable": true,
+        "identity": "title",
+        "derive": {
+            "arxiv_id": {"from": ["id"], "extract": "(?i)arxiv\\.org/abs/(.+?)(?:v\\d+)?$", "lower": true},
+            "year": {"from": ["published"], "extract": "^(\\d{4})-"},
+            "journal_doi": {"from": ["arxiv:doi"], "extract": "^(10\\..+)$", "lower": true}
+        },
+        "keys": [{"template": "arxiv:{arxiv_id}", "lower": true}, {"template": "doi:10.48550/arxiv.{arxiv_id}", "lower": true}, {"template": "doi:{journal_doi}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are research papers of the fields arXiv holds, or arXiv itself (any language): the planner is offered arXiv when the request's kind of row or its words hold one of them.",
+        "words": [
+            "arxiv", "arxiv paper", "arxiv papers", "e-print", "e-prints", "eprint", "eprints", "preprint", "preprints",
+            "research paper", "research papers", "scientific paper", "scientific papers", "academic paper", "academic papers", "conference paper", "conference papers",
+            "machine learning papers", "deep learning papers", "ai papers", "nlp papers", "physics papers", "math papers", "mathematics papers", "papers on", "paper on",
+            "articulo cientifico", "articulos cientificos", "prepublicacion", "prepublicaciones", "article scientifique", "articles scientifiques", "prepublication", "prepublications",
+            "wissenschaftlicher artikel", "wissenschaftliche artikel", "vorabdruck", "articolo scientifico", "articoli scientifici", "artigo cientifico", "artigos cientificos"
+        ]
+    },
+    "coverage": {
+        "about": "about 2.9 million e-prints since 1991 in physics, mathematics, computer science (AI, machine learning, NLP, information retrieval), quantitative biology and finance, statistics, electrical engineering and economics; no other field",
+        "period": "e-prints from 1991 on, their latest version",
+        "updates": "each weekday"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://export.arxiv.org/api/query",
+        "headers": {"Accept": "application/atom+xml", "User-Agent": "ScourJet (+https://scourjet.com)"},
+        "params": {"search_query": "{query}", "start": "{offset}", "max_results": "{limit}", "sortBy": "{query:sort}", "sortOrder": "descending"},
+        "query": {"join": " AND ", "needs_one_of": ["phrase", "words", "title", "author", "category"]}
+    },
+    "response": {"format": "xml", "records": "entry", "total": "opensearch:totalResults", "error": "entry.summary", "error_type": "entry.title"},
+    "paging": {"style": "offset", "page_size": 50, "max_page_size": 2000, "max_records": 30000},
+    "limits": {
+        "min_interval_ms": 3000,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 30},
+        "about": "arXiv's terms of use: one request every three seconds and one connection at a time, for all of a server's calls together; at most 2,000 results a call and 30,000 a query"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: arXiv's API terms of use",
+        "docs": ["https://info.arxiv.org/help/api/tou.html"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Its metadata is CC0: retrieved, stored, transformed and shared freely. Its e-prints (PDFs, sources) are linked only, never stored or served unless their licence allows; a project is never presented as endorsed by arXiv. arXiv asks its API's users for \"Thank you to arXiv for use of its open access interoperability.\" (a request, not a term: the operator decides where the product says it)."
+    },
+    "filters": {
+        "phrase": {
+            "type": "text",
+            "what": "an exact phrase every e-print found holds in its title or abstract (retrieval augmented generation)",
+            "max_words": 6,
+            "clause": "(ti:\"{value}\" OR abs:\"{value}\")"
+        },
+        "words": {
+            "type": "text",
+            "what": "words every e-print found holds somewhere (title, abstract, authors, comments)",
+            "max_words": 6,
+            "each": "all:{value}",
+            "join": " AND "
+        },
+        "title": {
+            "type": "text",
+            "what": "words its title holds",
+            "max_words": 8,
+            "each": "ti:{value}",
+            "join": " AND "
+        },
+        "author": {
+            "type": "text",
+            "what": "an author's surname",
+            "max_words": 2,
+            "each": "au:{value}",
+            "join": " AND "
+        },
+        "category": {
+            "type": "terms",
+            "what": "arXiv categories, any of them (cs.CL computation and language, cs.IR information retrieval, cs.AI, cs.LG, stat.ML, cs.CV, hep-th, math.PR, q-bio.NC, econ.EM...)",
+            "lower": false,
+            "pattern": "^(?:astro-ph|cond-mat|gr-qc|hep-ex|hep-lat|hep-ph|hep-th|math-ph|nlin|nucl-ex|nucl-th|physics|quant-ph|math|cs|q-bio|q-fin|stat|eess|econ)(?:\\.[A-Za-z-]{2,8})?$",
+            "max": 6,
+            "each": "cat:{value}",
+            "join": " OR ",
+            "none": "no arXiv category"
+        },
+        "submitted": {
+            "type": "date_range",
+            "what": "the day its first version was submitted, a range of days ({\"from\": \"2023-01-01\", \"to\": \"2025-12-31\"})",
+            "format": "Ymd",
+            "both": "submittedDate:[{from}0000 TO {to}2359]",
+            "open": {"from": "1991-01-01", "to": "2099-12-31"}
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: relevance)",
+            "choices": {"relevance": {"values": ["relevance"], "what": "the best match first"}, "submitted": {"values": ["submittedDate"], "what": "the newest first"},
+                "updated": {"values": ["lastUpdatedDate"], "what": "the latest updated first"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "title": {
+            "from": ["title"],
+            "type": "text",
+            "what": "its title",
+            "columns": ["title", "paper", "paper title", "article", "article title", "preprint", "work", "publication", "name", "titulo", "titre", "titel", "titolo"]
+        },
+        "authors": {
+            "from": ["author.*.name"],
+            "type": "text",
+            "list": "all",
+            "what": "its authors, in order",
+            "columns": ["authors", "author", "autores", "autor", "auteurs", "auteur", "autoren", "autori", "researchers", "by"]
+        },
+        "venue": {
+            "from": ["arxiv:journal_ref"],
+            "template": "arXiv",
+            "type": "text",
+            "what": "the journal or conference its authors name (journal_ref), else arXiv (a preprint)",
+            "columns": ["venue", "journal", "conference", "published in", "publication venue", "source", "outlet", "revista", "revue", "zeitschrift", "rivista"]
+        },
+        "year": {
+            "from": ["year"],
+            "type": "number",
+            "what": "the year its first version was submitted",
+            "columns": ["year", "publication year", "year published", "ano", "annee", "jahr", "anno"]
+        },
+        "published": {
+            "from": ["published"],
+            "type": "date",
+            "what": "the day its first version was submitted",
+            "columns": ["publication date", "published", "submitted", "submission date", "date published", "date", "fecha de publicacion", "date de publication"]
+        },
+        "updated": {
+            "from": ["updated"],
+            "type": "date",
+            "what": "the day of its latest version",
+            "columns": ["updated", "last updated", "latest version", "revised"]
+        },
+        "link": {
+            "template": "https://arxiv.org/abs/{arxiv_id}",
+            "type": "url",
+            "what": "its arXiv page",
+            "columns": ["link", "url", "arxiv", "arxiv link", "arxiv url", "paper link", "doi or arxiv link", "enlace", "lien"]
+        },
+        "pdf": {
+            "template": "https://arxiv.org/pdf/{arxiv_id}",
+            "type": "url",
+            "what": "its PDF",
+            "columns": ["pdf", "pdf link", "full text"]
+        },
+        "doi": {
+            "from": ["journal_doi"],
+            "template": "10.48550/arXiv.{arxiv_id}",
+            "type": "text",
+            "what": "its DOI: the published version's when its authors give one, else arXiv's own",
+            "columns": ["doi", "dois", "digital object identifier"]
+        },
+        "arxiv_id": {
+            "from": ["arxiv_id"],
+            "type": "text",
+            "what": "its arXiv id (2312.10997)",
+            "columns": ["arxiv id", "identifier", "id"]
+        },
+        "abstract": {
+            "from": ["summary"],
+            "type": "text",
+            "what": "its abstract",
+            "columns": ["abstract", "summary", "resumen", "resume", "zusammenfassung", "sommario"]
+        },
+        "categories": {
+            "from": ["category.*.@term"],
+            "type": "codes",
+            "list": "all",
+            "what": "its arXiv categories",
+            "columns": ["categories", "category", "subject", "subjects", "field", "topic", "categorias", "categories arxiv"]
+        },
+        "primary_category": {
+            "from": ["arxiv:primary_category.@term"],
+            "type": "text",
+            "what": "its primary arXiv category",
+            "columns": ["primary category", "main category"]
+        },
+        "comment": {
+            "from": ["arxiv:comment"],
+            "type": "text",
+            "what": "its authors' comment (pages, figures, where it was accepted)",
+            "columns": ["comment", "comments", "notes"]
+        }
+    }
+}

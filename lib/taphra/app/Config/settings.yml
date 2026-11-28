@@ -1,0 +1,15 @@
+###
+### Framework settings... php, memory settings for every environment, etc..
+
+all:
+  datastores:
+    dd_default_cache_ttl: 3600
+
+dev:
+  datastores:
+    #data definition cache TTL 
+    dd_default_cache_ttl: 300
+
+prod:
+  datastores:
+    dd_default_cache_ttl: 86400

@@ -1,0 +1,2099 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "classification-cpv = 9091* AND buyer-country IN (ESP) AND deadline-receipt-tender-date-lot >= 20261125 AND notice-type IN (cn-standard cn-social)",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 50,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 200,
+  "body": {
+   "notices": [
+    {
+     "title-proc": {
+      "spa": "Servicio de Limpieza Criogénica de los Sistemas de Inmovilización del C.A. El Cabril"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-26+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "736179-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-23+02:00",
+     "buyer-name": {
+      "spa": [
+       "Empresa Nacional de Residuos Radiactivos, S.A., S.M.E. (ENRESA)"
+      ]
+     },
+     "estimated-value-proc": "421961.76",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de Limpieza Criogénica de los Sistemas de Inmovilización del C.A. El Cabril",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de Limpieza Criogénica de los Sistemas de Inmovilización del C.A. El Cabril",
+      "deu": "Spanien – Gebäudereinigung – Servicio de Limpieza Criogénica de los Sistemas de Inmovilización del C.A. El Cabril",
+      "eng": "Spain – Building-cleaning services – Servicio de Limpieza Criogénica de los Sistemas de Inmovilización del C.A. El Cabril"
+     },
+     "buyer-city": {
+      "mul": [
+       "Madrid"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "SERVICIO DE LIMPIEZA DE LOS EDIFICIOS Y LAS INSTALACIONES MUNICIPALES"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-25+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "743027-2026",
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-27+01:00",
+     "buyer-name": {
+      "spa": [
+       "Ajuntament de Begues"
+      ]
+     },
+     "buyer-country": [
+      "ESP"
+     ],
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – SERVICIO DE LIMPIEZA DE LOS EDIFICIOS Y LAS INSTALACIONES MUNICIPALES",
+      "fra": "Espagne – Services de nettoyage de bâtiments – SERVICIO DE LIMPIEZA DE LOS EDIFICIOS Y LAS INSTALACIONES MUNICIPALES",
+      "deu": "Spanien – Gebäudereinigung – SERVICIO DE LIMPIEZA DE LOS EDIFICIOS Y LAS INSTALACIONES MUNICIPALES",
+      "eng": "Spain – Building-cleaning services – SERVICIO DE LIMPIEZA DE LOS EDIFICIOS Y LAS INSTALACIONES MUNICIPALES"
+     },
+     "buyer-city": {
+      "spa": [
+       "No consta"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicios de limpieza de colegios de titularidad municipal"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "743357-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "90911200",
+      "90919300"
+     ],
+     "publication-date": "2026-10-27+01:00",
+     "buyer-name": {
+      "spa": [
+       "Junta de Gobierno del Ayuntamiento de Soria"
+      ]
+     },
+     "estimated-value-proc": "1164754.68",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicios de limpieza de colegios de titularidad municipal",
+      "fra": "Espagne – Services de nettoyage – Servicios de limpieza de colegios de titularidad municipal",
+      "deu": "Spanien – Reinigungsdienste – Servicios de limpieza de colegios de titularidad municipal",
+      "eng": "Spain – Cleaning services – Servicios de limpieza de colegios de titularidad municipal"
+     },
+     "buyer-city": {
+      "mul": [
+       "Soria"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Acuerdo Marco - para el servicio de mantenimiento integral de piscinas y sistemas asociados en dependencias de la Armada en Canarias"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-25+01:00",
+      "2026-11-25+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "745773-2026",
+     "estimated-value-lot": [
+      "70000",
+      "20000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "43324100",
+      "42993100",
+      "51514110",
+      "90913000"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Intendente de las Palmas"
+      ]
+     },
+     "estimated-value-proc": "180000",
+     "notice-title": {
+      "spa": "España – Equipo para piscinas – Acuerdo Marco - para el servicio de mantenimiento integral de piscinas y sistemas asociados en dependencias de la Armada en Canarias",
+      "fra": "Espagne – Équipement de piscine – Acuerdo Marco - para el servicio de mantenimiento integral de piscinas y sistemas asociados en dependencias de la Armada en Canarias",
+      "deu": "Spanien – Einrichtungen für Schwimmbecken – Acuerdo Marco - para el servicio de mantenimiento integral de piscinas y sistemas asociados en dependencias de la Armada en Canarias",
+      "eng": "Spain – Equipment for swimming pools – Acuerdo Marco - para el servicio de mantenimiento integral de piscinas y sistemas asociados en dependencias de la Armada en Canarias"
+     },
+     "buyer-city": {
+      "mul": [
+       "Las Palmas de Gran Canaria"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza del edificio de plaza de Legazpi número 7, adscrito al Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "746851-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90919200"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad del Ayuntamiento de Madrid"
+      ]
+     },
+     "estimated-value-proc": "11371693.32",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de oficinas – Limpieza del edificio de plaza de Legazpi número 7, adscrito al Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad",
+      "fra": "Espagne – Services de nettoyage de bureaux – Limpieza del edificio de plaza de Legazpi número 7, adscrito al Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad",
+      "deu": "Spanien – Büroreinigung – Limpieza del edificio de plaza de Legazpi número 7, adscrito al Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad",
+      "eng": "Spain – Office cleaning services – Limpieza del edificio de plaza de Legazpi número 7, adscrito al Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad"
+     },
+     "buyer-city": {
+      "mul": [
+       "Madrid"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "El objeto del contrato será el servicio consistente en la limpieza y saneamiento de las estructuras físicas que integra la entidad pública empresarial TEA Tenerife Espacio de las Artes."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-27+01:00",
+      "2026-11-27+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "746872-2026",
+     "estimated-value-lot": [
+      "705275.27",
+      "60272.55"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "90900000",
+      "90911000",
+      "90919000",
+      "90920000"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Vicepresidencia de Tea Tenerife Espacio de las Artes"
+      ]
+     },
+     "estimated-value-proc": "765547.82",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – El objeto del contrato será el servicio consistente en la limpieza y saneamiento de las estructuras físicas que integra la entidad pública empresarial TEA Tenerife Espacio de las Artes.",
+      "fra": "Espagne – Services de nettoyage – El objeto del contrato será el servicio consistente en la limpieza y saneamiento de las estructuras físicas que integra la entidad pública empresarial TEA Tenerife Espacio de las Artes.",
+      "deu": "Spanien – Reinigungsdienste – El objeto del contrato será el servicio consistente en la limpieza y saneamiento de las estructuras físicas que integra la entidad pública empresarial TEA Tenerife Espacio de las Artes.",
+      "eng": "Spain – Cleaning services – El objeto del contrato será el servicio consistente en la limpieza y saneamiento de las estructuras físicas que integra la entidad pública empresarial TEA Tenerife Espacio de las Artes."
+     },
+     "buyer-city": {
+      "mul": [
+       "Santa Cruz de Tenerife"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza en la residencia juvenil Mare de Déu de Lledó en Castelló de la Plana, en el albergue juvenil Mari i Vent de Piles y en el albergue juvenil La Marina en Moraira-Teulada, por lotes"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-29+01:00",
+      "2026-11-29+01:00",
+      "2026-11-29+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "747168-2026",
+     "estimated-value-lot": [
+      "362172.8",
+      "437340.2",
+      "371087.2"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Dirección General del Institut Valencià de la Joventut"
+      ]
+     },
+     "estimated-value-proc": "1170600.2",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza en la residencia juvenil Mare de Déu de Lledó en Castelló de la Plana, en el albergue juvenil Mari i Vent de Piles y en el albergue juvenil La Marina en Moraira-Teulada, por lotes",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza en la residencia juvenil Mare de Déu de Lledó en Castelló de la Plana, en el albergue juvenil Mari i Vent de Piles y en el albergue juvenil La Marina en Moraira-Teulada, por lotes",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza en la residencia juvenil Mare de Déu de Lledó en Castelló de la Plana, en el albergue juvenil Mari i Vent de Piles y en el albergue juvenil La Marina en Moraira-Teulada, por lotes",
+      "eng": "Spain – Cleaning services – Servicio de limpieza en la residencia juvenil Mare de Déu de Lledó en Castelló de la Plana, en el albergue juvenil Mari i Vent de Piles y en el albergue juvenil La Marina en Moraira-Teulada, por lotes"
+     },
+     "buyer-city": {
+      "mul": [
+       "Valencia"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Subdelegación del Gobierno en Jaén. Contrato Servicio de Limpieza febrero 2027 - enero 2028"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "748045-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Subdelegación del Gobierno en Jaén"
+      ]
+     },
+     "estimated-value-proc": "403610.86",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Subdelegación del Gobierno en Jaén. Contrato Servicio de Limpieza febrero 2027 - enero 2028",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Subdelegación del Gobierno en Jaén. Contrato Servicio de Limpieza febrero 2027 - enero 2028",
+      "deu": "Spanien – Gebäudereinigung – Subdelegación del Gobierno en Jaén. Contrato Servicio de Limpieza febrero 2027 - enero 2028",
+      "eng": "Spain – Building-cleaning services – Subdelegación del Gobierno en Jaén. Contrato Servicio de Limpieza febrero 2027 - enero 2028"
+     },
+     "buyer-city": {
+      "mul": [
+       "Jaén"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "CON/04/25 - Servicios Limpieza de edificios municipales"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-26+01:00",
+      "2026-11-26+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "748112-2026",
+     "estimated-value-lot": [
+      "2140635.4",
+      "1168326.21"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Junta de Gobierno Local del Ayuntamiento de Jumilla"
+      ]
+     },
+     "estimated-value-proc": "6617923.24",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – CON/04/25 - Servicios Limpieza de edificios municipales",
+      "fra": "Espagne – Services de nettoyage de bâtiments – CON/04/25 - Servicios Limpieza de edificios municipales",
+      "deu": "Spanien – Gebäudereinigung – CON/04/25 - Servicios Limpieza de edificios municipales",
+      "eng": "Spain – Building-cleaning services – CON/04/25 - Servicios Limpieza de edificios municipales"
+     },
+     "buyer-city": {
+      "mul": [
+       "Jumilla"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "SERVICIO DE LIMPIEZA"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "748530-2026",
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "spa": [
+       "Teatre Lliure-Teatre Públic de Barcelona"
+      ]
+     },
+     "buyer-country": [
+      "ESP"
+     ],
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – SERVICIO DE LIMPIEZA",
+      "fra": "Espagne – Services de nettoyage de bâtiments – SERVICIO DE LIMPIEZA",
+      "deu": "Spanien – Gebäudereinigung – SERVICIO DE LIMPIEZA",
+      "eng": "Spain – Building-cleaning services – SERVICIO DE LIMPIEZA"
+     },
+     "buyer-city": {
+      "spa": [
+       "No consta"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza, desinfección y prestaciones auxiliares del Complejo Hospitalario Universitario Nuestra Señora de Candelariaperteneciente al Servicio Canario de la Salud"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-26+01:00",
+      "2026-11-26+01:00",
+      "2026-11-26+01:00",
+      "2026-11-26+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "749141-2026",
+     "estimated-value-lot": [
+      "73378318.05",
+      "12643616.5",
+      "1327888.84",
+      "169004.14"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "90911200"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "spa": [
+       "Consejería de Sanidad del Gobierno de Canarias"
+      ]
+     },
+     "estimated-value-proc": "87518827.55",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza, desinfección y prestaciones auxiliares del Complejo Hospitalario Universitario Nuestra Señora de Candelariaperteneciente al Servicio Canario de la Salud",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza, desinfección y prestaciones auxiliares del Complejo Hospitalario Universitario Nuestra Señora de Candelariaperteneciente al Servicio Canario de la Salud",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza, desinfección y prestaciones auxiliares del Complejo Hospitalario Universitario Nuestra Señora de Candelariaperteneciente al Servicio Canario de la Salud",
+      "eng": "Spain – Cleaning services – Servicio de limpieza, desinfección y prestaciones auxiliares del Complejo Hospitalario Universitario Nuestra Señora de Candelariaperteneciente al Servicio Canario de la Salud"
+     },
+     "buyer-city": {
+      "mul": [
+       "Las Palmas de Gran Canaria"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de mantenimiento integral, limpieza y conservación de las instalaciones deportivas municipales."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-27+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "749620-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "50700000",
+      "77310000",
+      "90910000"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "spa": [
+       "Alcaldía del Ayuntamiento de Lucena"
+      ]
+     },
+     "estimated-value-proc": "4977127.87",
+     "notice-title": {
+      "spa": "España – Servicios de reparación y mantenimiento de equipos de edificios – Servicio de mantenimiento integral, limpieza y conservación de las instalaciones deportivas municipales.",
+      "fra": "Espagne – Services de réparation et d'entretien d'installations de bâtiments – Servicio de mantenimiento integral, limpieza y conservación de las instalaciones deportivas municipales.",
+      "deu": "Spanien – Reparatur und Wartung von Einrichtungen in Gebäuden – Servicio de mantenimiento integral, limpieza y conservación de las instalaciones deportivas municipales.",
+      "eng": "Spain – Repair and maintenance services of building installations – Servicio de mantenimiento integral, limpieza y conservación de las instalaciones deportivas municipales."
+     },
+     "buyer-city": {
+      "mul": [
+       "Lucena"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicios de limpieza de los centros dependientes de la Dirección Provincial del Instituto Nacional de la Seguridad Social de Las Palmas"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-13+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "750238-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90919000",
+      "90920000"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "spa": [
+       "INSS-Dirección provincial de Las Palmas"
+      ]
+     },
+     "estimated-value-proc": "229967.78",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de oficinas, escuelas y equipo de oficina – Servicios de limpieza de los centros dependientes de la Dirección Provincial del Instituto Nacional de la Seguridad Social de Las Palmas",
+      "fra": "Espagne – Services de nettoyage de matériel de bureau, de bureaux, des écoles – Servicios de limpieza de los centros dependientes de la Dirección Provincial del Instituto Nacional de la Seguridad Social de Las Palmas",
+      "deu": "Spanien – Büro-, Schul- und Büroausstattungsreinigung – Servicios de limpieza de los centros dependientes de la Dirección Provincial del Instituto Nacional de la Seguridad Social de Las Palmas",
+      "eng": "Spain – Office, school and office equipment cleaning services – Servicios de limpieza de los centros dependientes de la Dirección Provincial del Instituto Nacional de la Seguridad Social de Las Palmas"
+     },
+     "buyer-city": {
+      "mul": [
+       "Las Palmas de Gran Canaria"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "limpieza de las instalaciones del Instituto de Formacion Profesional Maritimo Pesquero de Santa Cruz de Tenerife y del InstitutoPolitecnico de Formacion Profesional Maritimo Pesquera de Canarias en Lanzarote"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00",
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "751654-2026",
+     "estimated-value-lot": [
+      "251490.86",
+      "180028.81"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "90919200",
+      "90919300"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "spa": [
+       "Dirección General de Pesca"
+      ]
+     },
+     "estimated-value-proc": "861332.05",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – limpieza de las instalaciones del Instituto de Formacion Profesional Maritimo Pesquero de Santa Cruz de Tenerife y del InstitutoPolitecnico de Formacion Profesional Maritimo Pesquera de Canarias en Lanzarote",
+      "fra": "Espagne – Services de nettoyage de bâtiments – limpieza de las instalaciones del Instituto de Formacion Profesional Maritimo Pesquero de Santa Cruz de Tenerife y del InstitutoPolitecnico de Formacion Profesional Maritimo Pesquera de Canarias en Lanzarote",
+      "deu": "Spanien – Gebäudereinigung – limpieza de las instalaciones del Instituto de Formacion Profesional Maritimo Pesquero de Santa Cruz de Tenerife y del InstitutoPolitecnico de Formacion Profesional Maritimo Pesquera de Canarias en Lanzarote",
+      "eng": "Spain – Building-cleaning services – limpieza de las instalaciones del Instituto de Formacion Profesional Maritimo Pesquero de Santa Cruz de Tenerife y del InstitutoPolitecnico de Formacion Profesional Maritimo Pesquera de Canarias en Lanzarote"
+     },
+     "buyer-city": {
+      "mul": [
+       "Santa Cruz de Tenerife"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza en la sede de Valencia de la Confederación Hidrográfica del Júcar, O.A."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "752517-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "spa": [
+       "Presidencia de la Confederación Hidrográfica del Júcar"
+      ]
+     },
+     "estimated-value-proc": "450854.36",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Limpieza en la sede de Valencia de la Confederación Hidrográfica del Júcar, O.A.",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Limpieza en la sede de Valencia de la Confederación Hidrográfica del Júcar, O.A.",
+      "deu": "Spanien – Gebäudereinigung – Limpieza en la sede de Valencia de la Confederación Hidrográfica del Júcar, O.A.",
+      "eng": "Spain – Building-cleaning services – Limpieza en la sede de Valencia de la Confederación Hidrográfica del Júcar, O.A."
+     },
+     "buyer-city": {
+      "mul": [
+       "Valencia"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza en Delegaciones y Administraciones del ámbito de la AEAT en Castilla y León: Ávila, Burgos, Palencia, Salamanca y Soria"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "752777-2026",
+     "estimated-value-lot": [
+      "125325.26",
+      "464024.24",
+      "158759.94",
+      "168381.76",
+      "140665.89"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90919200"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "spa": [
+       "Delegación Especial de la Agencia Tributaria en Castilla y León"
+      ]
+     },
+     "estimated-value-proc": "1057157.09",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de oficinas – Limpieza en Delegaciones y Administraciones del ámbito de la AEAT en Castilla y León: Ávila, Burgos, Palencia, Salamanca y Soria",
+      "fra": "Espagne – Services de nettoyage de bureaux – Limpieza en Delegaciones y Administraciones del ámbito de la AEAT en Castilla y León: Ávila, Burgos, Palencia, Salamanca y Soria",
+      "deu": "Spanien – Büroreinigung – Limpieza en Delegaciones y Administraciones del ámbito de la AEAT en Castilla y León: Ávila, Burgos, Palencia, Salamanca y Soria",
+      "eng": "Spain – Office cleaning services – Limpieza en Delegaciones y Administraciones del ámbito de la AEAT en Castilla y León: Ávila, Burgos, Palencia, Salamanca y Soria"
+     },
+     "buyer-city": {
+      "mul": [
+       "Valladolid"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza del Instituto Pau Casals de Badalona"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "753399-2026",
+     "classification-cpv": [
+      "90919300"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "spa": [
+       "Centres educatius - Serveis Territorials al Barcelonès"
+      ]
+     },
+     "buyer-country": [
+      "ESP"
+     ],
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de escuelas – Servicio de limpieza del Instituto Pau Casals de Badalona",
+      "fra": "Espagne – Services de nettoyage des écoles – Servicio de limpieza del Instituto Pau Casals de Badalona",
+      "deu": "Spanien – Reinigung von Schulen – Servicio de limpieza del Instituto Pau Casals de Badalona",
+      "eng": "Spain – School cleaning services – Servicio de limpieza del Instituto Pau Casals de Badalona"
+     },
+     "buyer-city": {
+      "spa": [
+       "No consta"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "El objeto del contrato es la prestacion del servicio integral de limpieza de las unidades clinicas de rehabilitacion de SaludMental adscritas al Complejo Hospitalario Universitario de Canarias."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "755040-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "spa": [
+       "Dirección Gerencia del Complejo Hospitalario Universitario de Canarias"
+      ]
+     },
+     "estimated-value-proc": "2069541.55",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – El objeto del contrato es la prestacion del servicio integral de limpieza de las unidades clinicas de rehabilitacion de SaludMental adscritas al Complejo Hospitalario Universitario de Canarias.",
+      "fra": "Espagne – Services de nettoyage de bâtiments – El objeto del contrato es la prestacion del servicio integral de limpieza de las unidades clinicas de rehabilitacion de SaludMental adscritas al Complejo Hospitalario Universitario de Canarias.",
+      "deu": "Spanien – Gebäudereinigung – El objeto del contrato es la prestacion del servicio integral de limpieza de las unidades clinicas de rehabilitacion de SaludMental adscritas al Complejo Hospitalario Universitario de Canarias.",
+      "eng": "Spain – Building-cleaning services – El objeto del contrato es la prestacion del servicio integral de limpieza de las unidades clinicas de rehabilitacion de SaludMental adscritas al Complejo Hospitalario Universitario de Canarias."
+     },
+     "buyer-city": {
+      "mul": [
+       "Santa Cruz de Tenerife"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Contratación de los servicios de limpieza general de edificio Tabakalera del CICC"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-27+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "755773-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP",
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "90911200"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "spa": [
+       "Tabakalera - Centro Internacional de Cultura Contemporánea - Tabakalera - Centro Internacional de Cultura Contemporánea",
+       "Kutxa Fundazioa"
+      ]
+     },
+     "estimated-value-proc": "2135708.5",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Contratación de los servicios de limpieza general de edificio Tabakalera del CICC",
+      "fra": "Espagne – Services de nettoyage – Contratación de los servicios de limpieza general de edificio Tabakalera del CICC",
+      "deu": "Spanien – Reinigungsdienste – Contratación de los servicios de limpieza general de edificio Tabakalera del CICC",
+      "eng": "Spain – Cleaning services – Contratación de los servicios de limpieza general de edificio Tabakalera del CICC"
+     },
+     "buyer-city": {
+      "mul": [
+       "Donostia / San Sebastián",
+       "Donostia / San Sebastián"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de la Dirección Provincial de la Tesorería General de la Seguridad Social de Asturias (TGSS), durante el período 1 de marzo de 2027 a 29 de febrero de 2028."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "755912-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90919200"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "spa": [
+       "TGSS-Dirección provincial de Asturias"
+      ]
+     },
+     "estimated-value-proc": "736081.59",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de oficinas – Servicio de limpieza de la Dirección Provincial de la Tesorería General de la Seguridad Social de Asturias (TGSS), durante el período 1 de marzo de 2027 a 29 de febrero de 2028.",
+      "fra": "Espagne – Services de nettoyage de bureaux – Servicio de limpieza de la Dirección Provincial de la Tesorería General de la Seguridad Social de Asturias (TGSS), durante el período 1 de marzo de 2027 a 29 de febrero de 2028.",
+      "deu": "Spanien – Büroreinigung – Servicio de limpieza de la Dirección Provincial de la Tesorería General de la Seguridad Social de Asturias (TGSS), durante el período 1 de marzo de 2027 a 29 de febrero de 2028.",
+      "eng": "Spain – Office cleaning services – Servicio de limpieza de la Dirección Provincial de la Tesorería General de la Seguridad Social de Asturias (TGSS), durante el período 1 de marzo de 2027 a 29 de febrero de 2028."
+     },
+     "buyer-city": {
+      "mul": [
+       "Oviedo"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Contratación del Servicio de Limpieza Integral incluyendo Desinfección, Desinsensectación, .Desratización y Jardinería del Hospital Campo Arañuelo y Edificios anexos, pertenceientes al Área de Salud de Navalmoral de la Mata, garantizando derechos laborales de los trabajadores, aspectos sociales y es respeto al medo ambiente."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-27+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "756117-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "77311000",
+      "85112100",
+      "90500000",
+      "90919200",
+      "90921000",
+      "90923000"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "spa": [
+       "Gerencia del Área de Salud de Navalmoral de la Mata"
+      ]
+     },
+     "estimated-value-proc": "4624063.72",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Contratación del Servicio de Limpieza Integral incluyendo Desinfección, Desinsensectación, .Desratización y Jardinería del Hospital Campo Arañuelo y Edificios anexos, pertenceientes al Área de Salud de Navalmoral de la Mata, garantizando derechos laborales de los trabajadores, aspectos sociales y es respeto al medo ambiente.",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Contratación del Servicio de Limpieza Integral incluyendo Desinfección, Desinsensectación, .Desratización y Jardinería del Hospital Campo Arañuelo y Edificios anexos, pertenceientes al Área de Salud de Navalmoral de la Mata, garantizando derechos laborales de los trabajadores, aspectos sociales y es respeto al medo ambiente.",
+      "deu": "Spanien – Gebäudereinigung – Contratación del Servicio de Limpieza Integral incluyendo Desinfección, Desinsensectación, .Desratización y Jardinería del Hospital Campo Arañuelo y Edificios anexos, pertenceientes al Área de Salud de Navalmoral de la Mata, garantizando derechos laborales de los trabajadores, aspectos sociales y es respeto al medo ambiente.",
+      "eng": "Spain – Building-cleaning services – Contratación del Servicio de Limpieza Integral incluyendo Desinfección, Desinsensectación, .Desratización y Jardinería del Hospital Campo Arañuelo y Edificios anexos, pertenceientes al Área de Salud de Navalmoral de la Mata, garantizando derechos laborales de los trabajadores, aspectos sociales y es respeto al medo ambiente."
+     },
+     "buyer-city": {
+      "mul": [
+       "Navalmoral de la Mata"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de los locales de la Delegación del Gobierno en Murcia"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "756590-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "spa": [
+       "Delegación del Gobierno en Murcia"
+      ]
+     },
+     "estimated-value-proc": "514171.79",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de limpieza de los locales de la Delegación del Gobierno en Murcia",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de limpieza de los locales de la Delegación del Gobierno en Murcia",
+      "deu": "Spanien – Gebäudereinigung – Servicio de limpieza de los locales de la Delegación del Gobierno en Murcia",
+      "eng": "Spain – Building-cleaning services – Servicio de limpieza de los locales de la Delegación del Gobierno en Murcia"
+     },
+     "buyer-city": {
+      "mul": [
+       "Murcia"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza para los locales ocupados por las Inspecciones Provinciales de Trabajo y Seguridad Social de Cádiz, Granada, Huelva, Jaén, Málaga, Salamanca, Teruel y Zaragoza"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+01:00",
+      "2026-12-01+01:00",
+      "2026-12-01+01:00",
+      "2026-12-01+01:00",
+      "2026-12-01+01:00",
+      "2026-12-01+01:00",
+      "2026-12-01+01:00",
+      "2026-12-01+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "758327-2026",
+     "estimated-value-lot": [
+      "323766.22",
+      "328315.32",
+      "283125.6",
+      "262598.54",
+      "385845.84",
+      "211431.56",
+      "116068.43",
+      "381670.13"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "90900000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "spa": [
+       "Dirección del Organismo Estatal Inspección de Trabajo y Seguridad Social"
+      ]
+     },
+     "estimated-value-proc": "2292821.64",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de limpieza para los locales ocupados por las Inspecciones Provinciales de Trabajo y Seguridad Social de Cádiz, Granada, Huelva, Jaén, Málaga, Salamanca, Teruel y Zaragoza",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de limpieza para los locales ocupados por las Inspecciones Provinciales de Trabajo y Seguridad Social de Cádiz, Granada, Huelva, Jaén, Málaga, Salamanca, Teruel y Zaragoza",
+      "deu": "Spanien – Gebäudereinigung – Servicio de limpieza para los locales ocupados por las Inspecciones Provinciales de Trabajo y Seguridad Social de Cádiz, Granada, Huelva, Jaén, Málaga, Salamanca, Teruel y Zaragoza",
+      "eng": "Spain – Building-cleaning services – Servicio de limpieza para los locales ocupados por las Inspecciones Provinciales de Trabajo y Seguridad Social de Cádiz, Granada, Huelva, Jaén, Málaga, Salamanca, Teruel y Zaragoza"
+     },
+     "buyer-city": {
+      "mul": [
+       "Madrid"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Contratación del servicio de limpieza de los edificios públicos generales y de los edificios deportivos del Ayuntamiento de Amorebieta-Etxano"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00",
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "758968-2026",
+     "estimated-value-lot": [
+      "2264000",
+      "1905075.92"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "spa": [
+       "Ayuntamiento de Amorebieta-Etxano - Ayuntamiento de Amorebieta-Etxano"
+      ]
+     },
+     "estimated-value-proc": "4169075.92",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Contratación del servicio de limpieza de los edificios públicos generales y de los edificios deportivos del Ayuntamiento de Amorebieta-Etxano",
+      "fra": "Espagne – Services de nettoyage – Contratación del servicio de limpieza de los edificios públicos generales y de los edificios deportivos del Ayuntamiento de Amorebieta-Etxano",
+      "deu": "Spanien – Reinigungsdienste – Contratación del servicio de limpieza de los edificios públicos generales y de los edificios deportivos del Ayuntamiento de Amorebieta-Etxano",
+      "eng": "Spain – Cleaning services – Contratación del servicio de limpieza de los edificios públicos generales y de los edificios deportivos del Ayuntamiento de Amorebieta-Etxano"
+     },
+     "buyer-city": {
+      "mul": [
+       "Amorebieta-Etxano"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza general, mantenimiento básico y apertura y cierre de los Pabellones de Piñeiros, Castro, Mocidade, Sedes y O Val"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "759533-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "50700000",
+      "98341130"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "spa": [
+       "Alcaldía del Ayuntamiento de Narón"
+      ]
+     },
+     "estimated-value-proc": "307560",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza general, mantenimiento básico y apertura y cierre de los Pabellones de Piñeiros, Castro, Mocidade, Sedes y O Val",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza general, mantenimiento básico y apertura y cierre de los Pabellones de Piñeiros, Castro, Mocidade, Sedes y O Val",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza general, mantenimiento básico y apertura y cierre de los Pabellones de Piñeiros, Castro, Mocidade, Sedes y O Val",
+      "eng": "Spain – Cleaning services – Servicio de limpieza general, mantenimiento básico y apertura y cierre de los Pabellones de Piñeiros, Castro, Mocidade, Sedes y O Val"
+     },
+     "buyer-city": {
+      "mul": [
+       "Narón"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de Limpieza de las bases operativas de los recursos asistenciales móviles adscritos a la Gerencia del SUMMA 112"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "759819-2026",
+     "estimated-value-lot": [
+      "1558917.51"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "spa": [
+       "SERVICIO DE URGENCIAS MÉDICAS DE MADRID - SUMMA 112"
+      ]
+     },
+     "estimated-value-proc": "1558917.51",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de Limpieza de las bases operativas de los recursos asistenciales móviles adscritos a la Gerencia del SUMMA 112",
+      "fra": "Espagne – Services de nettoyage – Servicio de Limpieza de las bases operativas de los recursos asistenciales móviles adscritos a la Gerencia del SUMMA 112",
+      "deu": "Spanien – Reinigungsdienste – Servicio de Limpieza de las bases operativas de los recursos asistenciales móviles adscritos a la Gerencia del SUMMA 112",
+      "eng": "Spain – Cleaning services – Servicio de Limpieza de las bases operativas de los recursos asistenciales móviles adscritos a la Gerencia del SUMMA 112"
+     },
+     "buyer-city": {
+      "mul": [
+       "MADRID"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza SALUD"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "761496-2026",
+     "estimated-value-lot": [
+      "29558641.72",
+      "84240569.15",
+      "56758496.38",
+      "9241016.93",
+      "28105083.35",
+      "16226064.76",
+      "22034813.28",
+      "17193052.54"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "spa": [
+       "Servicio Aragonés de Salud (SALUD)"
+      ]
+     },
+     "estimated-value-proc": "263357738.12",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza SALUD",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza SALUD",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza SALUD",
+      "eng": "Spain – Cleaning services – Servicio de limpieza SALUD"
+     },
+     "buyer-city": {
+      "mul": [
+       "Zaragoza"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de edificios municipales"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00",
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "761970-2026",
+     "estimated-value-lot": [
+      "179369.81",
+      "203715.76"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "77311000"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "spa": [
+       "AYUNTAMIENTO DE O PORRIÑO"
+      ]
+     },
+     "estimated-value-proc": "383085.57",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de limpieza de edificios municipales",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de limpieza de edificios municipales",
+      "deu": "Spanien – Gebäudereinigung – Servicio de limpieza de edificios municipales",
+      "eng": "Spain – Building-cleaning services – Servicio de limpieza de edificios municipales"
+     },
+     "buyer-city": {
+      "mul": [
+       "O Porriño"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Diversos servicios: Limpieza, costura, mantenimiento, recepción y trabajos administrativos y jardinería."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "762446-2026",
+     "estimated-value-lot": [
+      "4815999.55",
+      "546427.57",
+      "969240.21",
+      "1086853.11",
+      "270272.22"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "45259000",
+      "50700000",
+      "50000000",
+      "50830000",
+      "79992000",
+      "77310000",
+      "77311000",
+      "79500000"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "spa": [
+       "Fundación Uliazpi - Fundación Uliazpi"
+      ]
+     },
+     "estimated-value-proc": "7688792.66",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Diversos servicios: Limpieza, costura, mantenimiento, recepción y trabajos administrativos y jardinería.",
+      "fra": "Espagne – Services de nettoyage – Diversos servicios: Limpieza, costura, mantenimiento, recepción y trabajos administrativos y jardinería.",
+      "deu": "Spanien – Reinigungsdienste – Diversos servicios: Limpieza, costura, mantenimiento, recepción y trabajos administrativos y jardinería.",
+      "eng": "Spain – Cleaning services – Diversos servicios: Limpieza, costura, mantenimiento, recepción y trabajos administrativos y jardinería."
+     },
+     "buyer-city": {
+      "mul": [
+       "Donostia / San Sebastián"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Puesta en servicio y mantenimiento, limpieza y socorrismo de las piscinas Cascadas del Mar."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-11-30+01:00",
+      "2026-11-30+01:00",
+      "2026-11-30+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "763290-2026",
+     "estimated-value-lot": [
+      "943185.6",
+      "415868.76",
+      "451415.64"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "50510000",
+      "71610000",
+      "75252000",
+      "79714000",
+      "90910000",
+      "92600000",
+      "98341130"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "spa": [
+       "Pleno del Ayuntamiento de la Frontera"
+      ]
+     },
+     "estimated-value-proc": "1810470",
+     "notice-title": {
+      "spa": "España – Servicios de reparación y mantenimiento de bombas, válvulas, grifos y contenedores de metal – Puesta en servicio y mantenimiento, limpieza y socorrismo de las piscinas Cascadas del Mar.",
+      "fra": "Espagne – Services de réparation et d'entretien de pompes, de vannes, de robinets et de conteneurs en métal – Puesta en servicio y mantenimiento, limpieza y socorrismo de las piscinas Cascadas del Mar.",
+      "deu": "Spanien – Reparatur und Wartung von Pumpen, Ventilen, Hähnen und Metallbehältern – Puesta en servicio y mantenimiento, limpieza y socorrismo de las piscinas Cascadas del Mar.",
+      "eng": "Spain – Repair and maintenance services of pumps, valves, taps and metal containers – Puesta en servicio y mantenimiento, limpieza y socorrismo de las piscinas Cascadas del Mar."
+     },
+     "buyer-city": {
+      "mul": [
+       "La Frontera"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de diferentes edificios y canal del Puerto deportivo y pesquero de Badalona."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "764179-2026",
+     "estimated-value-lot": [
+      "440955.2"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "spa": [
+       "MARINA DE BADALONA, S.A."
+      ]
+     },
+     "estimated-value-proc": "440955.2",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza de diferentes edificios y canal del Puerto deportivo y pesquero de Badalona.",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza de diferentes edificios y canal del Puerto deportivo y pesquero de Badalona.",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza de diferentes edificios y canal del Puerto deportivo y pesquero de Badalona.",
+      "eng": "Spain – Cleaning services – Servicio de limpieza de diferentes edificios y canal del Puerto deportivo y pesquero de Badalona."
+     },
+     "buyer-city": {
+      "mul": [
+       "Badalona"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Contrato del servicio de limpieza general y servicio de trabajos de limpieza en altura en instalaciones deportivas y culturales y del servicio de mantenimiento y conservación de piscinas municipales, gestionadas por la Gerencia Municipal de Cultura y Deportes de Santa Lucía, S.A."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "764180-2026",
+     "estimated-value-lot": [
+      "8059207.16",
+      "456213.23",
+      "1357725.97"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "90920000",
+      "45452000",
+      "50700000",
+      "50710000",
+      "50720000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "spa": [
+       "Gerencia Municipal de Cultura y Deportes de Santa Lucía, S.A."
+      ]
+     },
+     "estimated-value-proc": "9873146.36",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Contrato del servicio de limpieza general y servicio de trabajos de limpieza en altura en instalaciones deportivas y culturales y del servicio de mantenimiento y conservación de piscinas municipales, gestionadas por la Gerencia Municipal de Cultura y Deportes de Santa Lucía, S.A.",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Contrato del servicio de limpieza general y servicio de trabajos de limpieza en altura en instalaciones deportivas y culturales y del servicio de mantenimiento y conservación de piscinas municipales, gestionadas por la Gerencia Municipal de Cultura y Deportes de Santa Lucía, S.A.",
+      "deu": "Spanien – Gebäudereinigung – Contrato del servicio de limpieza general y servicio de trabajos de limpieza en altura en instalaciones deportivas y culturales y del servicio de mantenimiento y conservación de piscinas municipales, gestionadas por la Gerencia Municipal de Cultura y Deportes de Santa Lucía, S.A.",
+      "eng": "Spain – Building-cleaning services – Contrato del servicio de limpieza general y servicio de trabajos de limpieza en altura en instalaciones deportivas y culturales y del servicio de mantenimiento y conservación de piscinas municipales, gestionadas por la Gerencia Municipal de Cultura y Deportes de Santa Lucía, S.A."
+     },
+     "buyer-city": {
+      "mul": [
+       "Santa Lucía"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de los centros gestionados por la Fundación FASAD M.P."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "764298-2026",
+     "estimated-value-lot": [
+      "332869.27",
+      "281301.5",
+      "643293.52"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "spa": [
+       "Fundación Asturiana de Atención y Protección a Personas con Discapacidades y o Dependencias (FASAD) M.P."
+      ]
+     },
+     "estimated-value-proc": "1257464.29",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza de los centros gestionados por la Fundación FASAD M.P.",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza de los centros gestionados por la Fundación FASAD M.P.",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza de los centros gestionados por la Fundación FASAD M.P.",
+      "eng": "Spain – Cleaning services – Servicio de limpieza de los centros gestionados por la Fundación FASAD M.P."
+     },
+     "buyer-city": {
+      "mul": [
+       "Oviedo"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicios necesarios para la correcta gestión y funcionamiento de la Piscina Cubierta Municipal de Guillena"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "765821-2026",
+     "estimated-value-lot": [
+      "104537.48",
+      "186735.52",
+      "239411.38",
+      "238463.92",
+      "393987.04"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "92600000",
+      "50700000",
+      "79992000",
+      "90911200",
+      "92620000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "spa": [
+       "Junta de Gobierno del Ayuntamiento de Guillena"
+      ]
+     },
+     "estimated-value-proc": "1163135.34",
+     "notice-title": {
+      "spa": "España – Servicios deportivos – Servicios necesarios para la correcta gestión y funcionamiento de la Piscina Cubierta Municipal de Guillena",
+      "fra": "Espagne – Services sportifs – Servicios necesarios para la correcta gestión y funcionamiento de la Piscina Cubierta Municipal de Guillena",
+      "deu": "Spanien – Dienstleistungen im Sport – Servicios necesarios para la correcta gestión y funcionamiento de la Piscina Cubierta Municipal de Guillena",
+      "eng": "Spain – Sporting services – Servicios necesarios para la correcta gestión y funcionamiento de la Piscina Cubierta Municipal de Guillena"
+     },
+     "buyer-city": {
+      "mul": [
+       "Guillena"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de edificios y dependencias municipales para los años 2027-2029"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-02+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "766400-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "spa": [
+       "Ayuntamiento de Irun - Ayuntamiento de Irun"
+      ]
+     },
+     "estimated-value-proc": "14499292.9",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de limpieza de edificios y dependencias municipales para los años 2027-2029",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de limpieza de edificios y dependencias municipales para los años 2027-2029",
+      "deu": "Spanien – Gebäudereinigung – Servicio de limpieza de edificios y dependencias municipales para los años 2027-2029",
+      "eng": "Spain – Building-cleaning services – Servicio de limpieza de edificios y dependencias municipales para los años 2027-2029"
+     },
+     "buyer-city": {
+      "mul": [
+       "Irun"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Contratación de los servicios de limpieza y jardinería de los edificios públicos afectados a funciones judiciales en la Comunidad Autónoma de Cantabria."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00",
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "767731-2026",
+     "estimated-value-lot": [
+      "3361208.4",
+      "22770"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "77311000",
+      "77312000",
+      "77312100",
+      "77340000",
+      "90911200",
+      "90919200"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "spa": [
+       "Consejería de Presidencia, Justicia, Seguridad y Simplificación Administrativa de la Comunidad Autónoma de Cantabria"
+      ]
+     },
+     "estimated-value-proc": "3383978.4",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Contratación de los servicios de limpieza y jardinería de los edificios públicos afectados a funciones judiciales en la Comunidad Autónoma de Cantabria.",
+      "fra": "Espagne – Services de nettoyage – Contratación de los servicios de limpieza y jardinería de los edificios públicos afectados a funciones judiciales en la Comunidad Autónoma de Cantabria.",
+      "deu": "Spanien – Reinigungsdienste – Contratación de los servicios de limpieza y jardinería de los edificios públicos afectados a funciones judiciales en la Comunidad Autónoma de Cantabria.",
+      "eng": "Spain – Cleaning services – Contratación de los servicios de limpieza y jardinería de los edificios públicos afectados a funciones judiciales en la Comunidad Autónoma de Cantabria."
+     },
+     "buyer-city": {
+      "mul": [
+       "Santander"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza viaria y espacios públicos, del Centro educativo ¿CEIP MONTELIRIO¿ y limpieza y mantenimiento de Parques, jardines y zonas veres del municipio de Castilleja de Guzmán."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "767768-2026",
+     "estimated-value-lot": [
+      "463636.36",
+      "99173.55",
+      "213818.18"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "77311000",
+      "90511000",
+      "90512000",
+      "90641000",
+      "90670000",
+      "90690000",
+      "90610000",
+      "90911200",
+      "77313000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "spa": [
+       "Alcaldía del Ayuntamiento de Castilleja de Guzmán"
+      ]
+     },
+     "estimated-value-proc": "776628.09",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza viaria y espacios públicos, del Centro educativo ¿CEIP MONTELIRIO¿ y limpieza y mantenimiento de Parques, jardines y zonas veres del municipio de Castilleja de Guzmán.",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza viaria y espacios públicos, del Centro educativo ¿CEIP MONTELIRIO¿ y limpieza y mantenimiento de Parques, jardines y zonas veres del municipio de Castilleja de Guzmán.",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza viaria y espacios públicos, del Centro educativo ¿CEIP MONTELIRIO¿ y limpieza y mantenimiento de Parques, jardines y zonas veres del municipio de Castilleja de Guzmán.",
+      "eng": "Spain – Cleaning services – Servicio de limpieza viaria y espacios públicos, del Centro educativo ¿CEIP MONTELIRIO¿ y limpieza y mantenimiento de Parques, jardines y zonas veres del municipio de Castilleja de Guzmán."
+     },
+     "buyer-city": {
+      "mul": [
+       "Castilleja de Guzmán"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza de edificios municipales"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "770552-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "spa": [
+       "Ayuntamiento de Lemoiz - Ayuntamiento de Lemoiz"
+      ]
+     },
+     "estimated-value-proc": "291158.84",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Limpieza de edificios municipales",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Limpieza de edificios municipales",
+      "deu": "Spanien – Gebäudereinigung – Limpieza de edificios municipales",
+      "eng": "Spain – Building-cleaning services – Limpieza de edificios municipales"
+     },
+     "buyer-city": {
+      "mul": [
+       "Lemoiz"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Contratación del Servicio por cuenta abierta de desbroce de viales"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "771070-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "spa": [
+       "Junta de Gobierno del Ayuntamiento de Marbella"
+      ]
+     },
+     "estimated-value-proc": "330580",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Contratación del Servicio por cuenta abierta de desbroce de viales",
+      "fra": "Espagne – Services de nettoyage – Contratación del Servicio por cuenta abierta de desbroce de viales",
+      "deu": "Spanien – Reinigungsdienste – Contratación del Servicio por cuenta abierta de desbroce de viales",
+      "eng": "Spain – Cleaning services – Contratación del Servicio por cuenta abierta de desbroce de viales"
+     },
+     "buyer-city": {
+      "mul": [
+       "Marbella"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio integral a las personas mayores dependientes en el Centro de día Son Perxana de Vilafranca de Bonany."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "771356-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "85312100",
+      "55520000",
+      "60130000",
+      "85310000",
+      "85312000",
+      "90911200",
+      "90912000"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "spa": [
+       "Presidencia del Institut Mallorquí d' Afers Socials"
+      ]
+     },
+     "estimated-value-proc": "2932221.6",
+     "notice-title": {
+      "spa": "España – Servicios de centros de día – Servicio integral a las personas mayores dependientes en el Centro de día Son Perxana de Vilafranca de Bonany.",
+      "fra": "Espagne – Services de foyers de jour – Servicio integral a las personas mayores dependientes en el Centro de día Son Perxana de Vilafranca de Bonany.",
+      "deu": "Spanien – Betreuung in Tagesstätten – Servicio integral a las personas mayores dependientes en el Centro de día Son Perxana de Vilafranca de Bonany.",
+      "eng": "Spain – Daycare services – Servicio integral a las personas mayores dependientes en el Centro de día Son Perxana de Vilafranca de Bonany."
+     },
+     "buyer-city": {
+      "mul": [
+       "Palma de Mallorca"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza , lavandería y jardinería de centros sanitarios dependientes de la Gerencia de Atención Primaria de Toledo"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "772430-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "50112300",
+      "77312000",
+      "77340000",
+      "98311200"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "spa": [
+       "Dirección Gerencia de Atención Primaria de Toledo"
+      ]
+     },
+     "estimated-value-proc": "11389747.54",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de limpieza , lavandería y jardinería de centros sanitarios dependientes de la Gerencia de Atención Primaria de Toledo",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de limpieza , lavandería y jardinería de centros sanitarios dependientes de la Gerencia de Atención Primaria de Toledo",
+      "deu": "Spanien – Gebäudereinigung – Servicio de limpieza , lavandería y jardinería de centros sanitarios dependientes de la Gerencia de Atención Primaria de Toledo",
+      "eng": "Spain – Building-cleaning services – Servicio de limpieza , lavandería y jardinería de centros sanitarios dependientes de la Gerencia de Atención Primaria de Toledo"
+     },
+     "buyer-city": {
+      "mul": [
+       "Toledo"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio limpieza de las dependencias gestionadas por MEES"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "772905-2026",
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "spa": [
+       "Manresana d'Equipaments Escènics, SL"
+      ]
+     },
+     "buyer-country": [
+      "ESP"
+     ],
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio limpieza de las dependencias gestionadas por MEES",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio limpieza de las dependencias gestionadas por MEES",
+      "deu": "Spanien – Gebäudereinigung – Servicio limpieza de las dependencias gestionadas por MEES",
+      "eng": "Spain – Building-cleaning services – Servicio limpieza de las dependencias gestionadas por MEES"
+     },
+     "buyer-city": {
+      "spa": [
+       "No consta"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza de instalaciones en general, estaciones, edificios, WCs autolimpiables y jardinería de Euskal Trenbide Sarea"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00",
+      "2026-12-09+01:00",
+      "2026-12-09+01:00",
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "773754-2026",
+     "estimated-value-lot": [
+      "3834106.53",
+      "4458272.33",
+      "2925929",
+      "460128.29"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90910000",
+      "90911300",
+      "90690000"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "spa": [
+       "Euskal Trenbide Sarea - ETS - Euskal Trenbide Sarea"
+      ]
+     },
+     "estimated-value-proc": "11678436.15",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza – Servicio de limpieza de instalaciones en general, estaciones, edificios, WCs autolimpiables y jardinería de Euskal Trenbide Sarea",
+      "fra": "Espagne – Services de nettoyage – Servicio de limpieza de instalaciones en general, estaciones, edificios, WCs autolimpiables y jardinería de Euskal Trenbide Sarea",
+      "deu": "Spanien – Reinigungsdienste – Servicio de limpieza de instalaciones en general, estaciones, edificios, WCs autolimpiables y jardinería de Euskal Trenbide Sarea",
+      "eng": "Spain – Cleaning services – Servicio de limpieza de instalaciones en general, estaciones, edificios, WCs autolimpiables y jardinería de Euskal Trenbide Sarea"
+     },
+     "buyer-city": {
+      "mul": [
+       "Bilbao"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza y Conserjería del centro de formación María Inmaculada de la Ciudad Autónoma de Melilla"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "775198-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "98341130",
+      "90911200"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "spa": [
+       "Consejería de Hacienda de la Ciudad Autónoma de Melilla"
+      ]
+     },
+     "estimated-value-proc": "346793.4",
+     "notice-title": {
+      "spa": "España – Servicios de conserjería – Limpieza y Conserjería del centro de formación María Inmaculada de la Ciudad Autónoma de Melilla",
+      "fra": "Espagne – Services de conciergerie – Limpieza y Conserjería del centro de formación María Inmaculada de la Ciudad Autónoma de Melilla",
+      "deu": "Spanien – Hauswartungsdienste – Limpieza y Conserjería del centro de formación María Inmaculada de la Ciudad Autónoma de Melilla",
+      "eng": "Spain – Janitorial services – Limpieza y Conserjería del centro de formación María Inmaculada de la Ciudad Autónoma de Melilla"
+     },
+     "buyer-city": {
+      "mul": [
+       "Melilla"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza de Edificios dependientes de la Autoridad Portuaria de Almería"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "775314-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "90911300"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "spa": [
+       "Presidencia de la Autoridad Portuaria de Almería"
+      ]
+     },
+     "estimated-value-proc": "2388030.26",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Limpieza de Edificios dependientes de la Autoridad Portuaria de Almería",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Limpieza de Edificios dependientes de la Autoridad Portuaria de Almería",
+      "deu": "Spanien – Gebäudereinigung – Limpieza de Edificios dependientes de la Autoridad Portuaria de Almería",
+      "eng": "Spain – Building-cleaning services – Limpieza de Edificios dependientes de la Autoridad Portuaria de Almería"
+     },
+     "buyer-city": {
+      "mul": [
+       "Almería"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Limpieza del CEIP TIGADAY y otros edificios municipales, por lotes."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "775616-2026",
+     "estimated-value-lot": [
+      "352446.84",
+      "95905.44"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90919300",
+      "90910000",
+      "90911200",
+      "90911300",
+      "90920000"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "spa": [
+       "Alcaldia del Ayuntamiento de la Frontera"
+      ]
+     },
+     "estimated-value-proc": "448352.28",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de escuelas – Limpieza del CEIP TIGADAY y otros edificios municipales, por lotes.",
+      "fra": "Espagne – Services de nettoyage des écoles – Limpieza del CEIP TIGADAY y otros edificios municipales, por lotes.",
+      "deu": "Spanien – Reinigung von Schulen – Limpieza del CEIP TIGADAY y otros edificios municipales, por lotes.",
+      "eng": "Spain – School cleaning services – Limpieza del CEIP TIGADAY y otros edificios municipales, por lotes."
+     },
+     "buyer-city": {
+      "mul": [
+       "La Frontera"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Prestación del Servicio de Ayuda a Domicilio (SAD) en el municipio de San Bartolomé de Tirajana. Ver apartado A del Anexo I"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+01:00"
+     ],
+     "notice-type": "cn-social",
+     "publication-number": "778279-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "85300000",
+      "85142300",
+      "85312000",
+      "90911200",
+      "98310000"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "spa": [
+       "Servicio de Contratación y Compras del Ayuntamiento de San Bartolomé de Tirajana"
+      ]
+     },
+     "estimated-value-proc": "5551393.82",
+     "notice-title": {
+      "spa": "España – Servicios de asistencia social y servicios conexos – Prestación del Servicio de Ayuda a Domicilio (SAD) en el municipio de San Bartolomé de Tirajana. Ver apartado A del Anexo I",
+      "fra": "Espagne – Services d'action sociale et services connexes – Prestación del Servicio de Ayuda a Domicilio (SAD) en el municipio de San Bartolomé de Tirajana. Ver apartado A del Anexo I",
+      "deu": "Spanien – Dienstleistungen des Sozialwesens und zugehörige Dienstleistungen – Prestación del Servicio de Ayuda a Domicilio (SAD) en el municipio de San Bartolomé de Tirajana. Ver apartado A del Anexo I",
+      "eng": "Spain – Social work and related services – Prestación del Servicio de Ayuda a Domicilio (SAD) en el municipio de San Bartolomé de Tirajana. Ver apartado A del Anexo I"
+     },
+     "buyer-city": {
+      "mul": [
+       "San Fernando de Maspalomas"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "Servicio de limpieza y recogida selectiva de residuos en los espacios del edificio LEIA UPC por parte de UPCnet Tech, S.L.U. y ThinkUPC, S.L.U."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "779111-2026",
+     "classification-cpv": [
+      "90911200"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "spa": [
+       "UPCnet Tech, S.L."
+      ]
+     },
+     "buyer-country": [
+      "ESP"
+     ],
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – Servicio de limpieza y recogida selectiva de residuos en los espacios del edificio LEIA UPC por parte de UPCnet Tech, S.L.U. y ThinkUPC, S.L.U.",
+      "fra": "Espagne – Services de nettoyage de bâtiments – Servicio de limpieza y recogida selectiva de residuos en los espacios del edificio LEIA UPC por parte de UPCnet Tech, S.L.U. y ThinkUPC, S.L.U.",
+      "deu": "Spanien – Gebäudereinigung – Servicio de limpieza y recogida selectiva de residuos en los espacios del edificio LEIA UPC por parte de UPCnet Tech, S.L.U. y ThinkUPC, S.L.U.",
+      "eng": "Spain – Building-cleaning services – Servicio de limpieza y recogida selectiva de residuos en los espacios del edificio LEIA UPC por parte de UPCnet Tech, S.L.U. y ThinkUPC, S.L.U."
+     },
+     "buyer-city": {
+      "spa": [
+       "No consta"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "El objeto del contrato consiste en la prestación de los servicios de limpieza de los distintos edificios, locales y dependencias del Excmo. Cabildo Insular de La Gomera, relacionados en el PPT, con el fin de garantizar unas adecuadas condiciones de higiene, salubridad y conservación de las instalaciones."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "779263-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "ESP"
+     ],
+     "classification-cpv": [
+      "90911200",
+      "90919200"
+     ],
+     "publication-date": "2026-11-10+01:00",
+     "buyer-name": {
+      "spa": [
+       "Presidencia del Cabildo Insular de La Gomera"
+      ]
+     },
+     "estimated-value-proc": "1201821.06",
+     "notice-title": {
+      "spa": "España – Servicios de limpieza de edificios – El objeto del contrato consiste en la prestación de los servicios de limpieza de los distintos edificios, locales y dependencias del Excmo. Cabildo Insular de La Gomera, relacionados en el PPT, con el fin de garantizar unas adecuadas condiciones de higiene, salubridad y conservación de las instalaciones.",
+      "fra": "Espagne – Services de nettoyage de bâtiments – El objeto del contrato consiste en la prestación de los servicios de limpieza de los distintos edificios, locales y dependencias del Excmo. Cabildo Insular de La Gomera, relacionados en el PPT, con el fin de garantizar unas adecuadas condiciones de higiene, salubridad y conservación de las instalaciones.",
+      "deu": "Spanien – Gebäudereinigung – El objeto del contrato consiste en la prestación de los servicios de limpieza de los distintos edificios, locales y dependencias del Excmo. Cabildo Insular de La Gomera, relacionados en el PPT, con el fin de garantizar unas adecuadas condiciones de higiene, salubridad y conservación de las instalaciones.",
+      "eng": "Spain – Building-cleaning services – El objeto del contrato consiste en la prestación de los servicios de limpieza de los distintos edificios, locales y dependencias del Excmo. Cabildo Insular de La Gomera, relacionados en el PPT, con el fin de garantizar unas adecuadas condiciones de higiene, salubridad y conservación de las instalaciones."
+     },
+     "buyer-city": {
+      "mul": [
+       "San Sebastián de La Gomera"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "spa": "PLIEGO DE CONDICIONES PARTICULARES PARA LA CONTRATACION DEL SERVICIO DE LIMPIEZA DE EDIFICIOS MUNICIPALES DEL AYUNTAMIENTO DE BERIAIN"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "779355-2026",
+     "classification-cpv": [
+      "90900000",
+      "90910000"
+     ],
+     "publication-date": "2026-11-10+01:00",
+     "buyer-name": {
+      "spa": [
+       "AYUNTAMIENTO DE BERIAIN"
+      ]
+     },
+     "buyer-country": [
+      "ESP"
+     ],
+     "notice-title": {
+      "spa": "España – Servicios sanitarios y de limpieza – PLIEGO DE CONDICIONES PARTICULARES PARA LA CONTRATACION DEL SERVICIO DE LIMPIEZA DE EDIFICIOS MUNICIPALES DEL AYUNTAMIENTO DE BERIAIN",
+      "fra": "Espagne – Services de nettoyage et d'hygiène – PLIEGO DE CONDICIONES PARTICULARES PARA LA CONTRATACION DEL SERVICIO DE LIMPIEZA DE EDIFICIOS MUNICIPALES DEL AYUNTAMIENTO DE BERIAIN",
+      "deu": "Spanien – Reinigungs- und Hygienedienste – PLIEGO DE CONDICIONES PARTICULARES PARA LA CONTRATACION DEL SERVICIO DE LIMPIEZA DE EDIFICIOS MUNICIPALES DEL AYUNTAMIENTO DE BERIAIN",
+      "eng": "Spain – Cleaning and sanitation services – PLIEGO DE CONDICIONES PARTICULARES PARA LA CONTRATACION DEL SERVICIO DE LIMPIEZA DE EDIFICIOS MUNICIPALES DEL AYUNTAMIENTO DE BERIAIN"
+     },
+     "buyer-city": {
+      "mul": [
+       "Beriáin"
+      ]
+     }
+    }
+   ],
+   "totalNoticeCount": 106,
+   "iterationNextToken": null,
+   "timedOut": false
+  }
+ }
+}

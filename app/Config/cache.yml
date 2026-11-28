@@ -1,0 +1,10 @@
+# Cache rules per controller/action.
+# Empty = no action-level caching rules (all pages bypass cache by default).
+# Add entries when you need server-side view caching:
+#
+# projects:
+#   index:
+#     ttl: 300
+#     events:
+#       dataset.updated: ~
+all:

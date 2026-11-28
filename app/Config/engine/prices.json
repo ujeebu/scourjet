@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-11-20",
+  "default_routes": {"plan": "claude-haiku-5-5", "extractor_write": "claude-sonnet-5-5", "extract": "claude-haiku-5-5", "judge": "claude-haiku-5-5"},
+  "models": {
+    "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "cache_read": 0.01, "batch_factor": 0.5, "routes": ["plan", "extract", "judge"]},
+    "claude-haiku-4-5": {"in": 1.00, "out": 5.00, "cache_read": 0.10, "batch_factor": 0.5, "routes": []},
+    "claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "cache_read": 0.10, "batch_factor": 0.5, "routes": ["extractor_write"]},
+    "claude-opus-5-5": {"in": 4.00, "out": 20.00, "cache_read": 0.20, "batch_factor": 0.5, "routes": []}
+  },
+  "hosted_note": "An example reference plan for the benchmarks only (battery, head-to-head, bench: what a person on the smallest pack would pay, page credits plus AI dollars as credits by App\\Lib\\Account\\AiCredits::credits). An operator's own reference plan goes in the edition's settings (reference_plan), never here; PriceBook takes it from there. Never a customer's price: a customer pays their own plan's price per credit (App\\Lib\\Harvester\\Money\\CreditRate, read per account); PriceBookTest fails on any app code that reads this block.",
+  "hosted": {"margin": 0.5, "price_per_credit": 0.001},
+  "ujeebu": {"serp": 5, "maps": 5, "scrape": {"no_js": 1, "standard": 5}, "markdown": {"no_js": 1, "standard": 5}, "crawl_page": {"no_js": 1, "standard": 5}}
+}

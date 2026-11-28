@@ -1,0 +1,18 @@
+#### What to load by controller/ action etc...
+all:
+  *:
+    load: []
+
+  home:
+    index:
+      helpers:
+      components:
+      plugins: 
+      
+dev:
+  
+
+prod:
+  
+
+stg:

@@ -1,0 +1,42 @@
+# ScourJet's models sidecar (deploy/models/README.md). One container, CPU only, listening on this machine only.
+#
+#   docker compose -p scourjet-models up -d --build      (dev; SJM_PORT picks the host port, 8097 by default)
+#   docker compose -p scourjet-models down
+#
+# Production: /opt/scourjet-models (deploy/production/README.md, "Models sidecar").
+name: scourjet-models
+
+services:
+  models:
+    build:
+      context: .
+    image: scourjet-models:${SJM_IMAGE_TAG:-dev}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SJM_PORT:-8097}:8097"
+    environment:
+      SJM_MODELS: ${SJM_MODELS:-embed,rerank,gliner}
+      SJM_EMBED: ${SJM_EMBED:-embed}
+      SJM_HALF: ${SJM_HALF:-}
+      SJM_THREADS: ${SJM_THREADS:-4}
+      OMP_NUM_THREADS: ${SJM_THREADS:-4}
+      MKL_NUM_THREADS: ${SJM_THREADS:-4}
+      SJM_MAX_WAITING: ${SJM_MAX_WAITING:-16}
+      SJM_TIMEOUT: ${SJM_TIMEOUT:-30}
+    # The three models take about 6.2 to 6.8 GB in float32 (4 to 4.7 GB with SJM_HALF=embed,rerank; README): the cap leaves room for a request's activations.
+    mem_limit: ${SJM_MEMORY:-8g}
+    memswap_limit: ${SJM_MEMORY:-8g}
+    cpus: ${SJM_CPUS:-4}
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

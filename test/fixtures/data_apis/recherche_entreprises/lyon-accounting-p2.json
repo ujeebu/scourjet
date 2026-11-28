@@ -1,0 +1,782 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"naf\":[\"69.20Z\"],\"commune\":[\"69381\",\"69382\",\"69383\",\"69384\",\"69385\",\"69386\",\"69387\",\"69388\",\"69389\"],\"status\":[\"active\"]}, page 2.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Nested objects (siege, matching_etablissements) trimmed to the keys the description reads.",
+    "request": {
+        "method": "GET",
+        "url": "https://recherche-entreprises.api.gouv.fr/search?activite_principale=69.20Z&code_commune=69381%2C69382%2C69383%2C69384%2C69385%2C69386%2C69387%2C69388%2C69389&etat_administratif=A&est_entrepreneur_individuel=false&minimal=true&include=siege%2Ccomplements%2Cmatching_etablissements&limite_matching_etablissements=1&page=2&per_page=25",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "results": [
+                {
+                    "siren": "438476913",
+                    "nom_complet": "ERNST & YOUNG ET AUTRES",
+                    "nom_raison_sociale": "ERNST & YOUNG ET AUTRES",
+                    "siege": {
+                        "adresse": "1 2 PLACE DES SAISONS 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "43847691300167"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "1997-02-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "NN",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "10 - 12 TOUR OXYGENE 10 BOULEVARD MARIUS VIVIER-MERLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "43847691300159"
+                        }
+                    ]
+                },
+                {
+                    "siren": "334301488",
+                    "nom_complet": "SOCIETE FIDUCIAIRE NATIONALE DE REVISION COMPTABLE - FIDAUDIT (FIDUCIAL AUDIT) (FIDAUDIT)",
+                    "nom_raison_sociale": "SOCIETE FIDUCIAIRE NATIONALE DE REVISION COMPTABLE - FIDAUDIT",
+                    "siege": {
+                        "adresse": "41 RUE DU CAPITAINE GUYNEMER 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": "FIDUCIAL AUDIT",
+                        "siret": "33430148800576"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1985-12-20",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "38 RUE SERGENT MICHEL BERTHET 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "33430148800352"
+                        }
+                    ]
+                },
+                {
+                    "siren": "388269045",
+                    "nom_complet": "SEMAPHORES EXPERTISE (ADEXI)",
+                    "nom_raison_sociale": "SEMAPHORES EXPERTISE",
+                    "siege": {
+                        "adresse": "20 A 24 20 RUE MARTIN BERNARD 75013 PARIS",
+                        "code_postal": "75013",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "38826904500232"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1992-07-27",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "IMMEUBLE LE GREEN 241 RUE GARIBALDI 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "38826904500257"
+                        }
+                    ]
+                },
+                {
+                    "siren": "348058165",
+                    "nom_complet": "PWC AUDIT",
+                    "nom_raison_sociale": "PWC AUDIT",
+                    "siege": {
+                        "adresse": "63 RUE DE VILLIERS 92200 NEUILLY-SUR-SEINE",
+                        "code_postal": "92200",
+                        "departement": "92",
+                        "libelle_commune": "NEUILLY-SUR-SEINE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "34805816500104"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1988-07-04",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "ENSEMBLE IMMOBILIER GRAND HOTEL DIEU E QUAI JULES COURMONT 69002 LYON",
+                            "code_postal": "69002",
+                            "libelle_commune": "LYON",
+                            "siret": "34805816500302"
+                        }
+                    ]
+                },
+                {
+                    "siren": "061500542",
+                    "nom_complet": "BDO RHONE-ALPES (BDO) (BDO)",
+                    "nom_raison_sociale": "BDO RHONE-ALPES",
+                    "siege": {
+                        "adresse": "10 B AVENUE DES FTPF 38130 ECHIROLLES",
+                        "code_postal": "38130",
+                        "departement": "38",
+                        "libelle_commune": "ECHIROLLES",
+                        "liste_enseignes": null,
+                        "nom_commercial": "BDO",
+                        "siret": "06150054200370"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1961-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "28 RUE DE LA REPUBLIQUE 69002 LYON",
+                            "code_postal": "69002",
+                            "libelle_commune": "LYON",
+                            "siret": "06150054200339"
+                        }
+                    ]
+                },
+                {
+                    "siren": "351251889",
+                    "nom_complet": "ASSOCIATION DES ENTREPRISES ARTISANALES DE GESTION ET DE COMPTABILITE DU LANGUEDOC (AAGCL)",
+                    "nom_raison_sociale": "ASSOCIATION DES ENTREPRISES ARTISANALES DE GESTION ET DE COMPTABILITE DU LANGUEDOC",
+                    "siege": {
+                        "adresse": "2 RUE BERANGER 75003 PARIS",
+                        "code_postal": "75003",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "35125188900355"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1989-05-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "NN",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "39 B RUE DE MARSEILLE 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "35125188900116"
+                        }
+                    ]
+                },
+                {
+                    "siren": "404137473",
+                    "nom_complet": "COFIME",
+                    "nom_raison_sociale": "COFIME",
+                    "siege": {
+                        "adresse": "5 RUE BERTRAND MONNET 68000 COLMAR",
+                        "code_postal": "68000",
+                        "departement": "68",
+                        "libelle_commune": "COLMAR",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "40413747300066"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1996-01-22",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "26 RUE LOUIS BLANC 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "40413747300181"
+                        }
+                    ]
+                },
+                {
+                    "siren": "351329503",
+                    "nom_complet": "EXPONENS CONSEIL ET EXPERTISE (EXPONENS)",
+                    "nom_raison_sociale": "EXPONENS CONSEIL ET EXPERTISE",
+                    "siege": {
+                        "adresse": "203 RUE DE BERCY 75012 PARIS",
+                        "code_postal": "75012",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": [
+                            "EXPONENS"
+                        ],
+                        "nom_commercial": "EXPONENS",
+                        "siret": "35132950300186"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1989-07-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "TOUR PART DIEU 129 RUE SERVIENT 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "35132950300236"
+                        }
+                    ]
+                },
+                {
+                    "siren": "377793401",
+                    "nom_complet": "PREMIUM EXPERTISE",
+                    "nom_raison_sociale": "PREMIUM EXPERTISE",
+                    "siege": {
+                        "adresse": "3 RUE DES BERNARDINES 03100 MONTLUCON",
+                        "code_postal": "03100",
+                        "departement": "03",
+                        "libelle_commune": "MONTLUCON",
+                        "liste_enseignes": [
+                            "PREMIUM EXPERTISE"
+                        ],
+                        "nom_commercial": null,
+                        "siret": "37779340100086"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1990-03-26",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "40 RUE LAURE DIEBOLD 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "37779340100029"
+                        }
+                    ]
+                },
+                {
+                    "siren": "311903496",
+                    "nom_complet": "FORVIS MAZARS BBM",
+                    "nom_raison_sociale": "FORVIS MAZARS BBM",
+                    "siege": {
+                        "adresse": "18 RUE DE LA TUILERIE 38170 SEYSSINET-PARISET",
+                        "code_postal": "38170",
+                        "departement": "38",
+                        "libelle_commune": "SEYSSINET-PARISET",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "31190349600090"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1978-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "31",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "74 RUE DE BONNEL 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "31190349600157"
+                        }
+                    ]
+                },
+                {
+                    "siren": "508018025",
+                    "nom_complet": "ENDRIX SOC (ENDRIX) (SFC)",
+                    "nom_raison_sociale": "ENDRIX SOC",
+                    "siege": {
+                        "adresse": "18 AVENUE FELIX FAURE 69007 LYON",
+                        "code_postal": "69007",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": "ENDRIX",
+                        "siret": "50801802500033"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "2008-09-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "18 AVENUE FELIX FAURE 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "50801802500033"
+                        }
+                    ]
+                },
+                {
+                    "siren": "884964511",
+                    "nom_complet": "AJ MEYNET & ASSOCIES (AJ MEYNET & ASSOCIES)",
+                    "nom_raison_sociale": "AJ MEYNET & ASSOCIES",
+                    "siege": {
+                        "adresse": "128 RUE PIERRE CORNEILLE 69003 LYON",
+                        "code_postal": "69003",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": [
+                            "AJ MEYNET & ASSOCIES"
+                        ],
+                        "nom_commercial": "AJ MEYNET & ASSOCIES",
+                        "siret": "88496451100015"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2020-07-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "6585",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "128 RUE PIERRE CORNEILLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "88496451100015"
+                        }
+                    ]
+                },
+                {
+                    "siren": "414247999",
+                    "nom_complet": "ABC COMPTABILITE",
+                    "nom_raison_sociale": "ABC COMPTABILITE",
+                    "siege": {
+                        "adresse": "36 B RUE DES VINGT TOISES 38950 SAINT-MARTIN-LE-VINOUX",
+                        "code_postal": "38950",
+                        "departement": "38",
+                        "libelle_commune": "SAINT-MARTIN-LE-VINOUX",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "41424799900165"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1997-10-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5499",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "16-18 IMM LE QUATUOR  ZAC GERLAND 16 AVENUE TONY GARNIER 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "41424799900124"
+                        }
+                    ]
+                },
+                {
+                    "siren": "562045161",
+                    "nom_complet": "GROUPE FIDU (FIDU.) (FIDU)",
+                    "nom_raison_sociale": "GROUPE FIDU",
+                    "siege": {
+                        "adresse": "8 RUE SAINT-FLORENTIN 75001 PARIS",
+                        "code_postal": "75001",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": [
+                            "FIDUCIAIRE PARISIENNE"
+                        ],
+                        "nom_commercial": "FIDU.",
+                        "siret": "56204516100212"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1956-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "HERON BUILDING 26-28 AVENUE RENE CASSIN 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "56204516100287"
+                        }
+                    ]
+                },
+                {
+                    "siren": "477937593",
+                    "nom_complet": "SNC STEF-TFE SERVICES",
+                    "nom_raison_sociale": "SNC STEF-TFE SERVICES",
+                    "siege": {
+                        "adresse": "93 BOULEVARD MALESHERBES 75008 PARIS",
+                        "code_postal": "75008",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "47793759300010"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "2004-07-19",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5202",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "CS 30211 67 AVENUE TONY GARNIER 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "47793759300119"
+                        }
+                    ]
+                },
+                {
+                    "siren": "424972693",
+                    "nom_complet": "AMARRIS CONTACT (AMARRIS EXPERTISE COMPTABLE)",
+                    "nom_raison_sociale": "AMARRIS CONTACT",
+                    "siege": {
+                        "adresse": "PARC TERTI DE KERBINIOU 1 RUE ALPHONSE DAUDET 44350 GUERANDE",
+                        "code_postal": "44350",
+                        "departement": "44",
+                        "libelle_commune": "GUERANDE",
+                        "liste_enseignes": null,
+                        "nom_commercial": "AMARRIS EXPERTISE COMPTABLE",
+                        "siret": "42497269300032"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1999-11-23",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5499",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "LE BOLERO 9 RUE ROBERT 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "42497269300107"
+                        }
+                    ]
+                },
+                {
+                    "siren": "429084502",
+                    "nom_complet": "IMPLID AUDIT",
+                    "nom_raison_sociale": "IMPLID AUDIT",
+                    "siege": {
+                        "adresse": "79 COURS VITTON 69006 LYON",
+                        "code_postal": "69006",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "42908450200088"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1999-12-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "79 COURS VITTON 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "42908450200088"
+                        }
+                    ]
+                },
+                {
+                    "siren": "321562415",
+                    "nom_complet": "NOVANCES",
+                    "nom_raison_sociale": "NOVANCES",
+                    "siege": {
+                        "adresse": "LE PARC MILLESIME 119 RUE MICHEL AULAS 69400 LIMAS",
+                        "code_postal": "69400",
+                        "departement": "69",
+                        "libelle_commune": "LIMAS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "32156241500059"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1981-04-14",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "9 RUE PROFESSEUR FLORENCE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "32156241500174"
+                        }
+                    ]
+                },
+                {
+                    "siren": "331191825",
+                    "nom_complet": "ENDRIX IDF (ENDRIX)",
+                    "nom_raison_sociale": "ENDRIX IDF",
+                    "siege": {
+                        "adresse": "8 RUE D'ATHENES 75009 PARIS",
+                        "code_postal": "75009",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": "ENDRIX",
+                        "siret": "33119182500099"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1984-07-15",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "18 AVENUE FELIX FAURE 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "33119182500172"
+                        }
+                    ]
+                },
+                {
+                    "siren": "891728057",
+                    "nom_complet": "GIE RSM RHONE-ALPES",
+                    "nom_raison_sociale": "GIE RSM RHONE-ALPES",
+                    "siege": {
+                        "adresse": "2 B RUE TETE D'OR 69006 LYON",
+                        "code_postal": "69006",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "89172805700011"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "2021-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "6220",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "2 B RUE TETE D'OR 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "89172805700011"
+                        }
+                    ]
+                },
+                {
+                    "siren": "318974847",
+                    "nom_complet": "ENDRIX LYO (ENDRIX)",
+                    "nom_raison_sociale": "ENDRIX LYO",
+                    "siege": {
+                        "adresse": "18 AVENUE FELIX FAURE 69007 LYON",
+                        "code_postal": "69007",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": "ENDRIX",
+                        "siret": "31897484700119"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1980-02-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "18 AVENUE FELIX FAURE 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "31897484700119"
+                        }
+                    ]
+                },
+                {
+                    "siren": "430130393",
+                    "nom_complet": "ODICEO",
+                    "nom_raison_sociale": "ODICEO",
+                    "siege": {
+                        "adresse": "115 BOULEVARD DE LA BATAILLE DE STALINGRAD 69100 VILLEURBANNE",
+                        "code_postal": "69100",
+                        "departement": "69",
+                        "libelle_commune": "VILLEURBANNE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "43013039300027"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "2000-03-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "90 COURS VITTON 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "43013039300019"
+                        }
+                    ]
+                },
+                {
+                    "siren": "309256998",
+                    "nom_complet": "AGAURA (AGAURA)",
+                    "nom_raison_sociale": "AGAURA",
+                    "siege": {
+                        "adresse": "CS 74459 216 RUE ANDRE PHILIP 69003 LYON",
+                        "code_postal": "69003",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "30925699800050"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1980-11-13",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "CS 74459 216 RUE ANDRE PHILIP 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "30925699800050"
+                        }
+                    ]
+                },
+                {
+                    "siren": "442429155",
+                    "nom_complet": "FIC EXPERTISE (FIC EXPERTISE)",
+                    "nom_raison_sociale": "FIC EXPERTISE",
+                    "siege": {
+                        "adresse": "CAMPUS KER LANN 49 RUE BLAISE PASCAL 35170 BRUZ",
+                        "code_postal": "35170",
+                        "departement": "35",
+                        "libelle_commune": "BRUZ",
+                        "liste_enseignes": [
+                            "FIC EXPERTISE"
+                        ],
+                        "nom_commercial": "FIC EXPERTISE",
+                        "siret": "44242915500033"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2002-06-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "126 RUE SEBASTIEN GRYPHE 69007 LYON",
+                            "code_postal": "69007",
+                            "libelle_commune": "LYON",
+                            "siret": "44242915500090"
+                        }
+                    ]
+                },
+                {
+                    "siren": "350986576",
+                    "nom_complet": "INSTIT GESTION DES METIERS ET ARTISANAT (IGMA)",
+                    "nom_raison_sociale": "INSTIT GESTION DES METIERS ET ARTISANAT",
+                    "siege": {
+                        "adresse": "10 ALLEE DES ARTILLEURS 42000 SAINT-ETIENNE",
+                        "code_postal": "42000",
+                        "departement": "42",
+                        "libelle_commune": "SAINT-ETIENNE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "35098657600048"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1989-05-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "40 RUE DU PLAT 69002 LYON",
+                            "code_postal": "69002",
+                            "libelle_commune": "LYON",
+                            "siret": "35098657600089"
+                        }
+                    ]
+                }
+            ],
+            "total_results": 905,
+            "page": 2,
+            "per_page": 25,
+            "total_pages": 37
+        }
+    }
+}

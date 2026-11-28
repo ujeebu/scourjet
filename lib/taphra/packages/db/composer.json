@@ -1,0 +1,24 @@
+{
+    "name": "taphra/db",
+    "description": "Database abstraction layer for PHP — PDO/SQL, document, key-value drivers, query builder, SQL adapters. Zero framework dependencies.",
+    "keywords": ["database", "pdo", "sql", "query-builder", "orm"],
+    "type": "library",
+    "version": "1.0.0",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "psr/log": "^3.0"
+    },
+    "suggest": {
+        "predis/predis": "Required for RedisConnection",
+        "ext-mongodb": "Required for MongodbConnection (PECL extension)",
+        "mongodb/mongodb": "Required for MongodbConnection (official PHP library)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Taphra\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}

@@ -1,0 +1,30 @@
+{
+  "_note": "The value checks (Engine\\Evidence\\ValueMatch): hosts whose pages are about many things, so a link to one of them is checked by its path there (the repository, the channel, the paper), not by the host. Data, never code (R10).",
+  "platforms": [
+    "github.com",
+    "gitlab.com",
+    "youtube.com",
+    "youtu.be",
+    "arxiv.org",
+    "doi.org",
+    "aclanthology.org",
+    "openreview.net",
+    "semanticscholar.org",
+    "huggingface.co",
+    "pypi.org",
+    "medium.com",
+    "substack.com",
+    "sourceforge.net",
+    "bitbucket.org",
+    "ieeexplore.ieee.org",
+    "dl.acm.org",
+    "link.springer.com",
+    "sciencedirect.com",
+    "papers.nips.cc",
+    "proceedings.mlr.press",
+    "proceedings.neurips.cc",
+    "researchgate.net",
+    "ces.tech",
+    "exhibitors.ces.tech"
+  ]
+}

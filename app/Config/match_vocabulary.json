@@ -1,0 +1,443 @@
+{
+  "_comment": "Words the duplicate matcher reads by meaning, not by spelling, in English, French, Spanish, German, Italian and Portuguese. Folded like names (lowercase, no accents). variant_markers: a word that makes an item a different thing from the item it names (a refurbished or compatible copy, an upgrade of a licence); when only one of two names carries one, a name or a code alone never makes them one entity. reference_words: words (or phrases) after which a name refers to another item (a toner 'for' a printer): a code written after them is that item's code, not this one's, unless the name also writes it before them. place_words: ways of writing one word of an address, each group under the form it is compared in (\"fourth\" and \"4th\" are 4th, \"boulevard\" and \"blvd\" are bd). Only single words: an abbreviation written with an inner dot (v.le) is two words. street_words: words naming a street besides the place_words forms (a country named after one is a street name, not where an address is).",
+  "variant_markers": [
+    "compatible",
+    "replacement",
+    "remanufactured",
+    "refurbished",
+    "reconditioned",
+    "renewed",
+    "recertified",
+    "upgrade",
+    "renewal",
+    "reconditionné",
+    "reconditionnée",
+    "remanufacturé",
+    "remanufacturée",
+    "remplacement",
+    "reacondicionado",
+    "reacondicionada",
+    "remanufacturado",
+    "remanufacturada",
+    "reemplazo",
+    "repuesto",
+    "generalüberholt",
+    "überholt",
+    "aufbereitet",
+    "wiederaufbereitet",
+    "kompatibel",
+    "ersatz",
+    "ricondizionato",
+    "ricondizionata",
+    "rigenerato",
+    "rigenerata",
+    "compatibile",
+    "ricambio",
+    "recondicionado",
+    "recondicionada",
+    "remanufaturado",
+    "remanufaturada",
+    "compatível",
+    "substituição"
+  ],
+  "place_words": {
+    "1st": [
+      "first",
+      "premier",
+      "première",
+      "1er",
+      "1ere",
+      "1re",
+      "primero",
+      "primera",
+      "erste",
+      "erster",
+      "erstes",
+      "primo",
+      "prima",
+      "primeiro",
+      "primeira"
+    ],
+    "2nd": [
+      "second",
+      "deuxième",
+      "2e",
+      "2eme",
+      "2ème",
+      "seconde",
+      "segundo",
+      "segunda",
+      "zweite",
+      "zweiter",
+      "zweites",
+      "secondo",
+      "seconda"
+    ],
+    "3rd": [
+      "third",
+      "troisième",
+      "3e",
+      "3eme",
+      "3ème",
+      "tercero",
+      "tercera",
+      "dritte",
+      "dritter",
+      "drittes",
+      "terzo",
+      "terza",
+      "terceiro",
+      "terceira"
+    ],
+    "4th": [
+      "fourth",
+      "quatrième",
+      "4e",
+      "4eme",
+      "4ème",
+      "cuarto",
+      "cuarta",
+      "vierte",
+      "vierter",
+      "viertes",
+      "quarto",
+      "quarta"
+    ],
+    "5th": [
+      "fifth",
+      "cinquième",
+      "5e",
+      "5eme",
+      "5ème",
+      "quinto",
+      "quinta",
+      "fünfte",
+      "fünfter"
+    ],
+    "6th": [
+      "sixth",
+      "sixième",
+      "6e",
+      "6eme",
+      "6ème",
+      "sexto",
+      "sexta",
+      "sechste",
+      "sechster",
+      "sesto",
+      "sesta"
+    ],
+    "7th": [
+      "seventh",
+      "septième",
+      "7e",
+      "7eme",
+      "7ème",
+      "séptimo",
+      "séptima",
+      "siebte",
+      "siebter",
+      "settimo",
+      "settima",
+      "sétimo",
+      "sétima"
+    ],
+    "8th": [
+      "eighth",
+      "huitième",
+      "8e",
+      "8eme",
+      "8ème",
+      "octavo",
+      "octava",
+      "achte",
+      "achter",
+      "ottavo",
+      "ottava",
+      "oitavo",
+      "oitava"
+    ],
+    "9th": [
+      "ninth",
+      "neuvième",
+      "9e",
+      "9eme",
+      "9ème",
+      "noveno",
+      "novena",
+      "neunte",
+      "neunter",
+      "nono",
+      "nona"
+    ],
+    "10th": [
+      "tenth",
+      "dixième",
+      "10e",
+      "10eme",
+      "10ème",
+      "décimo",
+      "décima",
+      "zehnte",
+      "zehnter",
+      "decimo",
+      "decima"
+    ],
+    "11th": [
+      "eleventh"
+    ],
+    "12th": [
+      "twelfth"
+    ],
+    "13th": [
+      "thirteenth"
+    ],
+    "14th": [
+      "fourteenth"
+    ],
+    "15th": [
+      "fifteenth"
+    ],
+    "16th": [
+      "sixteenth"
+    ],
+    "17th": [
+      "seventeenth"
+    ],
+    "18th": [
+      "eighteenth"
+    ],
+    "19th": [
+      "nineteenth"
+    ],
+    "20th": [
+      "twentieth"
+    ],
+    "st": [
+      "street",
+      "str",
+      "straße",
+      "strasse"
+    ],
+    "rd": [
+      "road"
+    ],
+    "av": [
+      "avenue",
+      "ave",
+      "avenida",
+      "avda",
+      "avd"
+    ],
+    "bd": [
+      "boulevard",
+      "blvd",
+      "boul",
+      "bld",
+      "bvd"
+    ],
+    "dr": [
+      "drive"
+    ],
+    "ln": [
+      "lane"
+    ],
+    "pl": [
+      "place",
+      "platz",
+      "plaza",
+      "pza",
+      "piazza",
+      "praça",
+      "pca",
+      "plac"
+    ],
+    "ct": [
+      "court"
+    ],
+    "sq": [
+      "square"
+    ],
+    "hwy": [
+      "highway"
+    ],
+    "pkwy": [
+      "parkway"
+    ],
+    "ste": [
+      "suite"
+    ],
+    "mt": [
+      "mount"
+    ],
+    "ft": [
+      "fort"
+    ],
+    "n": [
+      "north"
+    ],
+    "s": [
+      "south"
+    ],
+    "e": [
+      "east"
+    ],
+    "w": [
+      "west"
+    ],
+    "ne": [
+      "northeast"
+    ],
+    "nw": [
+      "northwest"
+    ],
+    "se": [
+      "southeast"
+    ],
+    "sw": [
+      "southwest"
+    ],
+    "rte": [
+      "route"
+    ],
+    "ch": [
+      "chemin",
+      "chem"
+    ],
+    "imp": [
+      "impasse"
+    ],
+    "res": [
+      "résidence",
+      "residence"
+    ],
+    "imm": [
+      "immeuble"
+    ],
+    "vle": [
+      "viale"
+    ],
+    "cso": [
+      "corso"
+    ],
+    "tv": [
+      "travessa"
+    ],
+    "lgo": [
+      "largo"
+    ],
+    "cl": [
+      "calle"
+    ],
+    "pso": [
+      "paseo"
+    ]
+  },
+  "reference_words": [
+    "for",
+    "fits",
+    "compatible with",
+    "replacement for",
+    "works with",
+    "pour",
+    "compatible avec",
+    "adapté à",
+    "para",
+    "compatible con",
+    "für",
+    "passend für",
+    "kompatibel mit",
+    "per",
+    "compatibile con",
+    "compatível com"
+  ],
+  "street_words": [
+    "rue",
+    "ruelle",
+    "allée",
+    "allee",
+    "quai",
+    "cours",
+    "rua",
+    "avenida",
+    "via",
+    "vicolo",
+    "strada",
+    "calle",
+    "carrer",
+    "camino",
+    "carretera",
+    "weg",
+    "gasse",
+    "straat",
+    "laan",
+    "gracht",
+    "ulica",
+    "derb",
+    "zanqa",
+    "شارع",
+    "زنقة",
+    "درب",
+    "улица",
+    "sokak",
+    "cadde",
+    "caddesi",
+    "sokağı"
+  ],
+  "_number_marks": "The words a place writes for \"number\" before a house number (\"nº 6\", \"Nr. 12\"): they say nothing of where it is, so the duplicate matcher leaves them out of a place's words (Entity\\PlaceNames). Folded like names. Data, not code: add languages here.",
+  "number_marks": [
+    "nº",
+    "n°",
+    "n.º",
+    "no.",
+    "nr",
+    "nr.",
+    "num",
+    "num.",
+    "numero",
+    "número",
+    "hausnummer"
+  ],
+  "_venue_linkers": "The words a name writes before the venue it is in (\"Restaurant Marchal at Hotel D'Angleterre\", \"Bar im Hotel Adlon\", \"@\" is read as \"at\"): the duplicate matcher compares the name without that venue when the other row's address names the venue (Entity\\EntityKeys::venue, EntityResolver::sameNameInPlace). Folded like names. Data, not code: add languages here.",
+  "venue_linkers": [
+    "at",
+    "inside",
+    "dans",
+    "en el",
+    "en la",
+    "dentro de",
+    "dins de",
+    "im",
+    "in der",
+    "presso",
+    "all interno di",
+    "في"
+  ],
+  "practice_fields": [
+    "practice",
+    "practice_name",
+    "clinic",
+    "clinic_name",
+    "cabinet",
+    "office",
+    "organization",
+    "organisation",
+    "company",
+    "employer",
+    "workplace",
+    "hospital",
+    "firm",
+    "agency",
+    "establishment",
+    "etablissement",
+    "centre",
+    "center"
+  ],
+  "_practice_fields": "Names of a schema column that holds the place a person works at (EntityResolver merges a practice's row into its one practitioner's; MergePolicy keeps the practice's name there, never as the person's name). Compared as folded words of the column name.",
+  "placeholder_values": ["n/a", "na", "n.a.", "none", "null", "nil", "unknown", "not available", "not specified", "not provided", "unspecified", "tbd", "tba", "to be confirmed", "-", "--", "—", "?", "no data", "non disponible", "inconnu", "non communiqué", "non renseigné", "no disponible", "desconocido", "sin datos", "no especificado", "unbekannt", "keine angabe", "nicht verfügbar", "k.a.", "غير متوفر", "غير معروف", "غير محدد", "不明", "なし", "not listed", "unlisted", "not stated", "not disclosed", "undisclosed", "not given", "none given", "none listed", "not applicable", "not known", "n.d.", "n/d", "nd", "tbc", "non indiqué", "non précisé", "non communiquée", "non disponible", "no indicado", "sin especificar", "no consta", "nicht angegeben", "keine", "k. a.", "غير مذكور"],
+  "_placeholder_values": "Values that hold the place of a missing one (\"N/A\", \"unknown\"): an identity column holding one names nothing (Entity\\EntityKeys::otherIdentities). Data, not code: add languages here.",
+  "_role_mailboxes": "Mailboxes of a role, not a person (info@, sales@...): an email that agrees on one is the place's, like its website and phone (EntityResolver::identifierAgrees). Data, not code: add languages here.",
+  "role_mailboxes": ["info", "information", "contact", "contacts", "contactus", "contact-us", "hello", "hi", "hey", "sales", "support", "help", "helpdesk", "office", "admin", "administration", "team", "enquiries", "enquiry", "inquiries", "inquiry", "service", "services", "customerservice", "customer.service", "customercare", "care", "booking", "bookings", "reservations", "reservation", "mail", "email", "general", "marketing", "press", "media", "pr", "jobs", "careers", "hr", "recruiting", "billing", "accounts", "accounting", "finance", "invoices", "orders", "shop", "store", "noreply", "no-reply", "donotreply", "webmaster", "postmaster", "feedback", "partners", "partnerships", "business", "biz", "welcome", "contacto", "informacion", "información", "ventas", "soporte", "atencion", "atención", "clientes", "administracion", "oficina", "accueil", "bonjour", "commercial", "direction", "secretariat", "secrétariat", "bureau", "ventes", "service.client", "kontakt", "verkauf", "vertrieb", "buero", "büro", "anfrage", "anfragen", "zentrale", "empfang"],
+  "_measure_units": "A measure's unit: its dimension and its size in that dimension's base unit (length in cm, mass in g, frequency in Hz, data in MB, power in W). Two measures of one dimension are compared by amount (EntityKeys::otherIdentitiesDiffer): '65 inches' is '164 cm', not '55 inches'. Data, not code.",
+  "measure_units": {"\"": ["length", 2.54], "″": ["length", 2.54], "in": ["length", 2.54], "inch": ["length", 2.54], "inche": ["length", 2.54], "pouce": ["length", 2.54], "pulgada": ["length", 2.54], "zoll": ["length", 2.54], "mm": ["length", 0.1], "cm": ["length", 1], "m": ["length", 100], "km": ["length", 100000], "ft": ["length", 30.48], "feet": ["length", 30.48], "foot": ["length", 30.48], "g": ["mass", 1], "kg": ["mass", 1000], "lb": ["mass", 453.592], "lbs": ["mass", 453.592], "oz": ["mass", 28.3495], "hz": ["frequency", 1], "khz": ["frequency", 1000], "mhz": ["frequency", 1000000], "ghz": ["frequency", 1000000000], "mb": ["data", 1], "gb": ["data", 1000], "tb": ["data", 1000000], "go": ["data", 1000], "to": ["data", 1000000], "w": ["power", 1], "kw": ["power", 1000], "mah": ["charge", 1], "v": ["voltage", 1]}
+}

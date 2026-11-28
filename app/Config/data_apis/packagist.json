@@ -1,0 +1,138 @@
+{
+    "format": 1,
+    "id": "packagist",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is Packagist's (packagist.org, the Composer repository)",
+    "name": "Packagist",
+    "title": "Packagist's package search, the public PHP packages Composer installs",
+    "docs": ["https://packagist.org/apidoc"],
+    "checked": "2026-11-26: Packagist's API documentation and anonymous calls with the contact User-Agent it asks for (test/fixtures/data_apis/packagist)",
+    "record": {
+        "kind": "a public PHP package on Packagist (a library, a framework bundle or a CMS plugin Composer installs), with its downloads and stars",
+        "id": "name",
+        "page": "https://packagist.org/packages/{vendor}/{package}",
+        "page_readable": true,
+        "identity": "name",
+        "derive": {
+            "vendor": {"from": ["name"], "extract": "^([^/]+)/"},
+            "package": {"from": ["name"], "extract": "^[^/]+/(.+)$"}
+        },
+        "keys": [{"template": "packagist:{name}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are PHP packages or libraries (any language).",
+        "words": [
+            "packagist", "composer package", "composer packages", "php package", "php packages", "php library", "php libraries", "php framework", "php frameworks",
+            "laravel package", "laravel packages", "symfony bundle", "symfony bundles", "drupal module", "drupal modules",
+            "paquete php", "paquetes php", "libreria php", "librerias php", "biblioteca php", "bibliotecas php", "paquet php", "paquets php", "bibliotheque php", "bibliotheques php",
+            "php-paket", "php-pakete", "php-bibliothek", "php-bibliotheken", "libreria php", "librerie php", "pacchetto php", "pacchetti php"
+        ]
+    },
+    "coverage": {
+        "about": "every public package on Packagist (about 450,000), worldwide",
+        "period": "packages as they are now: downloads in all, stars today",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://packagist.org/search.json",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"q": "{query:text}", "tags": "{query:tag}", "type": "{query:type}", "per_page": "{limit}", "page": "{page}"},
+        "query": {"join": " ", "joins": {"tag": ","}, "needs_one_of": ["text", "tag", "type"]}
+    },
+    "response": {"records": "results", "total": "total", "error": ["error.message", "message", "error"]},
+    "paging": {"style": "page_number", "page_size": 50, "max_page_size": 100, "max_records": 1000},
+    "limits": {
+        "min_interval_ms": 1000,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 30},
+        "about": "Packagist asks for a User-Agent with a contact (else its address may be blocked), at most 10 calls at once, and no bursts on the hour; at most 100 packages a page. ScourJet's names its product and a role mailbox and keeps a second between calls"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous, with a contact User-Agent"},
+    "terms": {
+        "checked": "2026-11-26: Packagist's API documentation (no terms of use published for its data)",
+        "docs": ["https://packagist.org/apidoc"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "No terms of use are published for its data (none formal); package metadata is public, each row links its package's page, and a package's licence is its own. Its maintainers (people) are never mapped. Its API asks a contact User-Agent and polite pacing (kept)."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words the packages found hold in their name or description (what they do: pdf, payment gateway)",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "tag": {
+            "type": "terms",
+            "in": "tag",
+            "what": "Packagist keywords (tags) of the packages found (lower-case: pdf, laravel, symfony, orm)",
+            "pattern": "^[a-z0-9][a-z0-9 ._-]{0,49}$",
+            "max": 3,
+            "clause": "{values}",
+            "join": ",",
+            "none": "no Packagist tag"
+        },
+        "type": {
+            "type": "choice",
+            "in": "type",
+            "what": "the kind of Composer package",
+            "choices": {
+                "library": {"values": ["library"], "what": "libraries (the default kind)"},
+                "symfony_bundle": {"values": ["symfony-bundle"], "what": "Symfony bundles"},
+                "drupal_module": {"values": ["drupal-module"], "what": "Drupal modules"},
+                "wordpress_plugin": {"values": ["wordpress-plugin"], "what": "WordPress plugins packaged for Composer"},
+                "magento_module": {"values": ["magento2-module"], "what": "Magento 2 modules"},
+                "composer_plugin": {"values": ["composer-plugin"], "what": "Composer plugins"},
+                "project": {"values": ["project"], "what": "application skeletons"}
+            },
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["name"],
+            "type": "text",
+            "what": "the package's name (vendor/package)",
+            "columns": ["name", "package", "package name", "library", "libraries", "bundle", "module", "tool", "framework", "sdk", "nombre", "paquete", "libreria", "nom", "paquet", "bibliotheque", "paket", "bibliothek", "pacchetto"]
+        },
+        "link": {
+            "from": ["url"],
+            "type": "url",
+            "what": "its page on Packagist",
+            "columns": ["link", "url", "packagist", "packagist page", "package page", "source", "enlace", "lien"]
+        },
+        "description": {
+            "from": ["description"],
+            "type": "text",
+            "what": "its description",
+            "columns": ["description", "summary", "about", "what it does", "descripcion", "beschreibung", "descrizione"]
+        },
+        "repository": {
+            "from": ["repository"],
+            "type": "url",
+            "what": "its source repository",
+            "columns": ["repository", "repo", "github", "source code", "code", "repositorio", "depot", "quellcode"]
+        },
+        "downloads": {
+            "from": ["downloads"],
+            "type": "number",
+            "what": "its installs in all (Composer downloads)",
+            "columns": ["downloads", "installs", "total downloads", "popularity", "descargas", "telechargements"]
+        },
+        "stars": {
+            "from": ["favers"],
+            "type": "number",
+            "what": "its stars (favers) on Packagist",
+            "columns": ["stars", "favers", "favourites", "favorites", "estrellas", "etoiles", "sterne"]
+        },
+        "abandoned": {
+            "from": ["abandoned"],
+            "type": "label",
+            "labels": {"true": "abandoned", "1": "abandoned"},
+            "what": "abandoned when its maintainers marked it so, else nothing; when they named a replacement, that package's name (vendor/package)",
+            "columns": ["abandoned", "status", "maintained"]
+        }
+    }
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Example Practice</title>
+<script src="_clicks.js"></script></head>
+<body>
+<div class="profile">
+  <h1>Example Practice</h1>
+  <div class="contact">
+    <button type="button" class="js-phone" data-id="42" onclick="loadPhone(this)">View phone</button>
+    <span class="email-box"><button type="button" data-show-email="42" onclick="loadEmail(this)"><i class="icon-mail"></i></button></span>
+  </div>
+</div>
+<script>
+function loadPhone(btn) {
+  var x = new XMLHttpRequest();
+  x.open('GET', 'api/contact-42.json?sig=abc123&token=xyz');
+  x.onload = function () {
+    var d = JSON.parse(x.responseText);
+    var s = document.createElement('a');
+    s.href = 'tel:' + d.phone; s.textContent = d.phone;
+    btn.replaceWith(s);
+  };
+  x.send();
+}
+function loadEmail(btn) {
+  fetch('api/email-42.json').then(function (r) { return r.json(); }).then(function (d) {
+    var s = document.createElement('a');
+    s.href = 'mailto:' + d.email; s.textContent = d.email;
+    btn.replaceWith(s);
+  });
+  fetch('api/tracking.txt');
+}
+</script>
+</body></html>

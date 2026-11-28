@@ -1,0 +1,172 @@
+{
+ "_about": "The largest answers the AI actions gave, measured from what ScourJet recorded (the dev server's storage, 2026-06 to 2026-11): each answer's length in characters and its tokens counted over at 3 characters a token (Money\\WorstCost's count). No answer text is kept. AiActions::MAX_TOKENS is 3 times the largest of its action, rounded up to the hundred, never below 1,500 (the operator's ruling of 2026-11-18). The steering note and the feedback apply ask the same interpreter as the marks: their cap is the largest of all its answers.",
+ "answers": [
+  {
+   "action": "marks",
+   "source": "llm-log 7e15811719f0c549/37ae874980a9e139",
+   "what": "the recorded answer of the marks interpretation",
+   "chars": 1106,
+   "at": "2026-11-14T12:35:42Z",
+   "tokens": 369
+  },
+  {
+   "action": "marks",
+   "source": "llm-log 0892018ed42d35a9/6c58f00f68a526db",
+   "what": "the recorded answer of the marks interpretation",
+   "chars": 3643,
+   "at": "2026-11-14T23:24:10Z",
+   "tokens": 1215
+  },
+  {
+   "action": "marks",
+   "source": "llm-log 1fe204f97ca3dabe/04651d846a1d8d2f",
+   "what": "the recorded answer of the marks interpretation",
+   "chars": 2598,
+   "at": "2026-11-15T01:32:32Z",
+   "tokens": 866
+  },
+  {
+   "action": "marks",
+   "source": "llm-log a28e31e312bf3ef5/862fe9280257a52d",
+   "what": "the recorded answer of the marks interpretation",
+   "chars": 683,
+   "at": "2026-11-14T23:23:32Z",
+   "tokens": 228
+  },
+  {
+   "action": "marks",
+   "source": "llm-log f14e6c4f57c023f9/7cfbfcd4d06681e7",
+   "what": "the recorded answer of the marks interpretation",
+   "chars": 1311,
+   "at": "2026-11-14T23:25:01Z",
+   "tokens": 437
+  },
+  {
+   "action": "marks",
+   "source": "llm-log fd0d49e09c0fac2d/ba1e31ba1368b5ef",
+   "what": "the recorded answer of the marks interpretation",
+   "chars": 799,
+   "at": "2026-11-14T11:02:07Z",
+   "tokens": 267
+  },
+  {
+   "action": "steer",
+   "source": "steering 0892018ed42d35a9",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 3621,
+   "tokens": 1207
+  },
+  {
+   "action": "steer",
+   "source": "steering 1fe204f97ca3dabe",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 2598,
+   "tokens": 866
+  },
+  {
+   "action": "steer",
+   "source": "steering 40a6eae2e8ef4ad2",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 518,
+   "tokens": 173
+  },
+  {
+   "action": "steer",
+   "source": "steering 5b428e0c3ff9e372",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 676,
+   "tokens": 226
+  },
+  {
+   "action": "steer",
+   "source": "steering 7e15811719f0c549",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 1094,
+   "tokens": 365
+  },
+  {
+   "action": "steer",
+   "source": "steering 903264c9ebdd3692",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 844,
+   "tokens": 282
+  },
+  {
+   "action": "steer",
+   "source": "steering a28e31e312bf3ef5",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 683,
+   "tokens": 228
+  },
+  {
+   "action": "steer",
+   "source": "steering f14e6c4f57c023f9",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 1145,
+   "tokens": 382
+  },
+  {
+   "action": "steer",
+   "source": "steering fd0d49e09c0fac2d",
+   "what": "a steering profile as the interpreter last wrote it (a note or marks)",
+   "chars": 788,
+   "tokens": 263
+  },
+  {
+   "action": "review",
+   "source": "run 05ac4f1edbf03605",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 2787,
+   "at": "2026-06-30T13:22:22Z",
+   "tokens": 929
+  },
+  {
+   "action": "review",
+   "source": "run 06e0162f2779ff4b",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 3835,
+   "at": "2026-07-01T18:16:15Z",
+   "tokens": 1279
+  },
+  {
+   "action": "review",
+   "source": "run 2f9e70281a9ddc10",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 3900,
+   "at": "2026-06-29T09:54:19Z",
+   "tokens": 1300
+  },
+  {
+   "action": "review",
+   "source": "run 5dcc5c00c785b961",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 3612,
+   "at": "2026-06-29T23:39:06Z",
+   "tokens": 1204
+  },
+  {
+   "action": "review",
+   "source": "run 82b1e08591600daf",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 3297,
+   "at": "2026-06-29T09:56:09Z",
+   "tokens": 1099
+  },
+  {
+   "action": "review",
+   "source": "run e242763a890f9f9a",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 3582,
+   "at": "2026-06-30T14:20:58Z",
+   "tokens": 1194
+  },
+  {
+   "action": "review",
+   "source": "run fe872dddbc0b48f4",
+   "what": "a review of the latest pass as saved on its run",
+   "chars": 5217,
+   "at": "2026-07-02T09:39:44Z",
+   "tokens": 1739
+  }
+ ]
+}

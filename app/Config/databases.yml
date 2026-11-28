@@ -1,0 +1,16 @@
+dev:
+  main:
+    type: sqlite
+    host: ""
+    port: ""
+    name: storage/runs/harvester.db
+    user: ""
+    password: ""
+prod:
+  main:
+    type: sqlite
+    host: ""
+    port: ""
+    name: storage/runs/harvester.db
+    user: ""
+    password: ""

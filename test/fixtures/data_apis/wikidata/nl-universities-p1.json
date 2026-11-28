@@ -1,0 +1,1654 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"class\":[\"university\"],\"country\":[\"NL\"]}, page 1.",
+    "request": {
+        "method": "GET",
+        "url": "https://query-next.wikidata.org/sparql?query=PREFIX%20wd%3A%20%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E%0APREFIX%20wdt%3A%20%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0APREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0APREFIX%20schema%3A%20%3Chttp%3A%2F%2Fschema.org%2F%3E%0APREFIX%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%0ASELECT%20%3Fitem%20%28SAMPLE%28%3Fl%29%20AS%20%3Flabel%29%20%28SAMPLE%28%3Fw%29%20AS%20%3Fwebsite%29%20%28SAMPLE%28%3Fcc%29%20AS%20%3Fcountry%29%20%28SAMPLE%28%3Fcl%29%20AS%20%3Fcity%29%20%28SAMPLE%28%3Finc%29%20AS%20%3Finception%29%20%28SAMPLE%28%3Fst%29%20AS%20%3Fstart%29%20%28SAMPLE%28%3Femp%29%20AS%20%3Femployees%29%20%28SAMPLE%28%3Fph%29%20AS%20%3Fphone%29%20%28SAMPLE%28%3Fem%29%20AS%20%3Femail%29%20%28SAMPLE%28%3Fd%29%20AS%20%3Fdescription%29%20WHERE%20%7B%0A%20%20%7B%20%3Fitem%20wdt%3AP31%2Fwdt%3AP279%2A%20wd%3AQ3918%20.%20%7D%0A%20%20VALUES%20%3Ffcc%20%7B%20%22NL%22%20%7D%20%3Fitem%20wdt%3AP17%20%3Ffco%20.%20%3Ffco%20wdt%3AP17%3F%2Fwdt%3AP297%20%3Ffcc%20.%0A%20%20FILTER%20NOT%20EXISTS%20%7B%20%3Fitem%20wdt%3AP31%20wd%3AQ5%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fl%20.%20FILTER%28LANG%28%3Fl%29%20%3D%20%22en%22%20%7C%7C%20LANG%28%3Fl%29%20%3D%20%22mul%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP856%20%3Fw%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP17%20%3Fco%20.%20%3Fco%20wdt%3AP17%3F%2Fwdt%3AP297%20%3Fcc%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP131%20%3Fci%20.%20%3Fci%20rdfs%3Alabel%20%3Fcl%20.%20FILTER%28LANG%28%3Fcl%29%20%3D%20%22en%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP571%20%3Finc%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP580%20%3Fst%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1128%20%3Femp%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1329%20%3Fph%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP968%20%3Fem%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20schema%3Adescription%20%3Fd%20.%20FILTER%28LANG%28%3Fd%29%20%3D%20%22en%22%29%20%7D%0A%7D%0AGROUP%20BY%20%3Fitem%0AORDER%20BY%20%3Fitem%0ALIMIT%20100%20OFFSET%200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/sparql-results+json"
+        },
+        "body": {
+            "head": {
+                "vars": [
+                    "item",
+                    "label",
+                    "website",
+                    "country",
+                    "city",
+                    "inception",
+                    "start",
+                    "employees",
+                    "phone",
+                    "email",
+                    "description"
+                ]
+            },
+            "results": {
+                "bindings": [
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q102228289"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Caribbean International University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.ciucuracao.org/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "CW"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1053925"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "American University of the Caribbean",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://aucmed.edu"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "SX"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Sint Maarten",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1978-01-01T00:00:00Z"
+                        },
+                        "start": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1978-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "75.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "International medical school",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1065414"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Vrije Universiteit Amsterdam",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://vu.nl"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Amsterdam",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1880-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "2200.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Amsterdam, Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q107138157"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "National Horticulture Winter School in Aalsmeer",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Aalsmeer",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1897-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Horticulture School",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1137652"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Maastricht University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.maastrichtuniversity.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Maastricht",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1976-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public university in Maastricht",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q12204384"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q125130023"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Webster University Leiden",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.webster.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Leiden",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2012-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+31-71-516-8000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university branch in Leiden, Netherlands (2012-)",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q125458636"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Nederlandsche Handels-Hoogeschool",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Rotterdam",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1913-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "former school in Rotterdam",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q125458709"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Nederlandsche Economische Hoogeschool",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Rotterdam",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1939-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "former school in Rotterdam",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1293929"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Franeker",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Franekeradeel",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1585-07-15T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q131300438"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Protestantse Theologische Universiteit vestiging Kampen",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Kampen",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "University",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1407397"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Open Universiteit in the Netherlands",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.ou.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Heerlen",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1984-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "562.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q15106155"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.aki.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1949-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1516779"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Nyenrode Business Universiteit",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.nyenrode.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Stichtse Vecht",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1946-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+31 346 291 211"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1547084"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Twente",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.utwente.nl/latam/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1961-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Enschede, Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q156598"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Leiden University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.universiteitleiden.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Leiden",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1575-02-18T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "7860.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1708838"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Curaçao",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.uoc.cw"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "CW"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Willemstad",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1979-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "state university of Curaçao",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1711630"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Humanistic Studies",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.uvh.nl/english"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Utrecht",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1989-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in The Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1816221"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Harderwijk",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1648-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Harderwijk, The Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1826903"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Dutch Defense Academy",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.defensie.nl/nlda"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2005-09-02T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Educational Institute in The Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q18698369"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Maastricht School of Translation and Interpreting",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Maastricht",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Institute of higher learning",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q18712206"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Erasmus University College",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.eur.nl/euc/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2013-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "the undergraduate college of Erasmus University Rotterdam",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1875914"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1877601"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1976-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1915550"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Temporary Academy",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1921348"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Sioo",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://sioo.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1960654"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Protestant Theological University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.pthu.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Utrecht",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1854-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "higher education structure located in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q19746725"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Jakarta",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1946-01-21T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2105549"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Saba University School of Medicine",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.saba.edu"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Saba",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1992-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+19788629600"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Located on the Island of Saba",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q214341"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Amsterdam",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.uva.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Amsterdam",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1632-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "6200.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public university in Amsterdam, Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2210297"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Islamic University of Applied Sciences Rotterdam",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.iuasr.nl"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Rotterdam",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1997-11-21T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Islamic university of applied sciences in Rotterdam, the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q221653"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Universiteit Utrecht",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.uu.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Utrecht",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1636-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "6700.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2230040"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.hersteldhervormdseminarie.nl"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2005-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2291320"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Nijmegen",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Nijmegen",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1655-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in The Netherlands (1665-1680)",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2329924"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Royal Netherlands Naval College",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.kim.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Den Helder",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1829-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "institution for higher education of the Royal Netherlands Navy",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2347687"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Theologische Universiteit Utrecht",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://tuu.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1854-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "theological seminary in Utrecht, the Netherlands (formerly in Kampen, Netherlands)",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q25702566"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Inter-Continental University of the Caribbean",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Willemstad",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2668892"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "transnationale Universiteit Limburg",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.tul.edu"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "BE"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "2000-11-28T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "transnational university in Limburg",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q2725923"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Catholic University of Utrecht",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.ktu.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Utrecht",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1967-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "pontifical university",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q280824"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Eindhoven University of Technology",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.tue.nl"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Eindhoven",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1956-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "3000.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public technical university in Eindhoven, Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q31204378"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Technische Hoogeschool te Bandoeng",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Bandung",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1920-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Bandung",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q422208"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Wageningen University & Research",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.wur.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1876-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "4912.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q4487203"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Militaire Pupillenschool",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Gombong",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1848-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q56587288"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Polytechnical School in Delft",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1864-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q595668"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Tilburg University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.tilburguniversity.edu/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Tilburg",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1927-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "1800.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public university in The Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q61654880"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Heerlen",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1966-01-01T00:00:00Z"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q61693369"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Katholieke Theologische Universiteit Amsterdam",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Amsterdam",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q632004"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Radboud University",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.ru.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Nijmegen",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1923-05-15T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in Nijmegen, Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q633529"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Erasmus University Rotterdam",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.eur.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Rotterdam",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1913-11-08T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in the Netherlands",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q720323"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of St. Martin",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.usm.sx"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1989-01-01T00:00:00Z"
+                        },
+                        "start": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1989-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q73152048"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Campus Fryslân",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Leeuwarden",
+                            "xml:lang": "en"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "faculiteit in Leeuwarden",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q752663"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Technische Universiteit Delft",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.tudelft.nl/en/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Delft",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1842-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "5421.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Dutch university",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q7978936"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Webster Leiden",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university with multiple campuses",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q84816181"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Koninklijke Militaire Academie Bandoeng",
+                            "xml:lang": "en"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Bandung",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1940-10-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "Royal Military Academy in Bandung",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q850730"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Groningen",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.rug.nl/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "NL"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Groningen",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1614-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "6100.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in Groningen, Netherlands",
+                            "xml:lang": "en"
+                        }
+                    }
+                ]
+            },
+            "meta": {
+                "query-time-ms": 14740,
+                "result-size-total": 55,
+                "warnings": []
+            }
+        }
+    }
+}

@@ -1,0 +1,310 @@
+# Global harvester settings (apply to all jobs unless a job overrides).
+
+reading:
+  # Pages are read with a Ujeebu site recipe when one matches the URL, else as markdown
+  # (Ujeebu /markdown) that this LLM turns into rows. Structured data (JSON-LD) on a page
+  # already fetched is used first, for free.
+  llm:
+    # provider is a Taphra ai.yml provider:
+    #   anthropic (cloud, needs ANTHROPIC_API_KEY) | ollama (local, free) | openai (needs OPENAI_API_KEY)
+    provider: anthropic
+    # The reading LLM's model, and with provider anthropic v1's fast model (Llm\Models::fast(): the judge, the row-kind
+    # net, the planner and self-check name it) and the model ScourJet's AI client is configured with: every structured
+    # AI call that pins no model of its own asks it, whatever model the call names (the content check pins its own:
+    # content-policy.yml). claude-haiku-4-5-20251001 runs release 59's model (asked as before: its temperature, no
+    # effort); the current models take an effort (ai.effort below) and refuse a temperature (Llm\ModelRequest).
+    model: claude-haiku-5-5
+    max_input_chars: 32000   # page text over this is read in chunks of at most this size
+  max_chunks: 8              # most chunks (LLM calls) read from one page
+
+worker:
+  # A run worker's PHP memory limit (SCOURJET_WORKER_MEMORY_LIMIT in the environment wins).
+  # A worker that runs out of it fails its run with a plain reason, and the page it was reading
+  # is read light (then skipped) by the next pass.
+  memory_limit: 512M
+  # Each pass of a search runs as its own background PHP process (bin/scourjet-run.php); planning
+  # a new search runs one more (bin/scourjet-plan.php) for a minute or two. A search runs one pass
+  # at a time, so without a limit there are as many pass processes as searches with a pass running.
+  # On a machine shared with another site, cap them: the most passes running at once on this server,
+  # and for one account (workspace). A search over a limit is not started: it shows "Queued:
+  # another search is running" and starts when a pass ends (or at the next scheduler tick).
+  # 0 = no limit (the default). SCOURJET_MAX_PASSES_PER_SERVER and SCOURJET_MAX_PASSES_PER_ACCOUNT
+  # in the environment win when set.
+  max_passes_per_server: 0
+  max_passes_per_account: 0
+
+http:
+  # Provider requests. SERP (esp. maps) searches are slow, so they get a longer timeout;
+  # a timeout is retried once. Requests to one provider host are spaced min_interval_ms apart,
+  # across all running workers (account-level pacing). After an account rate limit (HTTP 429)
+  # that back-off did not clear, requests wait rate_limit_cooldown seconds (Retry-After if larger, max 300).
+  timeout: 45
+  serp_timeout: 120
+  min_interval_ms: 1000
+  rate_limit_cooldown: 60
+  # Most requests to one provider host in flight at once, across every running worker: searches
+  # (a /serp call can take two minutes) and page reads apart, so parallel searches share the
+  # account's limit instead of meeting it (HTTP 429).
+  in_flight:
+    search: 2
+    pages: 4
+
+cache:
+  # Every page a search reads is saved (gzip, storage/scourjet/cache/<dataset>/, on this server
+  # only) so it is never paid for twice: a later read in the same search, or a new column's fill,
+  # uses the saved copy while it is younger than ttl_days (Setup, Limits can change it per
+  # search). Find more and scheduled repeats fetch fresh copies. Past max_mb per search the
+  # oldest pages go first. Clear rows and Delete remove a search's saved pages.
+  ttl_days: 7
+  max_mb: 200
+  # Past max_total_mb for all searches on this server together, the oldest pages go first.
+  # Pages older than ttl_days are swept as space is reclaimed.
+  max_total_mb: 2048
+
+pagination:
+  # param   = increment a page param in the URL (built-in, no dependency)
+  # crawler = follow the page's real "next" link via symfony/dom-crawler
+  strategy: param
+  max_pages: 10
+
+engine:
+  # A pass reads its sources in rounds: each round gives every host up to pages_per_round
+  # pages (spread over its listings), so every source is touched before any is read deep.
+  pages_per_round: 2
+  # Each round first runs at most queries_per_round search queries not run yet, then reads the
+  # listings (those just found included), so listings never wait behind a long queue of queries.
+  queries_per_round: 4
+  # Most rounds in one pass when the search sets none: a safety net only — a pass normally ends
+  # on its time limit (the last 10% of it kept for a closing gap fill), credits or sources.
+  max_iterations: 60
+  # Candidates a pass collects before it only fills them: once its thin rows (a name and links
+  # only, wanted columns not tried) and open leads reach this multiple of its row target, it reads
+  # no new listing or search and spends what is left filling the rows in hand, the most complete
+  # first, each from its own site first. 0 turns the bound off.
+  candidates_per_target: 2
+  # The most rows that do not count yet (thin rows, rows the pass end will cut) a pass stores, as
+  # a multiple of its row target, on every page step: the bound above is checked between steps,
+  # so one page listing hundreds of entries would overshoot it. Past this one a page's entries are
+  # held as leads (the most complete stored first). 0 turns it off.
+  stored_candidates_per_target: 3
+  # Which engine runs a search that records none of its own (sources.engine; Engine\EngineChoice): v1 or v2. Every
+  # search made before new_searches below, and every recording the gate replays, records none: they keep v1.
+  # bin/engine-choice.php switches one search.
+  default: v1
+  # The engine a new search records when it is made (the home prompt and the API, PlanWorkflow): the operator chose v2
+  # on 2026-11-23 after the live v1 vs v2 test. Back to v1: set it
+  # to v1 (searches already made keep the engine they recorded).
+  new_searches: v2
+  # Engine v2's deciding model: its source plan and its reconsiderations, never per page. Hosted only; a self-hosted
+  # install uses ai.strong_model. claude-sonnet-5-5 since 2026-11-25 (was claude-fable-5-2): the operator's goal is cheap
+  # models unless a dearer one is proven better, and the battery's production-mode comparison on 6 cases (runs
+  # 20261125-a-production-fable and -b-production-sonnet) found Sonnet as good or better on 4, worse on 2, for $0.53 of AI
+  # against $1.29 and 3,800 page credits against 5,800. Fable stays available as a measured fallback (planner work).
+  deciding_model: claude-sonnet-5-5
+  # Engine v2's planning log (Engine\Log): every planning choice and what it produced (the plan, each choice of the
+  # action model with every candidate, each action's outcome, the reconsiderations, the pass's totals, and labels:
+  # plan reviews, marks, audits), appended to <storage>/planning-log/<YYYY-MM>/events-<YYYY-MM-DD>.jsonl, to train
+  # small models on later (operator's go, 2026-11-23). hosted: on in the hosted edition, off on a self-hosted install;
+  # on; off. A customer's search keeps no request, column name, query, address, value or reason, only tools, hosts,
+  # languages, column types and numbers (app/Config/engine/planning-log.json). SCOURJET_PLANNING_LOG overrides it.
+  # Read it with bin/planning-log.php.
+  planning_log: hosted
+
+# Known productive sources (CS28): the hosts earlier searches of a kind of entity kept rows from that
+# were confirmed on the entities' own pages or sites, told to the drafter and the planner and added to
+# a plan that left them out. A host counts once its rows were confirmed in two searches or more, at
+# least min_confirmed rows in all and min_share of the rows it offered (kept and cut); a plan is given
+# at most max_added of them, never one whose searches were on another subject.
+productive_sources:
+  min_confirmed: 3
+  min_share: 0.3
+  max_added: 3
+
+gap_fill:
+  # After each round the rows' empty fields are read from their own pages. That fill may spend
+  # at most max_share of the pass's credit cap, and read at most as many pages in a round as
+  # the round's discovery did (at least 2), so discovery always gets the larger share. A
+  # Fill now pass (a new column on a finished search) has neither limit.
+  max_share: 0.33
+
+detail:
+  # Some hosts list entities without a wanted field that each entity's own page on the host
+  # holds: any field of the schema but the identity (a contact field, an own website, a price, a
+  # date, ...). Once a host's listings yielded learn_after rows of which missing_share lack such a
+  # field and link their own page, the host's detail pages are read as part of discovery: after
+  # each listing step, the step's new or merged rows' pages (at most max_per_step), counted as
+  # discovery pages and credits, outside the gap fill's share and read cap; at most
+  # max_per_host_pass detail pages are fetched on one host in a pass. What was learned is kept per
+  # host (storage/scourjet/knowledge/rules.json; hosted, the workspace's own), so a later search
+  # reads those pages from the host's first listing page; Find more also reads them for the host's
+  # earlier rows. Each row's
+  # detail page is read once per field (one retry after a failed read). A field the host's detail
+  # pages fill on fewer than a tenth of learn_after or more reads is no longer read there. A read
+  # whose page gave a value of the field that the engine's checks did not keep (no link of its
+  # own, not written on the page) is not learned as the host lacking it, so later searches read
+  # those pages again.
+  learn_after: 5
+  missing_share: 0.8
+  max_per_step: 25
+  max_per_host_pass: 200
+
+reveal:
+  # Some detail pages hide a wanted value behind a user action ("view phone", "read more"). A
+  # host whose detail pages don't give a field (dropped after learn_after reads) and whose saved
+  # pages show a reveal-type control (app/Config/reveal_phrases.json) is probed on at most
+  # probe_pages rows: its published recipe, its learned one, auto-detection, then the reading
+  # LLM's recipe (discovery; once per host and page layout in 30 days). The way that fills a field
+  # is kept per host (storage/scourjet/knowledge/rules.json; hosted, the workspace's own) and the
+  # host's rows are revealed with it, within the detail limits; a failure is kept 30 days. A reveal
+  # is a rendered scrape with the reviewed script app/Config/reveal/reveal.js (custom_js) until
+  # the API's own page actions exist. The API evaluates wait_for before custom_js and does not
+  # wait for work the script leaves running, but it waits for a top-level await (measured
+  # 2026-11-25): the script is awaited, and a host whose page comes back as itself without the
+  # script having run is revealed with a scroll wait instead (scroll_down, scroll_wait: its whole
+  # phase and a margin, at most 30 s; scroll_callback ends it once the script is done), kept 30
+  # days. Off here; the parked switch page_reveals (app/Config/parked.json) turns it on for a
+  # server with SJ_PARKED_ON=page_reveals, no edit of this file.
+  enabled: false
+  probe_pages: 3
+  discovery: true
+  # custom_js_await (the default: the script awaited, the page back once it is done, 3-12 s a
+  # reveal; the scroll wait for a host where that does not work), custom_js_scroll (the script,
+  # then the scroll wait that lets its clicks land, on every host: about 26-30 s a reveal),
+  # custom_js (the script waited for with wait_for on its done marker: only reveals that change
+  # the page at once), actions (the API's own page actions: only once an operator-approved
+  # contract test passed), or auto (actions when the synced API description lists them, else the
+  # default). docs/proposals/ujeebu-page-actions-and-reveal.md, "ScourJet side today".
+  driver: custom_js_await
+
+recipes:
+  # A host's detail pages of one layout (its URL path shape, ids generalised) are read by a
+  # learned recipe instead of the reading LLM: once the LLM read learn_pages of them read from
+  # their HTML, whose values the page shows, CSS selectors that give exactly those values on
+  # each page are induced and kept per host and layout (storage/scourjet/knowledge/rules.json,
+  # hosted the workspace's own; selectors only), and later pages of the layout are read with them,
+  # with no LLM call. Every spot_every-th of those pages is read by the LLM too: a difference drops
+  # the recipe (the LLM
+  # reads the layout again and teaches it anew, and the values the recipe read since its last
+  # agreeing check are flagged unverified); a layout whose recipes failed max_failures times
+  # within expiry_days is left to the LLM. A recipe not confirmed for expiry_days is not used,
+  # and failures older than that are forgotten. A user's mark that a value a recipe read is wrong
+  # (wrong value, wrong column, another entry's) counts as a failure: drop_after_marks of them
+  # drop the recipe. Only pages the LLM read as exactly one entry teach or check a recipe; a
+  # recipe reads only inside the entity's own block of the page (Read\SelectorRecipe).
+  enabled: true
+  learn_pages: 3
+  spot_every: 10
+  max_failures: 3
+  expiry_days: 30
+  drop_after_marks: 1
+
+training:
+  # Training data for a page-control model: while page reveals run (reveal.enabled), every
+  # control a reveal considers is logged as one JSON line (its context, features, the decision
+  # and the outcome joined after the page's read) to <dir>/YYYY-MM-DD.jsonl, one file per UTC
+  # day (default dir: storage/scourjet/training/controls, git-ignored). No values are kept:
+  # digits in label and nearby text are masked as 0, e-mail and web addresses replaced, links
+  # kept as their kind only. Nothing is written while reveals are off. A day's file stops at
+  # max_mb_per_day; day files older than retention_days are deleted. Set log_controls: false to
+  # stop logging. bin/control-log-replay.php fills it offline from saved pages (marked replay).
+  log_controls: true
+  retention_days: 180
+  max_mb_per_day: 50
+  # dir: /path/to/controls
+
+ai:
+  # The model the drafting roles name: the synthesizer, the evaluator, the request's reading, the cycle review
+  # (Llm\Models::strong()). Their calls are answered by the AI client's model (reading.llm.model) unless a client pins
+  # its own, and priced at the model that answered. claude-sonnet-4-6 is release 59's.
+  strong_model: claude-sonnet-5-5
+  # Self-hosted: the most tokens a pass may spend on AI calls whose price is not known (an OpenAI-compatible endpoint with
+  # no rates set in Settings: its dollars stay unknown, so no dollar cap can hold it). 0: no cap.
+  unpriced_tokens_per_pass: 3000000
+  # How much each kind of AI call thinks (its effort), by the call's purpose: low | medium | high | xhigh | max.
+  # Only a model that takes an effort is sent it (claude-haiku-5-5, claude-sonnet-5-5 and the other current
+  # Claude models think before they answer, and the thinking is billed as output); an older model
+  # (claude-haiku-4-5-20251001, claude-sonnet-4-6) is asked as before. default: a purpose not named below.
+  # SCOURJET_AI_EFFORT in the environment wins, for one process and its children: one level for every call
+  # ("medium") or purpose=level pairs ("extract=low,judge=medium").
+  effort:
+    default: medium
+    extract: low          # page reading and recipe field mapping, by the hundred
+    single_record: low    # one entity's own page read into its record
+    judge: low            # the row judge
+    kind_check: low       # the row-kind net at a pass end
+    policy: low           # the content check on a person's text
+    reveal: low           # what to click on a page to reveal its hidden values
+    audit_precheck: low   # bin/audit-precheck.php
+    planner: medium       # planning a search, its pass self-check, the feedback and steering calls
+    llm: medium           # the web's own calls: drafting a search, reading the request
+    evaluator: medium     # proposing a pass's next queries
+    analyst: medium       # the retrospective (CLI)
+
+llm:
+  # Every LLM call of a run (the marks interpreted when it starts, page reading, judge,
+  # evaluator, single records, reveals, the planner's self-check) is recorded to
+  # storage/scourjet/llm-log/<dataset>/<run>.jsonl.gz (git-ignored, on this server only): its
+  # prompt as sent (page text included), schema and parameters, and the model's raw answer, parsed
+  # result, usage, cost and time. So is every search-provider answer (/serp of every type,
+  # /serp/resolve, Serper: the request and the parsed response with its credits) and the state
+  # each pass starts from (host knowledge, steering profile, frontier). No API key or auth header
+  # is ever stored. bin/replay-run.php replays a recorded run offline, exactly, from its saved
+  # pages and this recording. A run's recording stops at max_mb_per_run; recordings
+  # older than retention_days are deleted, then the oldest past max_total_mb, when a run starts.
+  # Clear rows and Delete remove a dataset's recordings. A run whose recording missed something
+  # (a write failed, the cap) is flagged in its Activity. Set record: false to stop recording.
+  record: true
+  retention_days: 90
+  max_mb_per_run: 100
+  max_total_mb: 2048
+
+entity:
+  # Words many rows of a dataset carry ("clinic", "inc", "restaurant", ...) say what kind of
+  # entity a row is, not which one. A name token carried by more than generic_token_share of the
+  # dataset's rows, and by more than generic_token_min_rows rows, is generic for that dataset:
+  # two names are compared on their other tokens (their cores), and generic tokens never count
+  # as shared evidence. A thin core still needs a second signal to merge on a shared phone.
+  generic_token_share: 0.05
+  generic_token_min_rows: 3
+
+scrape:
+  # Proxy-escalation ladder: on a failed scrape, each entry is retried in order,
+  # with its opts merged on top of the base request opts.
+  # Default (used when this section is absent):
+  #   - {auto_proxy: 1}
+  #   - {auto_proxy: 1, premium_proxy: 1}
+  # Set to [] to disable escalation entirely.
+  # escalation:
+  #   - {auto_proxy: 1}
+  #   - {auto_proxy: 1, premium_proxy: 1}
+
+ujeebu:
+  # Ujeebu's render router (Scrape, Extract, Markdown) picks the route itself, so proxy_type no
+  # longer does. true: the page reader never steps a blocked or failed read up with
+  # proxy_type=advanced (it retries once plain), and the crawl tool sends none. A proxy_type a
+  # user or site recipe asks for is still sent. SCOURJET_UJEEBU_ROUTER_MODE in the environment wins.
+  router_mode: false
+
+feedback:
+  # Controls when the AI critic reviews harvested rows after a run.
+  #
+  #   ai_row_feedback: auto|on|off
+  #     auto (default) — fire when the row count reaches ai_row_threshold
+  #     on              — always run the AI critic, regardless of row count
+  #     off             — never run the AI critic
+  #
+  #   ai_row_threshold (default 300)
+  #     row count at which 'auto' mode activates the AI critic.
+  #
+  #   max_ai_rows (default 50)
+  #     maximum number of rows sampled and sent to the AI critic per run.
+  #
+  # ai_row_feedback: auto
+  # ai_row_threshold: 300
+  # max_ai_rows: 50
+
+pricing:
+  # Cost estimates (USD). The Ujeebu rate is your plan's (a credit's price depends on the plan):
+  # 1.0 is a placeholder, set yours. The campaign's $10 Ujeebu guard bites at $10 of credits at it.
+  # AI costs are each call's own usage at its model's rates: one table, Llm\ModelPrices.
+  ujeebu_usd_per_1000_credits: 1.0

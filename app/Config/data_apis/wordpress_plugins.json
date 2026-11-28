@@ -1,0 +1,206 @@
+{
+    "format": 1,
+    "id": "wordpress_plugins",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is WordPress.org's (plugins API 1.2)",
+    "name": "WordPress.org plugins",
+    "title": "the WordPress.org plugin directory's search, every free plugin it hosts with its installs, rating and compatibility",
+    "docs": [
+        "https://codex.wordpress.org/WordPress.org_API",
+        "https://developer.wordpress.org/reference/functions/plugins_api/"
+    ],
+    "checked": "2026-11-26: the WordPress.org API's codex page and plugins_api's reference, and anonymous calls (test/fixtures/data_apis/wordpress_plugins)",
+    "record": {
+        "kind": "a plugin of the WordPress.org directory (WordPress and WooCommerce extensions), with its active installs, rating, downloads, the WordPress and PHP versions it needs and its last update",
+        "id": "slug",
+        "page": "https://wordpress.org/plugins/{slug}/",
+        "page_readable": true,
+        "identity": "name",
+        "keys": [{"template": "wordpress-plugin:{slug}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are WordPress or WooCommerce plugins (any language).",
+        "words": [
+            "wordpress plugin", "wordpress plugins", "wp plugin", "wp plugins", "woocommerce plugin", "woocommerce plugins", "woocommerce extension", "woocommerce extensions",
+            "wordpress extension", "wordpress extensions", "plugin directory", "wordpress.org", "wordpress org",
+            "plugin wordpress", "plugins wordpress", "extension wordpress", "extensions wordpress", "extension woocommerce", "extensions woocommerce",
+            "plugin de wordpress", "plugins de wordpress", "complemento de wordpress", "complementos de wordpress", "plugins para wordpress", "plugins de woocommerce",
+            "wordpress-plugin", "wordpress-plugins", "woocommerce-plugins", "plugin per wordpress", "plugin di wordpress", "plugins para woocommerce"
+        ]
+    },
+    "coverage": {
+        "about": "every plugin of the WordPress.org directory (about 60,000 free plugins), worldwide; commercial plugins sold elsewhere are not in it",
+        "period": "plugins as they are now",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://api.wordpress.org/plugins/info/1.2/",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {
+            "action": "query_plugins",
+            "request[search]": "{query:text}",
+            "request[tag]": "{query:tag}",
+            "request[browse]": "{query:browse}",
+            "request[page]": "{page}",
+            "request[per_page]": "{limit}",
+            "request[fields][description]": "0",
+            "request[fields][sections]": "0",
+            "request[fields][screenshots]": "0",
+            "request[fields][banners]": "0",
+            "request[fields][icons]": "0",
+            "request[fields][versions]": "0",
+            "request[fields][contributors]": "0",
+            "request[fields][donate_link]": "0"
+        },
+        "query": {"join": " ", "needs_one_of": ["text", "tag", "browse"]}
+    },
+    "response": {"records": "plugins", "total": "info.results", "error": ["error", "message"]},
+    "paging": {"style": "page_number", "page_size": 50, "max_page_size": 100, "max_records": 500},
+    "limits": {
+        "min_interval_ms": 1000,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 30},
+        "about": "no published rate; at most 100 plugins a page and about 500 reachable a search (the directory's own paging): ScourJet keeps a second between calls"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: the WordPress.org API's codex page (no terms of use published for it) and the directory's plugin guidelines",
+        "docs": ["https://codex.wordpress.org/WordPress.org_API", "https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "No terms of use are published for the API (unverified); its plugin data is public and each row links the plugin's page. The plugin is described, never a person: its author field (an HTML link to a person's profile) and its contributors are never asked for nor mapped."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words the plugins found hold (what they do: product filter, booking calendar)",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "tag": {
+            "type": "terms",
+            "in": "tag",
+            "what": "one directory tag (a lower-case slug: woocommerce, seo, contact-form, ecommerce, booking)",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,49}$",
+            "space": "-",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no directory tag"
+        },
+        "browse": {
+            "type": "choice",
+            "in": "browse",
+            "what": "a list of the whole directory, used alone: with it WordPress.org reads neither words nor tag (2026-11-26: popular with the tag woocommerce gave the whole directory's)",
+            "choices": {
+                "popular": {"values": ["popular"], "what": "the most installed"},
+                "top_rated": {"values": ["top-rated"], "what": "the best rated"},
+                "updated": {"values": ["updated"], "what": "the most recently updated"},
+                "new": {"values": ["new"], "what": "the newest"}
+            },
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["name"],
+            "type": "text",
+            "html": true,
+            "what": "the plugin's name",
+            "columns": ["name", "plugin", "plugin name", "extension", "addon", "add-on", "tool", "product", "nombre", "complemento", "nom", "erweiterung", "estensione"]
+        },
+        "link": {
+            "template": "https://wordpress.org/plugins/{slug}/",
+            "type": "url",
+            "what": "its page in the WordPress.org directory",
+            "columns": ["link", "url", "plugin page", "directory page", "wordpress.org", "wordpress org page", "source", "enlace", "lien"]
+        },
+        "slug": {
+            "from": ["slug"],
+            "type": "text",
+            "what": "its directory slug",
+            "columns": ["slug", "plugin slug", "id"]
+        },
+        "version": {
+            "from": ["version"],
+            "type": "text",
+            "what": "its current version",
+            "columns": ["version", "current version", "latest version", "version actual", "version actuelle", "aktuelle version"]
+        },
+        "active_installs": {
+            "from": ["active_installs"],
+            "type": "number",
+            "what": "its active installs (WordPress.org rounds them: 7000000 is 7 million or more)",
+            "columns": ["active installs", "installs", "active installations", "installations", "users", "popularity", "instalaciones activas", "installations actives", "aktive installationen"]
+        },
+        "downloads": {
+            "from": ["downloaded"],
+            "type": "number",
+            "what": "its downloads in all",
+            "columns": ["downloads", "total downloads", "descargas", "telechargements"]
+        },
+        "rating": {
+            "from": ["rating"],
+            "type": "number",
+            "what": "its rating out of 100 (80 is 4 stars)",
+            "columns": ["rating", "score", "stars", "valoracion", "note", "bewertung"]
+        },
+        "ratings": {
+            "from": ["num_ratings"],
+            "type": "number",
+            "what": "how many people rated it",
+            "columns": ["ratings", "number of ratings", "reviews", "review count", "votes", "resenas", "avis"]
+        },
+        "requires_wordpress": {
+            "from": ["requires"],
+            "type": "text",
+            "what": "the least WordPress version it needs",
+            "columns": ["requires", "requires wordpress", "minimum wordpress", "wordpress version"]
+        },
+        "tested_up_to": {
+            "from": ["tested"],
+            "type": "text",
+            "what": "the latest WordPress version it was tested with",
+            "columns": ["tested", "tested up to", "compatible up to", "compatibility"]
+        },
+        "requires_php": {
+            "from": ["requires_php"],
+            "type": "text",
+            "what": "the least PHP version it needs",
+            "columns": ["requires php", "php version", "minimum php", "php"]
+        },
+        "last_updated": {
+            "from": ["last_updated"],
+            "type": "date",
+            "what": "the day it was last updated",
+            "columns": ["last updated", "updated", "last update", "latest release", "last release", "ultima actualizacion", "derniere mise a jour", "letzte aktualisierung"]
+        },
+        "added": {
+            "from": ["added"],
+            "type": "date",
+            "what": "the day it was added to the directory",
+            "columns": ["added", "created", "since", "date added", "fecha de alta", "date d ajout"]
+        },
+        "homepage": {
+            "from": ["homepage"],
+            "type": "url",
+            "what": "its own homepage, when it gives one",
+            "columns": ["homepage", "website", "site", "plugin website", "sitio web", "site web", "webseite"]
+        },
+        "description": {
+            "from": ["short_description"],
+            "type": "text",
+            "html": true,
+            "what": "its short description",
+            "columns": ["description", "summary", "about", "what it does", "descripcion", "beschreibung"]
+        },
+        "tags": {
+            "from": ["tags"],
+            "type": "text",
+            "list": "all",
+            "what": "its directory tags",
+            "columns": ["tags", "categories", "category", "keywords", "etiquetas", "categorie"]
+        }
+    }
+}

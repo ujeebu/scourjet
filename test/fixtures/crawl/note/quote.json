@@ -1,0 +1,39 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "POST",
+    "path": "/crawl/quote",
+    "body": {
+      "urls": [
+        "https://books.example.test/"
+      ],
+      "scope": {
+        "max_depth": 3,
+        "max_pages": 3
+      },
+      "mode": "crawl",
+      "format": "markdown",
+      "markdown": {
+        "filter": "fit"
+      },
+      "max_credits": 10,
+      "concurrency": 2
+    }
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "estimate": true,
+    "mode": "crawl",
+    "format": "markdown",
+    "js": false,
+    "credits_per_page": 10,
+    "max_pages": 3,
+    "max_depth": 3,
+    "max_credits": 10,
+    "credits_ceiling": 10,
+    "note": "An estimate from the price list; max_credits is the hard bound."
+  }
+}

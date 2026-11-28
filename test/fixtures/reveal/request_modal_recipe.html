@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Dr Example - Clinic</title>
+<!-- request_modal.html with an opener that reads as no reveal (an icon): a recipe opens the dialog
+     and names its "Get phone number" button too. -->
+<script src="_clicks.js"></script>
+<style>.modal{display:none}.modal.show{display:block}</style></head>
+<body>
+<div class="profile">
+  <h1>Dr Example</h1>
+  <p>Dentist, Boulevard Example, Casablanca</p>
+  <button type="button" class="btn" id="open-request" data-phone-reveal="1" onclick="openRequest()">☎</button>
+</div>
+<div class="modal fade" id="request-phone-modal" role="dialog" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Request the doctor's phone number</h5></div>
+    <div class="modal-body"><form>
+      <label>First name</label><input class="form-control" id="user-first-name" required type="text">
+      <label>Phone number</label><input class="form-control" id="user-phone" required type="tel">
+    </form></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" type="button" onclick="closeRequest()">Cancel</button>
+      <button class="btn btn-primary" type="button" onclick="submitPhoneRequest()">Get phone number</button>
+    </div>
+  </div></div>
+</div>
+<script>
+function openRequest() { setTimeout(function () { document.getElementById('request-phone-modal').classList.add('show'); }, 100); }
+function closeRequest() { document.getElementById('request-phone-modal').classList.remove('show'); }
+function submitPhoneRequest() {
+  sjMark('sent');
+  var x = new XMLHttpRequest();
+  x.open('POST', 'api/contact-42.json');
+  x.send('name=' + document.getElementById('user-first-name').value + '&phone=' + document.getElementById('user-phone').value);
+}
+</script>
+</body></html>

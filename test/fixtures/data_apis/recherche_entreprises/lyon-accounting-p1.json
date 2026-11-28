@@ -1,0 +1,778 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"naf\":[\"69.20Z\"],\"commune\":[\"69381\",\"69382\",\"69383\",\"69384\",\"69385\",\"69386\",\"69387\",\"69388\",\"69389\"],\"status\":[\"active\"]}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Nested objects (siege, matching_etablissements) trimmed to the keys the description reads.",
+    "request": {
+        "method": "GET",
+        "url": "https://recherche-entreprises.api.gouv.fr/search?activite_principale=69.20Z&code_commune=69381%2C69382%2C69383%2C69384%2C69385%2C69386%2C69387%2C69388%2C69389&etat_administratif=A&est_entrepreneur_individuel=false&minimal=true&include=siege%2Ccomplements%2Cmatching_etablissements&limite_matching_etablissements=1&page=1&per_page=25",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "results": [
+                {
+                    "siren": "552108722",
+                    "nom_complet": "SOC FIDUCIAIRE NATIO EXPERTISE COMPTABLE (FIDUCIAL EXPERTISE ; JADE FIDUCIAL) (FID)",
+                    "nom_raison_sociale": "SOC FIDUCIAIRE NATIO EXPERTISE COMPTABLE",
+                    "siege": {
+                        "adresse": "41 RUE DU CAPITAINE GUYNEMER 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": "FIDUCIAL EXPERTISE ; JADE FIDUCIAL",
+                        "siret": "55210872210462"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "1984-05-27",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "51",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "6 RUE GORGE DE LOUP 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "55210872210280"
+                        }
+                    ]
+                },
+                {
+                    "siren": "903309490",
+                    "nom_complet": "RYDGE CONSEIL",
+                    "nom_raison_sociale": "RYDGE CONSEIL",
+                    "siege": {
+                        "adresse": "TOUR TRINITY 1 B PLACE DE LA DEFENSE 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "90330949002481"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "2021-09-20",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "51",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "51 RUE DE SAINT-CYR 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "90330949001657"
+                        }
+                    ]
+                },
+                {
+                    "siren": "557150067",
+                    "nom_complet": "FITECO (FITECO)",
+                    "nom_raison_sociale": "FITECO",
+                    "siege": {
+                        "adresse": "PARC TECHNOPOLE RUE ALBERT EINSTEIN 53810 CHANGE",
+                        "code_postal": "53810",
+                        "departement": "53",
+                        "libelle_commune": "CHANGE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "55715006700972"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1971-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "51",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "13 PLACE CARNOT 69002 LYON",
+                            "code_postal": "69002",
+                            "libelle_commune": "LYON",
+                            "siret": "55715006701939"
+                        }
+                    ]
+                },
+                {
+                    "siren": "312771967",
+                    "nom_complet": "COGEDIS (AGC)",
+                    "nom_raison_sociale": "COGEDIS",
+                    "siege": {
+                        "adresse": "ZI DE SAINT THONAN 29800 SAINT-THONAN",
+                        "code_postal": "29800",
+                        "departement": "29",
+                        "libelle_commune": "SAINT-THONAN",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "31277196700238"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1978-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "41",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "163 AVENUE JEAN MERMOZ 69008 LYON",
+                            "code_postal": "69008",
+                            "libelle_commune": "LYON",
+                            "siret": "31277196701780"
+                        }
+                    ]
+                },
+                {
+                    "siren": "400833596",
+                    "nom_complet": "COGEP",
+                    "nom_raison_sociale": "COGEP",
+                    "siege": {
+                        "adresse": "2658 ROUTE D'ORLEANS 18230 SAINT-DOULCHARD",
+                        "code_postal": "18230",
+                        "departement": "18",
+                        "libelle_commune": "SAINT-DOULCHARD",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "40083359600010"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1995-04-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "42",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "30 RUE JOANNES CARRET 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "40083359600887"
+                        }
+                    ]
+                },
+                {
+                    "siren": "063200885",
+                    "nom_complet": "BAKER TILLY STREGO (BAKERTILLY) (BAKER TILLY)",
+                    "nom_raison_sociale": "BAKER TILLY STREGO",
+                    "siege": {
+                        "adresse": "4 RUE PAPIAU DE LA VERRIE 49000 ANGERS",
+                        "code_postal": "49000",
+                        "departement": "49",
+                        "libelle_commune": "ANGERS",
+                        "liste_enseignes": null,
+                        "nom_commercial": "BAKERTILLY",
+                        "siret": "06320088500943"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1963-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "42",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "1 BOULEVARD MARIUS VIVIER-MERLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "06320088501339"
+                        }
+                    ]
+                },
+                {
+                    "siren": "775726417",
+                    "nom_complet": "KPMG",
+                    "nom_raison_sociale": "KPMG",
+                    "siege": {
+                        "adresse": "TOUR EQHO 2 AVENUE GAMBETTA 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": [
+                            "KPMG SA"
+                        ],
+                        "nom_commercial": null,
+                        "siret": "77572641707266"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "1900-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5699",
+                    "tranche_effectif_salarie": "51",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "CASE POSTALE NO 409 51 RUE DE SAINT-CYR 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "77572641705393"
+                        }
+                    ]
+                },
+                {
+                    "siren": "587350273",
+                    "nom_complet": "IMPLID EXPERTISE CONSEIL (SEGECO)",
+                    "nom_raison_sociale": "IMPLID EXPERTISE CONSEIL",
+                    "siege": {
+                        "adresse": "ZI 12 ROUTE DE COUBON 43700 BRIVES-CHARENSAC",
+                        "code_postal": "43700",
+                        "departement": "43",
+                        "libelle_commune": "BRIVES-CHARENSAC",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "58735027300039"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1973-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "79 COURS VITTON 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "58735027300799"
+                        }
+                    ]
+                },
+                {
+                    "siren": "351461694",
+                    "nom_complet": "SADEC",
+                    "nom_raison_sociale": "SADEC",
+                    "siege": {
+                        "adresse": "19 AVENUE DE MESSINE 75008 PARIS",
+                        "code_postal": "75008",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "35146169400439"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1989-06-22",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5785",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "5 RUE GORGE DE LOUP 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "35146169400173"
+                        }
+                    ]
+                },
+                {
+                    "siren": "632013843",
+                    "nom_complet": "GRANT THORNTON",
+                    "nom_raison_sociale": "GRANT THORNTON",
+                    "siege": {
+                        "adresse": "29 RUE DU PONT 92200 NEUILLY-SUR-SEINE",
+                        "code_postal": "92200",
+                        "departement": "92",
+                        "libelle_commune": "NEUILLY-SUR-SEINE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "63201384300701"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1963-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "42",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "CITE INTERNATIONALE 44 QUAI CHARLES DE GAULLE 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "63201384300685"
+                        }
+                    ]
+                },
+                {
+                    "siren": "913046835",
+                    "nom_complet": "PKF ARSILON CONSEIL (PKF ARSILON)",
+                    "nom_raison_sociale": "PKF ARSILON CONSEIL",
+                    "siege": {
+                        "adresse": "3 RUE D'HELIOPOLIS 75017 PARIS",
+                        "code_postal": "75017",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": [
+                            "PKF ARSILON"
+                        ],
+                        "nom_commercial": "PKF ARSILON",
+                        "siret": "91304683500264"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "2022-04-27",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5499",
+                    "tranche_effectif_salarie": "41",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "87 RUE DE SEZE 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "91304683500223"
+                        }
+                    ]
+                },
+                {
+                    "siren": "812454247",
+                    "nom_complet": "ASSOCIATION NATIONALE D'ASSISTANCE FISCALE ET ADMINISTRATIVE DE GESTION ET DE COMPTABILITE (ANAFAGC)",
+                    "nom_raison_sociale": "ASSOCIATION NATIONALE D'ASSISTANCE FISCALE ET ADMINISTRATIVE DE GESTION ET DE COMPTABILITE",
+                    "siege": {
+                        "adresse": "37 RUE ANATOLE FRANCE 92300 LEVALLOIS-PERRET",
+                        "code_postal": "92300",
+                        "departement": "92",
+                        "libelle_commune": "LEVALLOIS-PERRET",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "81245424700337"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2015-08-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "IMMEUBLE LE POLARIS 45 RUE SAINTE GENEVIEVE 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "81245424700303"
+                        }
+                    ]
+                },
+                {
+                    "siren": "811599406",
+                    "nom_complet": "PKF ARSILON COMMISSARIAT AUX COMPTES",
+                    "nom_raison_sociale": "PKF ARSILON COMMISSARIAT AUX COMPTES",
+                    "siege": {
+                        "adresse": "3 RUE D'HELIOPOLIS 75017 PARIS",
+                        "code_postal": "75017",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "81159940600410"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "2015-05-21",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "2EME ETAGE 87 RUE DE SEZE 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "81159940600337"
+                        }
+                    ]
+                },
+                {
+                    "siren": "324021542",
+                    "nom_complet": "AFIGEC AUDIT FINANCE INFORMATIQUE GESTION EXPERTISE (AFIGEC)",
+                    "nom_raison_sociale": "AFIGEC AUDIT FINANCE INFORMATIQUE GESTION EXPERTISE",
+                    "siege": {
+                        "adresse": "26 28 26 RUE MARIUS AUFAN 92300 LEVALLOIS-PERRET",
+                        "code_postal": "92300",
+                        "departement": "92",
+                        "libelle_commune": "LEVALLOIS-PERRET",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "32402154200117"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1982-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5499",
+                    "tranche_effectif_salarie": "31",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "112 RUE GARIBALDI 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "32402154200190"
+                        }
+                    ]
+                },
+                {
+                    "siren": "380221846",
+                    "nom_complet": "IN EXTENSO PROVENCE ALPES COTE D'AZUR (IN EXTENSO PACA)",
+                    "nom_raison_sociale": "IN EXTENSO PROVENCE ALPES COTE D'AZUR",
+                    "siege": {
+                        "adresse": "ARTEPARC DE BACHASSON BAT. D RUE DE LA CARRIERE DE BACHASSON 13590 MEYREUIL",
+                        "code_postal": "13590",
+                        "departement": "13",
+                        "libelle_commune": "MEYREUIL",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "38022184600161"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "1990-10-24",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "5 RUE GORGE DE LOUP 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "38022184600138"
+                        }
+                    ]
+                },
+                {
+                    "siren": "817723687",
+                    "nom_complet": "EY & ASSOCIES",
+                    "nom_raison_sociale": "EY & ASSOCIES",
+                    "siege": {
+                        "adresse": "1-2-PARIS LA DEFENSE 1 1 PLACE DES SAISONS 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "81772368700015"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "2016-01-12",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "51",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "10-12-TOUR OXYGENE 10 BOULEVARD MARIUS VIVIER-MERLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "81772368700106"
+                        }
+                    ]
+                },
+                {
+                    "siren": "719805772",
+                    "nom_complet": "SYNDEX",
+                    "nom_raison_sociale": "SYNDEX",
+                    "siege": {
+                        "adresse": "22 RUE PAJOL 75018 PARIS",
+                        "code_postal": "75018",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "71980577200402"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1975-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5560",
+                    "tranche_effectif_salarie": "32",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "8 PLACE DES TERREAUX 69001 LYON",
+                            "code_postal": "69001",
+                            "libelle_commune": "LYON",
+                            "siret": "71980577200097"
+                        }
+                    ]
+                },
+                {
+                    "siren": "572028041",
+                    "nom_complet": "DELOITTE & ASSOCIES",
+                    "nom_raison_sociale": "DELOITTE & ASSOCIES",
+                    "siege": {
+                        "adresse": "6 PLACE DE LA PYRAMIDE 92800 PUTEAUX",
+                        "code_postal": "92800",
+                        "departement": "92",
+                        "libelle_commune": "PUTEAUX",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "57202804100430"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "1983-02-07",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "42",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "51 BOULEVARD MARIUS VIVIER-MERLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "57202804100513"
+                        }
+                    ]
+                },
+                {
+                    "siren": "308718717",
+                    "nom_complet": "AGC DU RHONE ABC (CERFRANCE RHONE & LYON)",
+                    "nom_raison_sociale": "AGC DU RHONE ABC",
+                    "siege": {
+                        "adresse": "18 AVENUE DES MONTS D'OR 69890 LA TOUR-DE-SALVAGNY",
+                        "code_postal": "69890",
+                        "departement": "69",
+                        "libelle_commune": "LA TOUR-DE-SALVAGNY",
+                        "liste_enseignes": null,
+                        "nom_commercial": "CERFRANCE RHONE & LYON",
+                        "siret": "30871871700140"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1900-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "31",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "21 RUE D'ALGERIE 69001 LYON",
+                            "code_postal": "69001",
+                            "libelle_commune": "LYON",
+                            "siret": "30871871700264"
+                        }
+                    ]
+                },
+                {
+                    "siren": "944872548",
+                    "nom_complet": "RYDGE EXPERT",
+                    "nom_raison_sociale": "RYDGE EXPERT",
+                    "siege": {
+                        "adresse": "TOUR TRINITY 1 B PLACE DE LA DEFENSE 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "94487254800218"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": null,
+                    "date_creation": "2025-04-22",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5785",
+                    "tranche_effectif_salarie": "NN",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "21 RUE ANTONIN LABORDE 69009 LYON",
+                            "code_postal": "69009",
+                            "libelle_commune": "LYON",
+                            "siret": "94487254800028"
+                        }
+                    ]
+                },
+                {
+                    "siren": "344366315",
+                    "nom_complet": "ERNST & YOUNG AUDIT",
+                    "nom_raison_sociale": "ERNST & YOUNG AUDIT",
+                    "siege": {
+                        "adresse": "1 2 PLACE DES SAISONS 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "34436631500440"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "1987-12-11",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "NN",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "10 - 12 TOUR OXYGENE 10 BOULEVARD MARIUS VIVIER-MERLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "34436631500432"
+                        }
+                    ]
+                },
+                {
+                    "siren": "820120657",
+                    "nom_complet": "SELAS AJ UP",
+                    "nom_raison_sociale": "SELAS AJ UP",
+                    "siege": {
+                        "adresse": "57 RUE SERVIENT 69003 LYON",
+                        "code_postal": "69003",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "82012065700201"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2016-05-02",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5785",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "57 RUE SERVIENT 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "82012065700201"
+                        }
+                    ]
+                },
+                {
+                    "siren": "800709891",
+                    "nom_complet": "RSM FRANCE",
+                    "nom_raison_sociale": "RSM FRANCE",
+                    "siege": {
+                        "adresse": "5-7 RUE DES ITALIENS 75009 PARIS",
+                        "code_postal": "75009",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "80070989100173"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "2014-02-21",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "2 RUE TETE D'OR 69006 LYON",
+                            "code_postal": "69006",
+                            "libelle_commune": "LYON",
+                            "siret": "80070989100082"
+                        }
+                    ]
+                },
+                {
+                    "siren": "672006483",
+                    "nom_complet": "PRICEWATERHOUSECOOPERS AUDIT",
+                    "nom_raison_sociale": "PRICEWATERHOUSECOOPERS AUDIT",
+                    "siege": {
+                        "adresse": "63 RUE DE VILLIERS 92200 NEUILLY-SUR-SEINE",
+                        "code_postal": "92200",
+                        "departement": "92",
+                        "libelle_commune": "NEUILLY-SUR-SEINE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "67200648300362"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "ETI",
+                    "date_creation": "1967-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "42",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "ENSEMBLE IMMOBILIER GRAND HOTEL DIEU E QUAI JULES COURMONT 69002 LYON",
+                            "code_postal": "69002",
+                            "libelle_commune": "LYON",
+                            "siret": "67200648300578"
+                        }
+                    ]
+                },
+                {
+                    "siren": "499087625",
+                    "nom_complet": "EY EXPERTISES & TRANSACTIONS (EC+)",
+                    "nom_raison_sociale": "EY EXPERTISES & TRANSACTIONS",
+                    "siege": {
+                        "adresse": "1-2-PARIS LA DEFENSE 1 1 PLACE DES SAISONS 92400 COURBEVOIE",
+                        "code_postal": "92400",
+                        "departement": "92",
+                        "libelle_commune": "COURBEVOIE",
+                        "liste_enseignes": [
+                            "EY ARTOIS"
+                        ],
+                        "nom_commercial": "EC+",
+                        "siret": "49908762500038"
+                    },
+                    "activite_principale": "69.20Z",
+                    "categorie_entreprise": "GE",
+                    "date_creation": "2007-07-09",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "41",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "10-12-TOUR OXYGENE 10 BOULEVARD MARIUS VIVIER-MERLE 69003 LYON",
+                            "code_postal": "69003",
+                            "libelle_commune": "LYON",
+                            "siret": "49908762500079"
+                        }
+                    ]
+                }
+            ],
+            "total_results": 905,
+            "page": 1,
+            "per_page": 25,
+            "total_pages": 37
+        }
+    }
+}

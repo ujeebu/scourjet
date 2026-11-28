@@ -1,0 +1,9 @@
+# The sidecar's Python packages, pinned (torch comes from PyTorch's CPU index, in the Dockerfile).
+transformers==5.22.2
+gliner2[local]==2.1.0
+fastapi==0.162.2
+uvicorn==0.54.0
+numpy==2.5.4
+# The service's own tests (tests/): run inside the image.
+pytest==9.2.0
+httpx==0.28.1

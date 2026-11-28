@@ -1,0 +1,16 @@
+{
+  "_origin": "Assumed: the note names this route but not its answer's shape; replaced by the recording in ../live when it differs.",
+  "request": {
+    "method": "DELETE",
+    "path": "/crawl/c_note0001"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "job_id": "c_note0001",
+    "status": "cancelled",
+    "finished": false
+  }
+}

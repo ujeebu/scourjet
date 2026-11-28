@@ -1,0 +1,5 @@
+default_provider: anthropic
+providers:
+  anthropic:
+    api_key: "${ANTHROPIC_API_KEY}"
+    model: claude-haiku-5-5

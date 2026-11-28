@@ -1,0 +1,7 @@
+{
+  "note": "Web search engines: searched through the SERP provider, never planned or read as a site of their own (no site search, no listing). Matched as the host itself or with www. (other subdomains are other sites); an entry ending in '.*' matches that name under any top-level domain (e.g. name.*: name.com, name.co.uk).",
+  "hosts": [
+    "google.*", "bing.com", "yahoo.com", "search.yahoo.com", "duckduckgo.com", "yandex.*", "baidu.com",
+    "ecosia.org", "qwant.com", "startpage.com", "search.brave.com", "ask.com", "naver.com", "seznam.cz", "sogou.com"
+  ]
+}

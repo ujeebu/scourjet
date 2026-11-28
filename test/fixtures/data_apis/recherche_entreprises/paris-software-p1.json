@@ -1,0 +1,778 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"naf\":[\"62.01Z\",\"72.19Z\"],\"department\":[\"75\"],\"size\":[\"10_49\",\"50_249\"],\"category\":[\"sme\"],\"status\":[\"active\"]}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Nested objects (siege, matching_etablissements) trimmed to the keys the description reads.",
+    "request": {
+        "method": "GET",
+        "url": "https://recherche-entreprises.api.gouv.fr/search?activite_principale=62.01Z%2C72.19Z&departement=75&tranche_effectif_salarie=11%2C12%2C21%2C22%2C31&categorie_entreprise=PME&etat_administratif=A&est_entrepreneur_individuel=false&minimal=true&include=siege%2Ccomplements%2Cmatching_etablissements&limite_matching_etablissements=1&page=1&per_page=25",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "results": [
+                {
+                    "siren": "775688492",
+                    "nom_complet": "TERRES INOVIA (CETIOM)",
+                    "nom_raison_sociale": "TERRES INOVIA",
+                    "siege": {
+                        "adresse": "11 RUE DE MONCEAU 75008 PARIS",
+                        "code_postal": "75008",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "77568849200286"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1900-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "8470",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "11 RUE DE MONCEAU 75008 PARIS",
+                            "code_postal": "75008",
+                            "libelle_commune": "PARIS",
+                            "siret": "77568849200286"
+                        }
+                    ]
+                },
+                {
+                    "siren": "849239587",
+                    "nom_complet": "SNAPDESK (SNAPDESK)",
+                    "nom_raison_sociale": "SNAPDESK",
+                    "siege": {
+                        "adresse": "8 BOULEVARD DE STRASBOURG 75010 PARIS",
+                        "code_postal": "75010",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": "SNAPDESK",
+                        "siret": "84923958700199"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2019-03-15",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "104 RUE REAUMUR 75002 PARIS",
+                            "code_postal": "75002",
+                            "libelle_commune": "PARIS",
+                            "siret": "84923958700033"
+                        }
+                    ]
+                },
+                {
+                    "siren": "820003093",
+                    "nom_complet": "AMVALOR",
+                    "nom_raison_sociale": "AMVALOR",
+                    "siege": {
+                        "adresse": "151 BOULEVARD DE L'HOPITAL 75013 PARIS",
+                        "code_postal": "75013",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "82000309300011"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2016-04-21",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "151 BOULEVARD DE L'HOPITAL 75013 PARIS",
+                            "code_postal": "75013",
+                            "libelle_commune": "PARIS",
+                            "siret": "82000309300011"
+                        }
+                    ]
+                },
+                {
+                    "siren": "519037253",
+                    "nom_complet": "TRUSTTEAM (TRUSTTEAM)",
+                    "nom_raison_sociale": "TRUSTTEAM",
+                    "siege": {
+                        "adresse": "PARC D'ACTIVITES SAINT JACQUES 41 RUE ALBERT EINSTEIN 54320 MAXEVILLE",
+                        "code_postal": "54320",
+                        "departement": "54",
+                        "libelle_commune": "MAXEVILLE",
+                        "liste_enseignes": [
+                            "DSOFT"
+                        ],
+                        "nom_commercial": "TRUSTTEAM",
+                        "siret": "51903725300043"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2009-12-23",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "60 RUE DE LA JONQUIERE 75017 PARIS",
+                            "code_postal": "75017",
+                            "libelle_commune": "PARIS",
+                            "siret": "51903725300092"
+                        }
+                    ]
+                },
+                {
+                    "siren": "823393764",
+                    "nom_complet": "CLUB EMPLOYES",
+                    "nom_raison_sociale": "CLUB EMPLOYES",
+                    "siege": {
+                        "adresse": "39 AVENUE VALIOUD 69110 SAINTE-FOY-LES-LYON",
+                        "code_postal": "69110",
+                        "departement": "69",
+                        "libelle_commune": "SAINTE-FOY-LES-LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "82339376400019"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2016-10-11",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "31",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "12 RUE TURGOT 75009 PARIS",
+                            "code_postal": "75009",
+                            "libelle_commune": "PARIS",
+                            "siret": "82339376400092"
+                        }
+                    ]
+                },
+                {
+                    "siren": "477550370",
+                    "nom_complet": "SERENSIA (SERENSIA - ARADUS - SERENSIA BY QUADIENT)",
+                    "nom_raison_sociale": "SERENSIA",
+                    "siege": {
+                        "adresse": "15-19 RUE DES MATHURINS 75009 PARIS",
+                        "code_postal": "75009",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": "SERENSIA - ARADUS - SERENSIA BY QUADIENT",
+                        "siret": "47755037000043"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2004-06-25",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "15-19 RUE DES MATHURINS 75009 PARIS",
+                            "code_postal": "75009",
+                            "libelle_commune": "PARIS",
+                            "siret": "47755037000043"
+                        }
+                    ]
+                },
+                {
+                    "siren": "883112971",
+                    "nom_complet": "SIRIUS SPACE SERVICES",
+                    "nom_raison_sociale": "SIRIUS SPACE SERVICES",
+                    "siege": {
+                        "adresse": "IMMEUBLE BAHIA 1 RUE NOEL PONS 92000 NANTERRE",
+                        "code_postal": "92000",
+                        "departement": "92",
+                        "libelle_commune": "NANTERRE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "88311297100139"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2020-04-14",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "11-13 AVENUE DE FRIEDLAND 75008 PARIS",
+                            "code_postal": "75008",
+                            "libelle_commune": "PARIS",
+                            "siret": "88311297100089"
+                        }
+                    ]
+                },
+                {
+                    "siren": "339155681",
+                    "nom_complet": "INSTITUT TECHNIQUE DE L'AVICULTURE DE LA CUNICULTURE ET DE LA PISCICULTURE - ITAVI (ITAVI)",
+                    "nom_raison_sociale": "INSTITUT TECHNIQUE DE L'AVICULTURE DE LA CUNICULTURE ET DE LA PISCICULTURE - ITAVI",
+                    "siege": {
+                        "adresse": "7 RUE DU FAUBOURG POISSONNIERE 75009 PARIS",
+                        "code_postal": "75009",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "33915568100036"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1968-01-12",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "7 RUE DU FAUBOURG POISSONNIERE 75009 PARIS",
+                            "code_postal": "75009",
+                            "libelle_commune": "PARIS",
+                            "siret": "33915568100036"
+                        }
+                    ]
+                },
+                {
+                    "siren": "389187451",
+                    "nom_complet": "INSTITUT TECHN DE L'AGRICULTURE BIO",
+                    "nom_raison_sociale": "INSTITUT TECHN DE L'AGRICULTURE BIO",
+                    "siege": {
+                        "adresse": "149 RUE DE BERCY 75012 PARIS",
+                        "code_postal": "75012",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "38918745100023"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1982-09-15",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "149 RUE DE BERCY 75012 PARIS",
+                            "code_postal": "75012",
+                            "libelle_commune": "PARIS",
+                            "siret": "38918745100023"
+                        }
+                    ]
+                },
+                {
+                    "siren": "820334951",
+                    "nom_complet": "LITTLE WORKER",
+                    "nom_raison_sociale": "LITTLE WORKER",
+                    "siege": {
+                        "adresse": "19 RUE LEYTEIRE 33000 BORDEAUX",
+                        "code_postal": "33000",
+                        "departement": "33",
+                        "libelle_commune": "BORDEAUX",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "82033495100028"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2016-05-12",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "4 B RUE SAINT-SAUVEUR 75002 PARIS",
+                            "code_postal": "75002",
+                            "libelle_commune": "PARIS",
+                            "siret": "82033495100127"
+                        }
+                    ]
+                },
+                {
+                    "siren": "433430832",
+                    "nom_complet": "INSTITUT FRANCAIS TEXTILE & HABILLEMENT (IFTH)",
+                    "nom_raison_sociale": "INSTITUT FRANCAIS TEXTILE & HABILLEMENT",
+                    "siege": {
+                        "adresse": "93 CHEMIN DES MOUILLES 69130 ECULLY",
+                        "code_postal": "69130",
+                        "departement": "69",
+                        "libelle_commune": "ECULLY",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "43343083200017"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2000-11-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "8470",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "12 RUE PHILIPPE DE GIRARD 75010 PARIS",
+                            "code_postal": "75010",
+                            "libelle_commune": "PARIS",
+                            "siret": "43343083200199"
+                        }
+                    ]
+                },
+                {
+                    "siren": "784523318",
+                    "nom_complet": "ASSOCIATION COORDINATION TECHNIQUE AGRICOLE (ACTA)",
+                    "nom_raison_sociale": "ASSOCIATION COORDINATION TECHNIQUE AGRICOLE ",
+                    "siege": {
+                        "adresse": "149 RUE DE BERCY 75012 PARIS",
+                        "code_postal": "75012",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "78452331800011"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1900-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "9220",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "149 RUE DE BERCY 75012 PARIS",
+                            "code_postal": "75012",
+                            "libelle_commune": "PARIS",
+                            "siret": "78452331800011"
+                        }
+                    ]
+                },
+                {
+                    "siren": "794778977",
+                    "nom_complet": "CELERES FRANCE",
+                    "nom_raison_sociale": "CELERES FRANCE",
+                    "siege": {
+                        "adresse": "HOTEL D'ENTREPRISE DE LA COUME 1 CHEMIN DE LA COUME 09300 LAVELANET",
+                        "code_postal": "09300",
+                        "departement": "09",
+                        "libelle_commune": "LAVELANET",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "79477897700049"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2013-08-07",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "16 BOULEVARD SAINT-GERMAIN 75005 PARIS",
+                            "code_postal": "75005",
+                            "libelle_commune": "PARIS",
+                            "siret": "79477897700015"
+                        }
+                    ]
+                },
+                {
+                    "siren": "881259451",
+                    "nom_complet": "BIOSPHERES",
+                    "nom_raison_sociale": "BIOSPHERES",
+                    "siege": {
+                        "adresse": "LE BRITANNIA 20 BOULEVARD EUGENE DERUELLE 69003 LYON",
+                        "code_postal": "69003",
+                        "departement": "69",
+                        "libelle_commune": "LYON",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "88125945100089"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2020-01-27",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "1 RUE BAULANT 75012 PARIS",
+                            "code_postal": "75012",
+                            "libelle_commune": "PARIS",
+                            "siret": "88125945100139"
+                        }
+                    ]
+                },
+                {
+                    "siren": "524671260",
+                    "nom_complet": "DERNIER CRI",
+                    "nom_raison_sociale": "DERNIER CRI",
+                    "siege": {
+                        "adresse": "BUREAU 3 34 PLACE DU GENERAL DE GAULLE 59800 LILLE",
+                        "code_postal": "59800",
+                        "departement": "59",
+                        "libelle_commune": "LILLE",
+                        "liste_enseignes": [
+                            "DERNIER CRI"
+                        ],
+                        "nom_commercial": null,
+                        "siret": "52467126000163"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2010-09-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "64-66 RUE DES ARCHIVES 75003 PARIS",
+                            "code_postal": "75003",
+                            "libelle_commune": "PARIS",
+                            "siret": "52467126000189"
+                        }
+                    ]
+                },
+                {
+                    "siren": "353969348",
+                    "nom_complet": "CENTRE TECHNIQUE INDUSTRIEL DE LA PLASTURGIE ET DES COMPOSITES (CTIPC)",
+                    "nom_raison_sociale": "CENTRE TECHNIQUE INDUSTRIEL DE LA PLASTURGIE ET DES COMPOSITES",
+                    "siege": {
+                        "adresse": "2 RUE PIERRE ET MARIE CURIE 01100 BELLIGNAT",
+                        "code_postal": "01100",
+                        "departement": "01",
+                        "libelle_commune": "BELLIGNAT",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "35396934800021"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1990-03-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "8470",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "82 AVENUE DU MAINE 75014 PARIS",
+                            "code_postal": "75014",
+                            "libelle_commune": "PARIS",
+                            "siret": "35396934800104"
+                        }
+                    ]
+                },
+                {
+                    "siren": "813754389",
+                    "nom_complet": "UNITY TECHNOLOGIES SARL",
+                    "nom_raison_sociale": "UNITY TECHNOLOGIES SARL",
+                    "siege": {
+                        "adresse": "83-85 83 BOULEVARD VINCENT AURIOL 75013 PARIS",
+                        "code_postal": "75013",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "81375438900035"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2015-10-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5499",
+                    "tranche_effectif_salarie": "22",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "83-85 83 BOULEVARD VINCENT AURIOL 75013 PARIS",
+                            "code_postal": "75013",
+                            "libelle_commune": "PARIS",
+                            "siret": "81375438900035"
+                        }
+                    ]
+                },
+                {
+                    "siren": "798666806",
+                    "nom_complet": "ALGAMA (SPRINGWAVE)",
+                    "nom_raison_sociale": "ALGAMA",
+                    "siege": {
+                        "adresse": "81 RUE REAUMUR 75002 PARIS",
+                        "code_postal": "75002",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": "SPRINGWAVE",
+                        "siret": "79866680600046"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2013-11-20",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "80 RUE DES HAIES 75020 PARIS",
+                            "code_postal": "75020",
+                            "libelle_commune": "PARIS",
+                            "siret": "79866680600038"
+                        }
+                    ]
+                },
+                {
+                    "siren": "808775613",
+                    "nom_complet": "MAYANE RESILIENCE CENTER",
+                    "nom_raison_sociale": "MAYANE RESILIENCE CENTER",
+                    "siege": {
+                        "adresse": "22 RUE RICHARD LENOIR 75011 PARIS",
+                        "code_postal": "75011",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "80877561300041"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2015-01-06",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "22 RUE RICHARD LENOIR 75011 PARIS",
+                            "code_postal": "75011",
+                            "libelle_commune": "PARIS",
+                            "siret": "80877561300041"
+                        }
+                    ]
+                },
+                {
+                    "siren": "552064933",
+                    "nom_complet": "ABL TEXCELL DIAGNOSTICS (ABLDX - ABLTDX)",
+                    "nom_raison_sociale": "ABL TEXCELL DIAGNOSTICS",
+                    "siege": {
+                        "adresse": "72 C ROUTE DE THIONVILLE 57140 WOIPPY",
+                        "code_postal": "57140",
+                        "departement": "57",
+                        "libelle_commune": "WOIPPY",
+                        "liste_enseignes": null,
+                        "nom_commercial": "ABLDX - ABLTDX",
+                        "siret": "55206493300112"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1900-01-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5599",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "42 RUE OLIVIER METRA 75020 PARIS",
+                            "code_postal": "75020",
+                            "libelle_commune": "PARIS",
+                            "siret": "55206493300096"
+                        }
+                    ]
+                },
+                {
+                    "siren": "180089476",
+                    "nom_complet": "RESEAU NATIONAL DE TELECOMMUNICATION POUR LA TECHNOLOGIE D ENSEIGNEMENT ET LA RECHERCHE (RENATER)",
+                    "nom_raison_sociale": "RESEAU NATIONAL DE TELECOMMUNICATION POUR LA TECHNOLOGIE D ENSEIGNEMENT ET LA RECHERCHE",
+                    "siege": {
+                        "adresse": "23-25 23 RUE DAVIEL 75013 PARIS",
+                        "code_postal": "75013",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "18008947600055"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1993-02-03",
+                    "etat_administratif": "A",
+                    "nature_juridique": "7410",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": null,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "23-25 23 RUE DAVIEL 75013 PARIS",
+                            "code_postal": "75013",
+                            "libelle_commune": "PARIS",
+                            "siret": "18008947600055"
+                        }
+                    ]
+                },
+                {
+                    "siren": "817451313",
+                    "nom_complet": "GALADRIM",
+                    "nom_raison_sociale": "GALADRIM",
+                    "siege": {
+                        "adresse": "3 RUE DES ACACIAS 75017 PARIS",
+                        "code_postal": "75017",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "81745131300016"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2015-12-17",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "21",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "3 RUE DES ACACIAS 75017 PARIS",
+                            "code_postal": "75017",
+                            "libelle_commune": "PARIS",
+                            "siret": "81745131300016"
+                        }
+                    ]
+                },
+                {
+                    "siren": "443937719",
+                    "nom_complet": "WAVETEL",
+                    "nom_raison_sociale": "WAVETEL",
+                    "siege": {
+                        "adresse": "ESPACE DU TER 13 BOULEVARD JEAN MONNET 56260 LARMOR-PLAGE",
+                        "code_postal": "56260",
+                        "departement": "56",
+                        "libelle_commune": "LARMOR-PLAGE",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "44393771900047"
+                    },
+                    "activite_principale": "72.19Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2002-11-01",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "12",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "374-376 374 RUE DE VAUGIRARD 75015 PARIS",
+                            "code_postal": "75015",
+                            "libelle_commune": "PARIS",
+                            "siret": "44393771900088"
+                        }
+                    ]
+                },
+                {
+                    "siren": "389230509",
+                    "nom_complet": "DEVELOP ETUDE FORMAT INTEGR INFORMATIQUE",
+                    "nom_raison_sociale": "DEVELOP ETUDE FORMAT INTEGR INFORMATIQUE",
+                    "siege": {
+                        "adresse": "10 RUE MERCOEUR 75011 PARIS",
+                        "code_postal": "75011",
+                        "departement": "75",
+                        "libelle_commune": "PARIS",
+                        "liste_enseignes": [
+                            "NANCY"
+                        ],
+                        "nom_commercial": null,
+                        "siret": "38923050900058"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "1992-11-09",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": false,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "10 RUE MERCOEUR 75011 PARIS",
+                            "code_postal": "75011",
+                            "libelle_commune": "PARIS",
+                            "siret": "38923050900058"
+                        }
+                    ]
+                },
+                {
+                    "siren": "949326045",
+                    "nom_complet": "IDA",
+                    "nom_raison_sociale": "IDA",
+                    "siege": {
+                        "adresse": "9 ALLEE DE L'EGLISE 93340 LE RAINCY",
+                        "code_postal": "93340",
+                        "departement": "93",
+                        "libelle_commune": "LE RAINCY",
+                        "liste_enseignes": null,
+                        "nom_commercial": null,
+                        "siret": "94932604500026"
+                    },
+                    "activite_principale": "62.01Z",
+                    "categorie_entreprise": "PME",
+                    "date_creation": "2023-02-16",
+                    "etat_administratif": "A",
+                    "nature_juridique": "5710",
+                    "tranche_effectif_salarie": "11",
+                    "statut_diffusion": "O",
+                    "opposition_diffusion_commerciale": true,
+                    "matching_etablissements": [
+                        {
+                            "adresse": "13 RUE FRANCOIS MOUTHON 75015 PARIS",
+                            "code_postal": "75015",
+                            "libelle_commune": "PARIS",
+                            "siret": "94932604500018"
+                        }
+                    ]
+                }
+            ],
+            "total_results": 1042,
+            "page": 1,
+            "per_page": 25,
+            "total_pages": 42
+        }
+    }
+}

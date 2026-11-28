@@ -1,0 +1,11 @@
+{
+    "_comment": "Words that name a sub-page of an entity's page (its reviews, its contact page, its photos), in the languages the searches meet. A path segment made only of these words keeps its name in a page layout (Reveal\\PageLayout): it is a kind of page, not an entity's slug. Data, not code: add words here.",
+    "words": [
+        "about", "us", "contact", "contacts", "reviews", "review", "ratings", "photos", "photo", "videos", "video", "gallery",
+        "services", "service", "prices", "price", "pricing", "team", "staff", "map", "directions", "hours", "opening", "booking",
+        "book", "appointment", "appointments", "menu", "faq", "location", "locations", "access", "info", "information", "details",
+        "and", "of", "the",
+        "avis", "galerie", "tarifs", "tarif", "equipe", "plan", "acces", "horaires", "prise", "rendez", "vous", "rdv", "infos",
+        "coordonnees", "et", "de", "des", "du", "la", "le", "les", "a", "propos", "nous"
+    ]
+}

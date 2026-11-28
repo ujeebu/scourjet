@@ -1,0 +1,21 @@
+{
+  "about": "The strictness rules, each a named switch (App\\Lib\\Harvester\\Strictness). Every rule is on in production. A replay can turn one off (SJ_STRICTNESS_OFF=name,name or bin/replay-run.php --off=name) to see what it removes: bin/effect.php attributes each lost row or value to the rule whose switch brings it back. Set \"on\": false here only to diagnose, never in a commit.",
+  "rules": {
+    "leads": {"on": true, "what": "an entry the page only names (no value of its own, no link to its own page) is a lead, not a row (Campaign\\LeadBook)"},
+    "range_cut": {"on": true, "what": "a row whose confirmed value is outside a range the request states is cut (RelevanceCuts::applyRanges)"},
+    "location_cut": {"on": true, "what": "a row outside the place the request names is cut (RelevanceCuts location)"},
+    "item_cut": {"on": true, "what": "an offer whose confirmed qualifier names another item is cut (RelevanceCuts::applyItem)"},
+    "condition_cut": {"on": true, "what": "with the parked change condition_columns on: a row whose own page says it does not meet a condition the request requires of every row is cut, and one whose answer is unknown waits as a lead for its own page (RelevanceCuts::applyConditions); with the change off it does nothing"},
+    "topic_relevance": {"on": true, "what": "a row the judge found off the request's subject is cut as not what was asked for (RelevanceCuts::applySubject)"},
+    "entity_kind": {"on": true, "what": "an entry of another kind than one row is followed, never a row (the reader's _other_kind), the judge is told what one row is, and a followed page is the entry's own link only when its own-page column led there or the page's address names it (PagePipeline)"},
+    "page_links": {"on": true, "what": "a link the reader gave for an entry (its own page, a website, a profile) that is not on the page it read is never followed nor kept (Read\\LinkEvidence)"},
+    "masked_value": {"on": true, "what": "a value a page shows in place of the real one (a masked phone, a name cut short, \"login to view\", a hashed site address) is no value, and a row whose identity is masked is cut as \"the page hides this value\" (Validators\\MaskedValue, app/Config/masked_values.json)"},
+    "own_website": {"on": true, "what": "a website column holds the entity's own site, not a directory, social, maps or share link, nor a site's home page as an entry's own page (Attribution\\OwnWebsite)"},
+    "attribution": {"on": true, "what": "a listing's entries keep only the values the page shows as theirs: not the site's own contacts, not values outside the entry's block (PagePipeline::attributed)"},
+    "breaker": {"on": true, "what": "a plan-written field rule that rejects almost every value is switched off and its values given back (Validators\\RuleBreaker)"}
+  },
+  "features_about": "Engine features that change a prompt or the plan, each off until its own live canary passes (docs/regression.md, the dev loop). SJ_FEATURES_ON=name,name turns one on in a process (a pinned canary). Unlike the rules above, \"on\": false is the committed state of a parked feature.",
+  "features": {
+    "understand_first": {"on": false, "what": "before drafting, the named things the request depends on are looked up (one web search, and one read of their own site), what one row is and what makes it in scope are stated from them, the choices it makes where the request leaves them open are listed (app/Config/request_assumptions.json), and a search waits with up to three questions, its own when its reading is unsure and those choices of high impact the request leaves open, the others planned with as its best guess and shown on the plan card (Understanding\\Understander)"}
+  }
+}

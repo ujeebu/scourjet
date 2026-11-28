@@ -1,0 +1,21 @@
+objective: "Catalog all espresso machines on a store with price, SKU and availability"
+schema:
+  - {name: name,         type: string, required: true,  priority: high}
+  - {name: price,        type: price,  required: true,  priority: high, validator: price}
+  - {name: sku,          type: string, required: false, priority: med}
+  - {name: availability, type: string, required: false, priority: med}
+sources:
+  mode: site
+  seed_urls: ["https://example-store.com/espresso-machines"]
+dedup_key: [sku, "name+price"]
+budget:
+  max_credits: 2000
+  max_iterations: 8
+  target_rows: 0
+  plateau_patience: 2
+  plateau_min_new_pct: 5
+output:
+  sqlite: storage/runs/catalog.db
+  csv: storage/out/catalog.csv
+  csv_columns: [name, price, sku, availability]
+plan_mode: confirm

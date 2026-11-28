@@ -1,0 +1,122 @@
+{
+ "about": "the drafted config of search 08ad2e182c050ae6 (the papers canary on f5e62b9) as stored: three site searches on hosts the site guides give no site search for, each of which failed when the search ran (\"no site search for <host>\"), a recorded draft for the drafting checks (CS31)",
+ "draft": {
+  "objective": "Collect peer-reviewed papers on solid-state batteries published in 2025 and 2026, including their title, authors, journal, publication year, and DOI",
+  "schema": [
+   {
+    "name": "title",
+    "type": "string",
+    "required": true,
+    "priority": "high",
+    "role": "identity"
+   },
+   {
+    "name": "authors",
+    "type": "string",
+    "required": false,
+    "priority": "high",
+    "role": "value"
+   },
+   {
+    "name": "journal",
+    "type": "string",
+    "required": false,
+    "priority": "high",
+    "role": "value"
+   },
+   {
+    "name": "year",
+    "type": "number",
+    "required": false,
+    "priority": "high",
+    "role": "value",
+    "rules": {
+     "hint": [
+      2025,
+      2026
+     ]
+    }
+   },
+   {
+    "name": "doi",
+    "type": "string",
+    "required": false,
+    "priority": "high",
+    "role": "value",
+    "rules": {
+     "regex": "^10\\.\\d{4,}/[^\\s]+$"
+    }
+   },
+   {
+    "name": "url",
+    "type": "url",
+    "required": false,
+    "priority": "high",
+    "role": "meta",
+    "validator": "url"
+   }
+  ],
+  "sources": {
+   "search_terms": [
+    "solid-state batteries peer-reviewed 2025 2026",
+    "solid-state battery research papers 2025 2026",
+    "all-solid-state batteries publication 2025 2026",
+    "SSB batteries literature 2025 2026",
+    "solid electrolyte battery papers 2025 2026",
+    "lithium metal solid-state batteries 2025 2026"
+   ],
+   "serp_search_type": "search",
+   "serp_lang": "en",
+   "request_language": "en",
+   "languages": [
+    "en"
+   ],
+   "site_searches": [
+    {
+     "site": "pubmed.ncbi.nlm.nih.gov",
+     "search": {
+      "term": "solid-state batteries 2025 2026"
+     }
+    },
+    {
+     "site": "scholar.google.com",
+     "search": {
+      "q": "solid-state batteries 2025 2026"
+     }
+    },
+    {
+     "site": "arxiv.org",
+     "search": {
+      "query": "solid-state batteries year:2025 OR year:2026"
+     }
+    }
+   ],
+   "terms": [
+    {
+     "language": "en",
+     "subject": [
+      "solid-state batteries peer-reviewed papers"
+     ],
+     "entity": [
+      "paper, papers"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "column": "year",
+     "comparison": "at_least",
+     "bound": "2025"
+    },
+    {
+     "column": "year",
+     "comparison": "at_most",
+     "bound": "2026"
+    }
+   ]
+  },
+  "dedup_key": [
+   "title"
+  ]
+ }
+}

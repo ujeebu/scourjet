@@ -1,0 +1,815 @@
+{
+    "log": [
+        "read:https://dir.test/list",
+        "read:https://dir.test/list?page=2",
+        "read:https://dir.test/p/1",
+        "read:https://dir.test/p/2",
+        "read:https://dir.test/p/3",
+        "read:https://dir.test/p/4",
+        "read:https://dir.test/p/5",
+        "read:https://dir.test/p/6",
+        "read:https://dir.test/list?page=3",
+        "read:https://dir.test/list?page=4",
+        "read:https://dir.test/p/7",
+        "read:https://dir.test/p/8",
+        "read:https://dir.test/p/9",
+        "read:https://dir.test/p/10",
+        "read:https://dir.test/p/11",
+        "read:https://dir.test/p/12"
+    ],
+    "runs": [
+        {
+            "status": "complete",
+            "halt": null,
+            "summary": {
+                "newRows": 12,
+                "credits": 48,
+                "avgQuality": 33,
+                "merged": 0,
+                "filled": 13,
+                "pages": 16,
+                "detailPages": 8,
+                "stopReason": "max_iterations",
+                "llmUsd": 0,
+                "retrospective": {
+                    "source_diagnostics": {
+                        "blocked": [],
+                        "thin": [],
+                        "last_errors": [],
+                        "skipped": []
+                    },
+                    "seed_productivity": {
+                        "planned": 1,
+                        "dry": 0,
+                        "tolerance_pct": 30,
+                        "dry_seeds": []
+                    },
+                    "row_fates": {
+                        "passed_gate": 12,
+                        "stored": 12,
+                        "not_stored": 0
+                    }
+                }
+            },
+            "events": [
+                [
+                    "search",
+                    "progress",
+                    "search: https://dir.test/list",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 0,
+                        "credits_total": 0,
+                        "by_step": [],
+                        "coverage": []
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "discovering https://dir.test/list, page 1 (3 found)",
+                    3,
+                    {
+                        "iteration": 1,
+                        "rows": 0,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": []
+                    }
+                ],
+                [
+                    "search",
+                    "notice",
+                    "dir.test lists phone, email only on its detail pages: reading them",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 0,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": []
+                    }
+                ],
+                [
+                    "score",
+                    "progress",
+                    "scoring: 3 of 3 rows passed the gate",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 0,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": []
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 1",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 0,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": []
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 2",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 1,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 3",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 2,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "page 1 of dir.test: 3 new",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 3,
+                        "credits_total": 3,
+                        "by_step": {
+                            "markdown": 3
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "discovering https://dir.test/list?page=2, page 2 (6 found)",
+                    3,
+                    {
+                        "iteration": 1,
+                        "rows": 3,
+                        "credits_total": 6,
+                        "by_step": {
+                            "markdown": 6
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "score",
+                    "progress",
+                    "scoring: 3 of 3 rows passed the gate",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 3,
+                        "credits_total": 6,
+                        "by_step": {
+                            "markdown": 6
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 4",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 3,
+                        "credits_total": 6,
+                        "by_step": {
+                            "markdown": 6
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 5",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 4,
+                        "credits_total": 6,
+                        "by_step": {
+                            "markdown": 6
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 6",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 5,
+                        "credits_total": 6,
+                        "by_step": {
+                            "markdown": 6
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "page 2 of dir.test: 3 new",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 6,
+                        "credits_total": 6,
+                        "by_step": {
+                            "markdown": 6
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "read 4 detail pages on dir.test: 4 fields filled",
+                    12,
+                    {
+                        "iteration": 1,
+                        "rows": 6,
+                        "credits_total": 18,
+                        "by_step": {
+                            "markdown": 18
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "filling gaps: 3 fields filled on 5 rows",
+                    6,
+                    {
+                        "iteration": 1,
+                        "rows": 6,
+                        "credits_total": 24,
+                        "by_step": {
+                            "markdown": 24
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "search",
+                    "progress",
+                    "search: https://dir.test/list",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 6,
+                        "credits_total": 24,
+                        "by_step": {
+                            "markdown": 24
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "discovering https://dir.test/list?page=3, page 3 (3 found)",
+                    3,
+                    {
+                        "iteration": 2,
+                        "rows": 6,
+                        "credits_total": 27,
+                        "by_step": {
+                            "markdown": 27
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "score",
+                    "progress",
+                    "scoring: 3 of 3 rows passed the gate",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 6,
+                        "credits_total": 27,
+                        "by_step": {
+                            "markdown": 27
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 7",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 6,
+                        "credits_total": 27,
+                        "by_step": {
+                            "markdown": 27
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 8",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 7,
+                        "credits_total": 27,
+                        "by_step": {
+                            "markdown": 27
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 9",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 8,
+                        "credits_total": 27,
+                        "by_step": {
+                            "markdown": 27
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "page 3 of dir.test: 3 new",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 9,
+                        "credits_total": 27,
+                        "by_step": {
+                            "markdown": 27
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "discovering https://dir.test/list?page=4, page 4 (6 found)",
+                    3,
+                    {
+                        "iteration": 2,
+                        "rows": 9,
+                        "credits_total": 30,
+                        "by_step": {
+                            "markdown": 30
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "score",
+                    "progress",
+                    "scoring: 3 of 3 rows passed the gate",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 9,
+                        "credits_total": 30,
+                        "by_step": {
+                            "markdown": 30
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 10",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 9,
+                        "credits_total": 30,
+                        "by_step": {
+                            "markdown": 30
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 11",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 10,
+                        "credits_total": 30,
+                        "by_step": {
+                            "markdown": 30
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "extract",
+                    "progress",
+                    "enriching: Entry 12",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 11,
+                        "credits_total": 30,
+                        "by_step": {
+                            "markdown": 30
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "page 4 of dir.test: 3 new",
+                    0,
+                    {
+                        "iteration": 2,
+                        "rows": 12,
+                        "credits_total": 30,
+                        "by_step": {
+                            "markdown": 30
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "read 4 detail pages on dir.test: 4 fields filled",
+                    12,
+                    {
+                        "iteration": 2,
+                        "rows": 12,
+                        "credits_total": 42,
+                        "by_step": {
+                            "markdown": 42
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ],
+                [
+                    "discover",
+                    "progress",
+                    "filling gaps: 2 fields filled on 5 rows",
+                    6,
+                    {
+                        "iteration": 2,
+                        "rows": 12,
+                        "credits_total": 48,
+                        "by_step": {
+                            "markdown": 48
+                        },
+                        "coverage": {
+                            "name": 1,
+                            "phone": 0,
+                            "email": 0
+                        }
+                    }
+                ]
+            ]
+        },
+        {
+            "status": "complete",
+            "halt": null,
+            "summary": {
+                "newRows": 0,
+                "credits": 0,
+                "avgQuality": 0,
+                "merged": 0,
+                "filled": 0,
+                "pages": 0,
+                "detailPages": 0,
+                "stopReason": "fill_complete",
+                "llmUsd": 0,
+                "retrospective": {
+                    "source_diagnostics": {
+                        "blocked": [],
+                        "thin": [],
+                        "last_errors": [],
+                        "skipped": []
+                    },
+                    "seed_productivity": {
+                        "planned": 0,
+                        "dry": 0,
+                        "tolerance_pct": 30,
+                        "dry_seeds": []
+                    }
+                },
+                "fill": [
+                    "email"
+                ]
+            },
+            "events": [
+                [
+                    "discover",
+                    "progress",
+                    "filling email for the existing rows",
+                    0,
+                    {
+                        "iteration": 1,
+                        "rows": 0,
+                        "credits_total": 0,
+                        "by_step": [],
+                        "coverage": []
+                    }
+                ]
+            ]
+        }
+    ],
+    "rows": {
+        "Entry 1": {
+            "name": "Entry 1",
+            "phone": "+44 20 7946 0001"
+        },
+        "Entry 2": {
+            "name": "Entry 2",
+            "phone": "+44 20 7946 0002"
+        },
+        "Entry 3": {
+            "name": "Entry 3",
+            "phone": "+44 20 7946 0003",
+            "email": "entry3@entry.example"
+        },
+        "Entry 4": {
+            "name": "Entry 4"
+        },
+        "Entry 5": {
+            "name": "Entry 5",
+            "phone": "+44 20 7946 0005"
+        },
+        "Entry 6": {
+            "name": "Entry 6",
+            "phone": "+44 20 7946 0006",
+            "email": "entry6@entry.example"
+        },
+        "Entry 7": {
+            "name": "Entry 7",
+            "phone": "+44 20 7946 0007"
+        },
+        "Entry 8": {
+            "name": "Entry 8"
+        },
+        "Entry 9": {
+            "name": "Entry 9",
+            "phone": "+44 20 7946 0009",
+            "email": "entry9@entry.example"
+        },
+        "Entry 10": {
+            "name": "Entry 10",
+            "phone": "+44 20 7946 0010"
+        },
+        "Entry 11": {
+            "name": "Entry 11",
+            "phone": "+44 20 7946 0011"
+        },
+        "Entry 12": {
+            "name": "Entry 12",
+            "email": "entry12@entry.example"
+        }
+    },
+    "frontier_hosts": {
+        "dir.test": {
+            "rows": 12,
+            "detail": 12,
+            "missing": {
+                "phone": 12,
+                "email": 12
+            },
+            "detail_fields": [
+                "phone",
+                "email"
+            ],
+            "yield": {
+                "phone": [
+                    8,
+                    6
+                ],
+                "email": [
+                    8,
+                    2
+                ]
+            },
+            "dropped": [],
+            "dropped_at": [],
+            "noted": [
+                "phone",
+                "email"
+            ],
+            "relink": [],
+            "held": []
+        }
+    },
+    "cursors": [
+        {
+            "id": "87b304938dbb3e90",
+            "kind": "seed_url",
+            "value": "https://dir.test/list",
+            "host": "dir.test",
+            "params": [],
+            "origin": "plan",
+            "parent": null,
+            "state": "exhausted",
+            "next": "https://dir.test/list?page=4",
+            "page": 4,
+            "pages_read": 4,
+            "detail_pages": 8,
+            "new_entities": 12,
+            "merged": 0,
+            "credits": 36,
+            "last_error": null,
+            "page1_hash": "6ce4c58627afeb7cb77cee0de0937efa",
+            "recheck": false,
+            "empty_streak": 0,
+            "seen": [
+                "a15e168d9545",
+                "6a9a470021df",
+                "d65e04d0d5dd",
+                "5186cd00aed6",
+                "f0dceb7a3be3",
+                "bce0ea4a503d",
+                "0183d507876f",
+                "4cf31571ca95",
+                "5c8df7efe515",
+                "34bb78b13581",
+                "9f6b24e699e8",
+                "105ddb5a4f6e"
+            ],
+            "failures": 0,
+            "prev_ids": "ba775ebf5093e0fcb2bd24b117ffea1a",
+            "names": [
+                "entry 1",
+                "entry 2",
+                "entry 3",
+                "entry 4",
+                "entry 5",
+                "entry 6",
+                "entry 7",
+                "entry 8",
+                "entry 9",
+                "entry 10",
+                "entry 11",
+                "entry 12"
+            ],
+            "last_yield": 4.5,
+            "relink_left": 0,
+            "relink_state": null,
+            "relink_search": null,
+            "relink_share": null,
+            "extent": null,
+            "walked": 4
+        }
+    ]
+}

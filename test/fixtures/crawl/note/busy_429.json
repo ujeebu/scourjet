@@ -1,0 +1,31 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "POST",
+    "path": "/crawl",
+    "body": {
+      "urls": [
+        "https://books.example.test/"
+      ],
+      "scope": {
+        "max_depth": 3,
+        "max_pages": 3
+      },
+      "mode": "crawl",
+      "format": "markdown",
+      "markdown": {
+        "filter": "fit"
+      },
+      "max_credits": 10,
+      "concurrency": 2
+    }
+  },
+  "status": 429,
+  "headers": {
+    "Content-Type": "application/json",
+    "Retry-After": "5"
+  },
+  "body": {
+    "error": "too many running crawl jobs (max 2); retry when one has finished"
+  }
+}

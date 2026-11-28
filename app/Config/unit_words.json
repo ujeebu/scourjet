@@ -1,0 +1,4 @@
+{
+  "_comment": "Unit words a column name may carry (screen_size_inches, weight_kg, refresh_rate_hz): two columns whose names differ only by them are one column, and the drafter keeps the first (Service\\ConfigDatasetSynthesizer). Data, not code: add units here.",
+  "words": ["in", "inch", "inches", "cm", "mm", "m", "km", "ft", "feet", "kg", "g", "lb", "lbs", "hz", "khz", "mhz", "ghz", "gb", "tb", "mb", "w", "kw", "v", "mah", "usd", "eur", "gbp", "mad", "pct", "percent", "years", "yrs", "count", "number", "num"]
+}

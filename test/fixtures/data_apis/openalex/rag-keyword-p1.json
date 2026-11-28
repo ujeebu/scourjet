@@ -1,0 +1,3211 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"keyword\":[\"retrieval-augmented-generation\"],\"published\":{\"from\":\"2023-01-01\",\"to\":\"2025-12-31\"}}, page 1. The rag-papers-2023-2025 case: works OpenAlex tags with the keyword retrieval-augmented-generation, published 2023 to 2025 (a filter-only list, $0.0001; its default order). Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Each work's authorships, primary location, open access and topic trimmed to the parts the description reads (author names, venue, landing page, free-to-read address, topic name).",
+    "request": {
+        "method": "GET",
+        "url": "https://api.openalex.org/works?filter=keywords.id%3Aretrieval-augmented-generation%2Cfrom_publication_date%3A2023-01-01%2Cto_publication_date%3A2025-12-31&select=id%2Cdoi%2Cdisplay_name%2Cpublication_year%2Cpublication_date%2Ctype%2Cids%2Cprimary_location%2Cauthorships%2Ccited_by_count%2Copen_access%2Cprimary_topic%2Clanguage&per-page=50&page=1",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "meta": {
+                "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+                "count": 12970,
+                "db_response_time_ms": 21,
+                "page": 1,
+                "per_page": 50,
+                "groups_count": null,
+                "x_query": {
+                    "oql": "get works from 2023-01-01 through 2025-12-31 where keyword is (retrieval-augmented-generation)",
+                    "x_new_oql": "get works from 2023-01-01 through 2025-12-31 where keyword is (retrieval-augmented-generation)",
+                    "oqo": {
+                        "get_rows": "works",
+                        "filter_rows": [
+                            {
+                                "column_id": "from_publication_date",
+                                "value": "2023-01-01"
+                            },
+                            {
+                                "column_id": "keywords.id",
+                                "value": "retrieval-augmented-generation"
+                            },
+                            {
+                                "column_id": "to_publication_date",
+                                "value": "2025-12-31"
+                            }
+                        ]
+                    },
+                    "url": "/works?filter=from_publication_date:2023-01-01,keywords.id:retrieval-augmented-generation,to_publication_date:2025-12-31&per_page=50&page=1",
+                    "order": "most cited (age-adjusted) first",
+                    "order_default": true
+                },
+                "cost_usd": 0.0001
+            },
+            "results": [
+                {
+                    "id": "https://openalex.org/W4404534210",
+                    "doi": "https://doi.org/10.1145/3703155",
+                    "display_name": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-24",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404534210",
+                        "doi": "https://doi.org/10.1145/3703155",
+                        "arxiv": "https://arxiv.org/abs/2311.05232"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3703155",
+                        "source": {
+                            "display_name": "ACM Transactions on Information Systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Lei Huang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weijiang Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weitao Ma"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weihong Zhong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhangyin Feng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Haotian Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qianglong Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weihua Peng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiaocheng Feng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bing Qin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ting Liu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 7383,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2311.05232"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4387800173",
+                    "doi": "https://doi.org/10.48550/arxiv.2310.11511",
+                    "display_name": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+                    "publication_year": 2024,
+                    "publication_date": "2024-05-31",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4387800173",
+                        "doi": "https://doi.org/10.48550/arxiv.2310.11511",
+                        "arxiv": "https://arxiv.org/abs/2310.11511"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/25f7be9694d7b32d5cc670927b8091e1-Abstract-Conference.html",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Akari Asai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zeqiu Wu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yizhong Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Avirup Sil"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hannaneh Hajishirzi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 3477,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/25f7be9694d7b32d5cc670927b8091e1-Paper-Conference.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415797413",
+                    "doi": "https://doi.org/10.52202/079017-2000",
+                    "display_name": "SGLang: Efficient Execution of Structured Language Model Programs",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415797413",
+                        "doi": "https://doi.org/10.52202/079017-2000",
+                        "arxiv": "https://arxiv.org/abs/2312.07104"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-2000",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Lianmin Zheng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Liangsheng Yin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiqiang Xie"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chuyue Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jeff Huang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Cody Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shiyi Cao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Christos Kozyrakis"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ion Gabriel Stoica"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Joseph E. Gonzalez"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Clark Barrett"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ying Sheng"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2352,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-2000"
+                    },
+                    "primary_topic": {
+                        "display_name": "Natural Language Processing Techniques"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4385570777",
+                    "doi": "https://doi.org/10.18653/v1/2023.acl-long.546",
+                    "display_name": "When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4385570777",
+                        "doi": "https://doi.org/10.18653/v1/2023.acl-long.546",
+                        "arxiv": "https://arxiv.org/abs/2212.10511"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2023.acl-long.546",
+                        "source": {
+                            "display_name": "Proceedings of the conference - Association for Computational Linguistics. Meeting"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Alex Mallen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Akari Asai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Victor Zhong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Rajarshi Das"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Daniel Khashabi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hannaneh Hajishirzi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2114,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2023.acl-long.546.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4401857375",
+                    "doi": "https://doi.org/10.1145/3637528.3671470",
+                    "display_name": "A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models",
+                    "publication_year": 2024,
+                    "publication_date": "2024-08-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4401857375",
+                        "doi": "https://doi.org/10.1145/3637528.3671470",
+                        "arxiv": "https://arxiv.org/abs/2405.06211"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3637528.3671470",
+                        "source": {
+                            "display_name": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Wenqi Fan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yujuan Ding"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Liangbo Ning"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shijie Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hengyun Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dawei Yin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tat‐Seng Chua"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qing Li"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2090,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3637528.3671470"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4411630045",
+                    "doi": "https://doi.org/10.18653/v1/2024.eacl-demo.16",
+                    "display_name": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4411630045",
+                        "doi": "https://doi.org/10.18653/v1/2024.eacl-demo.16"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.eacl-demo.16",
+                        "source": {
+                            "display_name": "Conference of the European Chapter of the Association for Computational Linguistics"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Shahul Es"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jithin James"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Luis Espinosa-Anke"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Steven Schockaert"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 2001,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.eacl-demo.16.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4389519118",
+                    "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.495",
+                    "display_name": "Active Retrieval Augmented Generation",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4389519118",
+                        "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.495",
+                        "arxiv": "https://arxiv.org/abs/2305.06983"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2023.emnlp-main.495",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Zhengbao Jiang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Frank F. Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Luyu Gao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiqing Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qian Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jane Dwivedi-Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yiming Yang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jamie Callan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Graham Neubig"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1979,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2023.emnlp-main.495.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4385571271",
+                    "doi": "https://doi.org/10.18653/v1/2023.acl-long.557",
+                    "display_name": "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4385571271",
+                        "doi": "https://doi.org/10.18653/v1/2023.acl-long.557",
+                        "arxiv": "https://arxiv.org/abs/2212.10509"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2023.acl-long.557",
+                        "source": {
+                            "display_name": "Proceedings of the conference - Association for Computational Linguistics. Meeting"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Harsh K. Trivedi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Niranjan Balasubramanian"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tushar Khot"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ashish Sabharwal"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1785,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2023.acl-long.557.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4402684150",
+                    "doi": "https://doi.org/10.18653/v1/2024.acl-long.747",
+                    "display_name": "Evaluating Very Long-Term Conversational Memory of LLM Agents",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4402684150",
+                        "doi": "https://doi.org/10.18653/v1/2024.acl-long.747",
+                        "arxiv": "https://arxiv.org/abs/2402.17753"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.acl-long.747",
+                        "source": {
+                            "display_name": "Proceedings of the conference - Association for Computational Linguistics. Meeting"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Adyasha Maharana"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dong-Ho Lee"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sergey Tulyakov"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mohit Bansal"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Francesco Barbieri"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuwei Fang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1416,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.acl-long.747.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Speech and dialogue systems"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4393147129",
+                    "doi": "https://doi.org/10.1609/aaai.v38i16.29728",
+                    "display_name": "Benchmarking Large Language Models in Retrieval-Augmented Generation",
+                    "publication_year": 2024,
+                    "publication_date": "2024-03-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4393147129",
+                        "doi": "https://doi.org/10.1609/aaai.v38i16.29728",
+                        "arxiv": "https://arxiv.org/abs/2309.01431"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1609/aaai.v38i16.29728",
+                        "source": {
+                            "display_name": "Proceedings of the AAAI Conference on Artificial Intelligence"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Jiawei Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hongyu Lin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xianpei Han"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Le Sun"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1409,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://ojs.aaai.org/index.php/AAAI/article/download/29728/31250"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415797504",
+                    "doi": "https://doi.org/10.52202/079017-1902",
+                    "display_name": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415797504",
+                        "doi": "https://doi.org/10.52202/079017-1902",
+                        "arxiv": "https://arxiv.org/abs/2405.14831"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-1902",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Bernal Gutiérrez"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yiheng Shu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu Gu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Michihiro Yasunaga"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu Su"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1206,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-1902"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4389520670",
+                    "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.398",
+                    "display_name": "Enabling Large Language Models to Generate Text with Citations",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4389520670",
+                        "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.398",
+                        "arxiv": "https://arxiv.org/abs/2305.14627"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2023.emnlp-main.398",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Tianyu Gao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Howard H Yen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiatong Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Danqi Chen"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1198,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2023.emnlp-main.398.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4416034797",
+                    "doi": "https://doi.org/10.18653/v1/2025.findings-emnlp.568",
+                    "display_name": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4416034797",
+                        "doi": "https://doi.org/10.18653/v1/2025.findings-emnlp.568",
+                        "arxiv": "https://arxiv.org/abs/2410.05779"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2025.findings-emnlp.568",
+                        "source": {
+                            "display_name": "Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Zirui Guo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lianghao Xia"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yanhua Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tu Ao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chao Huang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1170,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2025.findings-emnlp.568.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4401042753",
+                    "doi": "https://doi.org/10.18653/v1/2024.naacl-long.389",
+                    "display_name": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4401042753",
+                        "doi": "https://doi.org/10.18653/v1/2024.naacl-long.389",
+                        "arxiv": "https://arxiv.org/abs/2403.14403"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.naacl-long.389",
+                        "source": {
+                            "display_name": "Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Soyeong Jeong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jinheon Baek"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sukmin Cho"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sung Ju Hwang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jong Park"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 1115,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.naacl-long.389.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4391463108",
+                    "doi": "https://doi.org/10.48550/arxiv.2401.18059",
+                    "display_name": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+                    "publication_year": 2024,
+                    "publication_date": "2024-05-31",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4391463108",
+                        "doi": "https://doi.org/10.48550/arxiv.2401.18059",
+                        "arxiv": "https://arxiv.org/abs/2401.18059"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/8a2acd174940dbca361a6398a4f9df91-Abstract-Conference.html",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Parth Sarthi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Salman H. Abdullah"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Aditi Tuli"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shubh Khanna"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Anna Goldie"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Christopher D. Manning"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 981,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/8a2acd174940dbca361a6398a4f9df91-Paper-Conference.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4402670290",
+                    "doi": "https://doi.org/10.18653/v1/2024.findings-acl.372",
+                    "display_name": "Benchmarking Retrieval-Augmented Generation for Medicine",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4402670290",
+                        "doi": "https://doi.org/10.18653/v1/2024.findings-acl.372",
+                        "arxiv": "https://arxiv.org/abs/2402.13178"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.findings-acl.372",
+                        "source": {
+                            "display_name": "Findings of the Association for Computational Linguistics: ACL (Findings of ACL)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Guangzhi Xiong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qiao Jin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiyong Lu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Aidong Zhang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 933,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.findings-acl.372.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4413427262",
+                    "doi": "https://doi.org/10.1016/j.inffus.2025.103599",
+                    "display_name": "AI Agents vs. Agentic AI: A Conceptual taxonomy, applications and challenges",
+                    "publication_year": 2025,
+                    "publication_date": "2025-08-22",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4413427262",
+                        "doi": "https://doi.org/10.1016/j.inffus.2025.103599",
+                        "arxiv": "https://arxiv.org/abs/2505.10468"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1016/j.inffus.2025.103599",
+                        "source": {
+                            "display_name": "Information Fusion"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Ranjan Sapkota"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Konstantinos I. Roumeliotis"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Manoj Karkee"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 923,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1016/j.inffus.2025.103599"
+                    },
+                    "primary_topic": {
+                        "display_name": "Artificial Intelligence Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4309217888",
+                    "doi": "https://doi.org/10.48550/arxiv.2211.08411",
+                    "display_name": "Large Language Models Struggle to Learn Long-Tail Knowledge",
+                    "publication_year": 2023,
+                    "publication_date": "2023-07-03",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4309217888",
+                        "doi": "https://doi.org/10.48550/arxiv.2211.08411",
+                        "arxiv": "https://arxiv.org/abs/2211.08411"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.mlr.press/v202/kandpal23a.html",
+                        "source": {
+                            "display_name": "International Conference on Machine Learning"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Nikhil Kandpal"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Haikang Deng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Adam Roberts"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wallace, Eric"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Colin Raffel"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 836,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.mlr.press/v202/kandpal23a/kandpal23a.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415800738",
+                    "doi": "https://doi.org/10.52202/079017-4224",
+                    "display_name": "G-Retriever: Retrieval-Augmented Generation for Textual Graph Understanding and Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415800738",
+                        "doi": "https://doi.org/10.52202/079017-4224",
+                        "arxiv": "https://arxiv.org/abs/2402.07630"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-4224",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Xiaoxin He"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yijun Tian"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yifei Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nitesh V. Chawla"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Thomas Laurent"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yann LeCun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xavier Bresson"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bryan Hooi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 835,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-4224"
+                    },
+                    "primary_topic": {
+                        "display_name": "Advanced Graph Neural Networks"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4416036988",
+                    "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.276",
+                    "display_name": "Search-o1: Agentic Search-Enhanced Large Reasoning Models",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4416036988",
+                        "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.276",
+                        "arxiv": "https://arxiv.org/abs/2501.05366"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2025.emnlp-main.276",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Xiaoxi Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Guanting Dong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiajie Jin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuyao Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yujia Zhou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yutao Zhu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Peitian Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhicheng Dou"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 798,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2025.emnlp-main.276.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4409716856",
+                    "doi": "https://doi.org/10.1111/jels.12413",
+                    "display_name": "Hallucination‐Free? Assessing the Reliability of Leading AI Legal Research Tools",
+                    "publication_year": 2025,
+                    "publication_date": "2025-04-23",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4409716856",
+                        "doi": "https://doi.org/10.1111/jels.12413",
+                        "arxiv": "https://arxiv.org/abs/2405.20362"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1111/jels.12413",
+                        "source": {
+                            "display_name": "Journal of Empirical Legal Studies"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Varun Magesh"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Faiz Surani"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Matthew Dahl"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mirac Süzgün"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Christopher D. Manning"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Daniel E. Ho"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 796,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/jels.12413"
+                    },
+                    "primary_topic": {
+                        "display_name": "Artificial Intelligence in Law"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4409349694",
+                    "doi": "https://doi.org/10.1007/s10462-025-11198-7",
+                    "display_name": "A comprehensive survey of loss functions and metrics in deep learning",
+                    "publication_year": 2025,
+                    "publication_date": "2025-04-11",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4409349694",
+                        "doi": "https://doi.org/10.1007/s10462-025-11198-7",
+                        "arxiv": "https://arxiv.org/abs/2307.02694"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/s10462-025-11198-7",
+                        "source": {
+                            "display_name": "Artificial Intelligence Review"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Juan R. Terven"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Diana Margarita Córdova Esparza"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Julio-Alejandro Romero-González"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Alfonso Ramírez-Pedraza"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Edgar Arturo Chávez‐Urbiola"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 779,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1007/s10462-025-11198-7"
+                    },
+                    "primary_topic": {
+                        "display_name": "Machine Learning and Data Classification"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4389520468",
+                    "doi": "https://doi.org/10.18653/v1/2023.findings-emnlp.620",
+                    "display_name": "Enhancing Retrieval-Augmented Large Language Models with Iterative Retrieval-Generation Synergy",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4389520468",
+                        "doi": "https://doi.org/10.18653/v1/2023.findings-emnlp.620",
+                        "arxiv": "https://arxiv.org/abs/2305.15294"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2023.findings-emnlp.620",
+                        "source": {
+                            "display_name": "Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Zhihong Shao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yeyun Gong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yelong Shen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Minlie Huang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nan Duan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weizhu Chen"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 774,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2023.findings-emnlp.620.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415800619",
+                    "doi": "https://doi.org/10.52202/079017-4136",
+                    "display_name": "AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415800619",
+                        "doi": "https://doi.org/10.52202/079017-4136",
+                        "arxiv": "https://arxiv.org/abs/2407.12784"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-4136",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Zhaorun Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhen Xiang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chaowei Xiao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dawn Song"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bo Li"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 709,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-4136"
+                    },
+                    "primary_topic": {
+                        "display_name": "Adversarial Robustness in Machine Learning"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4391376033",
+                    "doi": "https://doi.org/10.1145/3626772.3657834",
+                    "display_name": "The Power of Noise: Redefining Retrieval for RAG Systems",
+                    "publication_year": 2024,
+                    "publication_date": "2024-07-10",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4391376033",
+                        "doi": "https://doi.org/10.1145/3626772.3657834",
+                        "arxiv": "https://arxiv.org/abs/2401.14887"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3626772.3657834",
+                        "source": {
+                            "display_name": "International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Florin Cuconasu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Giovanni Trappolini"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Federico Siciliano"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Simone Filice"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Cesare Campagnano"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yoelle Maarek"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nicola Tonellotto"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Fabrizio Silvestri"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 700,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1145/3626772.3657834"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4401042808",
+                    "doi": "https://doi.org/10.18653/v1/2024.naacl-long.20",
+                    "display_name": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4401042808",
+                        "doi": "https://doi.org/10.18653/v1/2024.naacl-long.20",
+                        "arxiv": "https://arxiv.org/abs/2311.09476"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.naacl-long.20",
+                        "source": {
+                            "display_name": "Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Jon Saad-Falcon"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Omar Khattab"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Christopher Potts"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Matei Zaharia"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 696,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.naacl-long.20.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4402671555",
+                    "doi": "https://doi.org/10.18653/v1/2024.acl-long.585",
+                    "display_name": "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4402671555",
+                        "doi": "https://doi.org/10.18653/v1/2024.acl-long.585",
+                        "arxiv": "https://arxiv.org/abs/2401.00396"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.acl-long.585",
+                        "source": {
+                            "display_name": "Proceedings of the conference - Association for Computational Linguistics. Meeting"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Cheng Niu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuanhao Wu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Juno Zhu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Siliang Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Kashun Shum"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Randy Zhong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Juntong Song"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tong Zhang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 653,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.acl-long.585.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4317898419",
+                    "doi": "https://doi.org/10.1162/tacl_a_00530",
+                    "display_name": "Improving the Domain Adaptation of Retrieval Augmented Generation (RAG) Models for Open Domain Question Answering",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-12",
+                    "type": "article",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4317898419",
+                        "doi": "https://doi.org/10.1162/tacl_a_00530",
+                        "arxiv": "https://arxiv.org/abs/2210.02627"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1162/tacl_a_00530",
+                        "source": {
+                            "display_name": "Transactions of the Association for Computational Linguistics"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Shamane Siriwardhana"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Rivindu Weerasekera"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Elliott Wen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tharindu Indrajith Kaluarachchi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Rajib Kumar Rana"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Suranga Chandima Nanayakkara"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 643,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00530/2067834/tacl_a_00530.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4400373146",
+                    "doi": "https://doi.org/10.48550/arxiv.2407.01449",
+                    "display_name": "ColPali: Efficient Document Retrieval with Vision Language Models",
+                    "publication_year": 2025,
+                    "publication_date": "2025-05-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4400373146",
+                        "doi": "https://doi.org/10.48550/arxiv.2407.01449",
+                        "arxiv": "https://arxiv.org/abs/2407.01449"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/99e9e141aafc314f76b0ca3dd66898b3-Abstract-Conference.html",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Manuel Faysse"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sibille, Hugues"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wu, Tony"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bilel Omrani"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Gautier Viaud"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Céline Hudelot"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Pierre Colombo"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 626,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/99e9e141aafc314f76b0ca3dd66898b3-Paper-Conference.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Multimodal Machine Learning Applications"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4406771321",
+                    "doi": "https://doi.org/10.1007/978-981-96-1024-2_8",
+                    "display_name": "Evaluation of Retrieval-Augmented Generation: A Survey",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4406771321",
+                        "doi": "https://doi.org/10.1007/978-981-96-1024-2_8",
+                        "arxiv": "https://arxiv.org/abs/2405.07437"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1007/978-981-96-1024-2_8",
+                        "source": {
+                            "display_name": "Communications in computer and information science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Hao Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Aoran Gan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Kai Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shiwei Tong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qi Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhaofeng Liu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 562,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2405.07437"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4407831980",
+                    "doi": "https://doi.org/10.48550/arxiv.2502.14802",
+                    "display_name": "From RAG to Memory: Non-Parametric Continual Learning for Large Language Models",
+                    "publication_year": 2025,
+                    "publication_date": "2025-10-06",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4407831980",
+                        "doi": "https://doi.org/10.48550/arxiv.2502.14802",
+                        "arxiv": "https://arxiv.org/abs/2502.14802"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.mlr.press/v267/gutierrez25a.html",
+                        "source": {
+                            "display_name": "International Conference on Machine Learning"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Bernal Jiménez Gutiérrez"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yiheng Shu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weijian Qi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sizhe Zhou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu Su"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 559,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/gutierrez25a/gutierrez25a.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4416037139",
+                    "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.22",
+                    "display_name": "DeepResearcher: Scaling Deep Research via Reinforcement Learning in Real-world Environments",
+                    "publication_year": 2025,
+                    "publication_date": "2025-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4416037139",
+                        "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.22",
+                        "arxiv": "https://arxiv.org/abs/2504.03160"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2025.emnlp-main.22",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yuxiang Zheng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dayuan Fu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiangkun Hu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiaojie Cai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lyumanshan Ye"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Pengrui Lu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Pengfei Liu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 558,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2025.emnlp-main.22.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Information Retrieval and Search Behavior"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4389524473",
+                    "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.232",
+                    "display_name": "Adapting Language Models to Compress Contexts",
+                    "publication_year": 2023,
+                    "publication_date": "2023-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4389524473",
+                        "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.232",
+                        "arxiv": "https://arxiv.org/abs/2305.14788"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2023.emnlp-main.232",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Alexis Chevalier"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Alexander Wettig"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Anirudh Ajith"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Danqi Chen"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 538,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2023.emnlp-main.232.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415796224",
+                    "doi": "https://doi.org/10.52202/079017-3033",
+                    "display_name": "FinBen: A Holistic Financial Benchmark for Large Language Models",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415796224",
+                        "doi": "https://doi.org/10.52202/079017-3033",
+                        "arxiv": "https://arxiv.org/abs/2402.12659"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-3033",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Qianqian Xie"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weiguang Han"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhengyu Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ruoyu Xiang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiao Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yueru He"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mengxi Xiao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dong Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yongfu Dai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Duanyu Feng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yijing Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Haoqiang Kang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ziyan Kuang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chenhan Yuan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Kailai Yang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zheheng Luo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tianlin Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiwei Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Guojun Xiong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiyang Deng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuechen Jiang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhiyuan Yao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Haohang Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yangyang Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Gang Hu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiajia Huang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiao-Yang Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Alejandro Lopez-Lira"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Benyou Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yanzhao Lai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hao Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Min Peng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sophia Ananiadou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jimin Huang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 521,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-3033"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4404835216",
+                    "doi": "https://doi.org/10.1016/j.procs.2024.09.178",
+                    "display_name": "A Survey on RAG with LLMs",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404835216",
+                        "doi": "https://doi.org/10.1016/j.procs.2024.09.178"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1016/j.procs.2024.09.178",
+                        "source": {
+                            "display_name": "Procedia Computer Science"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Muhammad Arslan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hussam Ghanem"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Saba Munawar"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Christophe Cruz"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 504,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1016/j.procs.2024.09.178"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4399530612",
+                    "doi": "https://doi.org/10.1145/3644815.3644945",
+                    "display_name": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+                    "publication_year": 2024,
+                    "publication_date": "2024-04-14",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4399530612",
+                        "doi": "https://doi.org/10.1145/3644815.3644945",
+                        "arxiv": "https://arxiv.org/abs/2401.05856"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3644815.3644945",
+                        "source": {
+                            "display_name": "IEEE/ACM International Conference on AI Engineering – Software Engineering for AI (CAIN)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Scott Barnett"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Stefanus Kurniawan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Srikanth Thudumu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zach Brannelly"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mohamed Abdelrazek"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 503,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3644815.3644945"
+                    },
+                    "primary_topic": {
+                        "display_name": "Information Retrieval and Search Behavior"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4411203672",
+                    "doi": "https://doi.org/10.1371/journal.pdig.0000877",
+                    "display_name": "Retrieval augmented generation for large language models in healthcare: A systematic review",
+                    "publication_year": 2025,
+                    "publication_date": "2025-06-11",
+                    "type": "review",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4411203672",
+                        "doi": "https://doi.org/10.1371/journal.pdig.0000877",
+                        "pmid": "https://pubmed.ncbi.nlm.nih.gov/40498738",
+                        "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/12157099"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1371/journal.pdig.0000877",
+                        "source": {
+                            "display_name": "PLOS Digital Health"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Lameck Mbangula Amugongo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Pietro Mascheroni"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Steven Brooks"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Stefan Doering"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jan Seidel"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 483,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1371/journal.pdig.0000877"
+                    },
+                    "primary_topic": {
+                        "display_name": "Artificial Intelligence in Healthcare and Education"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4377865953",
+                    "doi": "https://doi.org/10.48550/arxiv.2305.13300",
+                    "display_name": "Adaptive Chameleon or Stubborn Sloth: Revealing the Behavior of Large Language Models in Knowledge Conflicts",
+                    "publication_year": 2024,
+                    "publication_date": "2024-05-31",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4377865953",
+                        "doi": "https://doi.org/10.48550/arxiv.2305.13300",
+                        "arxiv": "https://arxiv.org/abs/2305.13300"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/99261adc8a6356b38bcf999bba9a26dc-Abstract-Conference.html",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Xie Jian"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Kai Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiangjie Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Renze Lou"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yu Su"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 472,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/99261adc8a6356b38bcf999bba9a26dc-Paper-Conference.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4297899309",
+                    "doi": "https://doi.org/10.48550/arxiv.2209.10063",
+                    "display_name": "Generate rather than Retrieve: Large Language Models are Strong Context Generators",
+                    "publication_year": 2023,
+                    "publication_date": "2023-05-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4297899309",
+                        "doi": "https://doi.org/10.48550/arxiv.2209.10063",
+                        "arxiv": "https://arxiv.org/abs/2209.10063"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://openreview.net/forum?id=fB0hRu9GZUS",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Wenhao Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Dan Iter"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shuohang Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yichong Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mingxuan Ju"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Soumya Sanyal"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chenguang Zhu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Michael Zeng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Meng Jiang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 468,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://openreview.net/forum?id=fB0hRu9GZUS"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4393152682",
+                    "doi": "https://doi.org/10.1609/aaai.v38i17.29889",
+                    "display_name": "Knowledge Graph Prompting for Multi-Document Question Answering",
+                    "publication_year": 2024,
+                    "publication_date": "2024-03-24",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4393152682",
+                        "doi": "https://doi.org/10.1609/aaai.v38i17.29889",
+                        "arxiv": "https://arxiv.org/abs/2308.11730"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1609/aaai.v38i17.29889",
+                        "source": {
+                            "display_name": "Proceedings of the AAAI Conference on Artificial Intelligence"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yu Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nedim Lipka"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ryan A. Rossi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Alexa Fay Siu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ruiyi Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tyler Derr"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 467,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://ojs.aaai.org/index.php/AAAI/article/download/29889/31552"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4404782930",
+                    "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.15",
+                    "display_name": "Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404782930",
+                        "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.15",
+                        "arxiv": "https://arxiv.org/abs/2312.05934"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.emnlp-main.15",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Oded Ovadia"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Menachem Brief"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Moshik Mishaeli"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Oren Elisha"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 463,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.emnlp-main.15.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4408848702",
+                    "doi": "https://doi.org/10.1145/3689031.3696098",
+                    "display_name": "CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion",
+                    "publication_year": 2025,
+                    "publication_date": "2025-03-30",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4408848702",
+                        "doi": "https://doi.org/10.1145/3689031.3696098",
+                        "arxiv": "https://arxiv.org/abs/2405.16444"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3689031.3696098",
+                        "source": {
+                            "display_name": "European Conference on Computer Systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Jiayi Yao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hanchen Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yuhan Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Siddhant Ray"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yihua Cheng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qizheng Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Kuntai Du"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shan Lu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Junchen Jiang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 463,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1145/3689031.3696098"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4391900009",
+                    "doi": "https://doi.org/10.48550/arxiv.2402.09906",
+                    "display_name": "Generative Representational Instruction Tuning",
+                    "publication_year": 2025,
+                    "publication_date": "2025-05-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4391900009",
+                        "doi": "https://doi.org/10.48550/arxiv.2402.09906",
+                        "arxiv": "https://arxiv.org/abs/2402.09906"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/70cf215430492f7d34830a24e744b3f1-Abstract-Conference.html",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Niklas Muennighoff"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hongjin Su"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Liang Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Nan Yang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Furu Wei"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tao Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Amanpreet Singh"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Douwe Kiela"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 445,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/70cf215430492f7d34830a24e744b3f1-Paper-Conference.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4404782774",
+                    "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.499",
+                    "display_name": "MiniCheck: Efficient Fact-Checking of LLMs on Grounding Documents",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404782774",
+                        "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.499",
+                        "arxiv": "https://arxiv.org/abs/2404.10774"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.emnlp-main.499",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Liyan Tang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Philippe Laban"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Greg Durrett"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 420,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.emnlp-main.499.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4390872247",
+                    "doi": "https://doi.org/10.1109/iccv51070.2023.00040",
+                    "display_name": "ReMoDiffuse: Retrieval-Augmented Motion Diffusion Model",
+                    "publication_year": 2023,
+                    "publication_date": "2023-10-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4390872247",
+                        "doi": "https://doi.org/10.1109/iccv51070.2023.00040",
+                        "arxiv": "https://arxiv.org/abs/2304.01116"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1109/iccv51070.2023.00040",
+                        "source": {
+                            "display_name": "IEEE/CVF International Conference on Computer Vision (ICCV)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Mingyuan Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xinying Guo"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Liang Pan"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhongang Cai"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Fangzhou Hong"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Huirong Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Lei Yang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ziwei Liu"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 418,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://arxiv.org/pdf/2304.01116"
+                    },
+                    "primary_topic": {
+                        "display_name": "Human Motion and Animation"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4394645901",
+                    "doi": "https://doi.org/10.48550/arxiv.2310.04408",
+                    "display_name": "RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective Augmentation",
+                    "publication_year": 2024,
+                    "publication_date": "2024-05-31",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4394645901",
+                        "doi": "https://doi.org/10.48550/arxiv.2310.04408",
+                        "arxiv": "https://arxiv.org/abs/2310.04408"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/bda88ed2892f5e61c9a9bf215c566913-Abstract-Conference.html",
+                        "source": {
+                            "display_name": "International Conference on Learning Representations"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Fang-Yuan Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Weijia Shi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Eunsol Soul Choi"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 418,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/bda88ed2892f5e61c9a9bf215c566913-Paper-Conference.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4400526126",
+                    "doi": "https://doi.org/10.1145/3626772.3657957",
+                    "display_name": "Evaluating Retrieval Quality in Retrieval-Augmented Generation",
+                    "publication_year": 2024,
+                    "publication_date": "2024-07-10",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4400526126",
+                        "doi": "https://doi.org/10.1145/3626772.3657957",
+                        "arxiv": "https://arxiv.org/abs/2404.13781"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.1145/3626772.3657957",
+                        "source": {
+                            "display_name": "International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Alireza Salemi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Hamed Zamani"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 413,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.1145/3626772.3657957"
+                    },
+                    "primary_topic": {
+                        "display_name": "Information Retrieval and Search Behavior"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4404782883",
+                    "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.981",
+                    "display_name": "Searching for Best Practices in Retrieval-Augmented Generation",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4404782883",
+                        "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.981",
+                        "arxiv": "https://arxiv.org/abs/2407.01219"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.18653/v1/2024.emnlp-main.981",
+                        "source": {
+                            "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Xiaohua Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhenhua Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xuan Gao"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Feiran Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yixin Wu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhibo Xu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tianyuan Shi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zhengyuan Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Shizheng Li"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Qi Qian"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ruicheng Yin"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Changze Lv"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xiaoqing Zheng"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Xuanjing Huang"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 413,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://aclanthology.org/2024.emnlp-main.981.pdf"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415795407",
+                    "doi": "https://doi.org/10.52202/079017-3850",
+                    "display_name": "RankRAG: Unifying Context Ranking with Retrieval-Augmented Generation in LLMs",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415795407",
+                        "doi": "https://doi.org/10.52202/079017-3850",
+                        "arxiv": "https://arxiv.org/abs/2407.02485"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-3850",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yue Yu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Wei Ping"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Zihan Liu"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Boxin Wang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Jiaxuan You"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Chao Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Mohammad Shoeybi"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Bryan Catanzaro"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 409,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-3850"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                },
+                {
+                    "id": "https://openalex.org/W4415800750",
+                    "doi": "https://doi.org/10.52202/079017-4202",
+                    "display_name": "Chain of Agents: Large Language Models Collaborating on Long-Context Tasks",
+                    "publication_year": 2024,
+                    "publication_date": "2024-01-01",
+                    "type": "conference-paper",
+                    "ids": {
+                        "openalex": "https://openalex.org/W4415800750",
+                        "doi": "https://doi.org/10.52202/079017-4202",
+                        "arxiv": "https://arxiv.org/abs/2406.02818"
+                    },
+                    "primary_location": {
+                        "landing_page_url": "https://doi.org/10.52202/079017-4202",
+                        "source": {
+                            "display_name": "neural information processing systems"
+                        }
+                    },
+                    "authorships": [
+                        {
+                            "author": {
+                                "display_name": "Yusen Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Ruoxi Sun"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Yanfei Chen"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Tomas Pfister"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Rui Zhang"
+                            }
+                        },
+                        {
+                            "author": {
+                                "display_name": "Sercan Ö. Arık"
+                            }
+                        }
+                    ],
+                    "cited_by_count": 409,
+                    "open_access": {
+                        "is_oa": true,
+                        "oa_url": "https://doi.org/10.52202/079017-4202"
+                    },
+                    "primary_topic": {
+                        "display_name": "Topic Modeling"
+                    },
+                    "language": "en"
+                }
+            ],
+            "group_by": []
+        }
+    }
+}

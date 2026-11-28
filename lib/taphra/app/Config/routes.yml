@@ -1,0 +1,11 @@
+### Routes
+
+all:
+  withparams\/(.*)\/(.*): controller/action/%1/%2
+  noparams       : controller/action
+  
+dev:
+
+stg:
+
+prod:

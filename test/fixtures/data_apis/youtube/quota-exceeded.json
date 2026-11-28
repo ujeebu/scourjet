@@ -1,0 +1,27 @@
+{
+    "about": "Constructed 2026-11-26, not recorded (no YouTube key yet): the request is the one the description builds, the answer in the shape YouTube's documentation gives (search.list, channels.list, the channel resource). The channel names are channels a web search found in battery run 3 (and a few made up, marked \"(tape)\"); their ids are those run 3 read where it read one, else placeholders (UCtape...); every count, country and handle is illustrative, not YouTube's.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=espresso%20machine%20reviews&maxResults=50",
+        "body": ""
+    },
+    "response": {
+        "status": 403,
+        "headers": {
+            "Content-Type": "application/json; charset=UTF-8"
+        },
+        "body": {
+            "error": {
+                "code": 403,
+                "message": "The request cannot be completed because you have exceeded your <a href=\"/youtube/v3/getting-started#quota\">quota</a>.",
+                "errors": [
+                    {
+                        "message": "The request cannot be completed because you have exceeded your <a href=\"/youtube/v3/getting-started#quota\">quota</a>.",
+                        "domain": "youtube.quota",
+                        "reason": "quotaExceeded"
+                    }
+                ]
+            }
+        }
+    }
+}

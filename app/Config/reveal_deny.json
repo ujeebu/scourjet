@@ -1,0 +1,1036 @@
+{
+  "version": 2,
+  "_comment": "Labels a page reveal never clicks, whatever a recipe or the auto-detection says, by category and language (en, fr, es, de, it, pt, nl, ar; verb and noun forms, common spellings, folded on load: lower case, accents and punctuation dropped). Matched as whole words inside each part a control is known by (accessible name, title, text, value, data-* names and values), and checked against every recipe. 'generic_patterns': words a recipe's text_pattern may not be on its own. 'label_only': categories checked against what a visitor reads (name, title, text, value) but not data-* values: a contact control is often tagged data-type=\"call\". 'consent_containers': parts of the id or class of a cookie-consent banner or dialog (consent platforms' own names, lower case, matched inside the id and class): no control inside one is ever clicked. A dialog (role=dialog or alertdialog, aria-modal, <dialog>) or a fixed or sticky box whose text holds a 'consent' category word is one too. 'request': words of a control that sends something on the site's behalf (asks for a callback, a quote, the number by message), by language: a control whose label holds one, once the reveal phrase it matched is set aside ('get the number' is a reveal phrase, 'get' in 'Get phone number' is a request), is never clicked, unless it is a plain disclosure (aria-expanded, aria-controls, a <summary>, a collapse or tab toggle) with no text input in its block. Separately, a control whose dialog or modal (or, outside one, its parent or grandparent block) holds a text, tel or email input or a textarea is never clicked: the site would be sent what a visitor fills in.",
+  "categories": {
+    "subscribe": {
+      "en": [
+        "subscribe",
+        "subscription",
+        "subscribe now",
+        "unsubscribe",
+        "cancel subscription",
+        "cancel membership",
+        "membership",
+        "newsletter",
+        "sign up for the newsletter"
+      ],
+      "fr": [
+        "s abonner",
+        "abonnez vous",
+        "abonner",
+        "abonnement",
+        "se desabonner",
+        "desabonner",
+        "desinscription",
+        "resilier",
+        "resiliation",
+        "annuler l abonnement",
+        "newsletter"
+      ],
+      "es": [
+        "suscribirse",
+        "suscribete",
+        "suscripcion",
+        "suscribir",
+        "darse de baja",
+        "darme de baja",
+        "cancelar suscripcion",
+        "cancelar la suscripcion",
+        "boletin"
+      ],
+      "de": [
+        "abonnieren",
+        "abonnement",
+        "abo",
+        "abbestellen",
+        "kundigen",
+        "kuendigen",
+        "abo kundigen",
+        "newsletter abonnieren",
+        "mitgliedschaft"
+      ],
+      "it": [
+        "iscriviti",
+        "abbonati",
+        "abbonamento",
+        "disiscriviti",
+        "annulla iscrizione",
+        "annulla abbonamento",
+        "disdici",
+        "newsletter"
+      ],
+      "pt": [
+        "assinar",
+        "assine",
+        "assinatura",
+        "inscrever se",
+        "inscreva se",
+        "cancelar assinatura",
+        "cancelar inscricao",
+        "descadastrar"
+      ],
+      "nl": [
+        "abonneren",
+        "abonnement",
+        "afmelden voor",
+        "uitschrijven",
+        "opzeggen",
+        "abonnement opzeggen",
+        "nieuwsbrief",
+        "lidmaatschap"
+      ],
+      "ar": [
+        "اشترك",
+        "اشتراك",
+        "الاشتراك",
+        "اشترك الآن",
+        "إلغاء الاشتراك",
+        "الغاء الاشتراك",
+        "النشرة البريدية"
+      ]
+    },
+    "login": {
+      "en": [
+        "login",
+        "log in",
+        "log-in",
+        "sign in",
+        "signin",
+        "logout",
+        "log out",
+        "sign out",
+        "signout",
+        "my account",
+        "password",
+        "forgot password"
+      ],
+      "fr": [
+        "connexion",
+        "se connecter",
+        "connectez vous",
+        "s identifier",
+        "identifiez vous",
+        "deconnexion",
+        "se deconnecter",
+        "mon compte",
+        "mot de passe"
+      ],
+      "es": [
+        "iniciar sesion",
+        "inicia sesion",
+        "acceder",
+        "entrar",
+        "ingresar",
+        "cerrar sesion",
+        "salir",
+        "mi cuenta",
+        "contrasena"
+      ],
+      "de": [
+        "anmelden",
+        "einloggen",
+        "login",
+        "abmelden",
+        "ausloggen",
+        "mein konto",
+        "passwort",
+        "kennwort"
+      ],
+      "it": [
+        "accedi",
+        "accesso",
+        "login",
+        "esci",
+        "disconnetti",
+        "il mio account",
+        "password"
+      ],
+      "pt": [
+        "entrar",
+        "iniciar sessao",
+        "fazer login",
+        "sair",
+        "terminar sessao",
+        "minha conta",
+        "senha",
+        "palavra passe"
+      ],
+      "nl": [
+        "inloggen",
+        "aanmelden",
+        "log in",
+        "uitloggen",
+        "afmelden",
+        "mijn account",
+        "wachtwoord"
+      ],
+      "ar": [
+        "تسجيل الدخول",
+        "دخول",
+        "سجل الدخول",
+        "تسجيل الخروج",
+        "خروج",
+        "حسابي",
+        "كلمة المرور"
+      ]
+    },
+    "signup": {
+      "en": [
+        "sign up",
+        "signup",
+        "register",
+        "registration",
+        "create account",
+        "create an account",
+        "join free"
+      ],
+      "fr": [
+        "inscription",
+        "s inscrire",
+        "inscrivez vous",
+        "creer un compte",
+        "creer mon compte",
+        "enregistrement"
+      ],
+      "es": [
+        "registrarse",
+        "registrate",
+        "registro",
+        "crear cuenta",
+        "crear una cuenta"
+      ],
+      "de": [
+        "registrieren",
+        "registrierung",
+        "konto erstellen",
+        "konto anlegen",
+        "jetzt registrieren"
+      ],
+      "it": [
+        "registrati",
+        "registrazione",
+        "crea account",
+        "crea un account"
+      ],
+      "pt": [
+        "cadastrar",
+        "cadastre se",
+        "cadastro",
+        "registrar",
+        "registe se",
+        "criar conta",
+        "criar uma conta"
+      ],
+      "nl": [
+        "registreren",
+        "registreer",
+        "account aanmaken",
+        "maak een account"
+      ],
+      "ar": [
+        "سجل",
+        "تسجيل",
+        "إنشاء حساب",
+        "انشاء حساب",
+        "حساب جديد"
+      ]
+    },
+    "consent": {
+      "en": [
+        "accept",
+        "accept all",
+        "allow",
+        "allow all",
+        "agree",
+        "i agree",
+        "reject",
+        "reject all",
+        "decline",
+        "deny",
+        "consent",
+        "cookie",
+        "cookies",
+        "manage preferences",
+        "privacy settings",
+        "got it"
+      ],
+      "fr": [
+        "accepter",
+        "tout accepter",
+        "j accepte",
+        "autoriser",
+        "tout autoriser",
+        "refuser",
+        "tout refuser",
+        "consentement",
+        "parametrer les cookies",
+        "gerer les cookies",
+        "d accord"
+      ],
+      "es": [
+        "aceptar",
+        "aceptar todo",
+        "aceptar todas",
+        "acepto",
+        "permitir",
+        "permitir todas",
+        "permitir todo",
+        "rechazar",
+        "rechazar todo",
+        "consentimiento",
+        "de acuerdo"
+      ],
+      "de": [
+        "akzeptieren",
+        "alle akzeptieren",
+        "zustimmen",
+        "ich stimme zu",
+        "alle zulassen",
+        "zulassen",
+        "erlauben",
+        "ablehnen",
+        "alle ablehnen",
+        "einwilligen",
+        "einverstanden"
+      ],
+      "it": [
+        "accetta",
+        "accetta tutto",
+        "accetto",
+        "consenti",
+        "consenti tutto",
+        "rifiuta",
+        "rifiuta tutto",
+        "consenso",
+        "d accordo"
+      ],
+      "pt": [
+        "aceitar",
+        "aceitar tudo",
+        "aceito",
+        "permitir",
+        "permitir todos",
+        "rejeitar",
+        "rejeitar tudo",
+        "recusar",
+        "consentimento",
+        "concordo"
+      ],
+      "nl": [
+        "accepteren",
+        "alles accepteren",
+        "akkoord",
+        "toestaan",
+        "alles toestaan",
+        "weigeren",
+        "alles weigeren",
+        "toestemming",
+        "ik ga akkoord"
+      ],
+      "ar": [
+        "قبول",
+        "موافق",
+        "أوافق",
+        "السماح",
+        "رفض",
+        "رفض الكل",
+        "قبول الكل",
+        "ملفات تعريف الارتباط"
+      ]
+    },
+    "buy": {
+      "en": [
+        "buy",
+        "buy now",
+        "purchase",
+        "order",
+        "order now",
+        "pay",
+        "payment",
+        "checkout",
+        "add to cart",
+        "add to basket",
+        "cart",
+        "basket",
+        "book",
+        "book now",
+        "booking",
+        "reserve",
+        "appointment",
+        "donate",
+        "bid",
+        "trial",
+        "upgrade",
+        "premium",
+        "go premium"
+      ],
+      "fr": [
+        "acheter",
+        "achat",
+        "commander",
+        "commande",
+        "payer",
+        "paiement",
+        "ajouter au panier",
+        "panier",
+        "reserver",
+        "reservation",
+        "prendre rendez vous",
+        "rendez vous",
+        "faire un don"
+      ],
+      "es": [
+        "comprar",
+        "compra",
+        "pedido",
+        "hacer pedido",
+        "pedir",
+        "pagar",
+        "pago",
+        "carrito",
+        "anadir al carrito",
+        "reservar",
+        "reserva",
+        "pedir cita",
+        "cita",
+        "donar"
+      ],
+      "de": [
+        "kaufen",
+        "jetzt kaufen",
+        "kauf",
+        "bestellen",
+        "bestellung",
+        "bezahlen",
+        "zahlen",
+        "zahlung",
+        "warenkorb",
+        "in den warenkorb",
+        "buchen",
+        "termin buchen",
+        "reservieren",
+        "spenden"
+      ],
+      "it": [
+        "acquista",
+        "compra",
+        "ordina",
+        "ordinare",
+        "ordine",
+        "paga",
+        "pagamento",
+        "carrello",
+        "aggiungi al carrello",
+        "prenota",
+        "prenotazione",
+        "dona"
+      ],
+      "pt": [
+        "comprar",
+        "compra",
+        "encomendar",
+        "encomenda",
+        "pedido",
+        "pagar",
+        "pagamento",
+        "carrinho",
+        "adicionar ao carrinho",
+        "reservar",
+        "reserva",
+        "agendar",
+        "marcar consulta",
+        "doar"
+      ],
+      "nl": [
+        "kopen",
+        "koop",
+        "bestellen",
+        "bestelling",
+        "betalen",
+        "betaling",
+        "winkelwagen",
+        "in winkelwagen",
+        "boeken",
+        "reserveren",
+        "afspraak maken",
+        "doneren"
+      ],
+      "ar": [
+        "شراء",
+        "اشتري",
+        "اشتر",
+        "اطلب",
+        "طلب",
+        "ادفع",
+        "دفع",
+        "السلة",
+        "أضف إلى السلة",
+        "احجز",
+        "حجز",
+        "تبرع"
+      ]
+    },
+    "confirm": {
+      "en": [
+        "confirm",
+        "ok",
+        "okay",
+        "yes",
+        "submit",
+        "send",
+        "post",
+        "apply",
+        "validate",
+        "proceed"
+      ],
+      "fr": [
+        "confirmer",
+        "valider",
+        "oui",
+        "envoyer",
+        "soumettre",
+        "publier",
+        "postuler"
+      ],
+      "es": [
+        "confirmar",
+        "si",
+        "enviar",
+        "publicar",
+        "aplicar",
+        "validar"
+      ],
+      "de": [
+        "bestatigen",
+        "bestaetigen",
+        "ja",
+        "senden",
+        "absenden",
+        "abschicken",
+        "posten",
+        "veroffentlichen",
+        "bewerben"
+      ],
+      "it": [
+        "conferma",
+        "confermare",
+        "si",
+        "invia",
+        "inviare",
+        "pubblica",
+        "candidati"
+      ],
+      "pt": [
+        "confirmar",
+        "sim",
+        "enviar",
+        "submeter",
+        "publicar",
+        "candidatar"
+      ],
+      "nl": [
+        "bevestigen",
+        "bevestig",
+        "ja",
+        "versturen",
+        "verzenden",
+        "verstuur",
+        "plaatsen",
+        "solliciteren"
+      ],
+      "ar": [
+        "تأكيد",
+        "تاكيد",
+        "أكد",
+        "نعم",
+        "إرسال",
+        "ارسال",
+        "أرسل",
+        "ارسل",
+        "نشر",
+        "تقديم"
+      ]
+    },
+    "delete": {
+      "en": [
+        "delete",
+        "remove",
+        "clear",
+        "erase"
+      ],
+      "fr": [
+        "supprimer",
+        "retirer",
+        "effacer",
+        "suppression"
+      ],
+      "es": [
+        "eliminar",
+        "borrar",
+        "quitar"
+      ],
+      "de": [
+        "loschen",
+        "entfernen"
+      ],
+      "it": [
+        "elimina",
+        "eliminare",
+        "rimuovi",
+        "cancella"
+      ],
+      "pt": [
+        "excluir",
+        "apagar",
+        "remover",
+        "eliminar"
+      ],
+      "nl": [
+        "verwijderen",
+        "verwijder",
+        "wissen"
+      ],
+      "ar": [
+        "حذف",
+        "احذف",
+        "إزالة",
+        "ازالة",
+        "مسح"
+      ]
+    },
+    "social": {
+      "en": [
+        "follow",
+        "like",
+        "save",
+        "favourite",
+        "favorite",
+        "favourites",
+        "favorites",
+        "add to favourites",
+        "add to favorites",
+        "bookmark",
+        "claim",
+        "claim this",
+        "claim this listing",
+        "report",
+        "flag",
+        "block",
+        "review",
+        "write a review",
+        "rate",
+        "vote",
+        "upvote",
+        "downvote",
+        "helpful",
+        "not helpful",
+        "message",
+        "send a message",
+        "contact form",
+        "share",
+        "join",
+        "join now",
+        "upload",
+        "download",
+        "print"
+      ],
+      "fr": [
+        "suivre",
+        "j aime",
+        "aimer",
+        "enregistrer",
+        "sauvegarder",
+        "favori",
+        "favoris",
+        "ajouter aux favoris",
+        "revendiquer",
+        "signaler",
+        "bloquer",
+        "avis",
+        "donner un avis",
+        "laisser un avis",
+        "ecrire un avis",
+        "noter",
+        "evaluer",
+        "voter",
+        "utile",
+        "message",
+        "envoyer un message",
+        "partager",
+        "rejoindre",
+        "adherer",
+        "telecharger",
+        "imprimer"
+      ],
+      "es": [
+        "seguir",
+        "me gusta",
+        "guardar",
+        "favorito",
+        "favoritos",
+        "reclamar",
+        "denunciar",
+        "reportar",
+        "bloquear",
+        "opinar",
+        "resena",
+        "escribir una opinion",
+        "calificar",
+        "valorar",
+        "votar",
+        "util",
+        "mensaje",
+        "enviar mensaje",
+        "compartir",
+        "unirse",
+        "unete",
+        "descargar",
+        "imprimir"
+      ],
+      "de": [
+        "folgen",
+        "gefallt mir",
+        "speichern",
+        "merken",
+        "favorit",
+        "favoriten",
+        "beanspruchen",
+        "melden",
+        "blockieren",
+        "bewerten",
+        "bewertung schreiben",
+        "rezension",
+        "abstimmen",
+        "hilfreich",
+        "nachricht",
+        "nachricht senden",
+        "teilen",
+        "beitreten",
+        "mitmachen",
+        "herunterladen",
+        "drucken"
+      ],
+      "it": [
+        "segui",
+        "mi piace",
+        "salva",
+        "salvare",
+        "preferito",
+        "preferiti",
+        "rivendica",
+        "segnala",
+        "blocca",
+        "recensione",
+        "scrivi una recensione",
+        "valuta",
+        "vota",
+        "votare",
+        "utile",
+        "messaggio",
+        "invia messaggio",
+        "condividi",
+        "unisciti",
+        "partecipa",
+        "scarica",
+        "stampa"
+      ],
+      "pt": [
+        "seguir",
+        "curtir",
+        "gostar",
+        "salvar",
+        "guardar",
+        "favorito",
+        "favoritos",
+        "reivindicar",
+        "denunciar",
+        "bloquear",
+        "avaliar",
+        "avaliacao",
+        "escrever avaliacao",
+        "votar",
+        "util",
+        "mensagem",
+        "enviar mensagem",
+        "partilhar",
+        "compartilhar",
+        "aderir",
+        "participar",
+        "descarregar",
+        "baixar",
+        "imprimir"
+      ],
+      "nl": [
+        "volgen",
+        "vind ik leuk",
+        "opslaan",
+        "bewaren",
+        "favoriet",
+        "favorieten",
+        "claimen",
+        "rapporteren",
+        "melden",
+        "blokkeren",
+        "beoordelen",
+        "beoordeling",
+        "recensie",
+        "stemmen",
+        "nuttig",
+        "bericht",
+        "bericht sturen",
+        "delen",
+        "lid worden",
+        "aansluiten",
+        "downloaden",
+        "afdrukken"
+      ],
+      "ar": [
+        "متابعة",
+        "تابع",
+        "إعجاب",
+        "اعجاب",
+        "حفظ",
+        "المفضلة",
+        "مطالبة",
+        "إبلاغ",
+        "ابلاغ",
+        "حظر",
+        "مراجعة",
+        "تقييم",
+        "قيم",
+        "تصويت",
+        "مفيد",
+        "رسالة",
+        "إرسال رسالة",
+        "مشاركة",
+        "شارك",
+        "انضم",
+        "انضمام",
+        "تنزيل",
+        "طباعة"
+      ]
+    },
+    "unlock": {
+      "en": [
+        "unlock",
+        "unlocks",
+        "unlock number"
+      ],
+      "fr": [
+        "debloquer",
+        "deverrouiller"
+      ],
+      "es": [
+        "desbloquear"
+      ],
+      "de": [
+        "freischalten",
+        "entsperren"
+      ],
+      "it": [
+        "sblocca",
+        "sbloccare"
+      ],
+      "pt": [
+        "desbloquear",
+        "desbloqueie"
+      ],
+      "nl": [
+        "ontgrendelen",
+        "vrijgeven"
+      ],
+      "ar": [
+        "فتح",
+        "إلغاء القفل",
+        "الغاء القفل"
+      ]
+    },
+    "call": {
+      "en": [
+        "call",
+        "call now",
+        "dial",
+        "phone now",
+        "callback",
+        "request a callback"
+      ],
+      "fr": [
+        "appeler",
+        "appelez",
+        "appeler maintenant",
+        "rappel",
+        "etre rappele"
+      ],
+      "es": [
+        "llamar",
+        "llamar ahora",
+        "llame",
+        "devolucion de llamada"
+      ],
+      "de": [
+        "anrufen",
+        "jetzt anrufen",
+        "ruckruf",
+        "rueckruf"
+      ],
+      "it": [
+        "chiama",
+        "chiamare",
+        "chiama ora",
+        "richiamami"
+      ],
+      "pt": [
+        "ligar",
+        "ligue",
+        "ligar agora",
+        "chamar"
+      ],
+      "nl": [
+        "bellen",
+        "bel",
+        "bel nu",
+        "terugbellen"
+      ],
+      "ar": [
+        "اتصل",
+        "اتصال",
+        "اتصل الآن"
+      ]
+    },
+    "priced": {
+      "en": [
+        "surcharge",
+        "premium rate",
+        "per minute",
+        "paid call",
+        "€/min"
+      ],
+      "fr": [
+        "surtaxe",
+        "numero surtaxe",
+        "appel payant",
+        "service payant"
+      ],
+      "es": [
+        "tarificacion adicional",
+        "llamada de pago"
+      ],
+      "de": [
+        "kostenpflichtig",
+        "mehrwertdienst"
+      ],
+      "it": [
+        "a pagamento",
+        "sovrapprezzo"
+      ],
+      "pt": [
+        "chamada paga",
+        "custo por minuto"
+      ],
+      "nl": [
+        "betaald nummer",
+        "per minuut"
+      ],
+      "ar": [
+        "مدفوع",
+        "رسوم إضافية"
+      ]
+    }
+  },
+  "generic_patterns": [
+    "ok",
+    "okay",
+    "yes",
+    "no",
+    "confirm",
+    "join",
+    "add",
+    "post",
+    "go",
+    "click",
+    "here",
+    "next",
+    "previous",
+    "back",
+    "continue",
+    "open",
+    "close",
+    "more",
+    "less",
+    "all",
+    "show",
+    "view",
+    "see",
+    "display",
+    "get",
+    "voir",
+    "afficher",
+    "plus",
+    "suite",
+    "oui",
+    "non",
+    "ver",
+    "mostrar",
+    "mas",
+    "si",
+    "zeigen",
+    "anzeigen",
+    "mehr",
+    "weiter",
+    "ja",
+    "nein",
+    "mostra",
+    "vedi",
+    "altro",
+    "piu",
+    "sim",
+    "nao",
+    "mais",
+    "toon",
+    "bekijk",
+    "meer",
+    "nee",
+    "عرض",
+    "المزيد",
+    "نعم",
+    "لا"
+  ],
+  "label_only": [
+    "call"
+  ],
+  "consent_containers": [
+    "cookie",
+    "consent",
+    "gdpr",
+    "rgpd",
+    "onetrust",
+    "cybot",
+    "didomi",
+    "tarteaucitron",
+    "axeptio",
+    "usercentrics",
+    "iubenda",
+    "qc-cmp",
+    "trustarc",
+    "truste-",
+    "klaro",
+    "osano",
+    "termly",
+    "cc-window",
+    "cc-banner",
+    "sp_message",
+    "fc-consent",
+    "borlabs",
+    "cmplz"
+  ],
+  "request": {
+    "en": ["get", "request", "requested", "ask", "ask for", "receive", "send me", "contact me", "call me", "call me back", "notify me", "enquire", "inquire", "enquiry", "inquiry", "get a quote"],
+    "fr": ["demande", "demander", "demandez", "obtenir", "obtenez", "recevoir", "recevez", "rappel", "rappelez moi", "contactez moi", "me contacter", "etre contacte", "envoyez moi", "m envoyer"],
+    "es": ["solicitar", "solicita", "solicitud", "pedir", "pida", "obtener", "obten", "recibir", "reciba", "contactarme", "llamadme", "llamame"],
+    "de": ["anfragen", "anfrage", "anfordern", "erhalten", "bekommen", "kontaktieren sie mich", "ruckruf anfordern", "zusenden"],
+    "it": ["richiedi", "richiedere", "richiesta", "ottieni", "ottenere", "ricevi", "ricevere", "contattami", "richiamami"],
+    "pt": ["solicitar", "solicite", "pedir", "peca", "obter", "obtenha", "receber", "receba", "contacte me", "contate me"],
+    "nl": ["aanvragen", "aanvraag", "vraag", "ontvangen", "krijgen", "neem contact met mij op", "bel mij terug"],
+    "ar": ["اطلب", "طلب", "احصل", "الحصول", "استلم", "تلقي", "ارسل لي", "اتصلوا بي"]
+  }
+}

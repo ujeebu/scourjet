@@ -1,0 +1,262 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"pdf\",\"tag\":[\"pdf\"]}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Kept its first 30 packages.",
+    "request": {
+        "method": "GET",
+        "url": "https://packagist.org/search.json?q=pdf&tags=pdf&per_page=50&page=1",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "results": [
+                {
+                    "name": "barryvdh/laravel-dompdf",
+                    "description": "A DOMPDF Wrapper for Laravel",
+                    "url": "https://packagist.org/packages/barryvdh/laravel-dompdf",
+                    "repository": "https://github.com/barryvdh/laravel-dompdf",
+                    "downloads": 133180261,
+                    "favers": 7389
+                },
+                {
+                    "name": "smalot/pdfparser",
+                    "description": "Pdf parser library. Can read and extract information from pdf file.",
+                    "url": "https://packagist.org/packages/smalot/pdfparser",
+                    "repository": "https://github.com/smalot/pdfparser",
+                    "downloads": 61747484,
+                    "favers": 2793
+                },
+                {
+                    "name": "tecnickcom/tcpdf",
+                    "description": "Deprecated legacy PDF engine for PHP. Use instead tecnickcom/tc-lib-pdf.",
+                    "url": "https://packagist.org/packages/tecnickcom/tcpdf",
+                    "repository": "https://github.com/tecnickcom/TCPDF",
+                    "downloads": 128213483,
+                    "favers": 4662
+                },
+                {
+                    "name": "spatie/browsershot",
+                    "description": "Convert a webpage to an image or pdf using headless Chrome",
+                    "url": "https://packagist.org/packages/spatie/browsershot",
+                    "repository": "https://github.com/spatie/browsershot",
+                    "downloads": 48467652,
+                    "favers": 5310
+                },
+                {
+                    "name": "setasign/fpdi",
+                    "description": "FPDI is a collection of PHP classes facilitating developers to read pages from existing PDF documents and use them as templates in FPDF. Because it is also possible to use FPDI with TCPDF, there are no fixed dependencies defined. Please see suggestions for packages which evaluates the dependencies automatically.",
+                    "url": "https://packagist.org/packages/setasign/fpdi",
+                    "repository": "https://github.com/Setasign/FPDI",
+                    "downloads": 191349390,
+                    "favers": 1287
+                },
+                {
+                    "name": "setasign/fpdf",
+                    "description": "FPDF is a PHP class which allows to generate PDF files with pure PHP. F from FPDF stands for Free: you may use it for any kind of usage and modify it to suit your needs.",
+                    "url": "https://packagist.org/packages/setasign/fpdf",
+                    "repository": "https://github.com/Setasign/FPDF",
+                    "downloads": 89775545,
+                    "favers": 818
+                },
+                {
+                    "name": "phpoffice/phpword",
+                    "description": "PHPWord - A pure PHP library for reading and writing word processing documents (OOXML, ODF, RTF, HTML, PDF)",
+                    "url": "https://packagist.org/packages/phpoffice/phpword",
+                    "repository": "https://github.com/PHPOffice/PHPWord",
+                    "downloads": 51223402,
+                    "favers": 7722
+                },
+                {
+                    "name": "mpdf/mpdf",
+                    "description": "PHP library generating PDF files from UTF-8 encoded HTML",
+                    "url": "https://packagist.org/packages/mpdf/mpdf",
+                    "repository": "https://github.com/mpdf/mpdf",
+                    "downloads": 99495837,
+                    "favers": 4894
+                },
+                {
+                    "name": "knplabs/knp-snappy",
+                    "description": "PHP library allowing thumbnail, snapshot or PDF generation from a url or a html page. Wrapper for wkhtmltopdf/wkhtmltoimage.",
+                    "url": "https://packagist.org/packages/knplabs/knp-snappy",
+                    "repository": "https://github.com/KnpLabs/snappy",
+                    "downloads": 80329908,
+                    "favers": 4543
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf",
+                    "description": "PHP PDF Library",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf",
+                    "downloads": 1354608,
+                    "favers": 1943
+                },
+                {
+                    "name": "spatie/pdf-to-image",
+                    "description": "Convert a pdf to an image",
+                    "url": "https://packagist.org/packages/spatie/pdf-to-image",
+                    "repository": "https://github.com/spatie/pdf-to-image",
+                    "downloads": 19477714,
+                    "favers": 1481
+                },
+                {
+                    "name": "mikehaertl/php-pdftk",
+                    "description": "A PDF conversion and form utility based on pdftk.",
+                    "url": "https://packagist.org/packages/mikehaertl/php-pdftk",
+                    "repository": "https://github.com/mikehaertl/php-pdftk",
+                    "downloads": 14444349,
+                    "favers": 1022
+                },
+                {
+                    "name": "spipu/html2pdf",
+                    "description": "Html2Pdf is a HTML to PDF converter written in PHP - It uses TCPDF - OFFICIAL PACKAGE",
+                    "url": "https://packagist.org/packages/spipu/html2pdf",
+                    "repository": "https://github.com/spipu/html2pdf",
+                    "downloads": 12108848,
+                    "favers": 1815
+                },
+                {
+                    "name": "mikehaertl/phpwkhtmltopdf",
+                    "description": "A slim PHP wrapper around wkhtmltopdf with an easy to use and clean OOP interface",
+                    "url": "https://packagist.org/packages/mikehaertl/phpwkhtmltopdf",
+                    "repository": "https://github.com/mikehaertl/phpwkhtmltopdf",
+                    "downloads": 24388264,
+                    "favers": 1623
+                },
+                {
+                    "name": "knplabs/knp-snappy-bundle",
+                    "description": "Easily create PDF and images in Symfony by converting Twig/HTML templates.",
+                    "url": "https://packagist.org/packages/knplabs/knp-snappy-bundle",
+                    "repository": "https://github.com/KnpLabs/KnpSnappyBundle",
+                    "downloads": 35554476,
+                    "favers": 1253
+                },
+                {
+                    "name": "chrome-php/chrome",
+                    "description": "Instrument headless chrome/chromium instances from PHP",
+                    "url": "https://packagist.org/packages/chrome-php/chrome",
+                    "repository": "https://github.com/chrome-php/chrome",
+                    "downloads": 6967276,
+                    "favers": 2700
+                },
+                {
+                    "name": "barryvdh/laravel-snappy",
+                    "description": "Snappy PDF/Image for Laravel",
+                    "url": "https://packagist.org/packages/barryvdh/laravel-snappy",
+                    "repository": "https://github.com/barryvdh/laravel-snappy",
+                    "downloads": 29912061,
+                    "favers": 2783
+                },
+                {
+                    "name": "webklex/laravel-pdfmerger",
+                    "description": "Generic PDF merger for Laravel",
+                    "url": "https://packagist.org/packages/webklex/laravel-pdfmerger",
+                    "repository": "https://github.com/Webklex/laravel-pdfmerger",
+                    "downloads": 4054348,
+                    "favers": 141
+                },
+                {
+                    "name": "niklasravnsborg/laravel-pdf",
+                    "description": "Generate PDFs in Laravel with this mPDF wrapper.",
+                    "url": "https://packagist.org/packages/niklasravnsborg/laravel-pdf",
+                    "repository": "https://github.com/niklasravnsborg/laravel-pdf",
+                    "downloads": 3271426,
+                    "favers": 706,
+                    "abandoned": true
+                },
+                {
+                    "name": "setasign/tfpdf",
+                    "description": "This class is a modified version of FPDF that adds UTF-8 support. The latest version is based on FPDF 1.85.",
+                    "url": "https://packagist.org/packages/setasign/tfpdf",
+                    "repository": "https://github.com/Setasign/tFPDF",
+                    "downloads": 11221482,
+                    "favers": 43
+                },
+                {
+                    "name": "sensiolabs/gotenberg-bundle",
+                    "description": "A Symfony bundle that provides seamless integration with Gotenberg for generating PDFs and screenshots from various sources (HTML, Markdown, Office documents, URLs) with a clean, builder-based API.",
+                    "url": "https://packagist.org/packages/sensiolabs/gotenberg-bundle",
+                    "repository": "https://github.com/sensiolabs/GotenbergBundle",
+                    "downloads": 836619,
+                    "favers": 243
+                },
+                {
+                    "name": "laraveldaily/laravel-invoices",
+                    "description": "Missing invoices for Laravel",
+                    "url": "https://packagist.org/packages/laraveldaily/laravel-invoices",
+                    "repository": "https://github.com/LaravelDaily/laravel-invoices",
+                    "downloads": 1844534,
+                    "favers": 1554
+                },
+                {
+                    "name": "iio/libmergepdf",
+                    "description": "Library for merging multiple PDFs",
+                    "url": "https://packagist.org/packages/iio/libmergepdf",
+                    "repository": "https://github.com/hanneskod/libmergepdf",
+                    "downloads": 16377835,
+                    "favers": 417
+                },
+                {
+                    "name": "h4cc/wkhtmltopdf-amd64",
+                    "description": "Convert html to pdf using webkit (qtwebkit). Static linked linux binary for amd64 systems.",
+                    "url": "https://packagist.org/packages/h4cc/wkhtmltopdf-amd64",
+                    "repository": "https://github.com/h4cc/wkhtmltopdf-amd64",
+                    "downloads": 27495127,
+                    "favers": 507
+                },
+                {
+                    "name": "gotenberg/gotenberg-php",
+                    "description": "A PHP client for interacting with Gotenberg, a developer-friendly API for converting numerous document formats into PDF files, and more!",
+                    "url": "https://packagist.org/packages/gotenberg/gotenberg-php",
+                    "repository": "https://github.com/gotenberg/gotenberg-php",
+                    "downloads": 8711417,
+                    "favers": 408
+                },
+                {
+                    "name": "elibyy/tcpdf-laravel",
+                    "description": "tcpdf support for Laravel 6, 7, 8, 9, 10, 11",
+                    "url": "https://packagist.org/packages/elibyy/tcpdf-laravel",
+                    "repository": "https://github.com/elibyy/tcpdf-laravel",
+                    "downloads": 3346453,
+                    "favers": 365
+                },
+                {
+                    "name": "carlos-meneses/laravel-mpdf",
+                    "description": "Laravel Mpdf: Using Mpdf in Laravel to generate Pdfs.",
+                    "url": "https://packagist.org/packages/carlos-meneses/laravel-mpdf",
+                    "repository": "https://github.com/mccarlosen/laravel-mpdf",
+                    "downloads": 4105915,
+                    "favers": 441
+                },
+                {
+                    "name": "tecnick.com/tcpdf",
+                    "description": "Deprecated legacy PDF engine for PHP. Use instead tecnickcom/tc-lib-pdf.",
+                    "url": "https://packagist.org/packages/tecnick.com/tcpdf",
+                    "repository": "https://github.com/tecnickcom/TCPDF",
+                    "downloads": 3178872,
+                    "favers": 4541,
+                    "abandoned": "tecnickcom/tcpdf"
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-parser",
+                    "description": "PHP library to parse PDF documents",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-parser",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-parser",
+                    "downloads": 953045,
+                    "favers": 42
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-font",
+                    "description": "PHP library containing PDF font methods and utilities",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-font",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-font",
+                    "downloads": 1859812,
+                    "favers": 22
+                }
+            ],
+            "total": 2039,
+            "next": "https://packagist.org/search.json?q=pdf&page=2&tags%5B0%5D=pdf&per_page=50"
+        }
+    }
+}

@@ -1,0 +1,101 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"pdf\",\"tag\":[\"pdf\"]}, page 2.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Kept its first 10 packages.",
+    "request": {
+        "method": "GET",
+        "url": "https://packagist.org/search.json?q=pdf&tags=pdf&per_page=50&page=2",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "results": [
+                {
+                    "name": "setasign/fpdi-fpdf",
+                    "description": "Kind of metadata package for dependencies of the latest versions of FPDI and FPDF.",
+                    "url": "https://packagist.org/packages/setasign/fpdi-fpdf",
+                    "repository": "https://github.com/Setasign/FPDI-FPDF",
+                    "downloads": 12717560,
+                    "favers": 97,
+                    "abandoned": true
+                },
+                {
+                    "name": "xthiago/pdf-version-converter",
+                    "description": "PHP library for converting the version of PDF files (for compatibility purposes).",
+                    "url": "https://packagist.org/packages/xthiago/pdf-version-converter",
+                    "repository": "https://github.com/xthiago/pdf-version-converter",
+                    "downloads": 507417,
+                    "favers": 70
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-sign",
+                    "description": "PHP library to create and embed digital signatures (PKCS#7 / CAdES / PAdES) in PDF documents",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-sign",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-sign",
+                    "downloads": 721611,
+                    "favers": 0
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-page",
+                    "description": "PHP library containing PDF page formats and definitions",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-page",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-page",
+                    "downloads": 1554690,
+                    "favers": 7
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-image",
+                    "description": "PHP library containing PDF Image methods",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-image",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-image",
+                    "downloads": 1553462,
+                    "favers": 6
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-graph",
+                    "description": "PHP library containing PDF graphic and geometric methods",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-graph",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-graph",
+                    "downloads": 1553149,
+                    "favers": 5
+                },
+                {
+                    "name": "tecnickcom/tc-lib-pdf-filter",
+                    "description": "PHP library to decode PDF compression and encryption filters",
+                    "url": "https://packagist.org/packages/tecnickcom/tc-lib-pdf-filter",
+                    "repository": "https://github.com/tecnickcom/tc-lib-pdf-filter",
+                    "downloads": 955837,
+                    "favers": 6
+                },
+                {
+                    "name": "psliwa/php-pdf",
+                    "description": "Pdf and graphic files generator library for PHP.",
+                    "url": "https://packagist.org/packages/psliwa/php-pdf",
+                    "repository": "https://github.com/psliwa/PHPPdf",
+                    "downloads": 533894,
+                    "favers": 345
+                },
+                {
+                    "name": "pdfcrowd/pdfcrowd",
+                    "description": "A client library for the Pdfcrowd API. It lets you convert between HTML, PDF and various image formats",
+                    "url": "https://packagist.org/packages/pdfcrowd/pdfcrowd",
+                    "repository": "https://github.com/pdfcrowd/pdfcrowd-php",
+                    "downloads": 1281607,
+                    "favers": 63
+                },
+                {
+                    "name": "misterspelik/laravel-pdf",
+                    "description": "Generate PDFs in Laravel with this mPDF wrapper.",
+                    "url": "https://packagist.org/packages/misterspelik/laravel-pdf",
+                    "repository": "https://github.com/misterspelik/laravel-pdf",
+                    "downloads": 232100,
+                    "favers": 57
+                }
+            ],
+            "total": 2039,
+            "next": "https://packagist.org/search.json?q=pdf&page=3&tags%5B0%5D=pdf&per_page=50"
+        }
+    }
+}

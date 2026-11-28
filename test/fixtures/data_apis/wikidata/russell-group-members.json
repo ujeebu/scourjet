@@ -1,0 +1,970 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"member_of\":\"Russell Group\"}, page 1.",
+    "request": {
+        "method": "GET",
+        "url": "https://query-next.wikidata.org/sparql?query=PREFIX%20wd%3A%20%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E%0APREFIX%20wdt%3A%20%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0APREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0APREFIX%20schema%3A%20%3Chttp%3A%2F%2Fschema.org%2F%3E%0APREFIX%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%0ASELECT%20%3Fitem%20%28SAMPLE%28%3Fl%29%20AS%20%3Flabel%29%20%28SAMPLE%28%3Fw%29%20AS%20%3Fwebsite%29%20%28SAMPLE%28%3Fcc%29%20AS%20%3Fcountry%29%20%28SAMPLE%28%3Fcl%29%20AS%20%3Fcity%29%20%28SAMPLE%28%3Finc%29%20AS%20%3Finception%29%20%28SAMPLE%28%3Fst%29%20AS%20%3Fstart%29%20%28SAMPLE%28%3Femp%29%20AS%20%3Femployees%29%20%28SAMPLE%28%3Fph%29%20AS%20%3Fphone%29%20%28SAMPLE%28%3Fem%29%20AS%20%3Femail%29%20%28SAMPLE%28%3Fd%29%20AS%20%3Fdescription%29%20WHERE%20%7B%0A%20%20%3Fforg%20rdfs%3Alabel%20%22Russell%20Group%22%40en%20.%20%3Fitem%20wdt%3AP463%20%3Fforg%20.%0A%20%20FILTER%20NOT%20EXISTS%20%7B%20%3Fitem%20wdt%3AP31%20wd%3AQ5%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20rdfs%3Alabel%20%3Fl%20.%20FILTER%28LANG%28%3Fl%29%20%3D%20%22en%22%20%7C%7C%20LANG%28%3Fl%29%20%3D%20%22mul%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP856%20%3Fw%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP17%20%3Fco%20.%20%3Fco%20wdt%3AP17%3F%2Fwdt%3AP297%20%3Fcc%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP131%20%3Fci%20.%20%3Fci%20rdfs%3Alabel%20%3Fcl%20.%20FILTER%28LANG%28%3Fcl%29%20%3D%20%22en%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP571%20%3Finc%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP580%20%3Fst%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1128%20%3Femp%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1329%20%3Fph%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP968%20%3Fem%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fitem%20schema%3Adescription%20%3Fd%20.%20FILTER%28LANG%28%3Fd%29%20%3D%20%22en%22%29%20%7D%0A%7D%0AGROUP%20BY%20%3Fitem%0AORDER%20BY%20%3Fitem%0ALIMIT%20100%20OFFSET%200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/sparql-results+json"
+        },
+        "body": {
+            "head": {
+                "vars": [
+                    "item",
+                    "label",
+                    "website",
+                    "country",
+                    "city",
+                    "inception",
+                    "start",
+                    "employees",
+                    "phone",
+                    "email",
+                    "description"
+                ]
+            },
+            "results": {
+                "bindings": [
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1035745"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Cardiff University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://cardiff.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1883-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "5510.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in Cardiff, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q1414861"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Exeter",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.exeter.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Exeter",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1955-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-1392-263263"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university located in Exeter, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q160302"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Edinburgh",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.ed.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "City of Edinburgh",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1583-01-01T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public university in Edinburgh, Scotland, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q174570"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "London School of Economics and Political Science",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://lse.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "City of Westminster",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1895-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-20-7405-7686"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public university in London, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q189022"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Imperial College London",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.imperial.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Royal Borough of Kensington and Chelsea",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1907-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "7705.0"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-20-7589-5111"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university located in London, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q192775"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Glasgow",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://gla.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Glasgow City",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1451-01-07T00:00:00Z"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Glasgow, Scotland, United Kingdom, founded in 1451",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q193196"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University College London",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.ucl.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Bloomsbury",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1826-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "12830.0"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-20-7679-2000"
+                        },
+                        "email": {
+                            "type": "uri",
+                            "value": "mailto:postmaster@ucl.ac.uk"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in London, England, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q195668"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Queen Mary University of London",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://qmul.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "London",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1882-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "3000.0"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-20-7882-5555"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in London, United Kingdom; constituent college of the federal University of London",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q223429"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Birmingham",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://birmingham.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Birmingham",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1900-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-121-414-3344"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Birmingham, England, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q230899"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Manchester",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://manchester.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1824-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-161-275-2000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in Manchester, England, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q245247"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "King's College London",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://kcl.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "London Borough of Lambeth",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1829-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "7250.0"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-20-7836-5454"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in London, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q34433"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Oxford",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://ox.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Oxford",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1096-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-1865-270000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "collegiate research university in Oxford, England",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q35794"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Cambridge",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.cam.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Cambridgeshire",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1209-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-1223-337733"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "collegiate public research university in Cambridge, England, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q458393"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Durham University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://durham.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Stockton-on-Tees",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1832-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "4270.0"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-191-334-2000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "collegiate public research university in Durham, England, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q459506"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Bristol",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://bristol.ac.uk"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "City of Bristol",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1909-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-117-928-9000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "research university located in Bristol, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q472316"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Nottingham",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.nottingham.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Nottingham",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1881-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-115-951-5151"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in Nottingham, England",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q499510"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Liverpool",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://liverpool.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Liverpool",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1903-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-151-794-2000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Liverpool, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q503424"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Leeds",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://leeds.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1904-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-113-243-1751"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Leeds, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q76473"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Southampton",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://southampton.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "City of Southampton",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1862-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-23-8059-5000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "research university located in Southampton, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q823917"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Sheffield",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://sheffield.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Sheffield",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1905-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-114-222-2000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Sheffield, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q837164"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Newcastle University",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://www.ncl.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Newcastle upon Tyne",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1963-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-191-208-6000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Newcastle upon Tyne, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q865528"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of Warwick",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "http://www.warwick.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Coventry",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1965-01-01T00:00:00Z"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-24-7652-3523"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in Coventry, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q877925"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "Queen's University Belfast",
+                            "xml:lang": "en"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://qub.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "Belfast",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1845-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "1600.0"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "public research university in Belfast, United Kingdom",
+                            "xml:lang": "en"
+                        }
+                    },
+                    {
+                        "item": {
+                            "type": "uri",
+                            "value": "http://www.wikidata.org/entity/Q967165"
+                        },
+                        "label": {
+                            "type": "literal",
+                            "value": "University of York",
+                            "xml:lang": "mul"
+                        },
+                        "website": {
+                            "type": "uri",
+                            "value": "https://york.ac.uk/"
+                        },
+                        "country": {
+                            "type": "literal",
+                            "value": "GB"
+                        },
+                        "city": {
+                            "type": "literal",
+                            "value": "York",
+                            "xml:lang": "en"
+                        },
+                        "inception": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1963-01-01T00:00:00Z"
+                        },
+                        "start": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+                            "type": "literal",
+                            "value": "1963-01-01T00:00:00Z"
+                        },
+                        "employees": {
+                            "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                            "type": "literal",
+                            "value": "3091.0"
+                        },
+                        "phone": {
+                            "type": "literal",
+                            "value": "+44-1904-430000"
+                        },
+                        "description": {
+                            "type": "literal",
+                            "value": "university in York, North Yorkshire, England",
+                            "xml:lang": "en"
+                        }
+                    }
+                ]
+            },
+            "meta": {
+                "query-time-ms": 14304,
+                "result-size-total": 24,
+                "warnings": []
+            }
+        }
+    }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "why": "the setup (Harvester\\ConfigSynthesizer): the columns and what one row is",
+    "keys": ["objective", "schema", "row_mode"],
+    "answer": {
+      "objective": "Bakeries listed on https://bakeries.test/list with their phone number and website",
+      "schema": [
+        {"name": "name", "type": "string", "required": true, "priority": "high", "role": "identity"},
+        {"name": "phone", "type": "phone", "required": false, "priority": "high", "role": "contact"},
+        {"name": "website", "type": "url", "required": false, "priority": "med", "role": "contact"}
+      ],
+      "sources": {"entity_type": "bakery", "entity_plural": "bakeries", "entity_synonyms": [],
+        "terms": [{"language": "en", "subject": ["bakeries in Testville"], "entity": ["bakery"]}]},
+      "dedup_key": ["name"],
+      "providers": {},
+      "row_mode": "collect",
+      "constraints": [],
+      "item": {"name": "", "qualifiers": []}
+    }
+  },
+  {
+    "why": "the source plan (Engine\\Plan\\SourcePlanDrafter, the deciding model): the listing the request names, and a web search",
+    "keys": ["one_row", "actions"],
+    "answer": {
+      "patterns": [],
+      "one_row": "one bakery of Testville",
+      "named": ["https://bakeries.test/list"],
+      "actions": [
+        {"tool": "read_listing", "site": "bakeries.test", "url": "https://bakeries.test/list", "named": true, "why": "the page the request names"},
+        {"tool": "web_search", "query": "bakeries in Testville", "why": "other lists of the town's bakeries"}
+      ],
+      "notes": []
+    }
+  },
+  {
+    "why": "the page reading (Extract\\LlmExtractor): the listing's three bakeries, as the page shows them",
+    "keys": ["rows"],
+    "has": ["Sourdough Lane"],
+    "answer": {
+      "rows": [
+        {"name": "Crumb & Co", "phone": "+44 20 7946 0101", "website": "https://crumb.bakeries.test/", "_detail_url": ""},
+        {"name": "The Rye House", "phone": "+44 20 7946 0102", "website": "https://ryehouse.bakeries.test/", "_detail_url": ""},
+        {"name": "Sourdough Lane", "phone": "+44 20 7946 0103", "website": "https://sourdough.bakeries.test/", "_detail_url": ""}
+      ]
+    }
+  }
+]

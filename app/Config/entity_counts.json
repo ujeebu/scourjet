@@ -1,0 +1,182 @@
+{
+  "version": 2,
+  "about": "Nouns a page writes after a number (plural, and 'one': the singular a count of one takes) to say how many other entities it lists for an entry (an aggregator's '9+ stores', 'available from 2 retailers', '12 offres'): a value that is only such a count is no entity's name, so it is never an organisation's or an entry's name in a text column (Validators\\EntityCount). A column that holds a count (a number column, or one named with a count word: count_words.json) keeps it. Keyed by language (Language\\Vocabulary, the shape of reveal_deny.json); data, not code: add words and languages here.",
+  "categories": {
+    "count_nouns": {
+      "en": [
+        "stores",
+        "shops",
+        "sellers",
+        "retailers",
+        "merchants",
+        "vendors",
+        "dealers",
+        "offers",
+        "deals",
+        "prices",
+        "listings",
+        "options",
+        "suppliers",
+        "outlets",
+        "sites",
+        "websites"
+      ],
+      "fr": [
+        "magasins",
+        "boutiques",
+        "vendeurs",
+        "marchands",
+        "revendeurs",
+        "offres",
+        "prix",
+        "annonces",
+        "sites",
+        "enseignes",
+        "fournisseurs"
+      ],
+      "es": [
+        "tiendas",
+        "vendedores",
+        "comercios",
+        "ofertas",
+        "precios",
+        "anuncios",
+        "distribuidores",
+        "sitios",
+        "proveedores"
+      ],
+      "de": [
+        "shops",
+        "händler",
+        "handler",
+        "geschäfte",
+        "geschafte",
+        "anbieter",
+        "angebote",
+        "preise",
+        "verkäufer",
+        "verkaufer",
+        "läden",
+        "laden"
+      ],
+      "it": [
+        "negozi",
+        "venditori",
+        "offerte",
+        "prezzi",
+        "rivenditori"
+      ],
+      "pt": [
+        "lojas",
+        "vendedores",
+        "ofertas",
+        "preços",
+        "precos",
+        "anuncios"
+      ],
+      "ar": [
+        "متاجر",
+        "محلات",
+        "بائعين",
+        "عروض",
+        "أسعار",
+        "اسعار",
+        "موردين"
+      ],
+      "ja": [
+        "店舗",
+        "ショップ",
+        "件",
+        "社",
+        "出品"
+      ]
+    },
+    "one": {
+      "en": [
+        "store",
+        "shop",
+        "seller",
+        "retailer",
+        "merchant",
+        "vendor",
+        "dealer",
+        "offer",
+        "deal",
+        "price",
+        "listing",
+        "option",
+        "supplier",
+        "outlet",
+        "site",
+        "website"
+      ],
+      "fr": [
+        "magasin",
+        "boutique",
+        "vendeur",
+        "marchand",
+        "revendeur",
+        "offre",
+        "prix",
+        "annonce",
+        "site",
+        "enseigne",
+        "fournisseur"
+      ],
+      "es": [
+        "tienda",
+        "vendedor",
+        "comercio",
+        "oferta",
+        "precio",
+        "anuncio",
+        "distribuidor",
+        "sitio",
+        "proveedor"
+      ],
+      "de": [
+        "shop",
+        "händler",
+        "handler",
+        "geschäft",
+        "geschaft",
+        "anbieter",
+        "angebot",
+        "preis",
+        "verkäufer",
+        "verkaufer",
+        "laden"
+      ],
+      "it": [
+        "negozio",
+        "venditore",
+        "offerta",
+        "prezzo",
+        "rivenditore"
+      ],
+      "pt": [
+        "loja",
+        "vendedor",
+        "oferta",
+        "preço",
+        "preco",
+        "anuncio"
+      ],
+      "ar": [
+        "متجر",
+        "محل",
+        "بائع",
+        "عرض",
+        "سعر",
+        "مورد"
+      ],
+      "ja": [
+        "店舗",
+        "ショップ",
+        "件",
+        "社",
+        "出品"
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "GET",
+    "path": "/crawl/c_note0002/pages?after=0&limit=50&content=true"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "job_id": "c_note0002",
+    "status": "completed",
+    "finished": true,
+    "pages": [
+      {
+        "seq": 1,
+        "url": "https://site-a.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "done",
+        "http_status": 200,
+        "credits": 10,
+        "elapsed_ms": 1500,
+        "bytes": 1000,
+        "title": "Home",
+        "links": [
+          "https://site-a.example.test/list"
+        ],
+        "links_total": 1,
+        "sha256": "b100000000000000000000000000000000000000000000000000000000000000",
+        "markdown": "# Home"
+      },
+      {
+        "seq": 2,
+        "url": "https://site-b.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "failed",
+        "http_status": 403,
+        "error_class": "blocked",
+        "error": "bot check",
+        "credits": 0,
+        "elapsed_ms": 800
+      },
+      {
+        "seq": 3,
+        "url": "https://site-b.example.test/list",
+        "depth": 1,
+        "discovered_from": "https://books.example.test/",
+        "state": "skipped",
+        "http_status": null,
+        "error_class": "robots",
+        "error": "disallowed by robots.txt",
+        "credits": 0
+      },
+      {
+        "seq": 4,
+        "url": "https://site-c.example.test/old",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "failed",
+        "http_status": 404,
+        "error_class": "not_found",
+        "error": "HTTP 404",
+        "credits": 0,
+        "elapsed_ms": 300
+      },
+      {
+        "seq": 5,
+        "url": "https://site-d.example.test/slow",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "failed",
+        "error_class": "timeout",
+        "error": "no answer within 150 seconds",
+        "credits": 0,
+        "elapsed_ms": 150000
+      },
+      {
+        "seq": 6,
+        "url": "https://site-a.example.test/list?sort=asc",
+        "depth": 1,
+        "discovered_from": "https://books.example.test/",
+        "state": "skipped",
+        "http_status": 200,
+        "error_class": "duplicate",
+        "duplicate_of": 1,
+        "canonical_url": "https://site-a.example.test/",
+        "error": "same document as page 1",
+        "credits": 10,
+        "elapsed_ms": 1300
+      },
+      {
+        "seq": 7,
+        "url": "https://site-e.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "failed",
+        "error_class": "busy",
+        "error": "the API kept answering 429",
+        "credits": 0
+      },
+      {
+        "seq": 8,
+        "url": "https://site-f.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "skipped",
+        "error_class": "stopped",
+        "error": "the job stopped before this page",
+        "credits": 0
+      },
+      {
+        "seq": 9,
+        "url": "https://site-g.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "failed",
+        "error_class": "error",
+        "error": "unexpected answer",
+        "credits": 0
+      }
+    ],
+    "next_after": 9,
+    "has_more": false
+  }
+}

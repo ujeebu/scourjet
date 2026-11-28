@@ -1,0 +1,48 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "GET",
+    "path": "/crawl/c_note0001/pages?after=0&limit=50&content=true"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "job_id": "c_note0001",
+    "status": "completed",
+    "finished": true,
+    "pages": [
+      {
+        "seq": 1,
+        "url": "https://books.example.test/",
+        "depth": 0,
+        "discovered_from": null,
+        "state": "done",
+        "http_status": 200,
+        "credits": 10,
+        "elapsed_ms": 2140,
+        "bytes": 1200,
+        "title": "All products",
+        "markdown": "# All products",
+        "sha256": "d100000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "seq": 2,
+        "url": "https://books.example.test/huge",
+        "depth": 1,
+        "discovered_from": "https://books.example.test/",
+        "state": "done",
+        "http_status": 200,
+        "credits": 10,
+        "elapsed_ms": 9100,
+        "bytes": 3145728,
+        "title": "A huge page",
+        "sha256": "d200000000000000000000000000000000000000000000000000000000000000",
+        "content_url": "https://content.example.test/c_note0001/page-000002.md?X-Amz-Signature=deadbeef&X-Amz-Expires=3600"
+      }
+    ],
+    "next_after": 2,
+    "has_more": true
+  }
+}

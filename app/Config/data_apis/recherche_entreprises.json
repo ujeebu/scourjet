@@ -1,0 +1,346 @@
+{
+    "format": 1,
+    "id": "recherche_entreprises",
+    "version": "1.1.0",
+    "owner": "ScourJet maintainers (data APIs); the API is DINUM's (API Recherche d'entreprises, annuaire-entreprises.data.gouv.fr), its data INSEE's Sirene and INPI's RNE",
+    "name": "Recherche d'entreprises",
+    "title": "the French state's open search of French companies, associations and public bodies (Sirene and the national register of companies)",
+    "docs": [
+        "https://recherche-entreprises.api.gouv.fr/docs/",
+        "https://recherche-entreprises.api.gouv.fr/openapi.json",
+        "https://www.insee.fr/fr/information/2406147",
+        "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+    ],
+    "checked": "2026-11-26: its OpenAPI file and 9 anonymous calls (test/fixtures/data_apis/recherche_entreprises keeps 4): accounting firms in Lyon (two pages), software and research SMEs in Paris, a refused NAF code",
+    "record": {
+        "kind": "a French legal unit (a company, an association or a public body, by its SIREN) with its head office, its activity code (NAF), legal form, size band and status, and whether it opposes commercial prospecting; sole traders and masked persons left out",
+        "id": "siren",
+        "page": "https://annuaire-entreprises.data.gouv.fr/entreprise/{siren}",
+        "page_readable": false,
+        "identity": "name",
+        "keys": ["siren:{siren}"],
+        "drop": [
+            {"when": {"statut_diffusion": ["P"]}, "why": "a person whose data is masked (statut de diffusion P)"},
+            {"when": {"nature_juridique": ["1000"]}, "why": "a sole trader: a person, not an organisation"},
+            {"when": {"opposition_diffusion_commerciale": [true]}, "use": ["resale"], "why": "its unit opposes the reuse of its data for commercial prospecting (RGPD art. 21), and this search's rows are sold or redistributed"},
+            {"when": {"opposition_diffusion_commerciale": [true]}, "use": ["prospecting"], "why": "its unit opposes the reuse of its data for commercial prospecting (RGPD art. 21), and this search's rows are for sales prospecting"}
+        ]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are French organisations (companies, firms, associations), any language, in the plural (a singular is often only a column: a job's company); offered only when the search's place is in France (coverage.place_required).",
+        "words": [
+            "companies", "businesses", "firms", "startups", "start-ups", "agencies", "consultancies", "consulting firms", "accounting firms", "law firms",
+            "manufacturers", "suppliers", "providers", "contractors", "service providers", "smes", "employers", "associations", "nonprofits", "non-profits", "subsidiaries",
+            "entreprises", "societes", "pme", "tpe", "eti", "jeunes pousses", "cabinets", "agences", "fabricants", "fournisseurs", "prestataires", "sous-traitants",
+            "bureaux d etudes", "experts-comptables", "experts comptables", "cabinets comptables", "cabinets d avocats", "artisans", "installateurs", "siren", "siret",
+            "empresas", "unternehmen", "firmen", "aziende", "imprese"
+        ]
+    },
+    "coverage": {
+        "countries": ["FR", "GP", "MQ", "GF", "RE", "YT"],
+        "place_required": true,
+        "about": "every diffusible French legal unit (Sirene and the RNE: about 29 million, active and closed), its head office and the establishment that matched; no phone, website or e-mail (the web finds them)",
+        "period": "units as they are now, closed ones too (status)",
+        "updates": "daily"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://recherche-entreprises.api.gouv.fr/search",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {
+            "q": "{query:text}",
+            "activite_principale": "{query:naf}",
+            "section_activite_principale": "{query:section}",
+            "nature_juridique": "{query:legal_form}",
+            "code_commune": "{query:commune}",
+            "code_postal": "{query:postcode}",
+            "departement": "{query:department}",
+            "region": "{query:region}",
+            "tranche_effectif_salarie": "{query:size}",
+            "categorie_entreprise": "{query:category}",
+            "etat_administratif": "{query:status}",
+            "est_association": "{query:association}",
+            "est_rge": "{query:rge}",
+            "est_qualiopi": "{query:qualiopi}",
+            "est_entrepreneur_individuel": "false",
+            "minimal": "true",
+            "include": "siege,complements,matching_etablissements",
+            "limite_matching_etablissements": "1",
+            "page": "{page}",
+            "per_page": "{limit}"
+        },
+        "query": {"join": " ", "joins": {"naf": ",", "commune": ",", "postcode": ",", "department": ",", "region": ",", "size": ",", "category": ",", "legal_form": ","},
+            "needs_one_of": ["naf", "section", "legal_form", "text", "association", "rge", "qualiopi"]}
+    },
+    "response": {"records": "results", "total": "total_results", "error": ["erreur", "message", "detail"]},
+    "paging": {"style": "page_number", "page_size": 25, "max_page_size": 25, "max_records": 10000},
+    "limits": {
+        "requests_per_second": 7,
+        "min_interval_ms": 250,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 2, "max_wait_seconds": 30},
+        "about": "at most 7 requests a second per address and 30 a second per network (ASN: shared with every tenant of a cloud host), a 429 with Retry-After beyond; 25 units a page, 10,000 reachable a query (split by place or code beyond); NAF codes exact, no prefix"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: the API's documentation (limits, data protection), Etalab's Licence Ouverte 2.0 and the Sirene and RNE reuse rules",
+        "docs": ["https://recherche-entreprises.api.gouv.fr/docs/", "https://www.etalab.gouv.fr/licence-ouverte-open-licence/", "https://www.insee.fr/fr/information/3591226"],
+        "max_age_days": null,
+        "attribution": {"text": "Annuaire des Entreprises (Sirene, RNE)", "where": ["export"]},
+        "no_resale": false,
+        "storage": "Licence Ouverte 2.0: reused, stored and sold freely, its source and the update day credited (the exports' attribution column; each row keeps the day it was read). Units opposed to commercial prospecting (opposition_diffusion_commerciale, RGPD art. 21), persons whose data is masked (statut de diffusion P) and sole traders are left out (record.drop); directors and elected officials (persons) are never asked for (minimal answer) nor mapped. A reuser keeps a unit's latest status: a refresh reads it again."
+    },
+    "filters": {
+        "naf": {
+            "type": "codes",
+            "what": "NAF activity codes (APE) of the unit, each exact with its dot and letter (69.20Z accounting, 69.10Z legal, 62.01Z software development, 62.02A IT consulting, 70.22Z business consulting, 71.12B engineering, 73.11Z advertising agencies, 72.19Z research)",
+            "upper": true,
+            "rewrite": ["^(\\d{2})\\.?(\\d{2}[A-Z])$", "$1.$2"],
+            "pattern": "^\\d{2}\\.\\d{2}[A-Z]$",
+            "max": 10,
+            "in": "naf",
+            "clause": "{values}",
+            "join": ","
+        },
+        "section": {
+            "type": "choice",
+            "in": "section",
+            "what": "a whole NAF section, when no exact code says it",
+            "choices": {
+                "manufacturing": {"values": ["C"], "what": "C manufacturing"},
+                "construction": {"values": ["F"], "what": "F construction"},
+                "trade": {"values": ["G"], "what": "G wholesale and retail trade"},
+                "transport": {"values": ["H"], "what": "H transport and storage"},
+                "hospitality": {"values": ["I"], "what": "I accommodation and food"},
+                "information": {"values": ["J"], "what": "J information and communication"},
+                "finance": {"values": ["K"], "what": "K finance and insurance"},
+                "real_estate": {"values": ["L"], "what": "L real estate"},
+                "professional": {"values": ["M"], "what": "M professional, scientific and technical"},
+                "support": {"values": ["N"], "what": "N administrative and support services"},
+                "education": {"values": ["P"], "what": "P education"},
+                "health": {"values": ["Q"], "what": "Q health and social work"},
+                "arts": {"values": ["R"], "what": "R arts, entertainment and recreation"}
+            },
+            "clause": "{values}",
+            "join": ","
+        },
+        "legal_form": {
+            "type": "codes",
+            "what": "legal form codes (catégorie juridique, 4 digits: 5710 SAS, 5720 SASU, 5499 SARL, 5498 EURL, 5599 SA, 5785 SELAS, 5485 SELARL, 9220 declared association)",
+            "pattern": "^\\d{4}$",
+            "max": 10,
+            "in": "legal_form",
+            "clause": "{values}",
+            "join": ","
+        },
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words of its name (only for a name, never for its activity: the NAF code says that)",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "commune": {
+            "type": "codes",
+            "in": "commune",
+            "what": "INSEE commune codes of the establishment (5 characters; Paris, Lyon and Marseille by arrondissement: Paris 75101 to 75120, Lyon 69381 to 69389, Marseille 13201 to 13216)",
+            "pattern": "^(\\d{5}|2[AB]\\d{3})$",
+            "upper": true,
+            "max": 25,
+            "clause": "{values}",
+            "join": ","
+        },
+        "postcode": {
+            "type": "codes",
+            "in": "postcode",
+            "what": "postcodes of the establishment (5 digits: 69001 to 69009 for Lyon)",
+            "pattern": "^\\d{5}$",
+            "max": 25,
+            "clause": "{values}",
+            "join": ","
+        },
+        "department": {
+            "type": "codes",
+            "in": "department",
+            "what": "departments of the establishment (75 Paris, 69 Rhône, 13 Bouches-du-Rhône, 2A, 971)",
+            "pattern": "^(\\d{2,3}|2[AB])$",
+            "upper": true,
+            "max": 10,
+            "clause": "{values}",
+            "join": ","
+        },
+        "region": {
+            "type": "codes",
+            "in": "region",
+            "what": "INSEE region codes of the establishment (11 Île-de-France, 84 Auvergne-Rhône-Alpes, 93 Provence-Alpes-Côte d'Azur)",
+            "pattern": "^\\d{2}$",
+            "max": 5,
+            "clause": "{values}",
+            "join": ","
+        },
+        "size": {
+            "type": "choice",
+            "in": "size",
+            "what": "its staff size band (salaried employees)",
+            "choices": {
+                "none": {"values": ["NN", "00"], "what": "no employee, or not said"},
+                "1_9": {"values": ["01", "02", "03"], "what": "1 to 9"},
+                "10_49": {"values": ["11", "12"], "what": "10 to 49"},
+                "50_249": {"values": ["21", "22", "31"], "what": "50 to 249"},
+                "250_999": {"values": ["32", "41"], "what": "250 to 999"},
+                "1000_plus": {"values": ["42", "51", "52", "53"], "what": "1,000 or more"}
+            },
+            "clause": "{values}",
+            "join": ","
+        },
+        "category": {
+            "type": "choice",
+            "in": "category",
+            "what": "its INSEE size category",
+            "choices": {"sme": {"values": ["PME"], "what": "PME, small and medium"}, "mid": {"values": ["ETI"], "what": "ETI, mid-sized"}, "large": {"values": ["GE"], "what": "GE, large"}},
+            "clause": "{values}",
+            "join": ","
+        },
+        "status": {
+            "type": "choice",
+            "in": "status",
+            "what": "whether it is still active (none: both)",
+            "choices": {"active": {"values": ["A"], "what": "active units"}, "closed": {"values": ["C"], "what": "closed units"}},
+            "clause": "{values}"
+        },
+        "association": {
+            "type": "choice",
+            "in": "association",
+            "what": "only associations",
+            "choices": {"only": {"values": ["true"], "what": "associations only"}},
+            "clause": "{values}"
+        },
+        "rge": {
+            "type": "choice",
+            "in": "rge",
+            "what": "only units with an RGE certification (energy renovation installers)",
+            "choices": {"only": {"values": ["true"], "what": "RGE-certified only"}},
+            "clause": "{values}"
+        },
+        "qualiopi": {
+            "type": "choice",
+            "in": "qualiopi",
+            "what": "only training organisations with the Qualiopi certification",
+            "choices": {"only": {"values": ["true"], "what": "Qualiopi-certified only"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["nom_raison_sociale", "nom_complet"],
+            "type": "text",
+            "what": "its registered name",
+            "columns": ["name", "company", "company name", "business", "business name", "firm", "organisation", "organization", "legal name", "nom", "raison sociale", "denomination", "entreprise", "societe", "cabinet", "nombre", "empresa", "firma", "unternehmen", "azienda"]
+        },
+        "trade_name": {
+            "from": ["siege.nom_commercial", "siege.liste_enseignes"],
+            "type": "text",
+            "what": "the trade name of its head office, when it has one",
+            "columns": ["trade name", "brand", "nom commercial", "enseigne", "nombre comercial", "handelsname"]
+        },
+        "siren": {
+            "from": ["siren"],
+            "type": "text",
+            "what": "its SIREN (9 digits)",
+            "columns": ["siren", "company number", "registration number", "company id", "numero siren", "identifiant"]
+        },
+        "siret": {
+            "from": ["siege.siret"],
+            "type": "text",
+            "what": "its head office's SIRET (14 digits)",
+            "columns": ["siret", "numero siret"]
+        },
+        "naf": {
+            "from": ["activite_principale"],
+            "type": "codes",
+            "what": "its NAF activity code (APE)",
+            "columns": ["naf", "ape", "naf code", "activity code", "code naf", "code ape", "activite", "activity", "sector", "secteur", "industry"]
+        },
+        "legal_form": {
+            "from": ["nature_juridique"],
+            "type": "label",
+            "labels": {"5710": "SAS", "5720": "SASU", "5499": "SARL", "5498": "EURL", "5599": "SA à conseil d'administration", "5699": "SA à directoire",
+                "5785": "SELAS", "5485": "SELARL", "5202": "SNC", "6540": "SCI", "5800": "société européenne", "9210": "association non déclarée", "9220": "association déclarée",
+                "9300": "fondation", "7210": "commune"},
+            "what": "its legal form",
+            "columns": ["legal form", "legal status", "forme juridique", "statut juridique", "categorie juridique", "forma juridica", "rechtsform"]
+        },
+        "size": {
+            "from": ["tranche_effectif_salarie"],
+            "type": "label",
+            "labels": {"NN": "no employee", "00": "0 employees", "01": "1 to 2 employees", "02": "3 to 5 employees", "03": "6 to 9 employees", "11": "10 to 19 employees",
+                "12": "20 to 49 employees", "21": "50 to 99 employees", "22": "100 to 199 employees", "31": "200 to 249 employees", "32": "250 to 499 employees",
+                "41": "500 to 999 employees", "42": "1,000 to 1,999 employees", "51": "2,000 to 4,999 employees", "52": "5,000 to 9,999 employees", "53": "10,000 employees or more"},
+            "what": "its staff size band",
+            "columns": ["employees", "staff", "headcount", "size", "company size", "staff size", "effectif", "effectifs", "salaries", "tranche d effectif", "taille", "empleados", "mitarbeiter"]
+        },
+        "category": {
+            "from": ["categorie_entreprise"],
+            "type": "label",
+            "labels": {"PME": "PME (small and medium)", "ETI": "ETI (mid-sized)", "GE": "GE (large)"},
+            "what": "its INSEE size category",
+            "columns": ["category", "company category", "categorie", "categorie d entreprise"]
+        },
+        "created": {
+            "from": ["date_creation"],
+            "type": "date",
+            "what": "the day it was created",
+            "columns": ["created", "founded", "creation date", "date founded", "founded on", "date de creation", "creation", "fecha de creacion", "grundung"]
+        },
+        "status": {
+            "from": ["etat_administratif"],
+            "type": "label",
+            "labels": {"A": "active", "C": "closed"},
+            "what": "whether it is active or closed",
+            "columns": ["status", "state", "etat", "etat administratif", "statut", "estado"]
+        },
+        "address": {
+            "from": ["matching_etablissements.0.adresse", "siege.adresse"],
+            "type": "text",
+            "what": "the address of the establishment that matched the search's place, else its head office's",
+            "columns": ["address", "street address", "office address", "head office", "adresse", "siege", "direccion", "adresse du siege", "anschrift"]
+        },
+        "city": {
+            "from": ["matching_etablissements.0.libelle_commune", "siege.libelle_commune"],
+            "type": "text",
+            "what": "its town (the matching establishment's, else its head office's)",
+            "columns": ["city", "town", "locality", "ville", "commune", "ciudad", "stadt", "citta"]
+        },
+        "postcode": {
+            "from": ["matching_etablissements.0.code_postal", "siege.code_postal"],
+            "type": "text",
+            "what": "its postcode",
+            "columns": ["postcode", "postal code", "zip", "zip code", "code postal", "cp", "codigo postal", "plz"]
+        },
+        "department": {
+            "from": ["siege.departement"],
+            "type": "text",
+            "what": "its head office's department",
+            "columns": ["department", "departement", "county"]
+        },
+        "country": {
+            "template": "FR",
+            "type": "country",
+            "what": "France",
+            "columns": ["country", "pays", "pais", "land"]
+        },
+        "prospecting": {
+            "from": ["opposition_diffusion_commerciale"],
+            "type": "label",
+            "labels": {"1": "opposes commercial prospecting (RGPD art. 21)", "true": "opposes commercial prospecting (RGPD art. 21)", "": "no opposition", "false": "no opposition"},
+            "what": "whether the unit opposes the reuse of its data for commercial prospecting (RGPD art. 21; none: not in the RNE)",
+            "columns": ["prospecting", "no prospecting", "opposition", "opt-out", "opt out", "marketing opt-out", "do not contact", "prospection", "opposition a la prospection", "opposition prospection"]
+        },
+        "link": {
+            "template": "https://annuaire-entreprises.data.gouv.fr/entreprise/{siren}",
+            "type": "url",
+            "what": "its page in the Annuaire des Entreprises",
+            "columns": ["link", "url", "source", "registry page", "fiche", "lien", "annuaire"]
+        }
+    },
+    "place": {"country": "country", "city": "city"}
+}

@@ -1,0 +1,9 @@
+objective: "Find dentists in Austin"
+schema:
+  - {name: name,  type: string, required: true,  priority: high}
+  - {name: phone, type: phone,  required: true,  priority: high, validator: "phone:US"}
+  - {name: email, type: email,  required: false, priority: low}
+sources: {mode: search, location: "Austin, TX"}
+dedup_key: [phone, "name+address"]
+budget: {max_credits: 4000, max_iterations: 12, target_rows: 300}
+plan_mode: confirm

@@ -1,0 +1,3524 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "classification-cpv = 33* AND buyer-country IN (FRA) AND deadline-receipt-tender-date-lot >= 20261201 AND deadline-receipt-tender-date-lot <= 20270131 AND notice-type IN (cn-standard cn-social)",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 50,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 200,
+  "body": {
+   "notices": [
+    {
+     "title-proc": {
+      "fra": "DISPOSITIF ENDOVASCULAIRE POUR THROMBECTOMIE MECANIQUE RELANCE 2 LOTS - THORMC3"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-12Z",
+      "2025-12-12Z"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "740171-2025",
+     "classification-cpv": [
+      "33000000"
+     ],
+     "publication-date": "2025-11-07+01:00",
+     "buyer-name": {
+      "fra": [
+       "CH GPE HOSP DE LA ROCHELLE RE AUNIS"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Matériels médicaux, pharmaceutiques et produits de soins personnnels – DISPOSITIF ENDOVASCULAIRE POUR THROMBECTOMIE MECANIQUE RELANCE 2 LOTS - THORMC3",
+      "deu": "Frankreich – Medizinische Ausrüstungen, Arzneimittel und Körperpflegeprodukte – DISPOSITIF ENDOVASCULAIRE POUR THROMBECTOMIE MECANIQUE RELANCE 2 LOTS - THORMC3",
+      "eng": "France – Medical equipments, pharmaceuticals and personal care products – DISPOSITIF ENDOVASCULAIRE POUR THROMBECTOMIE MECANIQUE RELANCE 2 LOTS - THORMC3"
+     },
+     "buyer-city": {
+      "mul": [
+       "LA ROCHELLE"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Etude d'implantation, fourniture, livraison, installation, mise en service et maintenance d'équipements, de matériels, de logiciels et de prestations d'étalonnage en médecine nucléaire pour les Centres de Lutte Contre le Cancer (CLCC) et les Etablissement Affiliés (EA)."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "676751-2026",
+     "classification-cpv": [
+      "33110000",
+      "33111620",
+      "33115000",
+      "48180000",
+      "33140000",
+      "33100000",
+      "33115100",
+      "33113000",
+      "50433000"
+     ],
+     "publication-date": "2026-10-01+02:00",
+     "buyer-name": {
+      "fra": [
+       "UNICANCER ACHATS"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Matériel d'imagerie à usages médical, dentaire et vétérinaire – Etude d'implantation, fourniture, livraison, installation, mise en service et maintenance d'équipements, de matériels, de logiciels et de prestations d'étalonnage en médecine nucléaire pour les Centres de Lutte Contre le Cancer (CLCC) et les Etablissement Affiliés (EA).",
+      "deu": "Frankreich – Bildgebungsausrüstung für medizinische, zahnärztliche und tiermedizinische Anwendungen – Etude d'implantation, fourniture, livraison, installation, mise en service et maintenance d'équipements, de matériels, de logiciels et de prestations d'étalonnage en médecine nucléaire pour les Centres de Lutte Contre le Cancer (CLCC) et les Etablissement Affiliés (EA).",
+      "eng": "France – Imaging equipment for medical, dental and veterinary use – Etude d'implantation, fourniture, livraison, installation, mise en service et maintenance d'équipements, de matériels, de logiciels et de prestations d'étalonnage en médecine nucléaire pour les Centres de Lutte Contre le Cancer (CLCC) et les Etablissement Affiliés (EA)."
+     },
+     "buyer-city": {
+      "mul": [
+       "PARIS"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "UniHA_Achat et maintenance de postes médicaux avancés, polyvalents, mobiles et rapidement déployables"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "697292-2026",
+     "classification-cpv": [
+      "33163000",
+      "44211300"
+     ],
+     "publication-date": "2026-10-09+02:00",
+     "buyer-name": {
+      "fra": [
+       "GCS UniHA"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Tente à usage médical – UniHA_Achat et maintenance de postes médicaux avancés, polyvalents, mobiles et rapidement déployables",
+      "deu": "Frankreich – Zelt für medizinische Zwecke – UniHA_Achat et maintenance de postes médicaux avancés, polyvalents, mobiles et rapidement déployables",
+      "eng": "France – Tent for medical use – UniHA_Achat et maintenance de postes médicaux avancés, polyvalents, mobiles et rapidement déployables"
+     },
+     "buyer-city": {
+      "mul": [
+       "LYON"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de produits d'hygiène et d'entretien-."
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-01-05+01:00",
+      "2027-01-05+01:00",
+      "2027-01-05+01:00",
+      "2027-01-05+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "732940-2026",
+     "classification-cpv": [
+      "39812100",
+      "39224300",
+      "33141117",
+      "33711900"
+     ],
+     "publication-date": "2026-10-22+02:00",
+     "buyer-name": {
+      "fra": [
+       "Communauté d'agglomération Grand Saint-Dizier Der et Vallées"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Produits d'entretien des sols – Fourniture de produits d'hygiène et d'entretien-.",
+      "deu": "Frankreich – Bohnerwachs – Fourniture de produits d'hygiène et d'entretien-.",
+      "eng": "France – Floor polishes – Fourniture de produits d'hygiène et d'entretien-."
+     },
+     "buyer-city": {
+      "mul": [
+       "SAINT-DIZIER"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "AO &amp;quot;LINGE&amp;quot; - LINGE OPERATOIRE, HABILLAGE NON TISSE STERILE ET SETS DE SOIN A USAGE UNIQUE - 2027"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00",
+      "2026-12-04+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "734263-2026",
+     "classification-cpv": [
+      "33140000"
+     ],
+     "publication-date": "2026-10-23+02:00",
+     "buyer-name": {
+      "fra": [
+       "HUS-Etablissement support du GHT 10"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Consommables médicaux – AO &amp;quot;LINGE&amp;quot; - LINGE OPERATOIRE, HABILLAGE NON TISSE STERILE ET SETS DE SOIN A USAGE UNIQUE - 2027",
+      "deu": "Frankreich – Medizinische Verbrauchsartikel – AO &amp;quot;LINGE&amp;quot; - LINGE OPERATOIRE, HABILLAGE NON TISSE STERILE ET SETS DE SOIN A USAGE UNIQUE - 2027",
+      "eng": "France – Medical consumables – AO &amp;quot;LINGE&amp;quot; - LINGE OPERATOIRE, HABILLAGE NON TISSE STERILE ET SETS DE SOIN A USAGE UNIQUE - 2027"
+     },
+     "buyer-city": {
+      "mul": [
+       "Strasbourg"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de transpondeurs (y compris systèmes de pose)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+01:00",
+      "2026-12-01+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "736719-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33184100"
+     ],
+     "publication-date": "2026-10-23+02:00",
+     "buyer-name": {
+      "fra": [
+       "Institut français du cheval et de l'équitation"
+      ]
+     },
+     "estimated-value-proc": "160000",
+     "notice-title": {
+      "fra": "France – Implants chirurgicaux – Fourniture de transpondeurs (y compris systèmes de pose)",
+      "deu": "Frankreich – Chirurgische Implantate – Fourniture de transpondeurs (y compris systèmes de pose)",
+      "eng": "France – Surgical implants – Fourniture de transpondeurs (y compris systèmes de pose)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Saumur"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "20260180 - AOO - XSTD-3 (2027) - Fourniture de dispositifs médicaux standards à usage unique stériles (soins, chirurgie, gynéco-obstétrique) - Relance 2"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "737620-2026",
+     "classification-cpv": [
+      "33141000"
+     ],
+     "publication-date": "2026-10-26+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre hospitalier de Valenciennes"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Consommables médicaux autres que chimiques à usage unique et consommables hématologiques – 20260180 - AOO - XSTD-3 (2027) - Fourniture de dispositifs médicaux standards à usage unique stériles (soins, chirurgie, gynéco-obstétrique) - Relance 2",
+      "deu": "Frankreich – Nichtchemisches medizinisches Einwegmaterial und hämatologisches Verbrauchsmaterial – 20260180 - AOO - XSTD-3 (2027) - Fourniture de dispositifs médicaux standards à usage unique stériles (soins, chirurgie, gynéco-obstétrique) - Relance 2",
+      "eng": "France – Disposable non-chemical medical consumables and haematological consumables – 20260180 - AOO - XSTD-3 (2027) - Fourniture de dispositifs médicaux standards à usage unique stériles (soins, chirurgie, gynéco-obstétrique) - Relance 2"
+     },
+     "buyer-city": {
+      "mul": [
+       "Valenciennes Cedex"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Concession de service public pour la gestion du service de téléassistance du Département de Seine-et-Marne"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-16+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "740042-2026",
+     "estimated-value-lot": [
+      "8200000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "85311100",
+      "33196100",
+      "35121700",
+      "79512000"
+     ],
+     "publication-date": "2026-10-26+01:00",
+     "buyer-name": {
+      "fra": [
+       "Département de Seine-et-Marne"
+      ]
+     },
+     "estimated-value-proc": "8200000",
+     "notice-title": {
+      "fra": "France – Services sociaux pour les personnes âgées – Concession de service public pour la gestion du service de téléassistance du Département de Seine-et-Marne",
+      "deu": "Frankreich – Altenfürsorgeleistungen – Concession de service public pour la gestion du service de téléassistance du Département de Seine-et-Marne",
+      "eng": "France – Welfare services for the elderly – Concession de service public pour la gestion du service de téléassistance du Département de Seine-et-Marne"
+     },
+     "buyer-city": {
+      "mul": [
+       "Melun"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE DE PROTHÈSES ET D'APPAREILS DENTAIRES"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "745703-2026",
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33133000",
+      "33138000",
+      "33141820",
+      "33141821",
+      "33141822",
+      "33135000"
+     ],
+     "publication-date": "2026-10-28+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre Hospitalier Universitaire de Nice - Hôpital de Cimiez - Établissement support du GHT06"
+      ]
+     },
+     "estimated-value-proc": "2934667",
+     "notice-title": {
+      "fra": "France – Petit matériel pour empreintes dentaires – FOURNITURE DE PROTHÈSES ET D'APPAREILS DENTAIRES",
+      "deu": "Frankreich – Material für Zahnabdrücke – FOURNITURE DE PROTHÈSES ET D'APPAREILS DENTAIRES",
+      "eng": "France – Dental impression accessories – FOURNITURE DE PROTHÈSES ET D'APPAREILS DENTAIRES"
+     },
+     "buyer-city": {
+      "mul": [
+       "NICE"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "M_3534_PHASA2027_Fourniture de produits hydroalcooliques, savons, détergents et désinfectants"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00",
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "750875-2026",
+     "classification-cpv": [
+      "33741300",
+      "39831200",
+      "33711900",
+      "24455000"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "fra": [
+       "GCS-UNIHA"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Produits désinfectants pour les mains – M_3534_PHASA2027_Fourniture de produits hydroalcooliques, savons, détergents et désinfectants",
+      "deu": "Frankreich – Handdesinfektionsmittel – M_3534_PHASA2027_Fourniture de produits hydroalcooliques, savons, détergents et désinfectants",
+      "eng": "France – Hand sanitizer – M_3534_PHASA2027_Fourniture de produits hydroalcooliques, savons, détergents et désinfectants"
+     },
+     "buyer-city": {
+      "mul": [
+       "Lyon"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Dispositifs médicaux du système nerveux et prestations associées : ​Neurochirurgie, Neuromodulation et Neurovasculaire"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00",
+      "2026-12-01+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "751985-2026",
+     "estimated-value-lot": [
+      "4243230",
+      "1969612",
+      "115884",
+      "406996",
+      "147198",
+      "324800",
+      "1101600",
+      "4616630",
+      "1624284",
+      "1261600",
+      "2767000",
+      "577734",
+      "1781391",
+      "717077",
+      "377890",
+      "1789621",
+      "589234",
+      "546538",
+      "1722992",
+      "920480",
+      "4138321",
+      "1946594",
+      "1577477",
+      "4963014",
+      "296695",
+      "4964826",
+      "366800",
+      "4257722",
+      "120981",
+      "732700"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33184100"
+     ],
+     "publication-date": "2026-10-29+01:00",
+     "buyer-name": {
+      "fra": [
+       "RESAH"
+      ]
+     },
+     "estimated-value-proc": "50966422",
+     "notice-title": {
+      "fra": "France – Implants chirurgicaux – Dispositifs médicaux du système nerveux et prestations associées : ​Neurochirurgie, Neuromodulation et Neurovasculaire",
+      "deu": "Frankreich – Chirurgische Implantate – Dispositifs médicaux du système nerveux et prestations associées : ​Neurochirurgie, Neuromodulation et Neurovasculaire",
+      "eng": "France – Surgical implants – Dispositifs médicaux du système nerveux et prestations associées : ​Neurochirurgie, Neuromodulation et Neurovasculaire"
+     },
+     "buyer-city": {
+      "mul": [
+       "PARIS"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "EQUIPEMENTS D'OPHTALMOLOGIE"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00",
+      "2026-12-04+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "752962-2026",
+     "estimated-value-lot": [
+      "750000",
+      "1000000",
+      "1000000",
+      "750000",
+      "2000000",
+      "1500000",
+      "1000000",
+      "1500000",
+      "1000000",
+      "1000000",
+      "1000000",
+      "2000000",
+      "2000000",
+      "750000",
+      "1000000",
+      "800000",
+      "1000000",
+      "1000000",
+      "2000000",
+      "3000000",
+      "4000000",
+      "600000",
+      "1000000",
+      "2000000",
+      "3000000",
+      "4000000",
+      "3000000",
+      "3000000",
+      "750000",
+      "2000000",
+      "2000000",
+      "2000000",
+      "600000",
+      "600000",
+      "1000000",
+      "2000000",
+      "1500000",
+      "500000",
+      "1500000",
+      "4000000",
+      "4000000",
+      "5000000",
+      "1500000",
+      "3000000",
+      "4000000",
+      "2000000",
+      "3000000",
+      "3000000",
+      "2500000",
+      "6000000",
+      "4000000",
+      "4000000",
+      "3000000",
+      "5000000",
+      "7000000",
+      "2000000",
+      "8000000",
+      "6000000",
+      "4000000",
+      "3000000",
+      "10000000",
+      "4000000",
+      "4000000",
+      "750000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "38000000",
+      "38636100",
+      "38634000",
+      "33112200",
+      "33100000"
+     ],
+     "publication-date": "2026-10-30+01:00",
+     "buyer-name": {
+      "fra": [
+       "Resah - GIP Réseau des acheteurs hospitaliers"
+      ]
+     },
+     "estimated-value-proc": "161500000",
+     "notice-title": {
+      "fra": "France – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – EQUIPEMENTS D'OPHTALMOLOGIE",
+      "deu": "Frankreich – Laborgeräte, optische Geräte und Präzisionsgeräte (außer Gläser) – EQUIPEMENTS D'OPHTALMOLOGIE",
+      "eng": "France – Laboratory, optical and precision equipments (excl. glasses) – EQUIPEMENTS D'OPHTALMOLOGIE"
+     },
+     "buyer-city": {
+      "mul": [
+       "Paris"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de produits et de petits matériels d'entretien pour les services de la Ville de Blagnac"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "758180-2026",
+     "estimated-value-lot": [
+      "400000",
+      "400000",
+      "480000",
+      "80000",
+      "60000",
+      "120000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "39830000",
+      "33141117",
+      "39224300",
+      "18937000",
+      "42968200"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "fra": [
+       "MAIRIE DE BLAGNAC"
+      ]
+     },
+     "estimated-value-proc": "1540000",
+     "notice-title": {
+      "fra": "France – Produits de nettoyage – Fourniture de produits et de petits matériels d'entretien pour les services de la Ville de Blagnac",
+      "deu": "Frankreich – Reinigungsmittel – Fourniture de produits et de petits matériels d'entretien pour les services de la Ville de Blagnac",
+      "eng": "France – Cleaning products – Fourniture de produits et de petits matériels d'entretien pour les services de la Ville de Blagnac"
+     },
+     "buyer-city": {
+      "mul": [
+       "Blagnac"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Préclinical PET-CT"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "758987-2026",
+     "classification-cpv": [
+      "33113000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "fra": [
+       "UCBL"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Matériel d'imagerie à résonance magnétique – Préclinical PET-CT",
+      "deu": "Frankreich – Magnetresonanz-Bildgebungsgeräte – Préclinical PET-CT",
+      "eng": "France – Magnetic resonance imaging equipment – Préclinical PET-CT"
+     },
+     "buyer-city": {
+      "mul": [
+       "Villeurbanne CEDEX"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "MARCHE UNICANCER DE LA FOURNITURE ET LIVRAISON DE MEDICAMENTS CUH (CONDITIONNEMENT UNITAIRE HOSPITALIER) ET INJECTABLES"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "760015-2026",
+     "classification-cpv": [
+      "33600000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "fra": [
+       "UNICANCER ACHATS"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Produits pharmaceutiques – MARCHE UNICANCER DE LA FOURNITURE ET LIVRAISON DE MEDICAMENTS CUH (CONDITIONNEMENT UNITAIRE HOSPITALIER) ET INJECTABLES",
+      "deu": "Frankreich – Arzneimittel – MARCHE UNICANCER DE LA FOURNITURE ET LIVRAISON DE MEDICAMENTS CUH (CONDITIONNEMENT UNITAIRE HOSPITALIER) ET INJECTABLES",
+      "eng": "France – Pharmaceutical products – MARCHE UNICANCER DE LA FOURNITURE ET LIVRAISON DE MEDICAMENTS CUH (CONDITIONNEMENT UNITAIRE HOSPITALIER) ET INJECTABLES"
+     },
+     "buyer-city": {
+      "mul": [
+       "PARIS"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE ET LIVRAISON DE MATERIELS DE PRELEVEMENT, CONSOMMABLES ET PETITS MATERIELS POUR LE LABORATOIRE DE BIOLOGIE MEDICALE CENTRE D'EXAMEN DE SANTE DE LA CAISSE PRIMAIRE CENTRALE D’ASSURANCE MALADIE DES BOUCHES-DU-RHONE"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+01:00",
+      "2026-12-03+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "760162-2026",
+     "estimated-value-lot": [
+      "122000",
+      "92000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33141000",
+      "33954000",
+      "33140000"
+     ],
+     "publication-date": "2026-11-02+01:00",
+     "buyer-name": {
+      "fra": [
+       "CPCAM DES BOUCHES-DU-RHONE"
+      ]
+     },
+     "estimated-value-proc": "214000",
+     "notice-title": {
+      "fra": "France – Consommables médicaux autres que chimiques à usage unique et consommables hématologiques – FOURNITURE ET LIVRAISON DE MATERIELS DE PRELEVEMENT, CONSOMMABLES ET PETITS MATERIELS POUR LE LABORATOIRE DE BIOLOGIE MEDICALE CENTRE D'EXAMEN DE SANTE DE LA CAISSE PRIMAIRE CENTRALE D’ASSURANCE MALADIE DES BOUCHES-DU-RHONE",
+      "deu": "Frankreich – Nichtchemisches medizinisches Einwegmaterial und hämatologisches Verbrauchsmaterial – FOURNITURE ET LIVRAISON DE MATERIELS DE PRELEVEMENT, CONSOMMABLES ET PETITS MATERIELS POUR LE LABORATOIRE DE BIOLOGIE MEDICALE CENTRE D'EXAMEN DE SANTE DE LA CAISSE PRIMAIRE CENTRALE D’ASSURANCE MALADIE DES BOUCHES-DU-RHONE",
+      "eng": "France – Disposable non-chemical medical consumables and haematological consumables – FOURNITURE ET LIVRAISON DE MATERIELS DE PRELEVEMENT, CONSOMMABLES ET PETITS MATERIELS POUR LE LABORATOIRE DE BIOLOGIE MEDICALE CENTRE D'EXAMEN DE SANTE DE LA CAISSE PRIMAIRE CENTRALE D’ASSURANCE MALADIE DES BOUCHES-DU-RHONE"
+     },
+     "buyer-city": {
+      "mul": [
+       "MARSEILLE"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture, installation, mise en service de matériels de stérilisation et de supervision qualifiés dans le cadre de restructurations des sites de stérilisation"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-02+01:00",
+      "2026-12-02+01:00",
+      "2026-12-02+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "761439-2026",
+     "classification-cpv": [
+      "33191000",
+      "33191110",
+      "48180000"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "fra": [
+       "29 CHRU"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Dispositifs de stérilisation, de désinfection et d'hygiène – Fourniture, installation, mise en service de matériels de stérilisation et de supervision qualifiés dans le cadre de restructurations des sites de stérilisation",
+      "deu": "Frankreich – Sterilisierungs-, Desinfektions- und Reinigungsausrüstung – Fourniture, installation, mise en service de matériels de stérilisation et de supervision qualifiés dans le cadre de restructurations des sites de stérilisation",
+      "eng": "France – Sterilisation, disinfection and hygiene devices – Fourniture, installation, mise en service de matériels de stérilisation et de supervision qualifiés dans le cadre de restructurations des sites de stérilisation"
+     },
+     "buyer-city": {
+      "mul": [
+       "Brest"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Dispositifs médicaux stériles radiovasculaires avec mise à disposition d'équipement au profit du groupement régional de commandes GCS Nouvelle-Aquitaine"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "761539-2026",
+     "estimated-value-lot": [
+      "7440",
+      "105674.88",
+      "21204",
+      "138333.76",
+      "147262.92",
+      "2660",
+      "318084.48",
+      "43810.7",
+      "6890.4",
+      "11280",
+      "958272",
+      "74820",
+      "66600",
+      "594500",
+      "72800",
+      "610880",
+      "86800",
+      "2812800",
+      "1078680",
+      "488800",
+      "196800",
+      "183080",
+      "823800",
+      "953620.64",
+      "3813000",
+      "209032",
+      "92136.24",
+      "268800",
+      "120800",
+      "281520",
+      "68040",
+      "194400",
+      "457280",
+      "10500",
+      "152000",
+      "13916",
+      "247940",
+      "3760",
+      "1388520",
+      "280800",
+      "28800",
+      "62800",
+      "308.36",
+      "103800",
+      "126144",
+      "511212",
+      "39600",
+      "40037.48",
+      "33768",
+      "3200",
+      "2600",
+      "40485.32",
+      "63600",
+      "271440",
+      "27560",
+      "148248",
+      "74624",
+      "69044",
+      "24640",
+      "31376",
+      "1278000",
+      "184000",
+      "144000",
+      "521400",
+      "99689.52",
+      "43491",
+      "256196",
+      "243124",
+      "24006.44",
+      "2640440",
+      "498060",
+      "5548",
+      "56016",
+      "1859340",
+      "361494",
+      "105900",
+      "10540",
+      "608440",
+      "6100",
+      "323473.8",
+      "719800",
+      "59008",
+      "364175.6",
+      "6624",
+      "1404615.68",
+      "630630",
+      "121000",
+      "274080",
+      "299160",
+      "17400",
+      "180080",
+      "411426",
+      "177822",
+      "252400",
+      "307608",
+      "312064",
+      "449668",
+      "171380",
+      "75060",
+      "2253672",
+      "6732",
+      "174000",
+      "80400",
+      "77816",
+      "3960",
+      "12528",
+      "114840",
+      "288320",
+      "730860",
+      "331560",
+      "860880",
+      "110880",
+      "150600",
+      "40480",
+      "33600",
+      "163280",
+      "50796",
+      "185400",
+      "49720",
+      "430080",
+      "311052",
+      "85680",
+      "213192",
+      "41080",
+      "156668",
+      "184536",
+      "2797200",
+      "862720",
+      "328800",
+      "48000",
+      "5208400",
+      "612920",
+      "449208",
+      "440391.84",
+      "25600",
+      "99000",
+      "183600",
+      "22218",
+      "3752",
+      "525760",
+      "122364",
+      "199978.24",
+      "1070748.4",
+      "247104",
+      "499576.48",
+      "6817.44",
+      "377520",
+      "715140",
+      "323400",
+      "70680",
+      "1280940",
+      "823680",
+      "144000",
+      "268400",
+      "1252000",
+      "571140",
+      "125100",
+      "255600",
+      "438768",
+      "616968",
+      "442152",
+      "605088",
+      "2001000",
+      "121260",
+      "158400",
+      "163200",
+      "57420",
+      "484800",
+      "65600",
+      "1951668.88",
+      "35280",
+      "145236",
+      "446340",
+      "6804",
+      "491244",
+      "5141231.04",
+      "1102244",
+      "185744",
+      "428264.68",
+      "480492.08",
+      "532644",
+      "377600",
+      "323764",
+      "7777664.28",
+      "774786.48",
+      "774786.48",
+      "75600",
+      "614718",
+      "216008",
+      "1642560",
+      "1548792",
+      "1880424",
+      "1753200",
+      "975508",
+      "122000",
+      "416000",
+      "150512",
+      "1220000",
+      "164000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA",
+      "FRA",
+      "FRA",
+      "FRA",
+      "FRA",
+      "FRA",
+      "FRA",
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33184200"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "fra": [
+       "CHU BORDEAUX",
+       "Centre Hospitalier Universitaire de Bordeaux",
+       "Centre hospitalier de la Côte Basque",
+       "CH PERIGUEUX",
+       "CH MONT DE MARSAN",
+       "Centre Hospitalier d&apos;Agen-Nerac",
+       "CH PAU",
+       "CHU LIMOGES"
+      ]
+     },
+     "estimated-value-proc": "98628028",
+     "notice-title": {
+      "fra": "France – Prothèses vasculaires – Dispositifs médicaux stériles radiovasculaires avec mise à disposition d'équipement au profit du groupement régional de commandes GCS Nouvelle-Aquitaine",
+      "deu": "Frankreich – Vaskuläre Prothesen – Dispositifs médicaux stériles radiovasculaires avec mise à disposition d'équipement au profit du groupement régional de commandes GCS Nouvelle-Aquitaine",
+      "eng": "France – Vascular prostheses – Dispositifs médicaux stériles radiovasculaires avec mise à disposition d'équipement au profit du groupement régional de commandes GCS Nouvelle-Aquitaine"
+     },
+     "buyer-city": {
+      "mul": [
+       "Talence",
+       "Talence Cedex",
+       "Bayonne",
+       "Périgueux",
+       "Mont de Marsan",
+       "Agen",
+       "Pau",
+       "Limoges"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de réactifs avec mise a disposition d un automate prenant en charge le process complet de la préparation de librairies NGS, et analyses bio informatiques locales pour le laboratoire de génétique somatique des tumeurs solides du CHU de Nantes"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "763552-2026",
+     "classification-cpv": [
+      "33696500"
+     ],
+     "publication-date": "2026-11-03+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre Hospitalier Universitaire de Nantes"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Réactifs de laboratoire – Fourniture de réactifs avec mise a disposition d un automate prenant en charge le process complet de la préparation de librairies NGS, et analyses bio informatiques locales pour le laboratoire de génétique somatique des tumeurs solides du CHU de Nantes",
+      "deu": "Frankreich – Laborreagenzien – Fourniture de réactifs avec mise a disposition d un automate prenant en charge le process complet de la préparation de librairies NGS, et analyses bio informatiques locales pour le laboratoire de génétique somatique des tumeurs solides du CHU de Nantes",
+      "eng": "France – Laboratory reagents – Fourniture de réactifs avec mise a disposition d un automate prenant en charge le process complet de la préparation de librairies NGS, et analyses bio informatiques locales pour le laboratoire de génétique somatique des tumeurs solides du CHU de Nantes"
+     },
+     "buyer-city": {
+      "mul": [
+       "NANTES"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-04+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "764652-2026",
+     "estimated-value-lot": [
+      "3287672"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33100000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "fra": [
+       "GCS GRAPS Grand Est"
+      ]
+     },
+     "estimated-value-proc": "3287672",
+     "notice-title": {
+      "fra": "France – Équipements médicaux – Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est",
+      "deu": "Frankreich – Medizinische Geräte – Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est",
+      "eng": "France – Medical equipments – Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est"
+     },
+     "buyer-city": {
+      "mul": [
+       "Verdun"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE DE CERCUEILS ET ACCESSOIRES"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "764973-2026",
+     "estimated-value-lot": [
+      "351000",
+      "75000",
+      "40200",
+      "20100"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "39296100",
+      "39296000",
+      "33973000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "fra": [
+       "Ville de Mont de Marsan"
+      ]
+     },
+     "estimated-value-proc": "486300",
+     "notice-title": {
+      "fra": "France – Cercueils – FOURNITURE DE CERCUEILS ET ACCESSOIRES",
+      "deu": "Frankreich – Särge – FOURNITURE DE CERCUEILS ET ACCESSOIRES",
+      "eng": "France – Coffins – FOURNITURE DE CERCUEILS ET ACCESSOIRES"
+     },
+     "buyer-city": {
+      "mul": [
+       "Mont De Marsan Cedex"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "270200-FOURNITURE DE REACTIFS ET CONSOMMABLES DE LABORATOIRE"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-11-30+02:00",
+      "2026-11-30+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00",
+      "2026-12-03+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "765710-2026",
+     "classification-cpv": [
+      "33696500",
+      "33140000"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "fra": [
+       "CENTRE HOSPITALIER ROBERT PAX - SARREGUEMINES"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Réactifs de laboratoire – 270200-FOURNITURE DE REACTIFS ET CONSOMMABLES DE LABORATOIRE",
+      "deu": "Frankreich – Laborreagenzien – 270200-FOURNITURE DE REACTIFS ET CONSOMMABLES DE LABORATOIRE",
+      "eng": "France – Laboratory reagents – 270200-FOURNITURE DE REACTIFS ET CONSOMMABLES DE LABORATOIRE"
+     },
+     "buyer-city": {
+      "mul": [
+       "SARREGUEMINES"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "TRAVAUX D'EXTENSION-RESTRUCTURATION DE L'EHPAD DE PRECOUMIN - LE LUC EN PROVENCE L'opération vise à réhabiliter et à créer une extension de l'EHPAD Précoumin, permettant d'augmenter la capacité nécessaire et d'améliorer le cadre de vie des résidents, des visiteurs ainsi que du personnel. Le projet prévoit la démolition complète de l'EHPAD actuelle et la reconstruction totale d'un bâtiment neuf"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "767489-2026",
+     "classification-cpv": [
+      "45215100",
+      "45215140",
+      "45223220",
+      "45421141",
+      "45331000",
+      "45311200",
+      "24111500",
+      "33192600",
+      "45313100",
+      "45112710",
+      "45112500"
+     ],
+     "publication-date": "2026-11-04+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre Hospitalier Intercommunal de Toulon la Seyne sur Mer"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Travaux de construction de bâtiments liés à la santé – TRAVAUX D'EXTENSION-RESTRUCTURATION DE L'EHPAD DE PRECOUMIN - LE LUC EN PROVENCE L'opération vise à réhabiliter et à créer une extension de l'EHPAD Précoumin, permettant d'augmenter la capacité nécessaire et d'améliorer le cadre de vie des résidents, des visiteurs ainsi que du personnel. Le projet prévoit la démolition complète de l'EHPAD actuelle et la reconstruction totale d'un bâtiment neuf",
+      "deu": "Frankreich – Bauarbeiten für Gebäude im Gesundheitswesen – TRAVAUX D'EXTENSION-RESTRUCTURATION DE L'EHPAD DE PRECOUMIN - LE LUC EN PROVENCE L'opération vise à réhabiliter et à créer une extension de l'EHPAD Précoumin, permettant d'augmenter la capacité nécessaire et d'améliorer le cadre de vie des résidents, des visiteurs ainsi que du personnel. Le projet prévoit la démolition complète de l'EHPAD actuelle et la reconstruction totale d'un bâtiment neuf",
+      "eng": "France – Construction work for buildings relating to health – TRAVAUX D'EXTENSION-RESTRUCTURATION DE L'EHPAD DE PRECOUMIN - LE LUC EN PROVENCE L'opération vise à réhabiliter et à créer une extension de l'EHPAD Précoumin, permettant d'augmenter la capacité nécessaire et d'améliorer le cadre de vie des résidents, des visiteurs ainsi que du personnel. Le projet prévoit la démolition complète de l'EHPAD actuelle et la reconstruction totale d'un bâtiment neuf"
+     },
+     "buyer-city": {
+      "mul": [
+       "Toulon"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "AOO FOURNITURE, INSTALLATION ET MISE EN SERVICE DE SYSTÈMES DÉDIÉS À LA RÉALISATION DE CHIMIOTHÉRAPIE HYPERTHERMIQUE INTRAPÉRITONÉALE (CHIP) ET INTRATHORACIQUE (CHIT). CONSOMMABLES, ACCESSOIRES ET PRESTATIONS DE MAINTENANCE ASSOCIÉS"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "767895-2026",
+     "estimated-value-lot": [
+      "450000",
+      "200000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33100000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "fra": [
+       "ASSISTANCE PUBLIQUE HÔPITAUX DE MARSEILLE"
+      ]
+     },
+     "estimated-value-proc": "650000",
+     "notice-title": {
+      "fra": "France – Équipements médicaux – AOO FOURNITURE, INSTALLATION ET MISE EN SERVICE DE SYSTÈMES DÉDIÉS À LA RÉALISATION DE CHIMIOTHÉRAPIE HYPERTHERMIQUE INTRAPÉRITONÉALE (CHIP) ET INTRATHORACIQUE (CHIT). CONSOMMABLES, ACCESSOIRES ET PRESTATIONS DE MAINTENANCE ASSOCIÉS",
+      "deu": "Frankreich – Medizinische Geräte – AOO FOURNITURE, INSTALLATION ET MISE EN SERVICE DE SYSTÈMES DÉDIÉS À LA RÉALISATION DE CHIMIOTHÉRAPIE HYPERTHERMIQUE INTRAPÉRITONÉALE (CHIP) ET INTRATHORACIQUE (CHIT). CONSOMMABLES, ACCESSOIRES ET PRESTATIONS DE MAINTENANCE ASSOCIÉS",
+      "eng": "France – Medical equipments – AOO FOURNITURE, INSTALLATION ET MISE EN SERVICE DE SYSTÈMES DÉDIÉS À LA RÉALISATION DE CHIMIOTHÉRAPIE HYPERTHERMIQUE INTRAPÉRITONÉALE (CHIP) ET INTRATHORACIQUE (CHIT). CONSOMMABLES, ACCESSOIRES ET PRESTATIONS DE MAINTENANCE ASSOCIÉS"
+     },
+     "buyer-city": {
+      "mul": [
+       "Marseille"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "2026-0465 FOURNITURE DE CONSOMMABLES ET ACCESSOIRES POUR LES ÉQUIPEMENTS D'HUMIDIFICATION ET D'OXYGÉNOTHÉRAPIE HAUT DÉBIT DE MARQUE FISHER &amp;amp; PAYKEL ET PRESTATIONS DE MAINTENANCE ASSOCIÉES"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "768597-2026",
+     "estimated-value-lot": [
+      "715000",
+      "700000",
+      "1905000",
+      "720000",
+      "135000",
+      "180000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33157000",
+      "50421000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "fra": [
+       "ASSISTANCE PUBLIQUE HÔPITAUX DE MARSEILLE"
+      ]
+     },
+     "estimated-value-proc": "4355000",
+     "notice-title": {
+      "fra": "France – Oxygénothérapie et assistance respiratoire – 2026-0465 FOURNITURE DE CONSOMMABLES ET ACCESSOIRES POUR LES ÉQUIPEMENTS D'HUMIDIFICATION ET D'OXYGÉNOTHÉRAPIE HAUT DÉBIT DE MARQUE FISHER &amp;amp; PAYKEL ET PRESTATIONS DE MAINTENANCE ASSOCIÉES",
+      "deu": "Frankreich – Ausrüstung für Sauerstofftherapie und Beatmungsgeräte – 2026-0465 FOURNITURE DE CONSOMMABLES ET ACCESSOIRES POUR LES ÉQUIPEMENTS D'HUMIDIFICATION ET D'OXYGÉNOTHÉRAPIE HAUT DÉBIT DE MARQUE FISHER &amp;amp; PAYKEL ET PRESTATIONS DE MAINTENANCE ASSOCIÉES",
+      "eng": "France – Gas-therapy and respiratory devices – 2026-0465 FOURNITURE DE CONSOMMABLES ET ACCESSOIRES POUR LES ÉQUIPEMENTS D'HUMIDIFICATION ET D'OXYGÉNOTHÉRAPIE HAUT DÉBIT DE MARQUE FISHER &amp;amp; PAYKEL ET PRESTATIONS DE MAINTENANCE ASSOCIÉES"
+     },
+     "buyer-city": {
+      "mul": [
+       "Marseille"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Endoscopie digestive - désobstruction- endoprothèse"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-01-04+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "769633-2026",
+     "classification-cpv": [
+      "33140000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "fra": [
+       "57 CHR METZ-THIONVILLE"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Consommables médicaux – Endoscopie digestive - désobstruction- endoprothèse",
+      "deu": "Frankreich – Medizinische Verbrauchsartikel – Endoscopie digestive - désobstruction- endoprothèse",
+      "eng": "France – Medical consumables – Endoscopie digestive - désobstruction- endoprothèse"
+     },
+     "buyer-city": {
+      "mul": [
+       "Metz cedex 3"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de consommables biomédicaux pour les services du GHT REUNION (CHU-CHOR-EPSMR-GHER) Vague2"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "771313-2026",
+     "estimated-value-lot": [
+      "320000",
+      "160000",
+      "80000",
+      "16000",
+      "320000",
+      "120000",
+      "320000",
+      "480000",
+      "240000",
+      "160000",
+      "24000",
+      "160000",
+      "160000",
+      "480000",
+      "160000",
+      "160000",
+      "64800",
+      "480000",
+      "120000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33140000"
+     ],
+     "publication-date": "2026-11-05+01:00",
+     "buyer-name": {
+      "fra": [
+       "CHU de la Réunion"
+      ]
+     },
+     "notice-title": {
+      "fra": "France – Consommables médicaux – Fourniture de consommables biomédicaux pour les services du GHT REUNION (CHU-CHOR-EPSMR-GHER) Vague2",
+      "deu": "Frankreich – Medizinische Verbrauchsartikel – Fourniture de consommables biomédicaux pour les services du GHT REUNION (CHU-CHOR-EPSMR-GHER) Vague2",
+      "eng": "France – Medical consumables – Fourniture de consommables biomédicaux pour les services du GHT REUNION (CHU-CHOR-EPSMR-GHER) Vague2"
+     },
+     "buyer-city": {
+      "mul": [
+       "Saint Denis"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE DE PRODUITS PHARMACEUTIQUES - LOT 2"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-08+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "771935-2026",
+     "estimated-value-lot": [
+      "681000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33600000"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "fra": [
+       "CAPS"
+      ]
+     },
+     "estimated-value-proc": "681000",
+     "notice-title": {
+      "fra": "France – Produits pharmaceutiques – FOURNITURE DE PRODUITS PHARMACEUTIQUES - LOT 2",
+      "deu": "Frankreich – Arzneimittel – FOURNITURE DE PRODUITS PHARMACEUTIQUES - LOT 2",
+      "eng": "France – Pharmaceutical products – FOURNITURE DE PRODUITS PHARMACEUTIQUES - LOT 2"
+     },
+     "buyer-city": {
+      "mul": [
+       "Rosières-aux-Salines"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "STERI2027"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00",
+      "2026-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "771992-2026",
+     "classification-cpv": [
+      "33191000",
+      "33140000"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "fra": [
+       "GCS-UNIHA"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Dispositifs de stérilisation, de désinfection et d'hygiène – STERI2027",
+      "deu": "Frankreich – Sterilisierungs-, Desinfektions- und Reinigungsausrüstung – STERI2027",
+      "eng": "France – Sterilisation, disinfection and hygiene devices – STERI2027"
+     },
+     "buyer-city": {
+      "mul": [
+       "Lyon"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE D'EQUIPEMENTS, REACTIFS ET PRESTATIONS ASSOCIEES POUR LE DEPISTAGE NEONATAL DE LA GALACTOSEMIE ET DU DEFICIT EN BIOTINIDASE"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-11+02:00",
+      "2026-12-11+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "775044-2026",
+     "estimated-value-lot": [
+      "3000000",
+      "3000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "38000000",
+      "33696500"
+     ],
+     "publication-date": "2026-11-06+01:00",
+     "buyer-name": {
+      "fra": [
+       "RESAH"
+      ]
+     },
+     "estimated-value-proc": "6000000",
+     "notice-title": {
+      "fra": "France – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – FOURNITURE D'EQUIPEMENTS, REACTIFS ET PRESTATIONS ASSOCIEES POUR LE DEPISTAGE NEONATAL DE LA GALACTOSEMIE ET DU DEFICIT EN BIOTINIDASE",
+      "deu": "Frankreich – Laborgeräte, optische Geräte und Präzisionsgeräte (außer Gläser) – FOURNITURE D'EQUIPEMENTS, REACTIFS ET PRESTATIONS ASSOCIEES POUR LE DEPISTAGE NEONATAL DE LA GALACTOSEMIE ET DU DEFICIT EN BIOTINIDASE",
+      "eng": "France – Laboratory, optical and precision equipments (excl. glasses) – FOURNITURE D'EQUIPEMENTS, REACTIFS ET PRESTATIONS ASSOCIEES POUR LE DEPISTAGE NEONATAL DE LA GALACTOSEMIE ET DU DEFICIT EN BIOTINIDASE"
+     },
+     "buyer-city": {
+      "mul": [
+       "PARIS"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fournitures de prothèses dentaires et orthèses dentaires pour les Centres de santé dentaire de la CPAM du Rhône"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-07+01:00",
+      "2026-12-07+01:00",
+      "2026-12-07+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "775512-2026",
+     "classification-cpv": [
+      "33184000",
+      "33138000"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "fra": [
+       "CPAM DU RHÔNE"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Prothèses – Fournitures de prothèses dentaires et orthèses dentaires pour les Centres de santé dentaire de la CPAM du Rhône",
+      "deu": "Frankreich – Körperersatzstücke – Fournitures de prothèses dentaires et orthèses dentaires pour les Centres de santé dentaire de la CPAM du Rhône",
+      "eng": "France – Artificial parts of the body – Fournitures de prothèses dentaires et orthèses dentaires pour les Centres de santé dentaire de la CPAM du Rhône"
+     },
+     "buyer-city": {
+      "mul": [
+       "VILLEURBANNE"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE DE RELANCE DISPOSITIFS MEDICAUX DE NEUROCHIRURGIE (CRANE + RACHIS)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00",
+      "2026-12-16+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "776293-2026",
+     "estimated-value-lot": [
+      "10",
+      "10",
+      "240",
+      "240",
+      "100"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33140000"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre Hospitalier de Valenciennes"
+      ]
+     },
+     "notice-title": {
+      "fra": "France – Consommables médicaux – FOURNITURE DE RELANCE DISPOSITIFS MEDICAUX DE NEUROCHIRURGIE (CRANE + RACHIS)",
+      "deu": "Frankreich – Medizinische Verbrauchsartikel – FOURNITURE DE RELANCE DISPOSITIFS MEDICAUX DE NEUROCHIRURGIE (CRANE + RACHIS)",
+      "eng": "France – Medical consumables – FOURNITURE DE RELANCE DISPOSITIFS MEDICAUX DE NEUROCHIRURGIE (CRANE + RACHIS)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Valenciennes"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de produits pharmaceutiques : Dispositifs Médicaux Stériles (250 lots) au Groupement GAULoYS"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00",
+      "2026-12-21+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "778566-2026",
+     "classification-cpv": [
+      "33600000"
+     ],
+     "publication-date": "2026-11-09+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre Hospitalier de l'Agglomération de Nevers"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Produits pharmaceutiques – Fourniture de produits pharmaceutiques : Dispositifs Médicaux Stériles (250 lots) au Groupement GAULoYS",
+      "deu": "Frankreich – Arzneimittel – Fourniture de produits pharmaceutiques : Dispositifs Médicaux Stériles (250 lots) au Groupement GAULoYS",
+      "eng": "France – Pharmaceutical products – Fourniture de produits pharmaceutiques : Dispositifs Médicaux Stériles (250 lots) au Groupement GAULoYS"
+     },
+     "buyer-city": {
+      "mul": [
+       "NEVERS cedex"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de lunettes de correction pour les patients du centre U.S.M.P rattaché au Centre Hospitalier de la Région de Saint-Omer"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-15+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "779523-2026",
+     "estimated-value-lot": [
+      "610000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33730000"
+     ],
+     "publication-date": "2026-11-10+01:00",
+     "buyer-name": {
+      "fra": [
+       "CENTRE HOSPITALIER DE DUNKERQUE"
+      ]
+     },
+     "estimated-value-proc": "610000",
+     "notice-title": {
+      "fra": "France – Produits pour le soin des yeux et verres correcteurs – Fourniture de lunettes de correction pour les patients du centre U.S.M.P rattaché au Centre Hospitalier de la Région de Saint-Omer",
+      "deu": "Frankreich – Augenpflegeprodukte und Korrekturlinsen – Fourniture de lunettes de correction pour les patients du centre U.S.M.P rattaché au Centre Hospitalier de la Région de Saint-Omer",
+      "eng": "France – Eye care products and corrective lenses – Fourniture de lunettes de correction pour les patients du centre U.S.M.P rattaché au Centre Hospitalier de la Région de Saint-Omer"
+     },
+     "buyer-city": {
+      "mul": [
+       "Dunkerque"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Consommables CFAO, consommables d'entretien et accessoires compatibles avec l'imprimante PRIMEPRINT et avec l'usineuse PRIMEMILL"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-08+01:00",
+      "2026-12-08+01:00",
+      "2026-12-08+01:00",
+      "2026-12-08+01:00",
+      "2026-12-08+01:00",
+      "2026-12-08+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "779619-2026",
+     "classification-cpv": [
+      "33000000",
+      "33141800"
+     ],
+     "publication-date": "2026-11-10+01:00",
+     "buyer-name": {
+      "fra": [
+       "CHU AMIENS PICARDIE"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Matériels médicaux, pharmaceutiques et produits de soins personnnels – Consommables CFAO, consommables d'entretien et accessoires compatibles avec l'imprimante PRIMEPRINT et avec l'usineuse PRIMEMILL",
+      "deu": "Frankreich – Medizinische Ausrüstungen, Arzneimittel und Körperpflegeprodukte – Consommables CFAO, consommables d'entretien et accessoires compatibles avec l'imprimante PRIMEPRINT et avec l'usineuse PRIMEMILL",
+      "eng": "France – Medical equipments, pharmaceuticals and personal care products – Consommables CFAO, consommables d'entretien et accessoires compatibles avec l'imprimante PRIMEPRINT et avec l'usineuse PRIMEMILL"
+     },
+     "buyer-city": {
+      "mul": [
+       "AMIENS"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture d'équipements de secours et exécution de prestations associées et annexes"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "782020-2026",
+     "estimated-value-lot": [
+      "28196000",
+      "140000",
+      "2460000",
+      "2856000",
+      "820000",
+      "88000",
+      "1806000",
+      "400000",
+      "2255000",
+      "183600",
+      "1230000",
+      "150960",
+      "943000",
+      "9996000",
+      "207000",
+      "1600000",
+      "150960",
+      "556400",
+      "3200000",
+      "12000000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "35100000",
+      "33163000",
+      "33140000",
+      "33141760",
+      "34152000",
+      "33192160",
+      "38544000"
+     ],
+     "publication-date": "2026-11-10+01:00",
+     "buyer-name": {
+      "fra": [
+       "Union des Groupements d'Achats Publics"
+      ]
+     },
+     "estimated-value-proc": "69238920",
+     "notice-title": {
+      "fra": "France – Matériel de secours et de sécurité – Fourniture d'équipements de secours et exécution de prestations associées et annexes",
+      "deu": "Frankreich – Not- und Sicherheitsausrüstungen – Fourniture d'équipements de secours et exécution de prestations associées et annexes",
+      "eng": "France – Emergency and security equipment – Fourniture d'équipements de secours et exécution de prestations associées et annexes"
+     },
+     "buyer-city": {
+      "mul": [
+       "Marne La Vallée"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE ET LIVRAISON DE MATÉRIELS ET PRODUITS D'ENTRETIEN"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-18+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "782938-2026",
+     "classification-cpv": [
+      "39830000",
+      "39831200",
+      "33711900",
+      "19640000",
+      "39542000"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "fra": [
+       "Ville de Marly-le-Roi"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Produits de nettoyage – FOURNITURE ET LIVRAISON DE MATÉRIELS ET PRODUITS D'ENTRETIEN",
+      "deu": "Frankreich – Reinigungsmittel – FOURNITURE ET LIVRAISON DE MATÉRIELS ET PRODUITS D'ENTRETIEN",
+      "eng": "France – Cleaning products – FOURNITURE ET LIVRAISON DE MATÉRIELS ET PRODUITS D'ENTRETIEN"
+     },
+     "buyer-city": {
+      "mul": [
+       "Marly-le-Roi"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-09+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "783426-2026",
+     "estimated-value-lot": [
+      "3287672"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33100000"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "fra": [
+       "GCS GRAPS Grand Est"
+      ]
+     },
+     "estimated-value-proc": "3287672",
+     "notice-title": {
+      "fra": "France – Équipements médicaux – Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est",
+      "deu": "Frankreich – Medizinische Geräte – Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est",
+      "eng": "France – Medical equipments – Fourniture de dispositifs médicaux de perfusion, de prélèvement et d'exploration, d'abord urogénital, digestif, nerveux et respiratoire et de soins de bouche - relance de lots au profit des établissements membres du GCS GRAPS Grand Est"
+     },
+     "buyer-city": {
+      "mul": [
+       "Verdun"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de produits d'entretien, de droguerie, d'hygiène, consommables et outillages d'entretien"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00",
+      "2026-12-14+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "783752-2026",
+     "estimated-value-lot": [
+      "10000",
+      "70000",
+      "180000",
+      "30000",
+      "50000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "39830000",
+      "33741100",
+      "33711900",
+      "39811300"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "fra": [
+       "MAIRIE CHARENTON LE PONT"
+      ]
+     },
+     "estimated-value-proc": "1000000",
+     "notice-title": {
+      "fra": "France – Produits de nettoyage – Fourniture de produits d'entretien, de droguerie, d'hygiène, consommables et outillages d'entretien",
+      "deu": "Frankreich – Reinigungsmittel – Fourniture de produits d'entretien, de droguerie, d'hygiène, consommables et outillages d'entretien",
+      "eng": "France – Cleaning products – Fourniture de produits d'entretien, de droguerie, d'hygiène, consommables et outillages d'entretien"
+     },
+     "buyer-city": {
+      "mul": [
+       "Charenton-le-Pont"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de générateurs et consommables pour les thérapies par pression négative (TPN)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-10+01:00",
+      "2026-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "783804-2026",
+     "classification-cpv": [
+      "33140000"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "fra": [
+       "CHU de Dijon Bourgogne"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Consommables médicaux – Fourniture de générateurs et consommables pour les thérapies par pression négative (TPN)",
+      "deu": "Frankreich – Medizinische Verbrauchsartikel – Fourniture de générateurs et consommables pour les thérapies par pression négative (TPN)",
+      "eng": "France – Medical consumables – Fourniture de générateurs et consommables pour les thérapies par pression négative (TPN)"
+     },
+     "buyer-city": {
+      "mul": [
+       "DIJON"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de réactifs destinés au laboratoire d’Immunohématologie de Lyon"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-10+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "785102-2026",
+     "classification-cpv": [
+      "33696200",
+      "33696500"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "fra": [
+       "Etablissement Français du Sang"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Réactifs pour analyses de sang – Fourniture de réactifs destinés au laboratoire d’Immunohématologie de Lyon",
+      "deu": "Frankreich – Reagenzien für Bluttests – Fourniture de réactifs destinés au laboratoire d’Immunohématologie de Lyon",
+      "eng": "France – Blood-testing reagents – Fourniture de réactifs destinés au laboratoire d’Immunohématologie de Lyon"
+     },
+     "buyer-city": {
+      "mul": [
+       "DECINES-CHARPIEU CEDEX"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de réactifs, consommables et petits matériels de laboratoires pour le domaine de l'anatomo-cyto-pathologie pour les sites du CHU de Lille et du CH de Roubaix"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "786184-2026",
+     "classification-cpv": [
+      "33696500"
+     ],
+     "publication-date": "2026-11-11+01:00",
+     "buyer-name": {
+      "fra": [
+       "CHU de Lille - ES du GHT HPGL"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Réactifs de laboratoire – Fourniture de réactifs, consommables et petits matériels de laboratoires pour le domaine de l'anatomo-cyto-pathologie pour les sites du CHU de Lille et du CH de Roubaix",
+      "deu": "Frankreich – Laborreagenzien – Fourniture de réactifs, consommables et petits matériels de laboratoires pour le domaine de l'anatomo-cyto-pathologie pour les sites du CHU de Lille et du CH de Roubaix",
+      "eng": "France – Laboratory reagents – Fourniture de réactifs, consommables et petits matériels de laboratoires pour le domaine de l'anatomo-cyto-pathologie pour les sites du CHU de Lille et du CH de Roubaix"
+     },
+     "buyer-city": {
+      "mul": [
+       "Lille"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Groupement de commande pour la fourniture et la maintenance de défibrillateurs entièrement automatiques (DEA) et semi-automatiques (DSA) au profit des communes du territoires et de l'Etablissement public territorial Grand Orly Seine Bièvre"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-14+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "788708-2026",
+     "estimated-value-lot": [
+      "760000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33182100"
+     ],
+     "publication-date": "2026-11-12+01:00",
+     "buyer-name": {
+      "fra": [
+       "Etablissement public territorial Grand Orly Seine Bièvre"
+      ]
+     },
+     "estimated-value-proc": "760000",
+     "notice-title": {
+      "fra": "France – Défibrillateur – Groupement de commande pour la fourniture et la maintenance de défibrillateurs entièrement automatiques (DEA) et semi-automatiques (DSA) au profit des communes du territoires et de l'Etablissement public territorial Grand Orly Seine Bièvre",
+      "deu": "Frankreich – Defibrillator – Groupement de commande pour la fourniture et la maintenance de défibrillateurs entièrement automatiques (DEA) et semi-automatiques (DSA) au profit des communes du territoires et de l'Etablissement public territorial Grand Orly Seine Bièvre",
+      "eng": "France – Defibrillator – Groupement de commande pour la fourniture et la maintenance de défibrillateurs entièrement automatiques (DEA) et semi-automatiques (DSA) au profit des communes du territoires et de l'Etablissement public territorial Grand Orly Seine Bièvre"
+     },
+     "buyer-city": {
+      "mul": [
+       "Orly Aérogare"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Construction d'une MAS et d'une UPRAMS au Centre Hospitalier d'Erstein"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00",
+      "2026-12-17+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "793378-2026",
+     "classification-cpv": [
+      "45210000",
+      "45215120",
+      "45223220",
+      "45261214",
+      "45421130",
+      "45321000",
+      "44316500",
+      "45421000",
+      "45421141",
+      "45432111",
+      "45431000",
+      "45442100",
+      "90911200",
+      "45331000",
+      "45330000",
+      "45317300",
+      "45111291",
+      "45112710",
+      "33192600",
+      "45316200"
+     ],
+     "publication-date": "2026-11-16+01:00",
+     "buyer-name": {
+      "fra": [
+       "HUS-Etablissement support du GHT 10"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Travaux de construction de bâtiments – Construction d'une MAS et d'une UPRAMS au Centre Hospitalier d'Erstein",
+      "deu": "Frankreich – Bauleistungen im Hochbau – Construction d'une MAS et d'une UPRAMS au Centre Hospitalier d'Erstein",
+      "eng": "France – Building construction work – Construction d'une MAS et d'une UPRAMS au Centre Hospitalier d'Erstein"
+     },
+     "buyer-city": {
+      "mul": [
+       "Strasbourg"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de dispositifs médicaux implantables et consommables stériles de bloc opératoire"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00",
+      "2026-12-14+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "793678-2026",
+     "classification-cpv": [
+      "33140000"
+     ],
+     "publication-date": "2026-11-16+01:00",
+     "buyer-name": {
+      "fra": [
+       "Centre Hospitalier de Beauvais"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Consommables médicaux – Fourniture de dispositifs médicaux implantables et consommables stériles de bloc opératoire",
+      "deu": "Frankreich – Medizinische Verbrauchsartikel – Fourniture de dispositifs médicaux implantables et consommables stériles de bloc opératoire",
+      "eng": "France – Medical consumables – Fourniture de dispositifs médicaux implantables et consommables stériles de bloc opératoire"
+     },
+     "buyer-city": {
+      "mul": [
+       "Beauvais cedex"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "LA FOURNITURE DE FIL DE LIGATURAGE POUR PRESSES A BALLES SUR LES 3 SITE DE TRISELEC"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-01-11+01:00",
+      "2027-01-11+01:00",
+      "2027-01-11+01:00",
+      "2027-01-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "793816-2026",
+     "estimated-value-lot": [
+      "320000",
+      "500000",
+      "350000",
+      "30000"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "33141126"
+     ],
+     "publication-date": "2026-11-16+01:00",
+     "buyer-name": {
+      "fra": [
+       "SPL Triselec"
+      ]
+     },
+     "notice-title": {
+      "fra": "France – Ligatures – LA FOURNITURE DE FIL DE LIGATURAGE POUR PRESSES A BALLES SUR LES 3 SITE DE TRISELEC",
+      "deu": "Frankreich – Ligaturen – LA FOURNITURE DE FIL DE LIGATURAGE POUR PRESSES A BALLES SUR LES 3 SITE DE TRISELEC",
+      "eng": "France – Ligatures – LA FOURNITURE DE FIL DE LIGATURAGE POUR PRESSES A BALLES SUR LES 3 SITE DE TRISELEC"
+     },
+     "buyer-city": {
+      "mul": [
+       "Halluin"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "ACHAT DE PRODUITS D'ENTRETIEN, DE MATÉRIELS ET D'ACCESSOIRES D’HYGIÈNE - ANNÉE 2027 (MARCHÉ N° 26AO019)"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-17+02:00",
+      "2026-12-17+02:00",
+      "2026-12-17+02:00",
+      "2026-12-17+02:00",
+      "2026-12-17+02:00",
+      "2026-12-17+02:00",
+      "2026-12-17+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "794968-2026",
+     "estimated-value-lot": [
+      "0.00"
+     ],
+     "estimated-value-cur-lot": [
+      "EUR"
+     ],
+     "estimated-value-cur-proc": "EUR",
+     "buyer-country": [
+      "FRA"
+     ],
+     "classification-cpv": [
+      "39830000",
+      "39832000",
+      "39224300",
+      "39224320",
+      "33760000",
+      "39222100",
+      "19640000"
+     ],
+     "publication-date": "2026-11-16+01:00",
+     "buyer-name": {
+      "fra": [
+       "Commune de Saint-Joseph"
+      ]
+     },
+     "estimated-value-proc": "920000.00",
+     "notice-title": {
+      "fra": "France – Produits de nettoyage – ACHAT DE PRODUITS D'ENTRETIEN, DE MATÉRIELS ET D'ACCESSOIRES D’HYGIÈNE - ANNÉE 2027 (MARCHÉ N° 26AO019)",
+      "deu": "Frankreich – Reinigungsmittel – ACHAT DE PRODUITS D'ENTRETIEN, DE MATÉRIELS ET D'ACCESSOIRES D’HYGIÈNE - ANNÉE 2027 (MARCHÉ N° 26AO019)",
+      "eng": "France – Cleaning products – ACHAT DE PRODUITS D'ENTRETIEN, DE MATÉRIELS ET D'ACCESSOIRES D’HYGIÈNE - ANNÉE 2027 (MARCHÉ N° 26AO019)"
+     },
+     "buyer-city": {
+      "mul": [
+       "Saint-Joseph"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "FOURNITURE DE SUTURES, LIGATURES ET LACS SUSPENSEURS"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00",
+      "2026-12-15+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "796436-2026",
+     "classification-cpv": [
+      "33000000",
+      "33141120",
+      "33141100",
+      "33141121"
+     ],
+     "publication-date": "2026-11-16+01:00",
+     "buyer-name": {
+      "fra": [
+       "CHU Amiens-Picardie"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Matériels médicaux, pharmaceutiques et produits de soins personnnels – FOURNITURE DE SUTURES, LIGATURES ET LACS SUSPENSEURS",
+      "deu": "Frankreich – Medizinische Ausrüstungen, Arzneimittel und Körperpflegeprodukte – FOURNITURE DE SUTURES, LIGATURES ET LACS SUSPENSEURS",
+      "eng": "France – Medical equipments, pharmaceuticals and personal care products – FOURNITURE DE SUTURES, LIGATURES ET LACS SUSPENSEURS"
+     },
+     "buyer-city": {
+      "mul": [
+       "Amiens"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "ACCORD-CADRE RELATIF A L'ACHAT ET LIVRAISON DE DISPOSITIFS DENTAIRES SUR MESURE POUR LE CENTRE MUNICIPAL DE SANTÉ SIMONE-VEIL DE LA VILLE DE LIVRY-GARGAN"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2027-01-11+01:00",
+      "2027-01-11+01:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "796863-2026",
+     "classification-cpv": [
+      "33133000"
+     ],
+     "publication-date": "2026-11-17+01:00",
+     "buyer-name": {
+      "fra": [
+       "Ville de Livry-Gargan"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Petit matériel pour empreintes dentaires – ACCORD-CADRE RELATIF A L'ACHAT ET LIVRAISON DE DISPOSITIFS DENTAIRES SUR MESURE POUR LE CENTRE MUNICIPAL DE SANTÉ SIMONE-VEIL DE LA VILLE DE LIVRY-GARGAN",
+      "deu": "Frankreich – Material für Zahnabdrücke – ACCORD-CADRE RELATIF A L'ACHAT ET LIVRAISON DE DISPOSITIFS DENTAIRES SUR MESURE POUR LE CENTRE MUNICIPAL DE SANTÉ SIMONE-VEIL DE LA VILLE DE LIVRY-GARGAN",
+      "eng": "France – Dental impression accessories – ACCORD-CADRE RELATIF A L'ACHAT ET LIVRAISON DE DISPOSITIFS DENTAIRES SUR MESURE POUR LE CENTRE MUNICIPAL DE SANTÉ SIMONE-VEIL DE LA VILLE DE LIVRY-GARGAN"
+     },
+     "buyer-city": {
+      "mul": [
+       "Livry-Gargan"
+      ]
+     }
+    },
+    {
+     "title-proc": {
+      "fra": "Fourniture de produits pour la maintenance des locaux et l'hygiène corporelle"
+     },
+     "deadline-receipt-tender-date-lot": [
+      "2026-12-15+02:00",
+      "2026-12-15+02:00"
+     ],
+     "notice-type": "cn-standard",
+     "publication-number": "797339-2026",
+     "classification-cpv": [
+      "39812100",
+      "33760000",
+      "39830000",
+      "39224300",
+      "03313000"
+     ],
+     "publication-date": "2026-11-17+01:00",
+     "buyer-name": {
+      "fra": [
+       "COMMUNAUTE D'AGGLOMERATION GRAND CALAIS TERRES & MERS"
+      ]
+     },
+     "buyer-country": [
+      "FRA"
+     ],
+     "notice-title": {
+      "fra": "France – Produits d'entretien des sols – Fourniture de produits pour la maintenance des locaux et l'hygiène corporelle",
+      "deu": "Frankreich – Bohnerwachs – Fourniture de produits pour la maintenance des locaux et l'hygiène corporelle",
+      "eng": "France – Floor polishes – Fourniture de produits pour la maintenance des locaux et l'hygiène corporelle"
+     },
+     "buyer-city": {
+      "mul": [
+       "CALAIS"
+      ]
+     }
+    }
+   ],
+   "totalNoticeCount": 85,
+   "iterationNextToken": null,
+   "timedOut": false
+  }
+ }
+}

@@ -1,0 +1,249 @@
+{
+    "format": 1,
+    "id": "huggingface_datasets",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is Hugging Face's (the Hub API)",
+    "name": "Hugging Face datasets",
+    "title": "the Hugging Face Hub's public datasets for machine learning, with their task, languages, licence, size and downloads",
+    "docs": [
+        "https://huggingface.co/docs/hub/api",
+        "https://huggingface.co/docs/hub/datasets-cards",
+        "https://huggingface.co/docs/hub/rate-limits",
+        "https://huggingface.co/terms-of-service"
+    ],
+    "checked": "2026-11-26: the Hub API documentation and 2 anonymous calls (test/fixtures/data_apis/huggingface_datasets): French question answering, medical text under CC BY 4.0 of 10,000 to 100,000 rows",
+    "record": {
+        "kind": "a public dataset repository on the Hugging Face Hub (training or evaluation data for machine learning), with its task, languages, licence, size band and downloads",
+        "id": "id",
+        "page": "https://huggingface.co/datasets/{repo_owner}/{repo_name}",
+        "page_readable": true,
+        "identity": "name",
+        "derive": {
+            "repo_owner": {"from": ["id"], "extract": "^([^/]+)/"},
+            "repo_name": {"from": ["id"], "extract": "^[^/]+/(.+)$"}
+        },
+        "keys": [{"template": "hf-dataset:{id}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are machine learning datasets (any language): the planner is offered it when the request's kind of row or its words hold one of them.",
+        "words": [
+            "hugging face datasets", "huggingface datasets", "hf datasets", "machine learning datasets", "ml datasets", "training datasets", "training data", "fine-tuning datasets",
+            "evaluation datasets", "benchmark datasets", "benchmarks", "nlp datasets", "text datasets", "speech datasets", "audio datasets", "image datasets", "instruction datasets",
+            "question answering datasets", "datasets for", "open datasets", "corpora", "text corpora",
+            "jeux de donnees", "jeux de donnees d entrainement", "donnees d entrainement", "corpus", "conjuntos de datos", "datos de entrenamiento", "trainingsdaten", "datensatze",
+            "set di dati", "dati di addestramento", "conjuntos de dados"
+        ]
+    },
+    "coverage": {
+        "about": "every public dataset repository on the Hugging Face Hub (about 500,000), worldwide; downloads are the last 30 days'",
+        "period": "datasets as they are now",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://huggingface.co/api/datasets?expand%5B%5D=author&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=tags&expand%5B%5D=createdAt&expand%5B%5D=lastModified&expand%5B%5D=gated&expand%5B%5D=cardData",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {
+            "search": "{query:text}",
+            "author": "{query:author}",
+            "filter": "{query:tags}",
+            "sort": "{query:sort}",
+            "direction": "-1",
+            "limit": "{limit}"
+        },
+        "query": {"join": " ", "joins": {"tags": ","}, "needs_one_of": ["text", "author", "task", "language", "license", "modality"]},
+        "about": "the fields it asks for are repeated expand[] params, which a params map cannot write: they are part of its address; the tag filters are one filter param, comma meaning and"
+    },
+    "response": {"records": "*", "error": ["error", "message"]},
+    "paging": {"style": "none", "page_size": 200, "max_page_size": 1000, "max_records": 200,
+        "about": "one call of up to 1,000 datasets (200 asked): the Hub gives its next page only in the Link header, which format 1 does not read"},
+    "limits": {
+        "calls_per_five_minutes": 500,
+        "min_interval_ms": 700,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 10, "max_wait_seconds": 60},
+        "about": "anonymous: 500 calls every 5 minutes per address, shared with Hugging Face models; at most 1,000 datasets a call"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: Hugging Face's terms of service and the Hub API documentation",
+        "docs": ["https://huggingface.co/terms-of-service", "https://huggingface.co/docs/hub/api"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "A repository's metadata (its name, tags, counts) may be stored, each row linking its dataset's page; nothing to attribute. Each dataset has its own licence (the licence column says it), which binds its data, never read nor copied here; gated datasets are listed, never downloaded."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words of the dataset's name (its repository id: squad, medical, legal), not its task",
+            "max_words": 3,
+            "clause": "{value}"
+        },
+        "author": {
+            "type": "terms",
+            "in": "author",
+            "what": "the account or organisation that publishes it, as the Hub writes it (HuggingFaceFW, allenai, google)",
+            "lower": false,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$",
+            "max": 1,
+            "clause": "{values}",
+            "none": "no Hub account"
+        },
+        "task": {
+            "type": "terms",
+            "in": "tags",
+            "what": "its task category, one: question-answering, text-classification, text-generation, translation, summarization, token-classification, automatic-speech-recognition, image-classification, object-detection, feature-extraction",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$",
+            "space": "-",
+            "max": 1,
+            "clause": "task_categories:{values}",
+            "none": "no task category"
+        },
+        "language": {
+            "type": "terms",
+            "in": "tags",
+            "what": "a language its data is in, one ISO 639-1 code (en, fr, de, es, ar, zh)",
+            "pattern": "^[a-z]{2,3}$",
+            "max": 1,
+            "clause": "language:{values}",
+            "none": "no language code"
+        },
+        "license": {
+            "type": "terms",
+            "in": "tags",
+            "what": "its licence, one, as the Hub's tag writes it: cc-by-4.0, cc-by-sa-4.0, cc0-1.0, mit, apache-2.0, odc-by, other",
+            "pattern": "^[a-z0-9][a-z0-9.-]{1,40}$",
+            "max": 1,
+            "clause": "license:{values}",
+            "none": "no licence tag"
+        },
+        "modality": {
+            "type": "choice",
+            "in": "tags",
+            "what": "what its data is, one",
+            "choices": {
+                "text": {"values": ["modality:text"], "what": "text"},
+                "image": {"values": ["modality:image"], "what": "images"},
+                "audio": {"values": ["modality:audio"], "what": "audio"},
+                "tabular": {"values": ["modality:tabular"], "what": "tables"},
+                "video": {"values": ["modality:video"], "what": "video"}
+            },
+            "clause": "{values}"
+        },
+        "size": {
+            "type": "choice",
+            "in": "tags",
+            "what": "its number of rows, one band",
+            "choices": {
+                "under_1k": {"values": ["size_categories:n<1K"], "what": "under 1,000"},
+                "1k_10k": {"values": ["size_categories:1K<n<10K"], "what": "1,000 to 10,000"},
+                "10k_100k": {"values": ["size_categories:10K<n<100K"], "what": "10,000 to 100,000"},
+                "100k_1m": {"values": ["size_categories:100K<n<1M"], "what": "100,000 to 1 million"},
+                "1m_10m": {"values": ["size_categories:1M<n<10M"], "what": "1 to 10 million"},
+                "10m_100m": {"values": ["size_categories:10M<n<100M"], "what": "10 to 100 million"},
+                "100m_1b": {"values": ["size_categories:100M<n<1B"], "what": "100 million to 1 billion"}
+            },
+            "clause": "{values}"
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: the Hub's trending)",
+            "choices": {
+                "downloads": {"values": ["downloads"], "what": "most downloaded (30 days) first"},
+                "likes": {"values": ["likes"], "what": "most liked first"},
+                "updated": {"values": ["lastModified"], "what": "most recently updated first"},
+                "created": {"values": ["createdAt"], "what": "newest first"}
+            },
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["id"],
+            "type": "text",
+            "what": "its repository id (owner/name: rajpurkar/squad)",
+            "columns": ["name", "dataset", "datasets", "dataset name", "corpus", "benchmark", "repository", "dataset id", "nom", "jeu de donnees", "nombre", "conjunto de datos", "datensatz"]
+        },
+        "link": {
+            "template": "https://huggingface.co/datasets/{repo_owner}/{repo_name}",
+            "type": "url",
+            "what": "its page on the Hub",
+            "columns": ["link", "url", "page", "dataset page", "hugging face", "hub link", "source", "lien", "enlace"]
+        },
+        "author": {
+            "from": ["author", "repo_owner"],
+            "type": "text",
+            "what": "the account or organisation that publishes it",
+            "columns": ["author", "publisher", "organisation", "organization", "owner", "provider", "creator", "auteur", "editeur", "autor"]
+        },
+        "task": {
+            "from": ["cardData.task_categories"],
+            "type": "text",
+            "list": "all",
+            "what": "its task categories, as its card says",
+            "columns": ["task", "tasks", "task category", "use case", "tache", "tarea", "aufgabe"]
+        },
+        "license": {
+            "from": ["cardData.license"],
+            "none": ["unknown"],
+            "type": "text",
+            "list": "all",
+            "what": "its licence as its card says (cc-by-4.0, mit, other)",
+            "columns": ["licence", "license", "licencia", "lizenz", "licenza", "licenca"]
+        },
+        "languages": {
+            "from": ["cardData.language"],
+            "type": "text",
+            "list": "all",
+            "what": "the languages its card names",
+            "columns": ["languages", "language", "langues", "langue", "idiomas", "idioma", "sprachen"]
+        },
+        "size": {
+            "from": ["cardData.size_categories"],
+            "type": "text",
+            "list": "all",
+            "what": "its size band in rows (10K<n<100K)",
+            "columns": ["size", "rows", "number of rows", "dataset size", "taille", "tamano", "grosse"]
+        },
+        "downloads": {
+            "from": ["downloads"],
+            "type": "number",
+            "what": "its downloads in the last 30 days",
+            "columns": ["downloads", "monthly downloads", "popularity", "telechargements", "descargas"]
+        },
+        "likes": {
+            "from": ["likes"],
+            "type": "number",
+            "what": "its likes",
+            "columns": ["likes", "stars", "hearts"]
+        },
+        "created": {
+            "from": ["createdAt"],
+            "type": "date",
+            "what": "the day its repository was created",
+            "columns": ["created", "release date", "released", "published", "date", "creation date", "date de creation", "fecha de creacion"]
+        },
+        "last_modified": {
+            "from": ["lastModified"],
+            "type": "date",
+            "what": "the day it was last updated",
+            "columns": ["last modified", "last updated", "updated", "last update", "derniere mise a jour", "ultima actualizacion"]
+        },
+        "gated": {
+            "from": ["gated"],
+            "type": "label",
+            "labels": {"false": "open", "auto": "gated (access granted automatically)", "manual": "gated (access approved by its owner)"},
+            "what": "whether its files need an access request",
+            "columns": ["gated", "access", "open access"]
+        },
+        "tags": {
+            "from": ["tags"],
+            "type": "text",
+            "list": "all",
+            "what": "its Hub tags",
+            "columns": ["tags", "keywords", "topics"]
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"words\":\"AND OR\"}, page 1. A query of operators only (words \"AND OR\"): Europe PMC answers no hit and names no next cursor, not an error.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=AND%20AND%20OR&resultType=core&format=json&pageSize=25&cursorMark=%2A",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json;charset=UTF-8"
+        },
+        "body": {
+            "version": "6.9",
+            "hitCount": 0,
+            "request": {
+                "queryString": "AND AND OR",
+                "resultType": "core",
+                "cursorMark": "*",
+                "pageSize": 25,
+                "sort": "",
+                "synonym": false
+            },
+            "resultList": {
+                "result": []
+            }
+        }
+    }
+}

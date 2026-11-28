@@ -1,0 +1,19 @@
+{
+  "_about": "How a name written in another script is compared with a Latin one (Entity\\NameSkeleton). Each word becomes a sequence of consonants with the vowel classes between them. Letters of a non-Latin script become the Latin spellings commonly used for them (letters; a long vowel letter becomes its vowel class, a final ta marbuta or alif-hamza the feminine ending), whatever these leave goes through the ICU Any-Latin transliterator; Latin spellings of one sound become one letter (digraphs, then letters_latin) and Latin vowels their class (vowel_classes). Two words agree when their consonants are the same and each long vowel of the non-Latin word is found, in order, between the same consonants of the Latin one (a Latin word may write short vowels the other script leaves out); a feminine ending must be a Latin final vowel of class 1, and a Latin word ending in 'a' needs a final vowel or feminine ending on the other side. Used only to compare the identities of two records, never to store or display a name.",
+  "letters": {
+    "ء": "", "ع": "", "ـ": "",
+    "ا": "1", "أ": "1", "إ": "1", "آ": "1", "ى": "1", "و": "2", "ؤ": "2", "ي": "3", "ئ": "3", "ی": "3",
+    "ب": "b", "پ": "p", "ت": "t", "ث": "th", "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "dh",
+    "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "dh", "غ": "gh",
+    "ف": "f", "ڤ": "v", "ق": "q", "ك": "k", "ک": "k", "گ": "g", "ڭ": "g", "ل": "l", "م": "m",
+    "ن": "n", "ه": "h"
+  },
+  "feminine_endings": ["ة", "اء"],
+  "article_prefixes": ["ال"],
+  "digraphs": {
+    "sch": "S", "ch": "S", "sh": "S", "kh": "X", "gh": "G", "rh": "G", "dh": "d", "th": "t",
+    "dj": "j", "ph": "f", "qu": "k", "ck": "k", "ou": "2"
+  },
+  "letters_latin": { "q": "k", "c": "s" },
+  "vowel_classes": { "a": "1", "e": "1", "o": "2", "u": "2", "w": "2", "i": "3", "y": "3" }
+}

@@ -1,0 +1,2115 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"words\":\"long covid\",\"title\":\"pirfenidone\"}, page 1. Each record trimmed to the keys the description reads (authors to their names, journal to its title, MeSH to its headings; affiliations left out: they may hold a person's e-mail); nextPageUrl left out.",
+    "request": {
+        "method": "GET",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=long%20AND%20covid%20AND%20TITLE%3A%22pirfenidone%22&resultType=core&format=json&pageSize=25&cursorMark=%2A",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json;charset=UTF-8"
+        },
+        "body": {
+            "version": "6.9",
+            "hitCount": 35,
+            "nextCursorMark": "AoIIP679fCg0OTUzNTMxMA==",
+            "request": {
+                "queryString": "long AND covid AND TITLE:\"pirfenidone\"",
+                "resultType": "core",
+                "cursorMark": "*",
+                "pageSize": 25,
+                "sort": "",
+                "synonym": false
+            },
+            "resultList": {
+                "result": [
+                    {
+                        "id": "42896728",
+                        "source": "MED",
+                        "pmid": "42896728",
+                        "doi": "10.1016/j.ijid.2026.109186",
+                        "title": "Randomized controlled trial of pirfenidone XR for patients with COVID-19 and exploration of effects on long-COVID incidence.",
+                        "authorString": "Tamez-Torres KM, Aguilar LK, Díaz-Mejía BA, Maria de la Luz MO, Ramírez-González LE, Highstrete R, González-Cruz AS, Pérez-García E, Hernández-Martínez IV, Hernández-Delgado A, Hernández-Aldana N, Gorgonio PA, Núñez-Álvarez CA, Hernández-Ramírez DF, Lara-García EA, Rumoroso-García JA, Nava-Linares A, Cervantes-Sánchez A, Chapa-Ibargüengoitia M, Valdez-Vazquez RR, Ponce-de León A, Aguilar-Cordova E, Aguilar LK, Kershenobich-Stalnikowitz D, Sifuentes-Osornio J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Tamez-Torres KM"
+                                },
+                                {
+                                    "fullName": "Aguilar LK"
+                                },
+                                {
+                                    "fullName": "Díaz-Mejía BA"
+                                },
+                                {
+                                    "fullName": "Maria de la Luz MO"
+                                },
+                                {
+                                    "fullName": "Ramírez-González LE"
+                                },
+                                {
+                                    "fullName": "Highstrete R"
+                                },
+                                {
+                                    "fullName": "González-Cruz AS"
+                                },
+                                {
+                                    "fullName": "Pérez-García E"
+                                },
+                                {
+                                    "fullName": "Hernández-Martínez IV"
+                                },
+                                {
+                                    "fullName": "Hernández-Delgado A"
+                                },
+                                {
+                                    "fullName": "Hernández-Aldana N"
+                                },
+                                {
+                                    "fullName": "Gorgonio PA"
+                                },
+                                {
+                                    "fullName": "Núñez-Álvarez CA"
+                                },
+                                {
+                                    "fullName": "Hernández-Ramírez DF"
+                                },
+                                {
+                                    "fullName": "Lara-García EA"
+                                },
+                                {
+                                    "fullName": "Rumoroso-García JA"
+                                },
+                                {
+                                    "fullName": "Nava-Linares A"
+                                },
+                                {
+                                    "fullName": "Cervantes-Sánchez A"
+                                },
+                                {
+                                    "fullName": "Chapa-Ibargüengoitia M"
+                                },
+                                {
+                                    "fullName": "Valdez-Vazquez RR"
+                                },
+                                {
+                                    "fullName": "Ponce-de León A"
+                                },
+                                {
+                                    "fullName": "Aguilar-Cordova E"
+                                },
+                                {
+                                    "fullName": "Aguilar LK"
+                                },
+                                {
+                                    "fullName": "Kershenobich-Stalnikowitz D"
+                                },
+                                {
+                                    "fullName": "Sifuentes-Osornio J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "International journal of infectious diseases : IJID : official publication of the International Society for Infectious Diseases"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-10-19",
+                        "abstractText": "<h4>Objective</h4>Evaluate safety and efficacy of extended-release pirfenidone (pirfenidone-XR), an anti-inflammatory and antifibrotic agent, as an early treatment for acute and long-term effects of COVID-19.<h4>Methods</h4>This double-blinded, placebo-controlled trial randomized hospitalized and ambulatory COVID-19 patients in Mexico City 2:1 to pirfenidone-XR or placebo. The primary endpoint was recovery dynamics using a clinical severity 7-point ordinal scale; secondary and exploratory endpoints included long COVID incidence and safety. Planned enrollment was 801 patients to detect a 50% relative-risk reduction in key clinical outcomes.<h4>Results</h4>Between May 2020 and May 2021, 367 patients were enrolled, approximately 50% of the target. Evolving standards of care resulted in early termination and lower-than-anticipated event rates, limiting statistical power. Time-to-recovery analyses suggested improved dynamics with pirfenidone-XR: both groups had 53% full recovery by week 1; an additional 33% vs 21% achieved it during week 2, and 97% vs 90% by week 4. Long-term follow-up showed a numerically lower incidence of long COVID symptoms in 1, 2, 3 and 4 symptom domains in the pirfenidone-XR group: symptoms in ≥4 domains were reported in 5% vs 21% of hospitalized patients. There were no unexpected safety signals.<h4>Conclusions</h4>Pirfenidone-XR was well tolerated and, although underpowered, demonstrated numerical trends of improved recovery and reduced long COVID risk. These findings support further investigation of pirfenidone-XR in patients infected with SARS-CoV-2 and similar postinfectious syndromes characterized by persistent immune activation and tissue remodeling.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "N",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "42972547",
+                        "source": "MED",
+                        "pmid": "42972547",
+                        "pmcid": "PMC13726302",
+                        "doi": "10.1186/s12890-026-04552-0",
+                        "title": "Effect of pirfenidone on the short- and long-term outcomes in pulmonary infection-related acute respiratory distress syndrome: a prospective cohort study.",
+                        "authorString": "Long M, Zhang Y, Tong J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Long M"
+                                },
+                                {
+                                    "fullName": "Zhang Y"
+                                },
+                                {
+                                    "fullName": "Tong J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMC pulmonary medicine"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-08-05",
+                        "abstractText": "<h4>Background</h4>Pirfenidone, approved for idiopathic pulmonary fibrosis (IPF), slows lung function decline and reduces fibrosis, including in post-COVID-19 pulmonary fibrosis. Its early use in acute respiratory distress syndrome (ARDS) remains uncertain. This study evaluated the effects of early pirfenidone administration on short- and long-term outcomes in pulmonary infection-related ARDS.<h4>Methods</h4>In this prospective cohort study, 97 ARDS patients were consecutively recruited and assigned to Pirfenidone (n = 29), Glucocorticoid (n = 38), or Control (n = 30) groups according to the severity and clinical course of the disease by the attending clinical team, all receiving standard care. Short-term outcomes included 28-day mortality, ICU length of stay, and hospital length of stay. Long-term outcomes at 3 and 6 months included chest CT fibrosis score, pulmonary function [forced vital capacity (FVC) and diffusing capacity for carbon monoxide (DLCO)], SpO<sub>2</sub>/FiO<sub>2</sub> ratio, modified Medical Research Council (mMRC) dyspnea score, and Activities of Daily Living (ADL) score. Safety was assessed via adverse events and laboratory parameters.<h4>Results</h4>At 6 months, the Pirfenidone Group had significantly lower chest CT fibrosis scores than the Glucocorticoid Group [3.0 (0.0-6.5) vs. 6.0 (4.0-8.0), p < 0.05], which was comparable to that of the Control Group. FVC, SpO<sub>2</sub>/FiO<sub>2</sub>, and ADL scores at 3 and 6 months were significantly higher in the Pirfenidone Group compared with both Glucocorticoid and Control groups (all p < 0.01). Long-term outcomes improved relative to baseline (p < 0.05). Short-term outcomes, mMRC scores, and safety indicators showed no significant differences among groups (p > 0.05). No severe drug-related adverse events were observed.<h4>Conclusion</h4>Early pirfenidone administration in pulmonary infection-related ARDS enhances long-term functional recovery and reduces fibrosis without increasing safety risks, although it does not significantly impact short-term outcomes. These findings support the consideration of early antifibrotic therapy in ARDS management.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Anti-Inflammatory Agents, Non-Steroidal"
+                                },
+                                {
+                                    "descriptorName": "Glucocorticoids"
+                                },
+                                {
+                                    "descriptorName": "Respiratory Function Tests"
+                                },
+                                {
+                                    "descriptorName": "Vital Capacity"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Length of Stay"
+                                },
+                                {
+                                    "descriptorName": "Prospective Studies"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Respiratory Distress Syndrome"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41552096",
+                        "source": "MED",
+                        "pmid": "41552096",
+                        "pmcid": "PMC12811065",
+                        "doi": "10.7759/cureus.99490",
+                        "title": "Progress in the Application of Pirfenidone in Post-COVID-19 Pulmonary Fibrosis: A Review.",
+                        "authorString": "Li X, Liu Y, Xu S, Liu H, Zeng C, Wang R, Yue Y, Wang X.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Li X"
+                                },
+                                {
+                                    "fullName": "Liu Y"
+                                },
+                                {
+                                    "fullName": "Xu S"
+                                },
+                                {
+                                    "fullName": "Liu H"
+                                },
+                                {
+                                    "fullName": "Zeng C"
+                                },
+                                {
+                                    "fullName": "Wang R"
+                                },
+                                {
+                                    "fullName": "Yue Y"
+                                },
+                                {
+                                    "fullName": "Wang X"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Cureus"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-17",
+                        "abstractText": "Pulmonary fibrosis following infection with the novel coronavirus, severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2), has emerged as a significant long-term complication among survivors of coronavirus disease 2019 (COVID-19), profoundly affecting their quality of life and clinical outcomes. This review provides a comprehensive overview of the pathophysiological mechanisms underlying post-COVID-19 pulmonary fibrosis and elucidates the pharmacological actions of pirfenidone, a multi-targeted antifibrotic agent in this context. We summarize the current clinical evidence on the efficacy and safety of pirfenidone for managing fibrosis secondary to SARS-CoV-2 infection, drawing on recent advances in basic and clinical research. Furthermore, we discuss existing challenges, unresolved questions, and prospective directions for optimizing antifibrotic therapy in COVID-19 convalescents. By systematically analyzing these aspects, this article aims to offer theoretical support and practical guidance to clinicians and researchers addressing the management of post-COVID-19 pulmonary fibrosis.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41858946",
+                        "source": "MED",
+                        "pmid": "41858946",
+                        "pmcid": "PMC12998239",
+                        "doi": "10.4236/jbm.2026.143008",
+                        "title": "Evaluation of Pirfenidone for the Treatment of Acute Respiratory Distress Syndrome: A Case Report.",
+                        "authorString": "Brown CC, Pons SE, Watson MA, Kiser TH, Lavelle JC.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Brown CC"
+                                },
+                                {
+                                    "fullName": "Pons SE"
+                                },
+                                {
+                                    "fullName": "Watson MA"
+                                },
+                                {
+                                    "fullName": "Kiser TH"
+                                },
+                                {
+                                    "fullName": "Lavelle JC"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Journal of biosciences and medicines"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-03-03",
+                        "abstractText": "<h4>Background</h4>Acute respiratory distress syndrome (ARDS) is an aggressive, inflammatory lung injury with a high mortality rate. While accepted management includes lung protective ventilation strategies, there is currently no mainstay pharmacologic treatment for ARDS. Adjunctive pharmacologic treatment may include glucocorticoids, neuromuscular blockade and inhaled pulmonary vasodilators. Due to its anti-inflammatory, antioxidant, and anti-fibrotic properties, pirfenidone presents as a potential therapeutic option for patients with ARDS.<h4>Case report</h4>We present a patient treated with pirfenidone for ARDS. Our patient was a 31-year-old man who presented to the hospital with dyspnea on exertion and concern for relapsed acute myeloid leukemia. After a complex hospital course, the off-label use of pirfenidone 801 mg three times daily was pursued to treat his ARDS. The patient's ARDS resolved after 10 days of pirfenidone, with no adverse effects, and he was discharged.<h4>Conclusions</h4>This case illustrates the potential utility of pirfenidone in the management of ARDS. After no improvement with widely accepted strategies including lung protective ventilation and steroids, the patient demonstrated recovery after the initiation of pirfenidone. We can infer correlation but not causation in this setting, prompting the need for further prospective randomized clinical trials to establish pirfenidone as a therapeutic option in ARDS.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41522210",
+                        "source": "MED",
+                        "pmid": "41522210",
+                        "pmcid": "PMC12789973",
+                        "doi": "10.1155/carj/8812779",
+                        "title": "Efficacy and Safety of Pirfenidone for Mitigation of Interstitial Lung Abnormalities in COVID-19 Patients: A Meta-Analysis.",
+                        "authorString": "Zhang Z, Fang X, Gao J, Sun H, Xu T, Wang J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Zhang Z"
+                                },
+                                {
+                                    "fullName": "Fang X"
+                                },
+                                {
+                                    "fullName": "Gao J"
+                                },
+                                {
+                                    "fullName": "Sun H"
+                                },
+                                {
+                                    "fullName": "Xu T"
+                                },
+                                {
+                                    "fullName": "Wang J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Canadian respiratory journal"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-01-10",
+                        "abstractText": "<h4>Background</h4>Although post-COVID-19 interstitial lung abnormalities (ILAs) are common, the use of antifibrotic agents to prevent their onset and progression is controversial. We aimed to investigate the effectiveness and safety of pirfenidone to mitigate the onset and progression of ILAs in patients with severe COVID-19.<h4>Methods</h4>We systematically searched literature published before July 21, 2025, from PubMed, Embase, Cochrane Library, Web of Science, China National Knowledge Infrastructure, China Biology Medicine, Weipu, and Wanfang databases, without language limitation. Randomized controlled trials and cohort studies that evaluated the effect of pirfenidone on COVID-19-induced ILAs were included. Risk of bias was determined using the Revised Cochrane Randomized Trial Risk Bias Tool Version 2 and the Newcastle-Ottawa Scale. The efficacy and safety of pirfenidone for ILAs in COVID-19 were analyzed by Review Manager 5.4 software.<h4>Results</h4>Eight studies were included, comprising 335 patients in pirfenidone treatment groups and 302 controls. Risk of bias ranged from low to moderate. Pirfenidone significantly decreased chest high-resolution CT (HRCT) scores during early- and late-stage COVID-19 and significantly improved forced expiratory volume in 1 s, especially in late-stage COVID-19. Pirfenidone treatment was associated with statistically nonsignificant trends toward improved forced vital capacity and decreased all-cause mortality. Furthermore, HRCT scores, pulmonary function, and inflammatory cytokine levels following pirfenidone treatment were superior to those obtained after glucocorticoid therapy. The incidence of gastrointestinal adverse events was higher in the pirfenidone than the control group, but no serious adverse events or fatalities occurred.<h4>Conclusion</h4>Pirfenidone therapy may mitigate ILAs and preserve pulmonary function among survivors of COVID-19 pneumonia. Furthermore, pirfenidone exhibited acceptable safety and tolerability profiles.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Lung Diseases, Interstitial"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "Antifibrotic Agents"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 1,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Meta-Analysis",
+                                "Research Support, Non-U.S. Gov't",
+                                "research-article",
+                                "Systematic Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "42052603",
+                        "source": "MED",
+                        "pmid": "42052603",
+                        "pmcid": "PMC13112100",
+                        "doi": "10.22088/cjim.17.1.163",
+                        "title": "Investigating the effect of pirfenidone on lung CT scans in patients with severe COVID-19 Hospitalized at Shahid Sadoughi Hospital, Yazd, Iran.",
+                        "authorString": "Gholamrezaei SK, Samet M, Amelshahbaz AP, Namiranian N, Aghaei Meybodi FA.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Gholamrezaei SK"
+                                },
+                                {
+                                    "fullName": "Samet M"
+                                },
+                                {
+                                    "fullName": "Amelshahbaz AP"
+                                },
+                                {
+                                    "fullName": "Namiranian N"
+                                },
+                                {
+                                    "fullName": "Aghaei Meybodi FA"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Caspian journal of internal medicine"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-01-21",
+                        "abstractText": "<h4>Background</h4>This study aimed to evaluate the effect of pirfenidone on lung CT scan lesions in patients with severe COVID-19.<h4>Methods</h4>In this cross-sectional study, data were extracted from the electronic medical records of patients with severe COVID-19 who received one of the following treatments: pirfenidone alone (n= 40), prednisolone alone (n= 55), pirfenidone combined with methylprednisolone (n= 18), or supportive care only (n= 32). Chest CT images taken at baseline and two months post-treatment were assessed by a trained radiologist. p< 0.05 was considered statistically significant.<h4>Results</h4>The distribution of initial CT scan findings, Comparison of CT scan findings at admission and two months post-discharge, as well as the extent of pulmonary fibrosis and ground-glass opacity (GGO) grades across the groups, showed no statistically significant differences. However, significant differences were observed in CT scan findings and GGO grades between the four study groups at two months post-discharge. Moreover, in both the pirfenidone (p= 0.00) and supportive care (p= 0.01) groups, the extent of pulmonary fibrosis between admission and two months post-discharge showed statistically significant changes.<h4>Conclusion</h4>In summary, although antifibrotic agents such as pirfenidone may not lead to significant improvement in lung CT scan findings in patients with severe COVID-19, they may help slow the progression of pulmonary fibrosis following the acute phase of the disease.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "42200078",
+                        "source": "MED",
+                        "pmid": "42200078",
+                        "pmcid": "PMC13199174",
+                        "doi": "10.3389/fmed.2026.1822289",
+                        "title": "Inefficacy of dexamethasone and pirfenidone as comparators in the bleomycin-induced pulmonary fibrosis model in SD rats.",
+                        "authorString": "Tukhovskaya EA, Palikova YA, Severyukhina MS, Ismailova AM, Palikov VA, Slashcheva GA, Borozdina NA, Mikhaylov ES, Kravchenko IN, Kazakov VA, Kazakova EN, Kalabina EA, Rasskazova EA, Shinelev MV, Sadovnikova ES, Perepechenova NF, Rykov VA, Ivanova KA, Kudriaeva AA, Globenko AA, Kolosov AS, Jain EA, Patsap OI, Ignatyuk MA, Belogurov AA, Murashev AN.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Tukhovskaya EA"
+                                },
+                                {
+                                    "fullName": "Palikova YA"
+                                },
+                                {
+                                    "fullName": "Severyukhina MS"
+                                },
+                                {
+                                    "fullName": "Ismailova AM"
+                                },
+                                {
+                                    "fullName": "Palikov VA"
+                                },
+                                {
+                                    "fullName": "Slashcheva GA"
+                                },
+                                {
+                                    "fullName": "Borozdina NA"
+                                },
+                                {
+                                    "fullName": "Mikhaylov ES"
+                                },
+                                {
+                                    "fullName": "Kravchenko IN"
+                                },
+                                {
+                                    "fullName": "Kazakov VA"
+                                },
+                                {
+                                    "fullName": "Kazakova EN"
+                                },
+                                {
+                                    "fullName": "Kalabina EA"
+                                },
+                                {
+                                    "fullName": "Rasskazova EA"
+                                },
+                                {
+                                    "fullName": "Shinelev MV"
+                                },
+                                {
+                                    "fullName": "Sadovnikova ES"
+                                },
+                                {
+                                    "fullName": "Perepechenova NF"
+                                },
+                                {
+                                    "fullName": "Rykov VA"
+                                },
+                                {
+                                    "fullName": "Ivanova KA"
+                                },
+                                {
+                                    "fullName": "Kudriaeva AA"
+                                },
+                                {
+                                    "fullName": "Globenko AA"
+                                },
+                                {
+                                    "fullName": "Kolosov AS"
+                                },
+                                {
+                                    "fullName": "Jain EA"
+                                },
+                                {
+                                    "fullName": "Patsap OI"
+                                },
+                                {
+                                    "fullName": "Ignatyuk MA"
+                                },
+                                {
+                                    "fullName": "Belogurov AA Jr"
+                                },
+                                {
+                                    "fullName": "Murashev AN"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in medicine"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-05-11",
+                        "abstractText": "<h4>Background</h4>Pulmonary fibrosis (PF) is a severe disease leading to disability and death. It is important to search for novel therapeutic agents, for which a model of bleomycin-induced PF is used and pirfenidone and dexamethasone are used as comparators. The aim of the study was to establish the effect of comparators on model PF.<h4>Methods</h4>We induced PF in male SD rats by intratracheal administration of 2.5 mg/kg bleomycin (BLM). Dexamethasone was administered intravenously (0.5 mg/kg, 7 days,), and pirfenidone was administered orally (50 mg/kg, 21 day). Clinical signs of health deviations, body weight, weight gain, food consumption and spirometry were monitored. The lung condition, cellular composition of the bronchoalveolar fluid (BALF), the lung concentration of hydroxyproline, blood biochemistry and the severity of fibrosis were analyzed 8 and 22 days post PF induction.<h4>Results</h4>All animals administered BLM intratracheally developed pronounced signs of PF, including weight loss leading to pulmonary cachexia, deterioration in general condition, increased respiratory rate and decreased vital capacity, increased hydroxyproline levels in lung tissue, elevated level of neutrophils, lymphocytes, and pulmonary macrophages in the BALF. All of these features developed over time and were evident on day 8 and 22 of the study. Histological analysis revealed a pronounced inflammatory response on day 8 and a generalized fibrotic process on day 22. Dexamethasone and pirfenidone not only failed to improve clinical condition of animals, but even worsened it; one animal receiving pirfenidone died.<h4>Conclusion</h4>Animals with PF treated with dexamethasone and pirfenidone showed no improvement compared to untreated animals. Although dexamethasone reduced hydroxyproline levels, this did not improve either the animals' general condition or lung damage.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "39165369",
+                        "source": "MED",
+                        "pmid": "39165369",
+                        "pmcid": "PMC11333372",
+                        "doi": "10.3389/fmed.2024.1411279",
+                        "title": "Use of pirfenidone in fibrotic interstitial lung diseases and beyond: a review.",
+                        "authorString": "Han M, Liu Q, Ji Z, Jin L, Jin W, Gao Z.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Han M"
+                                },
+                                {
+                                    "fullName": "Liu Q"
+                                },
+                                {
+                                    "fullName": "Ji Z"
+                                },
+                                {
+                                    "fullName": "Jin L"
+                                },
+                                {
+                                    "fullName": "Jin W"
+                                },
+                                {
+                                    "fullName": "Gao Z"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in medicine"
+                            }
+                        },
+                        "pubYear": "2024",
+                        "firstPublicationDate": "2024-08-06",
+                        "abstractText": "The pathophysiological mechanisms involved in fibrotic interstitial lung diseases (FILDs) are akin to those observed in idiopathic pulmonary fibrosis (IPF), implying the potential for shared therapeutic approaches. Pirfenidone exhibits antifibrotic and anti-inflammatory properties, making it the first small-molecule drug approved for treating IPF. Pirfenidone has been utilized in IPF treatment for more than one decade. However, guidelines for progressive pulmonary fibrosis (PPF) treatment suggest that further research and evidence are needed to fully comprehend its efficacy and safety across various PPF subtypes. In recent years, numerous studies have explored the use of pirfenidone in treating non-IPF FILD. Herein, we provide an overview of the latest research data on application of pirfenidone in occupational-related ILD, connective tissue disease-associated ILD, post-coronavirus disease-2019 pulmonary fibrosis, and other conditions. We summarize the level of evidence and highlight challenges associated with using pirfenidone in different FILDs to offer clinical guidance.",
+                        "citedByCount": 8,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "40154560",
+                        "source": "MED",
+                        "pmid": "40154560",
+                        "pmcid": "PMC12018760",
+                        "doi": "10.1183/13993003.02249-2024",
+                        "title": "Pirfenidone in post-COVID-19 pulmonary fibrosis (FIBRO-COVID): a phase 2 randomised clinical trial.",
+                        "authorString": "Bermudo-Peloche G, Del Rio B, Vicens-Zygmunt V, Bordas-Martinez J, Hernández M, Valenzuela C, Laporta R, Rigual Bobillo J, Portillo K, Millán-Billi P, Balcells E, Badenes-Bonet D, Bolivar S, Rodríguez-Portal JA, López Ramirez C, Tomás L, Fernández de Roitegi K, Sellarés J, Castillo D, González J, Barril S, Gutiérrez-Rodríguez Y, Caballero P, Alarcon J, Peñafiel J, Sanz-Santos J, Blavia R, Caupena C, Segovia P, Santos-Pérez S, Ferrer-Artola A, Badia MB, Hereu P, Fuentes M, Montes-Worboys A, Franquet T, Luburich P, Molina-Molina M.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Bermudo-Peloche G"
+                                },
+                                {
+                                    "fullName": "Del Rio B"
+                                },
+                                {
+                                    "fullName": "Vicens-Zygmunt V"
+                                },
+                                {
+                                    "fullName": "Bordas-Martinez J"
+                                },
+                                {
+                                    "fullName": "Hernández M"
+                                },
+                                {
+                                    "fullName": "Valenzuela C"
+                                },
+                                {
+                                    "fullName": "Laporta R"
+                                },
+                                {
+                                    "fullName": "Rigual Bobillo J"
+                                },
+                                {
+                                    "fullName": "Portillo K"
+                                },
+                                {
+                                    "fullName": "Millán-Billi P"
+                                },
+                                {
+                                    "fullName": "Balcells E"
+                                },
+                                {
+                                    "fullName": "Badenes-Bonet D"
+                                },
+                                {
+                                    "fullName": "Bolivar S"
+                                },
+                                {
+                                    "fullName": "Rodríguez-Portal JA"
+                                },
+                                {
+                                    "fullName": "López Ramirez C"
+                                },
+                                {
+                                    "fullName": "Tomás L"
+                                },
+                                {
+                                    "fullName": "Fernández de Roitegi K"
+                                },
+                                {
+                                    "fullName": "Sellarés J"
+                                },
+                                {
+                                    "fullName": "Castillo D"
+                                },
+                                {
+                                    "fullName": "González J"
+                                },
+                                {
+                                    "fullName": "Barril S"
+                                },
+                                {
+                                    "fullName": "Gutiérrez-Rodríguez Y"
+                                },
+                                {
+                                    "fullName": "Caballero P"
+                                },
+                                {
+                                    "fullName": "Alarcon J"
+                                },
+                                {
+                                    "fullName": "Peñafiel J"
+                                },
+                                {
+                                    "fullName": "Sanz-Santos J"
+                                },
+                                {
+                                    "fullName": "Blavia R"
+                                },
+                                {
+                                    "fullName": "Caupena C"
+                                },
+                                {
+                                    "fullName": "Segovia P"
+                                },
+                                {
+                                    "fullName": "Santos-Pérez S"
+                                },
+                                {
+                                    "fullName": "Ferrer-Artola A"
+                                },
+                                {
+                                    "fullName": "Badia MB"
+                                },
+                                {
+                                    "fullName": "Hereu P"
+                                },
+                                {
+                                    "fullName": "Fuentes M"
+                                },
+                                {
+                                    "fullName": "Montes-Worboys A"
+                                },
+                                {
+                                    "fullName": "Franquet T"
+                                },
+                                {
+                                    "fullName": "Luburich P"
+                                },
+                                {
+                                    "fullName": "Molina-Molina M"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "The European respiratory journal"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-04-24",
+                        "abstractText": "<h4>Background</h4>Patients with severe COVID-19 may develop lung fibrosis. Pirfenidone is an anti-fibrotic drug approved for idiopathic pulmonary fibrosis. The efficacy and safety of pirfenidone in patients with fibrotic interstitial lung changes after recovery from severe COVID-19 pneumonia were evaluated.<h4>Methods</h4>This was a phase 2, double-blind, placebo-controlled, Spanish multicentre clinical trial. Patients were randomised to receive pirfenidone or placebo (2:1) for 24 weeks. The primary end-point was the proportion of patients that improved, considered when percentage change in forced vital capacity (FVC) was ≥10% and/or any reduction in the fibrotic score on chest high-resolution computed tomography (HRCT). Secondary end-points included health-related quality of life (HRQoL), exercise capacity and drug safety profile.<h4>Results</h4>From 119 eligible patients, 113 were randomised and 103 were analysed (pirfenidone n=69 and placebo n=34). Most patients were male (73.5%) and were receiving low-dose prednisone; mean age was 63.7 years and mean body mass index was 29 kg·m<sup>-2</sup>. The percentage of patients that improved was similar in the pirfenidone and placebo groups (79.7% <i>versus</i> 82.3%, respectively). The mean predicted FVC increased by 12.74±20.6% with pirfenidone and 4.35±22.3% with placebo (p=0.071), and the HRCT (%) fibrotic score decreased by 5.44±3.69% with pirfenidone and 2.57±2.59% with placebo (p=0.52). Clinically meaningful improvement in HRQoL was not statistically different (55.2% in the pirfenidone group and 39.4% in the placebo group). Exercise capacity, adverse events and hospitalisations were similar between groups. No deaths were reported.<h4>Conclusions</h4>The overall improvements in lung function and HRCT fibrotic score after 6 months with pirfenidone were not significantly different than with placebo.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Lung"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Anti-Inflammatory Agents, Non-Steroidal"
+                                },
+                                {
+                                    "descriptorName": "Tomography, X-Ray Computed"
+                                },
+                                {
+                                    "descriptorName": "Vital Capacity"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Double-Blind Method"
+                                },
+                                {
+                                    "descriptorName": "Exercise Tolerance"
+                                },
+                                {
+                                    "descriptorName": "Quality of Life"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Idiopathic Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 13,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Clinical Trial, Phase II",
+                                "research-article",
+                                "Multicenter Study",
+                                "Randomized Controlled Trial",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "38931376",
+                        "source": "MED",
+                        "pmid": "38931376",
+                        "pmcid": "PMC11206515",
+                        "doi": "10.3390/ph17060709",
+                        "title": "Pirfenidone and Nintedanib in Pulmonary Fibrosis: Lights and Shadows.",
+                        "authorString": "Chianese M, Screm G, Salton F, Confalonieri P, Trotta L, Barbieri M, Ruggero L, Mari M, Reccardini N, Geri P, Hughes M, Lerda S, Confalonieri M, Mondini L, Ruaro B.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Chianese M"
+                                },
+                                {
+                                    "fullName": "Screm G"
+                                },
+                                {
+                                    "fullName": "Salton F"
+                                },
+                                {
+                                    "fullName": "Confalonieri P"
+                                },
+                                {
+                                    "fullName": "Trotta L"
+                                },
+                                {
+                                    "fullName": "Barbieri M"
+                                },
+                                {
+                                    "fullName": "Ruggero L"
+                                },
+                                {
+                                    "fullName": "Mari M"
+                                },
+                                {
+                                    "fullName": "Reccardini N"
+                                },
+                                {
+                                    "fullName": "Geri P"
+                                },
+                                {
+                                    "fullName": "Hughes M"
+                                },
+                                {
+                                    "fullName": "Lerda S"
+                                },
+                                {
+                                    "fullName": "Confalonieri M"
+                                },
+                                {
+                                    "fullName": "Mondini L"
+                                },
+                                {
+                                    "fullName": "Ruaro B"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Pharmaceuticals (Basel, Switzerland)"
+                            }
+                        },
+                        "pubYear": "2024",
+                        "firstPublicationDate": "2024-05-30",
+                        "abstractText": "Pirfenidone and Nintedanib are specific drugs used against idiopathic pulmonary fibrosis (IPF) that showed efficacy in non-IPF fibrosing interstitial lung diseases (ILD). Both drugs have side effects that affect patients in different ways and have different levels of severity, making treatment even more challenging for patients and clinicians. The present review aims to assess the effectiveness and potential complications of Pirfenidone and Nintedanib treatment regimens across various ILD diseases. A detailed search was performed in relevant articles published between 2018 and 2023 listed in PubMed, UpToDate, Google Scholar, and ResearchGate, supplemented with manual research. The following keywords were searched in the databases in all possible combinations: Nintedanib; Pirfenidone, interstitial lung disease, and idiopathic pulmonary fibrosis. The most widely accepted method for evaluating the progression of ILD is through the decline in forced vital capacity (FVC), as determined by respiratory function tests. Specifically, a decrease in FVC over a 6-12-month period correlates directly with increased mortality rates. Antifibrotic drugs Pirfenidone and Nintedanib have been extensively validated; however, some patients reported several side effects, predominantly gastrointestinal symptoms (such as diarrhea, dyspepsia, and vomiting), as well as photosensitivity and skin rashes, particularly associated with Pirfenidone. In cases where the side effects are extremely severe and are more threatening than the disease itself, the treatment has to be discontinued. However, further research is needed to optimize the use of antifibrotic agents in patients with PF-ILDs, which could slow disease progression and decrease all-cause mortality. Finally, other studies are requested to establish the treatments that can stop ILD progression.",
+                        "citedByCount": 90,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "40700055",
+                        "source": "MED",
+                        "pmid": "40700055",
+                        "pmcid": "PMC12286056",
+                        "doi": "10.3390/arm93040024",
+                        "title": "Pharmacological Immunomodulation via Collagen-Polyvinylpyrrolidone or Pirfenidone Plays a Role in the Recovery of Patients with Severe COVID-19 Through Similar Mechanisms of Action Involving the JAK/STAT Signalling Pathway: A Pilot Study.",
+                        "authorString": "Mendieta-Zerón H, Cruz-Arenas E, Díaz-Meza S, Cabrera-Wrooman A, Mandujano-Tinoco EA, Salgado RM, Tovar H, Muñiz-García D, Orozco-Castañeda LJ, Hernández-Enríquez S, Rodríguez-Piña MD, Mulia-Soto AS, Meneses-Calderón J, Mondragón-Terán P, Krötzsch E.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Mendieta-Zerón H"
+                                },
+                                {
+                                    "fullName": "Cruz-Arenas E"
+                                },
+                                {
+                                    "fullName": "Díaz-Meza S"
+                                },
+                                {
+                                    "fullName": "Cabrera-Wrooman A"
+                                },
+                                {
+                                    "fullName": "Mandujano-Tinoco EA"
+                                },
+                                {
+                                    "fullName": "Salgado RM"
+                                },
+                                {
+                                    "fullName": "Tovar H"
+                                },
+                                {
+                                    "fullName": "Muñiz-García D"
+                                },
+                                {
+                                    "fullName": "Orozco-Castañeda LJ"
+                                },
+                                {
+                                    "fullName": "Hernández-Enríquez S"
+                                },
+                                {
+                                    "fullName": "Rodríguez-Piña MD"
+                                },
+                                {
+                                    "fullName": "Mulia-Soto AS"
+                                },
+                                {
+                                    "fullName": "Meneses-Calderón J"
+                                },
+                                {
+                                    "fullName": "Mondragón-Terán P"
+                                },
+                                {
+                                    "fullName": "Krötzsch E"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Advances in respiratory medicine"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-07-18",
+                        "abstractText": "The therapeutic target of COVID-19 is focused on controlling inflammation and preventing fibrosis. Collagen-polyvinylpyrrolidone (collagen-PVP) and pirfenidone both have the ability to control the cytokine storm observed in rheumatic and fibrotic disorders. In this work, our aim was to understand the benefits of treatment with each of these drugs in patients with severe COVID-19. In total, 36 patients were treated with dexamethasone and enoxaparin, but 26 were allocated collagen-PVP or pirfenidone (<i>n</i> = 15 and 11, respectively); the clinical and metabolic effects were compared among them. Since pirfenidone works via transcriptional mechanisms, we performed a human genome microarray assay using RNA isolated from fibroblast and monocyte cultures treated with the biodrug, with the aim of hypothesising a possible mechanism of action for collagen-PVP. Our results showed that hospital stay duration, quick COVID-19 severity index (qCSI), and admission to the intensive care unit were statistically significantly lower (<i>p</i> < 0.02) in patients treated with collagen-PVP or pirfenidone when compared with the control group, and that only collagen-PVP normalised serum glucose at discharge. Ingenuity Pathway Analysis showed that the cell cycle, inflammation, and cell surface-extracellular matrix interactions could be regulated with collagen-PVP via the downmodulation of proinflammatory cytokines, while Th2 anti-inflammatory response signalling could be upregulated. Furthermore, the downregulation of some of the genes involved in nitric oxide production showed a possible control for JAK in the IFN-γ pathway, allowing for the possibility of controlling inflammation through the JAK/STAT pathway, as has been observed for pirfenidone and other immunomodulators, such as ruxolitinib.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Collagen"
+                                },
+                                {
+                                    "descriptorName": "Anti-Inflammatory Agents, Non-Steroidal"
+                                },
+                                {
+                                    "descriptorName": "Pilot Projects"
+                                },
+                                {
+                                    "descriptorName": "Signal Transduction"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "STAT Transcription Factors"
+                                },
+                                {
+                                    "descriptorName": "Janus Kinases"
+                                },
+                                {
+                                    "descriptorName": "COVID-19"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 2,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41377281",
+                        "source": "MED",
+                        "pmid": "41377281",
+                        "pmcid": "PMC12689064",
+                        "doi": "10.1097/ms9.0000000000004001",
+                        "title": "Efficacy of pirfenidone in fibrotic hypersensitivity pneumonitis: a systematic review and meta-analysis of randomized controlled trials.",
+                        "authorString": "Uzair A, Sohail H, Sajawal M, Ijaz Bhatti N, Waseem M, Saleem A, Ishaq A, Toor Z, Ahmad O, Giri B.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Uzair A"
+                                },
+                                {
+                                    "fullName": "Sohail H"
+                                },
+                                {
+                                    "fullName": "Sajawal M"
+                                },
+                                {
+                                    "fullName": "Ijaz Bhatti N"
+                                },
+                                {
+                                    "fullName": "Waseem M"
+                                },
+                                {
+                                    "fullName": "Saleem A"
+                                },
+                                {
+                                    "fullName": "Ishaq A"
+                                },
+                                {
+                                    "fullName": "Toor Z"
+                                },
+                                {
+                                    "fullName": "Ahmad O"
+                                },
+                                {
+                                    "fullName": "Giri B"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Annals of medicine and surgery (2012)"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-10-07",
+                        "abstractText": "<h4>Background</h4>Fibrotic hypersensitivity pneumonitis (HP), a progressive and irreversible interstitial lung disease (ILD), carries a significant risk of morbidity and mortality due to the narrow range of therapeutic options available. The role of anti-fibrotic drugs for this disease entity has been called into question, and the results of various studies have been unclear so far. This meta-analysis evaluates the efficacy of the drug pirfenidone, an anti-fibrotic agent in fibrotic HP, to document a clear consensus of the benefits in disease outcomes.<h4>Materials and methods</h4>PubMed, Scopus, and MEDLINE were searched for the randomized controlled trials (RCTs) evaluating the efficacy of pirfenidone in fibrotic HP against a placebo. Data were extracted from the RCTs that met the inclusion criteria, and pooled analysis was performed to evaluate the significance of % Predicted FVC (forced vital capacity), % Predicted DLCO (diffusion capacity of carbon monoxide), and change in SGRQ (George's respiratory questionnaire) at the completion of the trial.<h4>Results</h4>No significant change was observed in the % predicted FVC [Mean difference (MD): 3.65; 95% Confidence interval (CI): -1.63, 8.94; <i>P</i>: 0.18] and the % predicted DLCO [MD: 7.64; 95% CI: -1.46, 16.74; <i>P</i>: 0.10]. However, there was a significant decrease in the SGRQ score at the end of the intervention [MD: -5; 95% CI: -6.88, -3.12; <i>P</i> < 0.00001].<h4>Conclusion</h4>Pirfenidone was not associated with a significant change in the lung function metrics, but it has been shown to improve the quality of life, as evidenced by a significant decrease in the SGRQ score.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "42797420",
+                        "source": "MED",
+                        "pmid": "42797420",
+                        "pmcid": "PMC13610831",
+                        "doi": "10.3390/ph19091374",
+                        "title": "Development and Evaluation of a Novel Inhalable Liposomal Powder Co-Encapsulating ASSNAC and Pirfenidone via Spray Freeze-Drying for Targeted Pulmonary Fibrosis Therapy.",
+                        "authorString": "Zhang Q, Sun S, Lu M, Qin R, Ren J, Yao L, Jia D, Chang J, Chu X, Wang R, Liu F, Li J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Zhang Q"
+                                },
+                                {
+                                    "fullName": "Sun S"
+                                },
+                                {
+                                    "fullName": "Lu M"
+                                },
+                                {
+                                    "fullName": "Qin R"
+                                },
+                                {
+                                    "fullName": "Ren J"
+                                },
+                                {
+                                    "fullName": "Yao L"
+                                },
+                                {
+                                    "fullName": "Jia D"
+                                },
+                                {
+                                    "fullName": "Chang J"
+                                },
+                                {
+                                    "fullName": "Chu X"
+                                },
+                                {
+                                    "fullName": "Wang R"
+                                },
+                                {
+                                    "fullName": "Liu F"
+                                },
+                                {
+                                    "fullName": "Li J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Pharmaceuticals (Basel, Switzerland)"
+                            }
+                        },
+                        "pubYear": "2026",
+                        "firstPublicationDate": "2026-08-31",
+                        "abstractText": "<b>Background:</b> Pulmonary fibrosis (PF) is a progressive lung disease with limited therapies. Oral Pirfenidone (PFD), an approved anti-fibrotic, shows poor lung bioavailability and significant toxicity. S-Allylmercapto-N-acetylcysteine (ASSNAC) has been demonstrated to possess significant anti-inflammatory and antioxidant properties. <b>Methods:</b> In this study, dry powder inhaler formulations (DPIs) co-encapsulating ASSNAC and PFD in liposomes are reported. The formulation was prepared via spray freeze-drying (SFD) using L-leucine as both a cryoprotectant and a surface morphology modifier. The interfacial enrichment of L-leucine during atomization and freezing created a hydrophobic, corrugated surface that lowered particle surface energy, prevented liquid/solid bridge formation, and reduced hygroscopicity. <b>Results:</b> The resulting liposomal powders exhibited optimal aerosol performance: fine particle fraction (FPF) of 61.08% ± 2.45% and mass median aerodynamic diameter (MMAD) of 2.22 ± 0.11 µm. Cellular studies demonstrated that dual-loaded liposomes were efficiently taken up by Beas-2B and HFL-1 cells, with no cytotoxicity (cell viability > 90%) and negligible hemolysis. In the TGF-β1-induced in vitro fibrosis model, the combined treatment exerted prominent therapeutic effects. This regimen preserved normal epithelial morphology, accelerated wound repair, suppressed fibroblast invasiveness, and lowered the expression levels of Collagen I, Collagen III, and α-SMA. In bleomycin-induced pulmonary fibrosis rats, inhaled ASSNAC + PFD liposomal powder markedly relieved lung tissue injury and collagen accumulation. It restored redox balance and lowered pulmonary TGF-β1, hydroxyproline and collagen III levels. The formulation blocked TGF-β1 signaling and fibrotic gene expression. <b>Conclusions:</b> Pulmonary administration avoids oral pirfenidone-induced liver and stomach toxicity. Collectively, the ASSNAC + PFD co-encapsulated liposomal dry powder produced by SFD represents a safe and efficacious therapeutic strategy for PF.",
+                        "citedByCount": 0,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "40402087",
+                        "source": "MED",
+                        "pmid": "40402087",
+                        "pmcid": "PMC12097196",
+                        "doi": "10.1111/liv.70131",
+                        "title": "Noninvasive Evaluation of Prolonged-Release Pirfenidone in Compensated Liver Cirrhosis. ODISEA Study, a Randomised Trial.",
+                        "authorString": "Muñoz-Espinosa LE, Torre A, Cisneros L, Montalvo I, Malé R, Mejía S, Aguilar JR, Lizardi J, Zuñiga-Noriega J, Eugenia Icaza M, Gasca-Díaz F, Hernández-Hernández L, Cordero-Pérez P, Chi L, Torres L, Rodríguez-Alvarez F, Tapia G, Poo JL.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Muñoz-Espinosa LE"
+                                },
+                                {
+                                    "fullName": "Torre A"
+                                },
+                                {
+                                    "fullName": "Cisneros L"
+                                },
+                                {
+                                    "fullName": "Montalvo I"
+                                },
+                                {
+                                    "fullName": "Malé R"
+                                },
+                                {
+                                    "fullName": "Mejía S"
+                                },
+                                {
+                                    "fullName": "Aguilar JR"
+                                },
+                                {
+                                    "fullName": "Lizardi J"
+                                },
+                                {
+                                    "fullName": "Zuñiga-Noriega J"
+                                },
+                                {
+                                    "fullName": "Eugenia Icaza M"
+                                },
+                                {
+                                    "fullName": "Gasca-Díaz F"
+                                },
+                                {
+                                    "fullName": "Hernández-Hernández L"
+                                },
+                                {
+                                    "fullName": "Cordero-Pérez P"
+                                },
+                                {
+                                    "fullName": "Chi L"
+                                },
+                                {
+                                    "fullName": "Torres L"
+                                },
+                                {
+                                    "fullName": "Rodríguez-Alvarez F"
+                                },
+                                {
+                                    "fullName": "Tapia G"
+                                },
+                                {
+                                    "fullName": "Poo JL"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Liver international : official journal of the International Association for the Study of the Liver"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-06-01",
+                        "abstractText": "<h4>Background</h4>Advanced liver fibrosis (ALF) predicts an adverse prognosis in chronic liver disease. In addition to etiological treatment, a new approach to stop or reverse residual fibrosis is desirable.<h4>Objective</h4>To assess the efficacy and safety of prolonged-release pirfenidone (PR-PFD) versus placebo in compensated cirrhosis.<h4>Methods</h4>180 patients with ALF (F4) were randomly assigned to: placebo, 1200 mg/d, and 1800 mg/d PR-PFD, plus standardised care, for 24mo. Frequency of lab tests: (3mo), liver stiffness measurement (LSM), FibroTest, ultrasound (US) (6mo), and endoscopy (annually).<h4>Results</h4>Fibrosis evolution estimated from LSM was significantly lower only in the 1200 compared to placebo and 1800 groups (24.2 ± 2.4 vs. 15.4 ± 2.4; 27.6 ± 2.4 vs. 24.6 ± 2.4; 24.4 ± 2.3 vs. 23.3 ± 2.3 kPa, respectively, p < 0.001), in intergroup analysis, meeting the primary endpoint. Fibrotest was significantly lower only in the 1200 mg/d group, compared to baseline values (0.86 ± 0.02 vs. 0.83 ± 0.02 units, p < 0.001). Liver function test (LFT's) also improved as well as Model for End-Stage Liver Disease (MELD) score and quality of life (QoL). Decompensations occurred in 19 patients: 12 ascites (more frequent in placebo, p = 0.003), 5 variceal bleeding, 4 encephalopathies, 4 hepatocarcinomas. Adverse events were mainly mild gastrointestinal (n = 35, 48 and 46, p = 0.010) and cutaneous (n = 12, 15, and 22, p = 0.0001) in placebo, 1200 and 1800 mg/day, respectively.<h4>Conclusion</h4>PR-PFD at a dose of 1200 mg significantly decreased non-invasive liver fibrosis markers at 24 months and induced improvement in LFT's, MELD, and QoL in compensated cirrhosis, without safety concerns.<h4>Trial registration</h4>ClinicalTrials.gov identifier: NCT01046474.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Liver"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Liver Cirrhosis"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Delayed-Action Preparations"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Double-Blind Method"
+                                },
+                                {
+                                    "descriptorName": "Quality of Life"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Elasticity Imaging Techniques"
+                                },
+                                {
+                                    "descriptorName": "Antifibrotic Agents"
+                                }
+                            ]
+                        },
+                        "citedByCount": 11,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Clinical Trial, Phase II",
+                                "research-article",
+                                "Multicenter Study",
+                                "Randomized Controlled Trial",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "39479105",
+                        "source": "MED",
+                        "pmid": "39479105",
+                        "pmcid": "PMC11524648",
+                        "doi": "10.7759/cureus.70497",
+                        "title": "Pirfenidone as a Cornerstone in the Management of Fibrotic Interstitial Lung Diseases and Its Emerging Applications: A Comprehensive Review.",
+                        "authorString": "Babariya H, Gaidhane SA, Acharya S, Kumar S.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Babariya H"
+                                },
+                                {
+                                    "fullName": "Gaidhane SA"
+                                },
+                                {
+                                    "fullName": "Acharya S"
+                                },
+                                {
+                                    "fullName": "Kumar S"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Cureus"
+                            }
+                        },
+                        "pubYear": "2024",
+                        "firstPublicationDate": "2024-09-30",
+                        "abstractText": "Pirfenidone is a groundbreaking antifibrotic agent that has become a cornerstone in managing fibrotic interstitial lung diseases (ILDs), particularly idiopathic pulmonary fibrosis (IPF). This review comprehensively analyzes pirfenidone's mechanisms of action, clinical efficacy, safety profile, and emerging applications beyond IPF. Pirfenidone exerts its therapeutic effects by inhibiting key pathways involved in fibrosis, including transforming growth factor-beta (TGF-β) and other pro-fibrotic cytokines. It also reduces oxidative stress and inflammation. Clinical trials have consistently demonstrated pirfenidone's ability to slow the decline in lung function, reduce disease progression, and improve survival rates in IPF patients. Furthermore, emerging evidence supports its potential use in other fibrotic ILDs and non-pulmonary fibrotic conditions, such as liver and kidney fibrosis. Despite its proven benefits, pirfenidone's safety and tolerability profiles require careful monitoring, with gastrointestinal and photosensitivity reactions being the most common adverse effects. Future research is poised to explore combination therapies, personalized treatment approaches, and novel applications of pirfenidone in a broader range of fibrotic disorders. As the field of antifibrotic therapy advances, pirfenidone remains a pivotal agent with the potential to significantly impact the management of fibrotic diseases across multiple organ systems. This review aims to provide clinicians and researchers with a detailed understanding of pirfenidone's current role and prospects in treating fibrosis.",
+                        "citedByCount": 13,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "40554417",
+                        "source": "MED",
+                        "pmid": "40554417",
+                        "pmcid": "PMC12516044",
+                        "doi": "10.1182/bloodadvances.2025016122",
+                        "title": "Pirfenidone for the treatment of bronchiolitis obliterans syndrome related to chronic graft-versus-host disease.",
+                        "authorString": "Sharifi H, Moss CT, Musa Z, Bell A, O'Donnell C, Borges CH, Matthaiou EI, Johnston L, Galban CJ, Sheshadri A, Yanik G, Cheng GS, Hsu JL.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Sharifi H"
+                                },
+                                {
+                                    "fullName": "Moss CT"
+                                },
+                                {
+                                    "fullName": "Musa Z"
+                                },
+                                {
+                                    "fullName": "Bell A"
+                                },
+                                {
+                                    "fullName": "O'Donnell C"
+                                },
+                                {
+                                    "fullName": "Borges CH"
+                                },
+                                {
+                                    "fullName": "Matthaiou EI"
+                                },
+                                {
+                                    "fullName": "Johnston L"
+                                },
+                                {
+                                    "fullName": "Galban CJ"
+                                },
+                                {
+                                    "fullName": "Sheshadri A"
+                                },
+                                {
+                                    "fullName": "Yanik G"
+                                },
+                                {
+                                    "fullName": "Cheng GS"
+                                },
+                                {
+                                    "fullName": "Hsu JL"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Blood advances"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-10-01",
+                        "abstractText": "<h4>Abstract</h4>Bronchiolitis obliterans syndrome (BOS) is a severe form of chronic graft-versus-host disease (cGVHD) following allogeneic hematopoietic cell transplant (HCT), with a 5-year survival rate of 40%. Currently, there is no curative therapy for BOS. Preclinical data suggest that pirfenidone, an antifibrotic drug, may benefit small airway fibrosis in HCT-associated BOS. A single-arm, open-label, 56-week phase 1 trial with 56-month extension evaluated pirfenidone's tolerability, safety, and efficacy in patients with BOS. Efficacy was measured using pulmonary function tests (PFTs), quantitative computed tomography (qCT) scans, patient-reported outcomes (PROs), cGVHD indices, and laboratory tests. Lung function trajectory was assessed by change in regression slopes before and during treatment. Baseline qCT metrics, including percentage normal lung, air trapping, volume change (Jacobian), and heterogeneity of volume change (Jacobian variance), were analyzed by participant response. Of 30 participants, 25 completed the 56-week trial, and 10 continued into the extension. Overall, 63% tolerated the recommended dose without safety concerns. There was significant improvement in the percent predicted forced expiratory volume in 1 second (P = .00267) when analyzing all participants, and improvement in individual PFT trend for 41.3% of participants. qCT analysis by lobe showed healthier lungs in the upper lobes of responders. Significant improvements were noted in liver function tests, PROs related to physical functioning and shortness of breath, and cGVHD skin indices. These findings indicate that pirfenidone is safe and tolerable in patients with BOS after HCT and may improve lung function and symptoms. Further trials are warranted to evaluate the efficacy of pirfenidone as a treatment for BOS after HCT. This trial was registered at www.ClinicalTrials.gov as #NCT03315741.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Bronchiolitis Obliterans"
+                                },
+                                {
+                                    "descriptorName": "Graft vs Host Disease"
+                                },
+                                {
+                                    "descriptorName": "Chronic Disease"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Respiratory Function Tests"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Hematopoietic Stem Cell Transplantation"
+                                },
+                                {
+                                    "descriptorName": "Adult"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Bronchiolitis Obliterans Syndrome"
+                                }
+                            ]
+                        },
+                        "citedByCount": 4,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Clinical Trial, Phase I",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "41294296",
+                        "source": "MED",
+                        "pmid": "41294296",
+                        "pmcid": "PMC12648624",
+                        "doi": "10.1002/acr2.70126",
+                        "title": "Combining Pirfenidone With Mycophenolate Mofetil for Systemic Sclerosis-Related Interstitial Lung Disease (Scleroderma Lung Study III): An Investigator-Initiated, Multicenter, Randomized, Double-Blind, Placebo-Controlled Phase 2 Trial.",
+                        "authorString": "Khanna D, Spino C, Tashkin DP, Bernstein EJ, Goldin J, Kleerup EC, Harui A, Ibrahim G, Kim GHJ, Huang S, McLain R, Tu YH, Nagaraja V, Silver RM, Steen VD, Weigt SS, Lee JS, Fischer A, Scholand MB, Gordon JK, Dellaripa PF, Rosas IO, Hunninghake GM, Trojanowski MA, Simms RW, Dematte JE, Hsu VM, Domsic RT, Raghu G, Mayes MD, Boente RD, Roth MD, Scleroderma Lung Study III Investigators.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Khanna D"
+                                },
+                                {
+                                    "fullName": "Spino C"
+                                },
+                                {
+                                    "fullName": "Tashkin DP"
+                                },
+                                {
+                                    "fullName": "Bernstein EJ"
+                                },
+                                {
+                                    "fullName": "Goldin J"
+                                },
+                                {
+                                    "fullName": "Kleerup EC"
+                                },
+                                {
+                                    "fullName": "Harui A"
+                                },
+                                {
+                                    "fullName": "Ibrahim G"
+                                },
+                                {
+                                    "fullName": "Kim GHJ"
+                                },
+                                {
+                                    "fullName": "Huang S"
+                                },
+                                {
+                                    "fullName": "McLain R"
+                                },
+                                {
+                                    "fullName": "Tu YH"
+                                },
+                                {
+                                    "fullName": "Nagaraja V"
+                                },
+                                {
+                                    "fullName": "Silver RM"
+                                },
+                                {
+                                    "fullName": "Steen VD"
+                                },
+                                {
+                                    "fullName": "Weigt SS"
+                                },
+                                {
+                                    "fullName": "Lee JS"
+                                },
+                                {
+                                    "fullName": "Fischer A"
+                                },
+                                {
+                                    "fullName": "Scholand MB"
+                                },
+                                {
+                                    "fullName": "Gordon JK"
+                                },
+                                {
+                                    "fullName": "Dellaripa PF"
+                                },
+                                {
+                                    "fullName": "Rosas IO"
+                                },
+                                {
+                                    "fullName": "Hunninghake GM"
+                                },
+                                {
+                                    "fullName": "Trojanowski MA"
+                                },
+                                {
+                                    "fullName": "Simms RW"
+                                },
+                                {
+                                    "fullName": "Dematte JE"
+                                },
+                                {
+                                    "fullName": "Hsu VM"
+                                },
+                                {
+                                    "fullName": "Domsic RT"
+                                },
+                                {
+                                    "fullName": "Raghu G"
+                                },
+                                {
+                                    "fullName": "Mayes MD"
+                                },
+                                {
+                                    "fullName": "Boente RD"
+                                },
+                                {
+                                    "fullName": "Roth MD"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "ACR open rheumatology"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-12-01",
+                        "abstractText": "<h4>Objective</h4>Mycophenolate mofetil (MMF) can stabilize or improve lung function in systemic sclerosis-related interstitial lung disease (SSc-ILD). We hypothesized that combining MMF with pirfenidone (PFD) would produce a significantly more rapid and/or greater improvement in lung function.<h4>Methods</h4>A randomized (1:1), double-blind, placebo (PLA)-controlled phase 2 trial was conducted in SSc-ILD in which patients received PFD or PLA (801 mg three times daily) along with MMF (1,500 mg twice daily) for 18 months. The primary outcome was change in percent predicted forced vital capacity (FVC-%). Linear mixed-effects models assessed treatment differences in a modified intention-to-treat population.<h4>Results</h4>Only fifty-one of 150 intended subjects (34%) were randomized (MMF+PLA, n = 24; MMF+PFD, n = 27). The FVC-% improved from baseline to 18 months by 2.24 ± 1.35 (least-squares mean [LSM] ± SEM) in the MMF+PLA group and 2.09 ± 1.28 in the MMF+PFD group (LSM treatment difference -0.14; P = 0.93). Median time to achieve a ≥3% improvement in FVC-% was numerically faster in the MMF+PFD versus MMF+PLA group (12.3 vs 17.8 months, respectively), but the difference was not significant (P = 0.33). For secondary outcomes, only the change over 18 months in the Patient-Reported Outcomes Measurement Information System 29-item physical function score, favoring MMF+PFD, reached statistical significance (P = 0.04). Although other related patient-reported outcomes (PROs) numerically favored the MMF+PFD group, as did quantitative high-resolution computed tomography measures of ILD, the differences between groups did not reach statistical significance. Early withdrawals from study medication and adverse events of special interest were numerically greater with MMF+PFD (n = 8 vs 2 and n = 20 vs 7, respectively).<h4>Conclusion</h4>In this underpowered study, there was no statistically significant treatment difference in overall change in FVC-% between groups. MMF+PFD was not as well tolerated as MMF+PLA.",
+                        "citedByCount": 5,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "37758659",
+                        "source": "MED",
+                        "pmid": "37758659",
+                        "pmcid": "PMC10537981",
+                        "doi": "10.1136/bcr-2022-252591",
+                        "title": "Improvement of psoriatic skin lesions following pirfenidone use in patients with fibrotic lung disease.",
+                        "authorString": "Karampitsakos T, Sotiropoulou V, Katsaras M, Tzouvelekis A.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Karampitsakos T"
+                                },
+                                {
+                                    "fullName": "Sotiropoulou V"
+                                },
+                                {
+                                    "fullName": "Katsaras M"
+                                },
+                                {
+                                    "fullName": "Tzouvelekis A"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "BMJ case reports"
+                            }
+                        },
+                        "pubYear": "2023",
+                        "firstPublicationDate": "2023-09-27",
+                        "abstractText": "Psoriasis is an immune-mediated inflammatory disorder of the skin, characterised by uncontrolled proliferation and dysfunctional differentiation of keratinocytes. In our case series, pirfenidone was administered for the management of fibrotic lung disease and, serendipitously, we noticed remission of coexisting cutaneous psoriatic lesions few months after treatment initiation. Pirfenidone's antifibrotic and immunomodulatory properties have been well studied; yet, not fully elucidated. In line with this, pirfenidone may exert pleiotropic therapeutic effects in other immune-mediated diseases such as psoriasis, while, at the same time, spare immunosuppression-related side effects of current antipsoriatic drugs. Pirfenidone-mediated enhanced absorption of ultraviolet A and ultraviolet B by skin keratinocytes might represent a potential mechanism. The possible role of pirfenidone as an antipsoriatic drug requires large-scale and long-term study.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Skin"
+                                },
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Lung Diseases"
+                                },
+                                {
+                                    "descriptorName": "Skin Diseases"
+                                },
+                                {
+                                    "descriptorName": "Psoriasis"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                }
+                            ]
+                        },
+                        "citedByCount": 2,
+                        "isOpenAccess": "N",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Journal Article",
+                                "Case Reports",
+                                "case-report"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "36044102",
+                        "source": "MED",
+                        "pmid": "36044102",
+                        "pmcid": "PMC9430017",
+                        "doi": "10.1007/s10787-022-01027-6",
+                        "title": "Pirfenidone and post-Covid-19 pulmonary fibrosis: invoked again for realistic goals.",
+                        "authorString": "Al-Kuraishy HM, Batiha GE, Faidah H, Al-Gareeb AI, Saad HM, Simal-Gandara J.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Al-Kuraishy HM"
+                                },
+                                {
+                                    "fullName": "Batiha GE"
+                                },
+                                {
+                                    "fullName": "Faidah H"
+                                },
+                                {
+                                    "fullName": "Al-Gareeb AI"
+                                },
+                                {
+                                    "fullName": "Saad HM"
+                                },
+                                {
+                                    "fullName": "Simal-Gandara J"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Inflammopharmacology"
+                            }
+                        },
+                        "pubYear": "2022",
+                        "firstPublicationDate": "2022-08-31",
+                        "abstractText": "Pirfenidone (PFN) is an anti-fibrotic drug with significant anti-inflammatory property used for treatment of fibrotic conditions such as idiopathic pulmonary fibrosis (IPF). In the coronavirus disease 2019 (Covid-19) era, severe acute respiratory syndrome 2 (SARS-CoV-2) could initially lead to acute lung injury (ALI) and in severe cases may cause acute respiratory distress syndrome (ARDS) which is usually resolved with normal lung function. However, some cases of ALI and ARDS are progressed to the more severe critical stage of pulmonary fibrosis commonly named post-Covid-19 pulmonary fibrosis which needs an urgent address and proper management. Therefore, the objective of the present study was to highlight the potential role of PFN in the management of post-Covid-19 pulmonary fibrosis. The precise mechanism of post-Covid-19 pulmonary fibrosis is related to the activation of transforming growth factor beta (TGF-β1), which activates the release of extracellular proteins, fibroblast proliferation, fibroblast migration and myofibroblast conversion. PFN inhibits accumulation and recruitment of inflammatory cells, fibroblast proliferation, deposition of extracellular matrix in response to TGFβ1 and other pro-inflammatory cytokines. In addition, PFN suppresses furin (TGFβ1 convertase activator) a protein effector involved in the entry of SARS-CoV-2 and activation of TGFβ1, and thus PFN reduces the pathogenesis of SARS-CoV-2. Besides, PFN modulates signaling pathways such as Wingless/Int (Wnt/β-catenin), Yes-Associated Protein (YAP)/Transcription Co-Activator PDZ Binding Motif (TAZ) and Hippo Signaling Pathways that are involved in the pathogenesis of post-Covid-19 pulmonary fibrosis. In conclusion, the anti-inflammatory and anti-fibrotic properties of PFN may attenuate post-Covid-19 pulmonary fibrosis.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Goals"
+                                },
+                                {
+                                    "descriptorName": "Acute Lung Injury"
+                                },
+                                {
+                                    "descriptorName": "Respiratory Distress Syndrome"
+                                },
+                                {
+                                    "descriptorName": "SARS-CoV-2"
+                                },
+                                {
+                                    "descriptorName": "COVID-19 Drug Treatment"
+                                }
+                            ]
+                        },
+                        "citedByCount": 71,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "review-article",
+                                "Review",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "38832304",
+                        "source": "MED",
+                        "pmid": "38832304",
+                        "pmcid": "PMC11145079",
+                        "doi": "10.1016/j.bioactmat.2024.05.028",
+                        "title": "Intra-articular sustained-release of pirfenidone as a disease-modifying treatment for early osteoarthritis.",
+                        "authorString": "Zhu X, Cao M, Li K, Chan YT, Chan HF, Mak YW, Yao H, Sun J, Ong MT, Ho KK, Lee CW, Lee OK, Yung PS, Jiang Y.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Zhu X"
+                                },
+                                {
+                                    "fullName": "Cao M"
+                                },
+                                {
+                                    "fullName": "Li K"
+                                },
+                                {
+                                    "fullName": "Chan YT"
+                                },
+                                {
+                                    "fullName": "Chan HF"
+                                },
+                                {
+                                    "fullName": "Mak YW"
+                                },
+                                {
+                                    "fullName": "Yao H"
+                                },
+                                {
+                                    "fullName": "Sun J"
+                                },
+                                {
+                                    "fullName": "Ong MT"
+                                },
+                                {
+                                    "fullName": "Ho KK"
+                                },
+                                {
+                                    "fullName": "Lee CW"
+                                },
+                                {
+                                    "fullName": "Lee OK"
+                                },
+                                {
+                                    "fullName": "Yung PS"
+                                },
+                                {
+                                    "fullName": "Jiang Y"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Bioactive materials"
+                            }
+                        },
+                        "pubYear": "2024",
+                        "firstPublicationDate": "2024-05-23",
+                        "abstractText": "Osteoarthritis (OA) is a major clinical challenge, and effective disease-modifying drugs for OA are still lacking due to the complicated pathology and scattered treatment targets. Effective early treatments are urgently needed to prevent OA progression. The excessive amount of transforming growth factor β (TGFβ) is one of the major causes of synovial fibrosis and subchondral bone sclerosis, and such pathogenic changes in early OA precede cartilage damage. Herein we report a novel strategy of intra-articular sustained-release of pirfenidone (PFD), a clinically-approved TGFβ inhibitor, to achieve disease-modifying effects on early OA joints. We found that PFD effectively restored the mineralization in the presence of excessive amount of TGFβ1 (as those levels found in patients' synovial fluid). A monthly injection strategy was then designed of using poly lactic-<i>co</i>-glycolic acid (PLGA) microparticles and hyaluronic acid (HA) solution to enable a sustained release of PFD (the \"PLGA-PFD + HA\" strategy). This strategy effectively regulated OA progression in destabilization of the medial meniscus (DMM)- induced OA mice model, including preventing subchondral bone loss in early OA and subchondral bone sclerosis in late OA, and reduced synovitis and pain with cartilage preservation effects. This finding suggests the promising clinical application of PFD as a novel disease-modifying OA drug.",
+                        "citedByCount": 14,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "35733875",
+                        "source": "MED",
+                        "pmid": "35733875",
+                        "pmcid": "PMC9207265",
+                        "doi": "10.3389/fmed.2022.925703",
+                        "title": "Case Report: Pirfenidone in the Treatment of Post-COVID-19 Pulmonary Fibrosis.",
+                        "authorString": "Zhou X, Yang D, Kong X, Wei C, LvQiu S, Wang L, Lin Y, Yin Z, Zhou Z, Luo H.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Zhou X"
+                                },
+                                {
+                                    "fullName": "Yang D"
+                                },
+                                {
+                                    "fullName": "Kong X"
+                                },
+                                {
+                                    "fullName": "Wei C"
+                                },
+                                {
+                                    "fullName": "LvQiu S"
+                                },
+                                {
+                                    "fullName": "Wang L"
+                                },
+                                {
+                                    "fullName": "Lin Y"
+                                },
+                                {
+                                    "fullName": "Yin Z"
+                                },
+                                {
+                                    "fullName": "Zhou Z"
+                                },
+                                {
+                                    "fullName": "Luo H"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in medicine"
+                            }
+                        },
+                        "pubYear": "2022",
+                        "firstPublicationDate": "2022-06-06",
+                        "abstractText": "<h4>Background</h4>Pulmonary fibrosis is one of the sequelae of the COVID-19, which seriously affects the quality of life of survivors. Currently, there are no optimal evidence based guidelines targeting this population.<h4>Case presentation</h4>We report a 66-year-old female patient without underlying comorbidities admitted to Changsha Public Health Center because of COVID-19. During hospitalization, she developed co-bacterial infection and acute respiratory distress syndrome, and received broad-spectrum antibacterial therapy, invasive mechanical ventilation and extracorporeal membrane oxygenation. After the acute phase, she developed post-COVID-19 pulmonary fibrosis subsequently treated with pirfenidone. Over 96 weeks after pirfenidone treatment, her modified Medical Research Council Dyspnea level improved to 2 from 4 at discharge. Her 6 minutes walk test distance, total lung capacity, and diffusion capacity for carbon monoxide all increased. Chest CT performed on 2 years after illness onset showed regressing fibrosis. The Hospital Anxiety and Depression Scale, Athens Insomnia Scale, and 36-Item Short Form Health Survey questionnaire all improved.<h4>Conclusion</h4>Post-COVID-19 pulmonary fibrosis is a challenging consequence of COVID-19, and our case suggests that pirfenidone may be an effective treatment option.",
+                        "citedByCount": 21,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Journal Article",
+                                "Case Reports",
+                                "case-report"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "36553912",
+                        "source": "MED",
+                        "pmid": "36553912",
+                        "pmcid": "PMC9777849",
+                        "doi": "10.3390/healthcare10122387",
+                        "title": "Effect of Pirfenidone on Risk of Pulmonary Fibrosis in COVID-19 Patients Experiencing Cytokine Storm.",
+                        "authorString": "Boshra MS, Abou Warda AE, Sayed MA, Elkomy MH, Alotaibi NH, Mohsen M, Sarhan RM.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Boshra MS"
+                                },
+                                {
+                                    "fullName": "Abou Warda AE"
+                                },
+                                {
+                                    "fullName": "Sayed MA"
+                                },
+                                {
+                                    "fullName": "Elkomy MH"
+                                },
+                                {
+                                    "fullName": "Alotaibi NH"
+                                },
+                                {
+                                    "fullName": "Mohsen M"
+                                },
+                                {
+                                    "fullName": "Sarhan RM"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Healthcare (Basel, Switzerland)"
+                            }
+                        },
+                        "pubYear": "2022",
+                        "firstPublicationDate": "2022-11-28",
+                        "abstractText": "<h4>Objectives</h4>Severe stages of COVID-19 infection have been associated with the excessive discharge of pro-inflammatory mediators such as cytokines, resulting in lung deterioration, which progresses rapidly to lung fibrosis leading to acute respiratory distress syndrome. In this investigation, the efficacy and safety of the novel antifibrotic and anti-inflammatory agent, Pirfenidone, were assessed in COVID-19 patients with pulmonary fibrosis secondary to cytokine storm. In this randomized controlled study, we assigned 100 adult COVID-19 patients cytokine storm and admitted to the intensive care isolation unit into either pirfenidone added to the standard therapy (n = 47), or the standard protocol only (n = 53). High-resolution computed tomography of the chest was performed in all patients to evaluate fibrotic lesions and their progression. The results showed that the percentage of patients who developed pulmonary fibrosis during cytokine storm onset in the pirfenidone group relative to the standard group was 29.8% and 35.8%, respectively, with no significant difference between the two groups; while there was a significant increase in the proportion of patients discharged from the isolation unit with pulmonary fibrosis without progression in fibrotic lesions in the pirfenidone group compared to the standard group (21.3% and 5.7%, respectively). Furthermore, there was a significant difference concerning liver enzyme elevation and GIT disturbance incidences in the studied groups (<i>p</i> = 0.006 and 0.01, respectively). Our findings show that Pirfenidone inhibits fibrosis advancement in COVID-19 patients with pulmonary fibrosis and is associated with hepatotoxicity and GI distress. It may be beneficial in patients with mild to moderate COVID-19-induced pulmonary fibrosis; however, additional research is necessary.",
+                        "citedByCount": 14,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "38030064",
+                        "source": "MED",
+                        "pmid": "38030064",
+                        "pmcid": "PMC11110676",
+                        "doi": "10.1016/j.chest.2023.11.035",
+                        "title": "Comparison of Pirfenidone and Nintedanib: Post Hoc Analysis of the CleanUP-IPF Study.",
+                        "authorString": "Kim JS, Murray S, Yow E, Anstrom KJ, Kim HJ, Flaherty KR, Martinez FJ, Noth I.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Kim JS"
+                                },
+                                {
+                                    "fullName": "Murray S"
+                                },
+                                {
+                                    "fullName": "Yow E"
+                                },
+                                {
+                                    "fullName": "Anstrom KJ"
+                                },
+                                {
+                                    "fullName": "Kim HJ"
+                                },
+                                {
+                                    "fullName": "Flaherty KR"
+                                },
+                                {
+                                    "fullName": "Martinez FJ"
+                                },
+                                {
+                                    "fullName": "Noth I"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Chest"
+                            }
+                        },
+                        "pubYear": "2024",
+                        "firstPublicationDate": "2023-11-27",
+                        "abstractText": "<h4>Background</h4>Antifibrotics are effective in slowing FVC decline in idiopathic pulmonary fibrosis (IPF). However, whether antifibrotic type is differentially associated with FVC decline remains inconclusive.<h4>Research question</h4>Are there significant differences in 12-month FVC decline between pirfenidone and nintedanib?<h4>Study design and methods</h4>A post hoc analysis was performed using the Clinical Efficacy of Antimicrobial Therapy Strategy Using Pragmatic Design in IPF (CleanUP-IPF) trial (No. NCT02759120). Participants who reported using pirfenidone or nintedanib on enrollment into the trial were in the primary analysis. Spirometry was scheduled at baseline and the 12- and 24-month study visits. Linear mixed-effects models with random intercept and slope were used to examine changes in FVC over time. Models were adjusted for age, sex, smoking history, coronary artery disease history, baseline FVC, and 12-month spline term. Survival and nonelective respiratory hospitalization by antifibrotic type were determined using Cox regression models with adjustment for age, sex, smoking history, coronary artery disease history, and baseline FVC and diffusing capacity for carbon monoxide.<h4>Results</h4>Out of the 513 participants with IPF randomized in the CleanUP-IPF trial, 407 reported using pirfenidone (n = 264, 65%) or nintedanib (n = 143, 35%). The pirfenidone group had more participants with a history of coronary artery disease than the nintedanib group (34.1% vs 20.3%, respectively). Patients treated with nintedanib had a higher 12-month visit FVC than patients treated with pirfenidone (mean difference, 106 mL; 95% CI, 34-178). This difference was attenuated at the 24-month study visit. There were no significant differences in overall survival and nonelective respiratory hospitalization between the pirfenidone- and nintedanib-treated groups.<h4>Interpretation</h4>Patients with IPF who used nintedanib had a slower 12-month FVC decline than pirfenidone in a post hoc analysis of a clinical trial.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Humans"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Indoles"
+                                },
+                                {
+                                    "descriptorName": "Vital Capacity"
+                                },
+                                {
+                                    "descriptorName": "Treatment Outcome"
+                                },
+                                {
+                                    "descriptorName": "Aged"
+                                },
+                                {
+                                    "descriptorName": "Middle Aged"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Male"
+                                },
+                                {
+                                    "descriptorName": "Idiopathic Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Antifibrotic Agents"
+                                }
+                            ]
+                        },
+                        "citedByCount": 30,
+                        "isOpenAccess": "N",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Comparative Study",
+                                "Research Support, Non-U.S. Gov't",
+                                "research-article",
+                                "Multicenter Study",
+                                "Randomized Controlled Trial",
+                                "Pragmatic Clinical Trial",
+                                "Journal Article",
+                                "Research Support, N.I.H., Extramural"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "40590236",
+                        "source": "MED",
+                        "pmid": "40590236",
+                        "pmcid": "PMC12409987",
+                        "doi": "10.1042/cs20245138",
+                        "title": "The novel AT2 receptor ligand, β-Pro7 Ang III, induces equivalent anti-fibrotic effects to Compound 21 but broader anti-fibrotic effects than pirfenidone in mice with bleomycin-induced pulmonary fibrosis.",
+                        "authorString": "Royce SG, Erdem C, Mao W, Wang Y, Del Borgo MP, Widdop RE, Samuel CS.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Royce SG"
+                                },
+                                {
+                                    "fullName": "Erdem C"
+                                },
+                                {
+                                    "fullName": "Mao W"
+                                },
+                                {
+                                    "fullName": "Wang Y"
+                                },
+                                {
+                                    "fullName": "Del Borgo MP"
+                                },
+                                {
+                                    "fullName": "Widdop RE"
+                                },
+                                {
+                                    "fullName": "Samuel CS"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Clinical science (London, England : 1979)"
+                            }
+                        },
+                        "pubYear": "2025",
+                        "firstPublicationDate": "2025-07-01",
+                        "abstractText": "Angiotensin II AT2 receptor (AT2R) activation leads to significant anti-fibrotic and anti-inflammatory effects in diseased organs, which has led to clinical trial evaluation of the AT2R agonist, Compound 21 (C21), as a treatment for idiopathic pulmonary fibrosis (IPF). In this study, the anti-fibrotic effects of a more selective AT2R ligand, β-Pro7 angiotensin III (β-Pro7 Ang III), with >20,000-fold affinity for the AT2R over the AT1R, were compared with that of C21 or the currently used IPF medication, pirfenidone, in mice with bleomycin (BLM)-induced pulmonary fibrosis. Adult female BALB/c mice received a double intranasal instillation of BLM (20 mg/kg/day) seven days apart and were maintained until day 35, while control mice were instilled with saline (SAL) seven days apart and maintained for the same time period. Sub-groups of BLM-injured mice were then treated on day 28 with vehicle (SAL), C21 (0.3 mg/kg/day) or β-Pro7 Ang III (0.1 mg/kg/day) via seven-day subcutaneously implanted osmotic minipumps, or daily from days 28 to 35 via orally administered pirfenidone (100 mg/kg/day). At day-35 post-injury, measures of lung fibrosis and compliance were evaluated. Compared with their SAL-instilled counterparts, SAL-treated BLM-injured mice presented with a significantly increased lung Ashcroft score, Masson's trichrome-stained and second harmonics generation-measured fibrosis, myofibroblast accumulation, and TGF-β1 expression, but reduced lung dynamic compliance at day-35 post-injury. While all treatments evaluated attenuated the BLM-induced lung myofibroblast accumulation and TGF-β1 expression, AT2R stimulation, but not pirfenidone, attenuated lung collagen deposition after seven days. β-Pro7 Ang III also significantly restored lung compliance and promoted collagen-degrading matrix metalloproteinase-2 activity. These findings highlighted the therapeutic value of selectively targeting the AT2R for treating IPF.",
+                        "meshHeadingList": {
+                            "meshHeading": [
+                                {
+                                    "descriptorName": "Lung"
+                                },
+                                {
+                                    "descriptorName": "Animals"
+                                },
+                                {
+                                    "descriptorName": "Mice, Inbred BALB C"
+                                },
+                                {
+                                    "descriptorName": "Mice"
+                                },
+                                {
+                                    "descriptorName": "Pulmonary Fibrosis"
+                                },
+                                {
+                                    "descriptorName": "Disease Models, Animal"
+                                },
+                                {
+                                    "descriptorName": "Sulfonamides"
+                                },
+                                {
+                                    "descriptorName": "Imidazoles"
+                                },
+                                {
+                                    "descriptorName": "Pyridones"
+                                },
+                                {
+                                    "descriptorName": "Thiophenes"
+                                },
+                                {
+                                    "descriptorName": "Bleomycin"
+                                },
+                                {
+                                    "descriptorName": "Receptor, Angiotensin, Type 2"
+                                },
+                                {
+                                    "descriptorName": "Ligands"
+                                },
+                                {
+                                    "descriptorName": "Female"
+                                },
+                                {
+                                    "descriptorName": "Antifibrotic Agents"
+                                }
+                            ]
+                        },
+                        "citedByCount": 2,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "Comparative Study",
+                                "Research Support, Non-U.S. Gov't",
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    },
+                    {
+                        "id": "37954024",
+                        "source": "MED",
+                        "pmid": "37954024",
+                        "pmcid": "PMC10639154",
+                        "doi": "10.3389/fbioe.2023.1254621",
+                        "title": "Inhibition of urethral stricture by a catheter loaded with nanoparticle/ pirfenidone complexes.",
+                        "authorString": "Meng W, Jiang Z, Wang J, Chen X, Chen B, Cai B, Zhou Y, Ma L, Guan Y.",
+                        "authorList": {
+                            "author": [
+                                {
+                                    "fullName": "Meng W"
+                                },
+                                {
+                                    "fullName": "Jiang Z"
+                                },
+                                {
+                                    "fullName": "Wang J"
+                                },
+                                {
+                                    "fullName": "Chen X"
+                                },
+                                {
+                                    "fullName": "Chen B"
+                                },
+                                {
+                                    "fullName": "Cai B"
+                                },
+                                {
+                                    "fullName": "Zhou Y"
+                                },
+                                {
+                                    "fullName": "Ma L"
+                                },
+                                {
+                                    "fullName": "Guan Y"
+                                }
+                            ]
+                        },
+                        "journalInfo": {
+                            "journal": {
+                                "title": "Frontiers in bioengineering and biotechnology"
+                            }
+                        },
+                        "pubYear": "2023",
+                        "firstPublicationDate": "2023-10-26",
+                        "abstractText": "<b>Background:</b> Urethral strictures are common injurious conditions of the urinary system. Reducing and preventing urethral strictures has become a hot and challenging topic for urological surgeons and related researchers. In this study, we developed a catheter loaded with nanoparticle/pirfenidone (NP/PFD) complexes and evaluated its effectiveness at inhibiting urethral stricture in rabbits, providing more references for the clinical prevention and reduction of urethral stenosis. <b>Methods:</b> Twelve adult male New Zealand rabbits were selected and divided into the following four groups in a ratio of 1:1:1:1 using the random number table method: Group A, sham; Group B, urethral stricture (US); Group C, US + unmodified catheter; and Group D, US + NP/PFD catheter. On the 30th day after modelling, retrograde urethrography was performed to evaluate urethral stricture formation, and histopathological examination was performed on the tissues of the corresponding surgical site. Meanwhile, changes in the expression level of Transforming growth factor β1 (TGF-β1) in the tissues were detected by immunohistochemistry. <b>Results:</b> The NP/PFD complexes adhered uniformly to the catheter surface. They remained on the surface of the catheter after insertion into the urethra. In addition, the NP/PFD complexes spread into the urethral epithelium 2 weeks after surgery. Ultimately, urethral strictures were significantly reduced with the placement of the NP/PFD complex catheter. <b>Conclusion:</b> Our catheter loaded with NP/PFD complexes effectively delivered PFD to the urethral epithelium through continuous local delivery, thereby reducing fibrosis and stricture after urethral injury, which may be associated with the inhibition of TGF-β1 expression.",
+                        "citedByCount": 6,
+                        "isOpenAccess": "Y",
+                        "pubTypeList": {
+                            "pubType": [
+                                "research-article",
+                                "Journal Article"
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

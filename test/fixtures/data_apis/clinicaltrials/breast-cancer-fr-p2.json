@@ -1,0 +1,3249 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"condition\":\"breast cancer\",\"status\":[\"recruiting\"],\"country\":[\"FR\"],\"start\":{\"from\":\"2025-01-01\"}}, page 2.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Each study's site list cut to its distinct town and country pairs (what the description reads). Then cut to its first 12 pairs (16 studies; these tapes test the paging, not the sites).",
+    "request": {
+        "method": "GET",
+        "url": "https://clinicaltrials.gov/api/v2/studies?query.cond=breast%20cancer&filter.overallStatus=RECRUITING&filter.advanced=AREA%5BLocationCountry%5D%28%22France%22%29%20AND%20AREA%5BStartDate%5DRANGE%5B2025-01-01%2C%20MAX%5D&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CStudyType%2CCondition%2CInterventionName%2CLeadSponsorName%2CStartDate%2CPrimaryCompletionDate%2CCompletionDate%2CEnrollmentCount%2CLocationCountry%2CLocationCity&countTotal=true&pageSize=50&pageToken=ZVNj7o2Elu8o3lpySsCopL7umpOQJJxtZPmj3fAYkA",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "studies": [
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07604571",
+                            "briefTitle": "Study of IEV407 as Single Agent or in Combination in Patients With Advanced HR+/HER2- Breast Cancer",
+                            "officialTitle": "An Open-label, Multi-center, Phase I/Ib Study of IEV407 as a Single Agent and in Combination With Endocrine Therapy in Patients With Advanced Hormone Receptor Positive, HER2- Negative Breast Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-05-28"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2032-06-08"
+                            },
+                            "completionDateStruct": {
+                                "date": "2032-06-08"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Novartis Pharmaceuticals"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Advanced HR+/HER2- Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE1"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 194
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "IEV407"
+                                },
+                                {
+                                    "name": "Fulvestrant"
+                                },
+                                {
+                                    "name": "Letrozole"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "New Haven",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Kansas City",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Dallas",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Toronto",
+                                    "country": "Canada"
+                                },
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Toulouse",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Ancona",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Hirakata",
+                                    "country": "Japan"
+                                },
+                                {
+                                    "city": "Leiden",
+                                    "country": "Netherlands"
+                                },
+                                {
+                                    "city": "Singapore",
+                                    "country": "Singapore"
+                                },
+                                {
+                                    "city": "Seoul",
+                                    "country": "South Korea"
+                                },
+                                {
+                                    "city": "Madrid",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07067437",
+                            "briefTitle": "Single-Fraction Very Accelerated Partial Breast Irradiation (sfVAPBI)",
+                            "officialTitle": "Single-Fraction Very Accelerated Partial Breast Irradiation (sfVAPBI) in Low-Risk Invasive or Ductal In Situ Breast Carcinoma - Phase II Multicenter Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-07-01"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-07-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2032-08-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "National Institute of Oncology, Hungary"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Neoplasms"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 250
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "single-fraction very accelerated partial breast irradiation"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Lyon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nancy",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nice",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bremerhaven",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Erlangen",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Lübeck",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Offenbach",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Würzburg",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Budapest",
+                                    "country": "Hungary"
+                                },
+                                {
+                                    "city": "Vilnius",
+                                    "country": "Lithuania"
+                                },
+                                {
+                                    "city": "Bialystok",
+                                    "country": "Poland"
+                                },
+                                {
+                                    "city": "Brzozów",
+                                    "country": "Poland"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07236177",
+                            "briefTitle": "B-GLUCANCER2 : A Pilot Study Evaluating a New Method for Cancer Detection by Measuring the Activity of Different Glycosidase Enzymes in the Plasma of Patients With a Localized Cancer.",
+                            "officialTitle": "Evaluation of a New Method for Detecting Cancer Pathologies by Measuring the Activity of Different Glycosidases in Plasma in Patients With Localized Cancer - Pilot Study: B-GLUCANCER2"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-02-03"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-02-03"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-03-03"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Poitiers University Hospital"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Pancreatic Cancer",
+                                "Pulmonary Cancer",
+                                "Volatile Organic Compound",
+                                "Glycosidase Activity",
+                                "Probes",
+                                "Tumor Markers, Biological"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "EARLY_PHASE1"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 220
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "blood plasma sample"
+                                },
+                                {
+                                    "name": "blood sampling"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Poitiers",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07436312",
+                            "briefTitle": "Impact of Consumption of Ultra-processed Foods in Individuals at High Risk of Cancer",
+                            "officialTitle": "Impact of a Mixed Intervention Aiming to Decrease the Consumption of Ultra-processed Foods on the Global Diet Quality in Individuals at High Risk of Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-05-04"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-09"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-03"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Gustave Roussy, Cancer Campus, Grand Paris"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Pancreas Cancer",
+                                "Colon Cancer",
+                                "Lynch Syndrome",
+                                "Germline BRCA1 Gene Mutation",
+                                "Germline BRCA2 Gene Mutation"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 170
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "educational workshop on nutrition + additional intervention on UPF tool and how to use it"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Avignon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Rennes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Villejuif",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07947472",
+                            "briefTitle": "Occupational Impact and Chemotherapy-Induced Peripheral Neuropathies (CIPN)",
+                            "officialTitle": "Occupational Impact and Chemotherapy-Induced Peripheral Neuropathies (CIPN): A Descriptive Study of Occupational Issues to Guide Occupational Therapy Intervention"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-11-09"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-02-09"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-02-09"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Centre Hospitalier Intercommunal Creteil"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Chemotherapy-induced Peripheral Neuropathy"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 50
+                            }
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Créteil",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07007559",
+                            "briefTitle": "ASPEN-09-03: A Study of Evorpacept in Combination With Trastuzumab and Chemotherapy in Metastatic HER2-Positive Breast Cancer",
+                            "officialTitle": "Protocol ASPEN-09-03: A Single-arm Phase 2 Multicenter Study of Evorpacept in Combination With Trastuzumab and Chemotherapy in Participants With Metastatic HER2-Positive Breast Cancer, a Substudy Under Master Protocol ASPEN-09: A Phase 1b/2, Multicenter, Multi Arm Study of Evorpacept in Combination With Anti-cancer Therapies in Advanced / Metastatic Malignancies"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-12-10"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-12"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-12"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "ALX Oncology Inc."
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer, Metastatic"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 120
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Evorpacept (ALX148)"
+                                },
+                                {
+                                    "name": "Trastuzumab"
+                                },
+                                {
+                                    "name": "Paclitaxel"
+                                },
+                                {
+                                    "name": "Capecitabine"
+                                },
+                                {
+                                    "name": "Eribulin"
+                                },
+                                {
+                                    "name": "Gemcitabine"
+                                },
+                                {
+                                    "name": "Vinorelbine"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Phoenix",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Tucson",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Duarte",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "La Jolla",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Orange",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Denver",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Golden",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Grand Junction",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Newark",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Washington D.C.",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Jacksonville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Miami",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07357311",
+                            "briefTitle": "Screening and Care for Fear of Cancer Recurrence in Patients With Cancer at Institut Curie",
+                            "officialTitle": "Fear of Cancer Recurrence: Prevalence, Lived Experience and Satisfaction of Supportive Care Needs in the Hospital Care Pathway. A Mixed Method Study."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-09-08"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-01-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-12-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Curie"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Lung Cancer",
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 200
+                            }
+                        },
+                        "armsInterventionsModule": [],
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07295457",
+                            "briefTitle": "Clinical Trial Evaluating the Efficacy and Implementation of an Early Adapted Physical Activity to Prevent and Manage Aromatase Inhibitor-induced Musculoskeletal Pain in Breast Cancer (APIS)",
+                            "officialTitle": "Randomized Clinical Trial Evaluating the Efficacy and Implementation of an Early Adapted Physical Activity to Prevent and Manage Aromatase Inhibitor-induced Musculoskeletal Pain in Breast Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-05-21"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-07"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-07"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Hospices Civils de Lyon"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 182
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Adapted Physical Activity started early"
+                                },
+                                {
+                                    "name": "Adapted Physical Activity begins at the start of hormone therapy"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Lyon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Priest-en-Jarez",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07413939",
+                            "briefTitle": "RO7771950 Versus Tucatinib in Combination With Trastuzumab and Capecitabine in People With Locally Advanced or Metastatic Breast Cancer That is Human Epidermal Growth Factor Receptor 2 (HER2)-Positive",
+                            "officialTitle": "A Two-part, Seamless, Multicenter, Randomized, Open-label, Adaptive Phase II/III Study of the Blood-brain Barrier Penetrant RO7771950 Versus Tucatinib, Both in Combination With Trastuzumab and Capecitabine, in Patients With Pretreated Unresectable Locally Advanced or Metastatic HER2-Positive Breast Cancer, With or Without Central Nervous System Metastases"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-05-21"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-05-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2032-09-29"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Hoffmann-La Roche"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "HER2-positive Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2",
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 650
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "RO7771950"
+                                },
+                                {
+                                    "name": "Tucatinib"
+                                },
+                                {
+                                    "name": "Trastuzumab"
+                                },
+                                {
+                                    "name": "Capecitabine"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Huntsville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Gilbert",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Clovis",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Sacramento",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "San Francisco",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Norwich",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Grand Rapids",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "East Brunswick",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Albany",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Shirley",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Stony Brook",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "The Bronx",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06760819",
+                            "briefTitle": "A Study to Learn More About How Well Treatment With Sevabertinib (BAY 2927088) Tablets Works and How Safe it is in Participants Who Have a Solid Tumor With Mutations of the Human Epidermal Growth Factor Receptor 2 (HER2)",
+                            "officialTitle": "A Phase 2 Open-label Basket Study to Evaluate the Efficacy and Safety of Orally Administered Reversible Tyrosine Kinase Inhibitor BAY 2927088 in Participants With Metastatic or Unresectable Solid Tumors With HER2-activating Mutations"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-02-13"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-02-02"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-10-26"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Bayer"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Advanced Solid Tumors",
+                                "HER2 Mutation"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 111
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "BAY2927088"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Birmingham",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Duarte",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Fort Myers",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Boston",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Detroit",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Farmington Hills",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Cleveland",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Nashville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Houston",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Seattle",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Madison",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Blacktown",
+                                    "country": "Australia"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06926868",
+                            "briefTitle": "A Study of Izalontamab Brengitecan Versus Chemotherapy in Participants With Previously Untreated, Locally Advanced, Recurrent Inoperable, or Metastatic Triple-negative Breast Cancer Ineligible for Anti-PD(L)1 Drugs (IZABRIGHT-Breast01)",
+                            "officialTitle": "IZABRIGHT-Breast01: A Randomized, Open-label, Phase 2/3 Study of Izalontamab Brengitecan (BMS-986507) Versus Treatment of Physician's Choice in Patients With Previously Untreated, Locally Advanced, Recurrent Inoperable, or Metastatic Triple-negative Breast Cancer (TNBC) or ER-low, HER2-negative BC Who Are Ineligible for Anti-PD1/PD-L1 Treatment"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-09-11"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-03-13"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-05-15"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Bristol-Myers Squibb"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Neoplasms"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2",
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 600
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Iza-bren"
+                                },
+                                {
+                                    "name": "Nab-paclitaxel"
+                                },
+                                {
+                                    "name": "Paclitaxel"
+                                },
+                                {
+                                    "name": "Capecitabine"
+                                },
+                                {
+                                    "name": "Carboplatin"
+                                },
+                                {
+                                    "name": "Gemcitabine"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Hot Springs",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Cerritos",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Long Beach",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Los Angeles",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Newport Beach",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Stanford",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Aurora",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Denver",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Newark",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Pembroke Pines",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Atlanta",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Chicago",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06726148",
+                            "briefTitle": "Study of ECI830 Single Agent or in Combination in Patients With Advanced HR+/HER2- Breast Cancer and in Patients With Other Advanced Solid Tumors",
+                            "officialTitle": "An Open-label, Multi-center, Phase I/II Study of ECI830 as a Single Agent and in Combination With Ribociclib and Endocrine Therapy in Patients With Advanced Hormone Receptor Positive, HER2-negative Breast Cancer and Advanced Solid Tumors"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-04-03"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-09-25"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-09-25"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Novartis Pharmaceuticals"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Advanced HR+/HER2- Breast Cancer",
+                                "Advanced CCNE1-amplified Solid Tumors",
+                                "Extensive-stage Small Cell Lung Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE1",
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 280
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "ECI830"
+                                },
+                                {
+                                    "name": "ribociclib"
+                                },
+                                {
+                                    "name": "fulvestrant"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Los Angeles",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Fort Myers",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Boston",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "St Louis",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "New York",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Nashville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Houston",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Seattle",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Clayton",
+                                    "country": "Australia"
+                                },
+                                {
+                                    "city": "Melbourne",
+                                    "country": "Australia"
+                                },
+                                {
+                                    "city": "Toronto",
+                                    "country": "Canada"
+                                },
+                                {
+                                    "city": "Montreal",
+                                    "country": "Canada"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07379918",
+                            "briefTitle": "Real-life Evaluation of Endopredict® in Early HR+/HER2- Breast Cancer",
+                            "officialTitle": "French Prospective Real-life Evaluation of the Endopredict® Genomic Signature for HR-positive,HER2-negative Early Breast Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-06-28"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2031-06-28"
+                            },
+                            "completionDateStruct": {
+                                "date": "2031-06-28"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Assistance Publique - Hôpitaux de Paris"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer (Early Breast Cancer)",
+                                "Breast Cancer Survivors",
+                                "Breast Cancer Prognostic",
+                                "Early Hormone Receptor-positive (HR-positive)",
+                                "HER2-negative Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 1000
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Endopredict test"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06900374",
+                            "briefTitle": "Efficacy and Safety of Vaginal Radiofrequency for Vulvovaginal Atrophy in Breast Cancer Patients",
+                            "officialTitle": "RF-Vaginale : Randomised Phase III Trial Evaluating the Efficacy and Safety of Vaginal Radiofrequency in the Management of Vulvovaginal Atrophy and Dryness in Patients Treated for Breast Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-06-12"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-06"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Centre Oscar Lambret"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Vaginal Dryness",
+                                "Breast Cancer",
+                                "Vulvovaginal Atrophy"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 75
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "GynWave-360"
+                                },
+                                {
+                                    "name": "Local hydratation"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Lille",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07062965",
+                            "briefTitle": "A Study to Learn About the Study Medicine Called PF-07248144 in Combination With Fulvestrant in People With HR-positive, HER2-negative Advanced or Metastatic Breast Cancer Who Progressed After a Prior Line of Treatment.",
+                            "officialTitle": "AN INTERVENTIONAL, OPEN-LABEL, RANDOMIZED, MULTICENTER, PHASE 3 STUDY OF PF-07248144 PLUS FULVESTRANT COMPARED TO INVESTIGATOR'S CHOICE OF THERAPY IN ADULT PARTICIPANTS WITH HORMONE RECEPTOR-POSITIVE, HER2-NEGATIVE ADVANCED/METASTATIC BREAST CANCER WHOSE DISEASE PROGRESSED AFTER PRIOR CDK4/6 INHIBITOR-BASED THERAPY"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-08-05"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-07-22"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-11-04"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Pfizer"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 400
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "PF-07248144"
+                                },
+                                {
+                                    "name": "Fulvestrant"
+                                },
+                                {
+                                    "name": "Everolimus"
+                                },
+                                {
+                                    "name": "Exemestane"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Anchorage",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Chandler",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Gilbert",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Glendale",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Goodyear",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Mesa",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Phoenix",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Scottsdale",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Fayetteville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Rogers",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Springdale",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Anaheim",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07491380",
+                            "briefTitle": "Validation of Capillary Microsampling for Therapeutic Drug Monitoring of CDK4/6 Inhibitors in Breast Cancer Patients (TDHOME)",
+                            "officialTitle": "Validation of Capillary Microsampling for Therapeutic Drug Monitoring (TDM) of CDK4/6 Inhibitors in Breast Cancer Patients"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-06-23"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-01-23"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-01-23"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Curie"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 90
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Capillary samples using the VAMS Mitra device"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Cloud",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07100106",
+                            "briefTitle": "A Study to Evaluate the Effect of GDC-4198 Alone and in Combination With Giredestrant Versus Abemaciclib and Giredestrant in Participants With Locally Advanced or Metastatic Estrogen Receptor-Positive (ER+), Human Epidermal Growth Factor Receptor-Negative (HER2-) Breast Cancer",
+                            "officialTitle": "A Phase Ib/II Multicenter, Open-Label, Randomized Study Evaluating the Safety, Pharmacokinetics, and Activity of GDC-4198 Alone and in Combination With Giredestrant in Comparison With Abemaciclib and Giredestrant in Participants With Locally Advanced or Metastatic Estrogen Receptor-Positive, HER2-Negative Breast Cancer Who Have Previously Progressed During or After a CDK4/6 Inhibitor"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-10-07"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-08-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-08-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Genentech, Inc."
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE1",
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 285
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "GDC-4198"
+                                },
+                                {
+                                    "name": "Giredestrant"
+                                },
+                                {
+                                    "name": "Abemaciclib"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Huntsville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Tucson",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Duarte",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Irvine",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "La Jolla",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "San Diego",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "San Francisco",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Aurora",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Miami",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Tampa",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Atlanta",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Zion",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05973864",
+                            "briefTitle": "Capecitabine Plus Pembrolizumab in Patients With Triple Negative Breast Cancer After Chemo-immunotherapy and Surgery",
+                            "officialTitle": "A Phase II Study to Evaluate CAPecitabine Plus Pembrolizumab as Post-operative Adjuvant Therapy for Triple Negative Breast Cancer With Residual Disease After Neoadjuvant Chemo-immunotherapy"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-03-11"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-08"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-08"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "UNICANCER"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Triple Negative Breast Neoplasms"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 220
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Pembrolizumab injection"
+                                },
+                                {
+                                    "name": "Capecitabine tablets"
+                                },
+                                {
+                                    "name": "Local radiotherapy"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Amiens",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Avignon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bayonne",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Besançon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bordeaux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Caen",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Dijon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "La Roche-sur-Yon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Lille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Lyon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07779135",
+                            "briefTitle": "Effect of Aromatherapy on the Management of Chemotherapy-Induced Neuropathy (CIN)",
+                            "officialTitle": "Effect of Aromatherapy on the Management of Chemotherapy-Induced Neuropathy (CIN) in Patients Receiving Taxane Therapy for Breast Cancer."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-07-15"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-05-15"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-09-15"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Centre Hospitalier de Colmar"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Neuropathic Pain in Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 80
+                            }
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Colmar",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07261631",
+                            "briefTitle": "Phase I Study of [177Lu]Lu-DFC413 in Patients With Solid Tumors",
+                            "officialTitle": "A Phase I Open-label, Multi-center Study to Evaluate the Safety, Tolerability, Dosimetry, and Preliminary Activity of [177Lu]Lu-DFC413 and Safety and Imaging Properties of [68Ga]Ga-NNS309 in Patients With Solid Tumors"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-11-24"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-05-09"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-05-09"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Novartis Pharmaceuticals"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Pancreatic Ductal Adenocarcinoma",
+                                "Non-Small Cell Lung Cancer",
+                                "HR+/HER2- Ductal and Lobular Breast Cancer",
+                                "Triple Negative Breast Cancer",
+                                "Colorectal Cancer",
+                                "Soft Tissue Sarcoma"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE1"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 180
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "68Ga-NNS309"
+                                },
+                                {
+                                    "name": "177Lu-DFC413"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Princeton",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Montreal",
+                                    "country": "Canada"
+                                },
+                                {
+                                    "city": "Odense C",
+                                    "country": "Denmark"
+                                },
+                                {
+                                    "city": "Vandœuvre-lès-Nancy",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Essen",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Haifa",
+                                    "country": "Israel"
+                                },
+                                {
+                                    "city": "Tel Aviv",
+                                    "country": "Israel"
+                                },
+                                {
+                                    "city": "Singapore",
+                                    "country": "Singapore"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06807502",
+                            "briefTitle": "Evaluation of Circulating Tumor Cells (CTC) Relevance in Breast Cancer Follow-up Using the ScreenCell Device",
+                            "officialTitle": "Evaluation of Circulating Tumor Cells (CTC) Relevance in Breast Cancer Follow-up Using the ScreenCell Device"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-02-24"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-09-30"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-11-30"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "ScreenCell"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer, Metastatic",
+                                "Breast Cancer Invasive",
+                                "Breast Cancer Early Stage Breast Cancer (Stage 1-3)"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 93
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "The DM/DIV ScreenCell is the experimental product studied during this research"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Neuilly-sur-Seine",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06962163",
+                            "briefTitle": "Assessement of Potential Interest of [68Ga]Ga-PentixaFor PET/CT in Metastatic Triple Negative Breast Cancer Patients",
+                            "officialTitle": "Prospective Phase 0 Pilot Study, Assessing Potential Interest of [68Ga]Ga-PentixaFor PET/CT in Metastatic Triple Negative Breast Cancer Patients"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-12-05"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-06"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Cancerologie de l'Ouest"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Metastatic Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 12
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "[68Ga]Ga-PentixaFor PET/CT"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Saint-Herblain",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07287098",
+                            "briefTitle": "A Study of Imlunestrant (LY3484356) in Premenopausal Women With Estrogen Receptor-Positive (ER+) Human Epidermal Growth Factor Receptor 2 Negative (HER2-) Early Breast Cancer",
+                            "officialTitle": "preEMBER: A Phase 2, Open-label Study Evaluating Imlunestrant in Premenopausal Women With Estrogen Receptor-Positive, HER2-Negative Breast Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-05-13"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-12"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Eli Lilly and Company"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Neoplasms"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 600
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Imlunestrant"
+                                },
+                                {
+                                    "name": "Goserelin"
+                                },
+                                {
+                                    "name": "Tamoxifen 20 mg"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Birmingham",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Chandler",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Phoenix",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Duarte",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Irvine",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Los Angeles",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Santa Monica",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Greeley",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Loveland",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Altamonte Springs",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Jacksonville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Atlanta",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06958224",
+                            "briefTitle": "Theranostic Approach by Early Multigene Sequencing in Advanced Poor Prognosis Cancers",
+                            "officialTitle": "Theranostic Approach by Early Multigene Sequencing in Advanced Poor Prognosis Cancers, Not Eligible for Initial Sequencing in Clinical Routine and Selected From the First Line in Molecular Tumour Board."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-04-29"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-11-10"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-01-09"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "University Hospital, Lille"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Liver Cancer",
+                                "Pancreatic Ductal Adenocarcinoma"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 360
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Large and early multigene sequencing"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Lille",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07237256",
+                            "briefTitle": "Chemotherapy De-escalation in HR +, HER2-, Intermediate-risk Early Breast Cancer Treated With Adjuvant Ribociclib",
+                            "officialTitle": "No Chemotherapy in Intermediate-risk HR+ HER2- Early Breast Cancer Treated With Ribociclib (LEE-011) in the Adjuvant Setting, a Non-inferiority Phase III Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-12-18"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2033-11-30"
+                            },
+                            "completionDateStruct": {
+                                "date": "2037-12-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "UNICANCER"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 3902
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Chemotherapy followed by endocrine therapy and ribociclib treatment"
+                                },
+                                {
+                                    "name": "De-escalation"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Amiens",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Angers",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Argenteuil",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Aurillac",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Auxerre",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Avignon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bayonne",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Beauvais",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Besançon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bordeaux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Caen",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Carcassonne",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07193394",
+                            "briefTitle": "Tucatinib and Trastuzumab in HER3-mutant and HER2-not Amplified Metastatic Breast Cancer",
+                            "officialTitle": "Tucatinib and Trastuzumab in HER3-mutant and HER2-not Amplified Metastatic Breast Cancer: a Proof of Concept Study (H3RAKLES)"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-11-09"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-04-26"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-05-26"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Curie"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Metastatic Breast Cancer ( HER2 Negative)",
+                                "Unresectable Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 20
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Tucatinib (ONT-380)"
+                                },
+                                {
+                                    "name": "Trastuzumab (Herceptin)"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Bordeaux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Limoges",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nice",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nîmes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Rennes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Cloud",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Toulouse",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Vandœuvre-lès-Nancy",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07405801",
+                            "briefTitle": "A Phase II Study Evaluating the Efficacy and Safety of Inavolisib Plus Ribociclib Plus Fulvestrant Versus Placebo Plus Ribociclib Plus Fulvestrant in Participants With Advanced Breast Cancer",
+                            "officialTitle": "A Phase II, Multicenter, Randomized, Double-Blind, Placebo-Controlled Study Evaluating the Efficacy and Safety of Inavolisib Plus Ribociclib Plus Fulvestrant Versus Placebo Plus Ribociclib Plus Fulvestrant in Patients With Endocrine- Resistant Hormone-Receptor-Positive, HER2-Negative Advanced Breast Cancer With Chromosome 8P Loss and Without a PIK3CA Mutation"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-04-07"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-12-19"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-02-26"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Hoffmann-La Roche"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 80
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Inavolisib"
+                                },
+                                {
+                                    "name": "Ribociclib"
+                                },
+                                {
+                                    "name": "Fulvestrant"
+                                },
+                                {
+                                    "name": "Placebo"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Anaheim",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Palo Alto",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Jacksonville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Marshall",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Jamaica",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Aberdeen",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Mitchell",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Pierre",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Sioux Falls",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Yankton",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Milwaukee",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Buenos Aires",
+                                    "country": "Argentina"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07661927",
+                            "briefTitle": "Skipping Hormone Therapy in Low-Risk Early Breast Cancer",
+                            "officialTitle": "No Endocrine Therapy in Small HR⁺/HER2- Low Risk Luminal A Early Breast Cancer, a Single-arm De-escalation Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-07-06"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2033-07-06"
+                            },
+                            "completionDateStruct": {
+                                "date": "2033-07-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "UNICANCER"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer (Early Breast Cancer)"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 700
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Removing Endocrine Therapy"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Angers",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Avignon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bayeux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bayonne",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bordeaux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Boulogne-sur-Mer",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Brest",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Briis-sous-Forges",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Caen",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Chambray-lès-Tours",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Clermont-Ferrand",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Dechy",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07120087",
+                            "briefTitle": "Evaluation of an Online Intervention to Educate Women at High Risk of Breast Cancer on How to Help Reduce Their Risk.",
+                            "officialTitle": "Evaluation of a Virtual Risk-reduction Intervention Among Women at Higher Than Average Risk of Breast Cancer in the European MyPeBS Screening Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-02-19"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-12-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "UNICANCER"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 1508
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Intervention"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Lyon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Villejuif",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Torino",
+                                    "country": "Italy"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07960043",
+                            "briefTitle": "Scalp Alopecia in Female Patients With Metastatic Breast Cancer Treated With Trastuzumab Deruxtecan (T-DXd) in Combination With a Scalp Cooling Device.",
+                            "officialTitle": "Evaluation of Scalp Alopecia in Female Patients With Metastatic Breast Cancer Treated With Trastuzumab Deruxtecan (T-DXd) in Combination With a Scalp Cooling Device."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-11-18"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-09-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-03-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Centre Hospitalier Universitaire de Nīmes"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Alopecia"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 61
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "T-DXd treatment with the addition of the PaxMan© device for each cycle of chemotherapy."
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nîmes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Toulouse",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07418060",
+                            "briefTitle": "Evaluation of the Impact of Pre-habilitation Using Physiotherapy and Mechanical Stimulation on Shoulder Pain and Mobility in Patients Undergoing Breast Reconstruction Using a Latissimus Dorsi Flap",
+                            "officialTitle": "Randomized, Multicentre Study Evaluating the Impact of Pre-habilitation Using Physiotherapy and Mechanical Stimulation on Shoulder Pain and Mobility in Patients Undergoing Breast Reconstruction Using a Latissimus Dorsi Flap"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-08-28"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2030-07"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-07"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut du Cancer de Montpellier - Val d'Aurelle"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Physiotherapy",
+                                "Breast Reconstruction",
+                                "Latissimus Dorsi Flap"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 96
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Prehabilitation with physiotherapy including mechanostimulation"
+                                },
+                                {
+                                    "name": "No Prehabilitation with physiotherapy including mechanostimulation"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Bordeaux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Montpellier",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07233928",
+                            "briefTitle": "Breast Cancer Organelle Properties and Protein Expression Atlas in the Three Immunohistochemical Subtypes of Breast Cancers",
+                            "officialTitle": "Breast Cancer Organelle Properties and Protein Expression Atlas in the Three Immunohistochemical Subtypes of Breast Cancers"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-02-06"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2035-02-06"
+                            },
+                            "completionDateStruct": {
+                                "date": "2035-02-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Claudius Regaud"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Early Breast Cancer",
+                                "Metastatic Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 1050
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Tumor biopsy"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Toulouse",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07575750",
+                            "briefTitle": "Efficacy of Transcutaneous Auricular Vagus Nerve Stimulation (taVNS) in Aromatase Inhibitor-induced Arthralgia (AIA)",
+                            "officialTitle": "Efficacy of Transcutaneous Auricular Vagus Nerve Stimulation (taVNS) in Aromatase Inhibitor-induced Arthralgia (AIA): a Phase 2, Randomized, Monocentric, taVNS Versus Sham, Double Blind"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-11-06"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-11"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-12"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Cancerologie de l'Ouest"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer",
+                                "Aromatase Inhibitor-induced Arthralgia"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 60
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Active taVNS (TENS ECO Plus)"
+                                },
+                                {
+                                    "name": "Sham taVNS (TENS ECO Plus)"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Angers",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Herblain",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07195344",
+                            "briefTitle": "Study Aiming to Compare the Plasma Exposure of the Payload (Free-DXd) in Patients Treated by T-DXd for Locally Advanced or Metastatic Breast Cancer According to Their BMI.",
+                            "officialTitle": "Influence of Patient's Morphological Characteristics on Pharmacokinetic and Toxicity of Trastuzumab-Deruxtecan Administered for Metastatic Breast Cancers"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-10-15"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-10"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-10"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Claudius Regaud"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Locally Advanced or Metastatic Breast Cancers"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE4"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 210
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Pharmacokinetics blood samples"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Angers",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Dijon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Lille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nîmes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Rennes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Strasbourg",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Toulouse",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Vandœuvre-lès-Nancy",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06618287",
+                            "briefTitle": "A Study to Evaluate the Safety, Tolerability, Drug Levels, and Preliminary Efficacy of BMS-986507 Combinations in Adult Participants With Advanced Solid Tumors",
+                            "officialTitle": "A Phase 1/2a, Open-label, Dose-finding Study to Evaluate the Safety, Tolerability, Pharmacokinetics and Preliminary Efficacy of BMS-986507 (BL-B01D1) Combinations in Adult Participants With Advanced Solid Tumors"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-02-04"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2031-02-26"
+                            },
+                            "completionDateStruct": {
+                                "date": "2031-02-26"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Bristol-Myers Squibb"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Lung Cancer",
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE1",
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 416
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "BMS-986507"
+                                },
+                                {
+                                    "name": "Osimertinib"
+                                },
+                                {
+                                    "name": "Pembrolizumab"
+                                },
+                                {
+                                    "name": "Nivolumab"
+                                },
+                                {
+                                    "name": "Pumitamig"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Birmingham",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Miami",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Iowa City",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "St Louis",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Hackensack",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Cleveland",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Columbus",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Portland",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Pittsburgh",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Knoxville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Irving",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Seattle",
+                                    "country": "United States"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07288359",
+                            "briefTitle": "Study of GVV858 as a Single Agent or in Combination With Endocrine Therapy in Patients With HR+/HER2- Breast Cancer and Other Advanced Solid Tumors",
+                            "officialTitle": "An Open-label, Multi-center, Phase I/II Study of GVV858 as a Single Agent and in Combination With Endocrine Therapy in Patients With Advanced Hormone Receptor Positive, HER2- Negative Breast Cancer and Other Advanced Solid Tumors"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-12-29"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2031-05-09"
+                            },
+                            "completionDateStruct": {
+                                "date": "2031-05-09"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Novartis Pharmaceuticals"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Advanced HR+/HER2- Breast Cancer",
+                                "Advanced CCNE1-amplified Solid Tumors",
+                                "Metastatic Castration-resistant Prostate Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE1",
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 205
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "GVV858"
+                                },
+                                {
+                                    "name": "Fulvestrant"
+                                },
+                                {
+                                    "name": "Letrozole"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Atlanta",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Nashville",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "San Antonio",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Toronto",
+                                    "country": "Canada"
+                                },
+                                {
+                                    "city": "Olomouc",
+                                    "country": "Czechia"
+                                },
+                                {
+                                    "city": "Odense C",
+                                    "country": "Denmark"
+                                },
+                                {
+                                    "city": "Pierre-Bénite",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Jena",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Essen",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Milan",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Kyoto",
+                                    "country": "Japan"
+                                },
+                                {
+                                    "city": "Singapore",
+                                    "country": "Singapore"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06486883",
+                            "briefTitle": "Safety and Efficacy of T-DXd vs. CDK4/6i-based ET as First-line Therapy of HR-positive and HER2-low/Ultralow Advanced Breast Cancer Patients Classified as Non-luminal Subtype",
+                            "officialTitle": "A Randomized Phase II Study to Evaluate the Safety and Efficacy of Trastuzumab Deruxtecan Versus CDK4/6 Inhibitor-based Endocrine Therapy as First-line Therapy of HR-positive and HER2-low/Ultralow Advanced Breast Cancer Patients Classified as Non-luminal Subtype According to Gene Expression Profiling."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-06-30"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "MedSIR"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Advanced Breast Cancer",
+                                "Advanced Breast Carcinoma",
+                                "Hormone Receptor Positive Breast Carcinoma"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 200
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Trastuzumab deruxtecan (T-DXd, DS-8201a)"
+                                },
+                                {
+                                    "name": "CDK4/6i plus ET"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Graz",
+                                    "country": "Austria"
+                                },
+                                {
+                                    "city": "Linz",
+                                    "country": "Austria"
+                                },
+                                {
+                                    "city": "Vienna",
+                                    "country": "Austria"
+                                },
+                                {
+                                    "city": "Brasschaat",
+                                    "country": "Belgium"
+                                },
+                                {
+                                    "city": "Ghent",
+                                    "country": "Belgium"
+                                },
+                                {
+                                    "city": "Mons",
+                                    "country": "Belgium"
+                                },
+                                {
+                                    "city": "Woluwe-Saint-Lambert",
+                                    "country": "Belgium"
+                                },
+                                {
+                                    "city": "Caen",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Lyon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Priest-en-Jarez",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07159451",
+                            "briefTitle": "A Short-term Preoperative, Evaluating Activity and Safety of Elacestrant Monotherapy as Compared to Elacestrant + Ovarian Function Suppression (LHRH Agonist) in Premenopausal Patients With Stage I-II ER+/HER2- Breast Cancer",
+                            "officialTitle": "A Short-term Preoperative, Window-of-opportunity Study, Evaluating Activity and Safety of Elacestrant Monotherapy as Compared to Elacestrant + Ovarian Function Suppression (LHRH Agonist) in Premenopausal Patients With Stage I-II ER+/HER2- Breast Cancer"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-10-06"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-01-29"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-05-29"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Gustave Roussy, Cancer Campus, Grand Paris"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 140
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Elacestrant"
+                                },
+                                {
+                                    "name": "Leuprorelin"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Villejuif",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06225505",
+                            "briefTitle": "Early Detection of Triple Negative Breast Cancer Relapse (CUPCAKE)",
+                            "officialTitle": "Early Detection of Triple Negative Breast Cancer Relapse: a Clinical Utility Phase II Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-01-05"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2031-08-03"
+                            },
+                            "completionDateStruct": {
+                                "date": "2031-08-03"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Institut Curie"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Triple Negative Breast Cancer"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 450
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "ctDNA monitoring"
+                                },
+                                {
+                                    "name": "68Ga-FAPI-46-PET-CT"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Avignon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Bordeaux",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Clermont-Ferrand",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Lyon",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Marseille",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Montpellier",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Nîmes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Paris",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Rennes",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Cloud",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Toulouse",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Vandœuvre-lès-Nancy",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

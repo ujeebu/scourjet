@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "about": "Words around dates, by language (Language\\Vocabulary). 'published' and 'updated': the words a page writes before its own publication and update dates; 'page_other': the other words that make a date the page's own (listed, retrieved, as of, today), never an entity's; 'range_to': the word between the two days of a range (15 to 19 May). Month names are not here: they come from ICU's data (Language\\Vocabulary::months). Matched case-insensitively on whole words (Validators\\RangeEvidence). Data, not code: add words and languages here.",
+  "categories": {
+    "published": {
+      "en": [
+        "published",
+        "posted"
+      ],
+      "fr": [
+        "publié",
+        "publiée",
+        "publié le",
+        "mis en ligne"
+      ],
+      "es": [
+        "publicado",
+        "publicada"
+      ],
+      "de": [
+        "veröffentlicht",
+        "gepostet"
+      ],
+      "ar": [
+        "نشر",
+        "نُشر",
+        "تاريخ النشر"
+      ],
+      "ja": [
+        "公開",
+        "投稿",
+        "掲載"
+      ]
+    },
+    "updated": {
+      "en": [
+        "updated",
+        "modified"
+      ],
+      "fr": [
+        "mis à jour",
+        "modifié"
+      ],
+      "es": [
+        "actualizado",
+        "modificado"
+      ],
+      "de": [
+        "aktualisiert",
+        "geändert"
+      ],
+      "ar": [
+        "تحديث",
+        "آخر تحديث"
+      ],
+      "ja": [
+        "更新"
+      ]
+    },
+    "page_other": {
+      "en": [
+        "listed",
+        "retrieved",
+        "accessed",
+        "as of",
+        "today"
+      ],
+      "fr": [
+        "consulté",
+        "aujourd'hui"
+      ],
+      "es": [
+        "consultado",
+        "hoy"
+      ],
+      "de": [
+        "abgerufen",
+        "heute"
+      ],
+      "ar": [
+        "اليوم"
+      ],
+      "ja": [
+        "本日",
+        "今日"
+      ]
+    },
+    "range_to": {
+      "en": [
+        "to"
+      ],
+      "fr": [
+        "au"
+      ],
+      "es": [
+        "al"
+      ],
+      "de": [
+        "bis"
+      ],
+      "ar": [
+        "إلى",
+        "الى"
+      ],
+      "ja": [
+        "〜",
+        "～"
+      ]
+    }
+  }
+}

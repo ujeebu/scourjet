@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "about": "Titles dropped from the start of a person's name (\"Dr. Karim Benali\": a person, its name Karim Benali), and known wherever a name writes them (\"Cabinet Dr X\") (Entity\\IdentityTokens::honorifics). Titles only, never profession words, never a single letter (a single letter is an initial), and never a word that is also a first name. Folded on use (lower case, accents and a hamza dropped). Keyed by language (Language\\Vocabulary); data, not code: add titles and languages here.",
+  "categories": {
+    "titles": {
+      "en": [
+        "dr",
+        "dr.",
+        "prof",
+        "prof.",
+        "mr",
+        "mr.",
+        "mrs",
+        "mrs.",
+        "ms",
+        "ms.",
+        "sir",
+        "dame"
+      ],
+      "fr": [
+        "pr",
+        "pr.",
+        "mme",
+        "mme.",
+        "mlle",
+        "mlle."
+      ],
+      "ar": [
+        "الدكتور",
+        "الدكتورة",
+        "الدكتوره",
+        "دكتور",
+        "الاستاذ",
+        "الاستاذة"
+      ],
+      "es": [
+        "dra",
+        "dra.",
+        "sra",
+        "sra.",
+        "srta",
+        "srta."
+      ],
+      "de": [
+        "herr",
+        "frau"
+      ],
+      "ja": [
+        "先生",
+        "様"
+      ]
+    }
+  }
+}

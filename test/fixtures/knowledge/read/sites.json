@@ -1,0 +1,5 @@
+{"version": "ujb.site-guide/v1", "count": 3, "sites": [
+ {"site": "Board", "domain": "board.test", "category": "jobs", "status": "working"},
+ {"site": "Spa", "domain": "spa.test", "category": "shopping", "status": "partial"},
+ {"site": "Wall", "domain": "wall.test", "category": "social", "status": "blocked"}
+]}

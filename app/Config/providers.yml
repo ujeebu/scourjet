@@ -1,0 +1,26 @@
+# Install/global catalog of data-acquisition providers. Keys are referenced by ENV VAR NAME
+# only (key_env) — actual values live in the shell env or a gitignored .env. See .env.example.
+# label: the instance's name in words, as the plan card's Reading lines name it (Service\PlanReading).
+# default_exit_country: the country (ISO 3166-1 alpha-2) the instance's proxies read a page from when none is asked: a page
+# that needs that country is sent none (Read\PageCountry).
+# A providers.dev.yml beside this file, when there is one, adds a development setup's own instances (ProviderCatalog::configOf).
+# opt_in_env: the instance joins a chain only when that variable is 1, and after the others. An instance with no key_env needs
+# no key: the built-in fetcher (Provider\BuiltinFetchProvider), on when Settings turn it on (SCOURJET_BUILTIN_FETCHER=1).
+# usd_per_1000_credits, usd_per_1000_calls: your plan's rate, the price of a thousand credits or calls. A credit's price depends
+# on the plan: the figures here are placeholders, set yours.
+instances:
+  ujeebu-prod: { type: ujeebu,     label: Ujeebu,     base_uri: "https://api.ujeebu.com",  key_env: UJEEBU_PROD_KEY, usd_per_1000_credits: 1.0, default_exit_country: US }
+  serper:      { type: serper,     label: Serper,     base_uri: "https://google.serper.dev", key_env: SERPER_API_KEY, usd_per_1000_calls: 1.0 }
+  scraperapi:  { type: scraperapi, label: ScraperAPI, base_uri: "https://api.scraperapi.com", key_env: SCRAPERAPI_KEY, usd_per_1000_calls: 3.0 }
+  builtin:     { type: builtin,    label: Built-in fetcher, opt_in_env: SCOURJET_BUILTIN_FETCHER, usd_per_1000_calls: 0.0 }
+
+endpoints:                 # which instances are AVAILABLE per endpoint; list order = default priority
+  serp:    [ujeebu-prod, serper]      # Ujeebu leads every chain
+  scrape:  [ujeebu-prod, scraperapi, builtin]
+  # crawl: [...]   # reserved
+
+# OpenAPI/swagger spec URLs used by `harvest:update-caps` to refresh capabilities/*.json.
+capability_sources:
+  ujeebu: "https://ujeebu.com/swagger.json"
+  # serper:     "https://serper.dev/api-reference"   # add when a machine-readable spec is available
+  # scraperapi: "https://www.scraperapi.com/openapi" # add when a machine-readable spec is available

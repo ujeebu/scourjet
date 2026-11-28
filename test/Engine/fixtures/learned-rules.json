@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "hosts": {
+    "dense-list.test": {"facts": {"credits": 20, "pages": 2, "updated_at": "2026-11-20T10:00:00Z"}},
+    "detail-only.test": {"facts": {"credits": 400, "pages": 5, "detail_fields_seen": {"phone": 2, "url": 1, "text:opening_hours": 0}, "updated_at": "2026-11-20T10:00:00Z"}},
+    "unpriced.test": {"facts": {"detail_fields_seen": {"text:specialty": 1}, "updated_at": "2026-11-20T10:00:00Z"}},
+    "factory.test": {"facts": {"credits": 5, "pages": 1, "updated_at": "2026-11-20T10:00:00Z"}},
+    "flowers.test": {"facts": {"credits": 10, "pages": 1, "updated_at": "2026-11-20T10:00:00Z"}}
+  },
+  "productive": {
+    "bakery": {
+      "dense-list.test": {"s1": {"rows": 20, "offered": 22, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}},
+      "detail-only.test": {"s2": {"rows": 9, "offered": 9, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}},
+      "results-only.test": {"s1": {"rows": 30, "offered": 30, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}},
+      "unpriced.test": {"s2": {"rows": 3, "offered": 3, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}}
+    },
+    "artisan bakery": {
+      "detail-only.test": {"s3": {"rows": 15, "offered": 15, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}}
+    },
+    "industrial bakery": {
+      "factory.test": {"s6": {"rows": 50, "offered": 50, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}}
+    },
+    "bakery supplier": {
+      "supplier.test": {"s4": {"rows": 12, "offered": 12, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}}
+    },
+    "florist": {
+      "flowers.test": {"s5": {"rows": 30, "offered": 30, "confirmed": 0, "at": "2026-11-20T10:00:00Z"}}
+    }
+  },
+  "productive_terms": {
+    "bakery": ["bakeries"],
+    "artisan bakery": ["artisan bakeries", "bread shops"],
+    "industrial bakery": ["factories"],
+    "bakery supplier": ["bakery suppliers"],
+    "florist": ["florists"]
+  },
+  "tools": {
+    "serp:maps": {
+      "head:bakery": {"calls": 4, "pages": 0, "rows": 44, "kept": 40, "cut": 4, "credits": 20, "passes": 2,
+        "hosts": {"results-only.test": {"rows": 44, "kept": 40, "cut": 4}}}
+    },
+    "serp:search": {
+      "head:bakery": {"calls": 3, "pages": 6, "rows": 35, "kept": 30, "cut": 5, "credits": 300, "passes": 2,
+        "hosts": {"dense-list.test": {"rows": 27, "kept": 25, "cut": 2}, "detail-only.test": {"rows": 8, "kept": 5, "cut": 3}}}
+    },
+    "serp:news": {
+      "head:bakery": {"calls": 5, "pages": 5, "rows": 0, "kept": 0, "cut": 0, "credits": 25, "passes": 1, "hosts": []},
+      "head:florist": {"calls": 2, "pages": 2, "rows": 10, "kept": 10, "cut": 0, "credits": 10, "passes": 1, "hosts": {"flowers.test": {"rows": 10, "kept": 10, "cut": 0}}}
+    },
+    "fill": {
+      "head:bakery": {"calls": 0, "pages": 0, "rows": 0, "kept": 0, "cut": 0, "credits": 60, "passes": 2, "hosts": []}
+    }
+  }
+}

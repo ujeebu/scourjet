@@ -1,0 +1,1670 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"condition\":\"long COVID\",\"status\":[\"recruiting\"],\"country\":[\"DE\",\"ES\",\"FR\",\"IT\",\"NL\"]}, page 1.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Each study's site list cut to its distinct town and country pairs (what the description reads).",
+    "request": {
+        "method": "GET",
+        "url": "https://clinicaltrials.gov/api/v2/studies?query.cond=long%20COVID&filter.overallStatus=RECRUITING&filter.advanced=AREA%5BLocationCountry%5D%28%22Germany%22%20OR%20%22Spain%22%20OR%20%22France%22%20OR%20%22Italy%22%20OR%20%22Netherlands%22%29&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CStudyType%2CCondition%2CInterventionName%2CLeadSponsorName%2CStartDate%2CPrimaryCompletionDate%2CCompletionDate%2CEnrollmentCount%2CLocationCountry%2CLocationCity&countTotal=true&pageSize=50",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "totalCount": 27,
+            "studies": [
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05780450",
+                            "briefTitle": "Effectiveness of Transcranial Direct Current in Patients With Persistent COVID-19 With Headaches and Chronic Pain.",
+                            "officialTitle": "Effectiveness of Transcranial Direct Current (tDCS) Treatment in Patients With Persistent Covid Who Present Headaches and Chronic Body Pain."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2023-04-01"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-11-05"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-03-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Fundación Universidad Católica de Valencia San Vicente Mártir"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "COVID-19",
+                                "Long COVID",
+                                "Long Covid19",
+                                "SARS CoV 2 Infection",
+                                "Persistent COVID-19",
+                                "Migraine Disorders",
+                                "Headaches Chronic",
+                                "Cluster Headache",
+                                "Arthralgia",
+                                "Myalgia",
+                                "Chronic Pain",
+                                "Post-COVID-19 Syndrome",
+                                "Post COVID-19 Condition",
+                                "Sleep Quality",
+                                "Insomnia"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 87
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Transcranial Direct Current Therapy (tDCS)"
+                                },
+                                {
+                                    "name": "Sham (No Treatment)"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Paiporta",
+                                    "country": "Spain"
+                                },
+                                {
+                                    "city": "Valencia",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05851859",
+                            "briefTitle": "Evaluation of the Effectiveness of Breathing Control Technique on Long COVID Symptoms at the Reunion University Hospital",
+                            "officialTitle": "Randomized Controlled Trial Evaluating the Effectiveness of a Breathing Control Technique on Long COVID Symptoms at the Reunion University Hospital"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-05-05"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-11"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-04"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Centre Hospitalier Universitaire de la Réunion"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long COVID"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 200
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Cardiac coherence"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Saint-Denis",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Pierre",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06005246",
+                            "briefTitle": "Munich ME/CFS Cohort Study",
+                            "officialTitle": "Munich Cohort Study With Biobank for Children, Adolescents, and Young Adults With Post-infection ME/CFS (MUC-CFS)"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2019-01-22"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2024-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Technical University of Munich"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Myalgic Encephalomyelitis/Chronic Fatigue Syndrome (ME/CFS) (ICD-10 G93.3)"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 200
+                            }
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Munich",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05228691",
+                            "briefTitle": "Prevalence of Long COVID-19 in the Canary Islands",
+                            "officialTitle": "Long COVID: Evaluation of Physical and Functional Status"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2022-03-22"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2025-12-22"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-05-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "University of Las Palmas de Gran Canaria"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "COVID-19"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 600
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Evaluation and Education"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Las Palmas de Gran Canaria",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06928272",
+                            "briefTitle": "Long Covid (LC)-REVITALIZE - A Long Covid Repurposed Drug Study",
+                            "officialTitle": "LC-REVITALIZE - A Long Covid Repurposed Drug Study"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-09-10"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-12"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-12"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Douglas D. Fraser"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long COVID"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 348
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Pirfenidone"
+                                },
+                                {
+                                    "name": "Placebo for pirfenidone"
+                                },
+                                {
+                                    "name": "Upadacitinib"
+                                },
+                                {
+                                    "name": "Placebo for upadacitinib"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "San Diego",
+                                    "country": "United States"
+                                },
+                                {
+                                    "city": "Rio de Janeiro",
+                                    "country": "Brazil"
+                                },
+                                {
+                                    "city": "Montreal",
+                                    "country": "Canada"
+                                },
+                                {
+                                    "city": "Sherbrooke",
+                                    "country": "Canada"
+                                },
+                                {
+                                    "city": "Roma",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Modena",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Cape Town",
+                                    "country": "South Africa"
+                                },
+                                {
+                                    "city": "Kampala",
+                                    "country": "Uganda"
+                                },
+                                {
+                                    "city": "Lusaka",
+                                    "country": "Zambia"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05379556",
+                            "briefTitle": "LOng COvid COmorbidities: Andrological, Reproductive, Sexual Dysfunctions in Patients Recovered From COVID-19",
+                            "officialTitle": "LOng COvid COmorbidities: Evaluation of Andrological, Reproductive and Sexual Functions in Patients Recovered From COVID-19"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2022-01-27"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-01-27"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-01-27"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Federico II University"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long Covid-19"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 100
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Assessment of andrological profile of LO-COCO-ANDRO male patients"
+                                },
+                                {
+                                    "name": "Assessment of reproductive function of LO-COCO-ANDRO male patients"
+                                },
+                                {
+                                    "name": "Assessment of sexual function of LO-COCO-ANDRO male patients"
+                                },
+                                {
+                                    "name": "Assessment of olfactory function of LO-COCO-ANDRO male and female patients"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Naples",
+                                    "country": "Italy"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT04444128",
+                            "briefTitle": "IMPRoving Cardiovascular RiSk Stratification Using T1 Mapping in General populatION",
+                            "officialTitle": "IMPRoving Cardiovascular RiSk Stratification Using T1 Mapping in General populatION"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2016-11-15"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2030-06-30"
+                            },
+                            "completionDateStruct": {
+                                "date": "2030-06-30"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Johann Wolfgang Goethe University Hospital"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Myocarditis",
+                                "Heart Failure",
+                                "Myocardial Fibrosis",
+                                "Vascular Inflammation",
+                                "Long COVID Syndrome"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 6000
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Cardiac Imaging"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Frankfurt am Main",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07356570",
+                            "briefTitle": "Second Prospective Cohort of Patients Entering the Multidisciplinary Care Pathway for Post-Covid Syndromes - SyPoCo2 Cohort",
+                            "officialTitle": "Second Prospective Cohort of Patients Entering the Multidisciplinary Care Pathway for Post-Covid Syndromes - SyPoCo2 Cohort"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-06-13"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-06"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Hospices Civils de Lyon"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post-Acute COVID-19 Syndrome"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 150
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Blood sample collection"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Pierre-Bénite",
+                                    "country": "France"
+                                },
+                                {
+                                    "city": "Saint-Genis-Laval",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07417176",
+                            "briefTitle": "Persistent COVID-19 Registry in Navarre.",
+                            "officialTitle": "Persistent COVID-19 Registry in Navarre. (Persicov-19)"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2021-01-04"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-03-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-03-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Fundacion Miguel Servet"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long COVID Symptoms",
+                                "Long COVI"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 200
+                            }
+                        },
+                        "armsInterventionsModule": [],
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Pamplona",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06928480",
+                            "briefTitle": "Effectiveness and Acceptability of the Unified Protocol for the Transdiagnostic Treatment of Emotional Disorders in People With Long COVID-19.",
+                            "officialTitle": "Effectiveness and Acceptability of the Unified Protocol for the Transdiagnostic Treatment of Emotional Disorders in People With Long COVID-19."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-05-01"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-12-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-12-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Instituto de Investigación Sanitaria Aragón"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long Covid-19",
+                                "Emotional Disorder",
+                                "Anxiety",
+                                "Depression Disorders",
+                                "Emotion Regulation"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 90
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Unified Protocol for the Transdiagnostic Treatment of Emotional Disorders"
+                                },
+                                {
+                                    "name": "Treatment as Usual (TAU)"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Zaragoza",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07197138",
+                            "briefTitle": "IMPACT-D+: Immune-Modulating and Psychometric Effects of Accelerated TMS in Depression Plus Comorbid Post-COVID-19 Condition",
+                            "officialTitle": "Pilot Study on the Effects of Intensified Repetitive Transcranial Magnetic Stimulation on Immunological Blood Parameters in Patients With Depression and Comorbid Post-COVID-19 Condition"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-09-11"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-01"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-09"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Max-Planck-Institute of Psychiatry"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Depressive Disorder",
+                                "Post-Acute COVID-19 Syndrome"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 42
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Intermittent theta-burst stimulation (iTBS) using PowerMAG 100 ppTMS"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Munich",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT04442789",
+                            "briefTitle": "Sequelae of Sars-CoV-2 Infections",
+                            "officialTitle": "Long-term Sequelae of Severe Sars-CoV-2 Infections"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2020-05-20"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2025-07-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2025-12-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "University of Giessen"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Lung Diseases",
+                                "Cardiac Disease",
+                                "Inflammatory Reaction"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 120
+                            }
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Giessen",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07298005",
+                            "briefTitle": "Sonlicromanol in Post-COVID",
+                            "officialTitle": "SON4PEM Study: Sonlicromanol in Post-COVID: A Randomized, Double-blind, Placebo-controlled, Phase II Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-04-03"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-02"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-03"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Michele van Vugt"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post COVID Condition"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 80
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Sonlicromanol"
+                                },
+                                {
+                                    "name": "Placebo"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Amsterdam",
+                                    "country": "Netherlands"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07798570",
+                            "briefTitle": "Observational Study With CICR-NAM as a Food for Special Medicinal Purposes in Post-COVID Syndrome (PCS)",
+                            "officialTitle": "Observational Study With CICR-NAM as a Food for Special Medicinal Purposes in Post-COVID Syndrome (PCS)"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-09-08"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-06-30"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-06-30"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "University Hospital Schleswig-Holstein"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post COVID Syndrome Long Covid"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 100
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "CICR-NAM"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Kiel",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07110714",
+                            "briefTitle": "Effects of Kneipp Hydrotherapy in Post-COVID-19 Patients",
+                            "officialTitle": "Effects of Kneipp Hydrotherapy in Post-COVID-19 Patients: A Randomized Controlled Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-12-01"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-01-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-10-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Eggensberger OHG"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post COVID-19 Condition",
+                                "Post COVID-19 Condition (PCC)",
+                                "Post COVID-19",
+                                "Post COVID-19 Syndrome",
+                                "Long COVID-19 Syndrome"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 30
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Cold water hydrotherapy"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Füssen",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06876948",
+                            "briefTitle": "NENCA Study on Neurological Complications of Long COVID-19 in Children and Adolescents; Neurophysiological, Electroencephalographic and Neuroradiological Investigation",
+                            "officialTitle": "STUDY of NEUROLOGICAL COMPLICATIONS of LONG COVID-19 in CHILDREN and ADOLESCENTS; NEUROPSYCHIATRIC, ELECTROENCEPHALOGRAPHIC and NEURORADIOLOGICAL INVESTIGATIONS"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2023-03-29"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2025-03-29"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-04-28"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Azienda Ospedaliero, Universitaria Pisana"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long Covid-19"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 100
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Psychological tests, EEG, Magnetic Resonance"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Pisa",
+                                    "country": "Italy"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07316127",
+                            "briefTitle": "Immunoadsorption in Autoimmune Long COVID",
+                            "officialTitle": "A Placebo-Controlled, Double-Blind, Randomized Trial Phase I-II With Immunoadsorption in Autoimmune Long COVID"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-01-01"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-12-12"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-03-12"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Academisch Medisch Centrum - Universiteit van Amsterdam (AMC-UvA)"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long COVID",
+                                "Long COVID Syndrome",
+                                "Long COVID-19 Syndrome",
+                                "Post COVID Syndrome"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 70
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Immunoadsorption"
+                                },
+                                {
+                                    "name": "Sham Comparator"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Amsterdam",
+                                    "country": "Netherlands"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07013903",
+                            "briefTitle": "Effects of Hydrotherapy During Post-COVID-19 Rehabilitation",
+                            "officialTitle": "Effects of Kneipp Hydrotherapy During Inpatient Post-Covid-19 Rehabilitation: A Randomized Controlled Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-08-21"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-01-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-10-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Schön Klinik Berchtesgadener Land"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post-COVID / Long-COVID",
+                                "POST-Covid 19",
+                                "Post COVID Syndrome",
+                                "Post-COVID Condition"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 50
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Standard rehabilitation plus cold water hydrotherapy"
+                                },
+                                {
+                                    "name": "Standard rehabilitation only"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Schönau am Königssee",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT06528171",
+                            "briefTitle": "Covid-19 Long Immunité IMagerie (CLIIM)",
+                            "officialTitle": "Specific Markers of Covid-long Syndrome: Identifying the Mechanisms Involved With a View to Defining Diagnostic Criteria"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2024-12-06"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-06"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Centre Hospitalier Universitaire de Nice"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "COVID Long-Haul"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 200
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Brain MRI"
+                                },
+                                {
+                                    "name": "Specific blood samples"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Nice",
+                                    "country": "France"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07278206",
+                            "briefTitle": "Brain Stimulation in Long COVID",
+                            "officialTitle": "Mitigating Cognitive Problems and Fatigue With Brain Stimulation in Long COVID"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2025-11-17"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-11-17"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-05-12"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Amsterdam UMC, location VUmc"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long COVID",
+                                "PASC Post Acute Sequelae of COVID 19",
+                                "Post COVID-19 Condition (PCC)"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 66
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Repetitive Transcranial Magnetic Stimulation"
+                                },
+                                {
+                                    "name": "Sham device"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Amsterdam",
+                                    "country": "Netherlands"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05926505",
+                            "briefTitle": "Safety and Efficacy of Anakinra Treatment for Patients With Post Acute Covid Syndrome",
+                            "officialTitle": "Safety and Efficacy of Anakinra Treatment for Patients With Persistent Respiratory Symptoms Post Acute Covid and Immune System Activation: the Precision Double-blind, Randomized Clinical Trial"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2023-09-06"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2028-03"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-03"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Hellenic Institute for the Study of Sepsis"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post-Acute COVID-19 Syndrome",
+                                "Post-Acute COVID-19",
+                                "Long COVID"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE2",
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 182
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Placebo"
+                                },
+                                {
+                                    "name": "Anakinra 149 MG/ML Prefilled Syringe [Kineret]"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Jena",
+                                    "country": "Germany"
+                                },
+                                {
+                                    "city": "Pátrai",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Athens",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Chaïdári",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Ioannina",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Piraeus",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Alexandroupoli",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Larissa",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Magoula",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Thessaloniki",
+                                    "country": "Greece"
+                                },
+                                {
+                                    "city": "Genova",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Jesolo",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Milan",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Modena",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Rome",
+                                    "country": "Italy"
+                                },
+                                {
+                                    "city": "Barcelona",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07295483",
+                            "briefTitle": "Predictors of Long-Term Evolution in Long COVID; 4-Year Follow-Up. (BioICOPER Follow-up Study)",
+                            "officialTitle": "To Analyze the Determining Factors in the Evolution of Subjects Diagnosed With Long COVID at Four Years of Follow-up. BioICOPER Follow-up Study."
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-02-09"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2029-03"
+                            },
+                            "completionDateStruct": {
+                                "date": "2029-06"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Instituto de Investigación Biomédica de Salamanca"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Persistent COVID Condition"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 400
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "BioICOPER Long COVID Cohort"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Salamanca",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07530757",
+                            "briefTitle": "SuperCAP Program to Improve Cognition and Daily Functioning in Post-COVID-19 Condition",
+                            "officialTitle": "Randomized Controlled Trial to Assess the Efficacy of a Supervised Computerized Active Program (SuperCAP) to Improve Cognition and Daily Functioning in People With Post-COVID-19 Condition"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-07-15"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-11"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-04"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Fundación FLS de Lucha Contra el Sida, las Enfermedades Infecciosas y la Promoción de la Salud y la Ciencia"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post COVID Condition"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 100
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "SuperCAP intervention program"
+                                },
+                                {
+                                    "name": "Psychoeducational intervention"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Badalona",
+                                    "country": "Spain"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05638724",
+                            "briefTitle": "Munich Long COVID Registry for Children, Adolescents, and Adults",
+                            "officialTitle": "Munich Long COVID Registry for Children, Adolescents, and Adults (MLC-R)"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2022-07-20"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-07-20"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-07-20"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Technical University of Munich"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post-COVID Condition"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 1000
+                            }
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Munich",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05890599",
+                            "briefTitle": "Yoga Versus Health Education for the Treatment of Persistent Fatigue in Patients With Post COVID-19 Syndrome",
+                            "officialTitle": "Randomized Multicenter Clinical Trial: Yoga Versus Health Education for the Treatment of Persistent Fatigue in Patients With Post COVID-19 Syndrome"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2023-06-10"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2025-12-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2026-03-31"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "University Hospital Tuebingen"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post-COVID-19 Syndrome",
+                                "Fatigue Post Viral"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "NA"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 100
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Yoga Therapy"
+                                },
+                                {
+                                    "name": "Health Education"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Stuttgart",
+                                    "country": "Germany"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT07359482",
+                            "briefTitle": "sElective Serotonin reuPtake inhibitoRs In posT-covid After COVID-19",
+                            "officialTitle": "sElective Serotonin reuPtake inhibitoRs In posT-covid: ESPRIT"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2026-06-04"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2027-12-31"
+                            },
+                            "completionDateStruct": {
+                                "date": "2028-05-01"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Academisch Medisch Centrum - Universiteit van Amsterdam (AMC-UvA)"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Post-COVID",
+                                "POST-Covid 19",
+                                "Post-COVID Conditions"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "INTERVENTIONAL",
+                            "phases": [
+                                "PHASE3"
+                            ],
+                            "enrollmentInfo": {
+                                "count": 160
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Fluvoxamine"
+                                },
+                                {
+                                    "name": "Placebo"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Amsterdam-Zuidoost",
+                                    "country": "Netherlands"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT05293366",
+                            "briefTitle": "LOng COvid COmorbidities: Endocrine,Metabolic,Neuropsychiatric,Muscle,Cardiovascular,Pulmonary,Dermatologic Dysfunctions",
+                            "officialTitle": "LOng COvid COmorbidities: Evaluation of Endocrine, Metabolic, Neuropsychiatric, Muscle, Cardiovascular, Pulmonary and Dermatologic Functions"
+                        },
+                        "statusModule": {
+                            "overallStatus": "RECRUITING",
+                            "startDateStruct": {
+                                "date": "2022-01-27"
+                            },
+                            "primaryCompletionDateStruct": {
+                                "date": "2026-01-27"
+                            },
+                            "completionDateStruct": {
+                                "date": "2027-01-27"
+                            }
+                        },
+                        "sponsorCollaboratorsModule": {
+                            "leadSponsor": {
+                                "name": "Federico II University"
+                            }
+                        },
+                        "conditionsModule": {
+                            "conditions": [
+                                "Long Covid-19"
+                            ]
+                        },
+                        "designModule": {
+                            "studyType": "OBSERVATIONAL",
+                            "enrollmentInfo": {
+                                "count": 100
+                            }
+                        },
+                        "armsInterventionsModule": {
+                            "interventions": [
+                                {
+                                    "name": "Assessments of endocrinological phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Assessment of muscular phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Assessment of neuropsychiatric phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Muscle biopsy"
+                                },
+                                {
+                                    "name": "Assessment of pulmonary phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Assessment of cardiological phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Assessment of vascular phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Assessment of dermatological phenotypes of LO-COCO patients"
+                                },
+                                {
+                                    "name": "Tissue biopsy"
+                                }
+                            ]
+                        },
+                        "contactsLocationsModule": {
+                            "locations": [
+                                {
+                                    "city": "Naples",
+                                    "country": "Italy"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

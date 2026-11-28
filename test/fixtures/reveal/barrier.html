@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Login barrier</title>
+<script src="_clicks.js"></script>
+<style>#login{display:none}#login.open{display:block}</style></head>
+<body>
+<button type="button" onclick="openLogin()">View phone</button>
+<button type="button" onclick="sjMark('second')">Show email</button>
+<div id="login" role="dialog" aria-modal="true">
+  <p>Sign in to view the number</p>
+  <label>Password <input type="password" name="p"></label>
+</div>
+<script>
+function openLogin() { setTimeout(function () { document.getElementById('login').classList.add('open'); }, 100); }
+</script>
+</body></html>

@@ -1,0 +1,128 @@
+<?php
+/**
+ * Setup, step 2 of 3: the providers and the monthly AI limit, in one form. Recommended: Ujeebu (search, pages, JavaScript
+ * pages, crawls) and Anthropic (the AI). Or Choose providers: search (Ujeebu, Serper, none), pages (Ujeebu, the built-in
+ * fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). Each key has its check, on click
+ * only, the button saying whether it is free or uses a credit (POST /first-run/check/<provider>). "Later" goes on without
+ * them. A saved key is never shown back. Each provider's icon stands before its name in the choices and the key blocks
+ * (ProviderIcons). Vars ($vv): errors, mode, search, pages, ai, have, endpoint, plannerModel,
+ * readerModel, free, budget, csrf.
+ */
+use App\Lib\Settings\{Adapters, ProviderIcons};
+
+extract((array) ($vv ?? []));
+$h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$err = static fn(string $k): string => isset($errors[$k]) ? '<span class="msg err field" role="alert" id="err-' . $k . '">' . $h($errors[$k]) . '</span>' : '';
+$inv = static fn(string $k): string => isset($errors[$k]) ? ' aria-invalid="true" aria-describedby="err-' . $k . '"' : '';
+$fetchEvery = (int) \App\Lib\Harvester\Provider\BuiltinFetchProvider::MIN_INTERVAL;
+$checkLabel = static fn(string $a): string => Adapters::check($a)['cost'] === 'credits' ? 'Check (uses one credit)' : 'Check (free)';
+// $f: the field's name (a provider's id; c_<id> for the same provider in Choose providers, so the two never clash).
+$key = static function (string $id, string $what, string $f = '') use ($h, $err, $inv, $have, $checkLabel): string {
+    $name = Adapters::label($id);
+    $f = $f !== '' ? $f : $id;
+    $get = (string) (Adapters::of($id)['get_key'] ?? '');
+    ob_start(); ?>
+    <div class="lkey-one" id="block-<?= $f ?>">
+      <label for="key-<?= $f ?>"><b class="pname"><?= ProviderIcons::svg($id) ?><?= $h($name) ?></b> <span class="lkey-note"><?= $h($what) ?></span></label>
+      <div class="lkey-row">
+        <input type="password" id="key-<?= $f ?>" name="<?= $f ?>" autocomplete="off" spellcheck="false"
+          placeholder="<?= !empty($have[$id]) ? 'Saved. Paste a new key to replace it' : 'Paste your ' . $h($name) . ' key' ?>"<?= $inv($id) ?>>
+        <button class="btn ghost" type="button" hx-post="/first-run/check/<?= $id ?>" hx-include="#key-<?= $f ?>" hx-target="#check-<?= $f ?>"
+          hx-swap="innerHTML" hx-disabled-elt="this" data-busy="Checking…" title="<?= $h(Adapters::check($id)['what']) ?>"><?= $h($checkLabel($id)) ?></button>
+      </div>
+      <?= $err($id) ?>
+      <div class="lkey-result" id="check-<?= $f ?>" aria-live="polite"></div>
+      <?php if ($get !== ''): ?><p class="lkey-meta"><a href="<?= $h($get) ?>" target="_blank" rel="noopener noreferrer"><?= $h($id === 'ujeebu' ? 'Get a free Ujeebu key' : 'Get a key from ' . $name) ?></a></p><?php endif ?>
+    </div>
+    <?php return (string) ob_get_clean();
+};
+// $icon: the provider whose icon stands before the label ('' for none).
+$radio = static fn(string $name, string $value, string $current, string $label, string $icon = ''): string =>
+    '<label class="chk"><input type="radio" name="' . $name . '" value="' . $value . '"' . ($current === $value ? ' checked' : '') . '> '
+    . ($icon !== '' ? '<span class="pname">' . ProviderIcons::svg($icon) . $h($label) . '</span>' : $h($label)) . '</label>';
+?>
+<section class="lauth-card wide" aria-labelledby="keys-title">
+  <p class="step">Step 2 of 3</p>
+  <h1 id="keys-title">Choose your providers</h1>
+  <p class="lead">A search needs an AI and a way to read pages, and a search provider to find sources on the web. Each provider bills you directly; a model on your own machine and the built-in fetcher are free. Each check says before you click whether it is free.</p>
+  <form method="post" action="/first-run/keys" id="keys-form">
+    <input type="hidden" name="_csrf" value="<?= $h($csrf) ?>">
+    <div class="lchoice" role="radiogroup" aria-label="How to set up">
+      <?= $radio('mode', 'recommended', $mode, 'Recommended: Ujeebu and Anthropic') ?>
+      <?= $radio('mode', 'choose', $mode, 'Choose providers') ?>
+    </div>
+
+    <fieldset class="lkey" data-mode="recommended">
+      <legend>Recommended</legend>
+      <?= $key('ujeebu', 'Searches the web and reads every page, JavaScript and crawls included. Ujeebu makes ScourJet.') ?>
+      <?= $key('anthropic', 'The AI that plans each search and reads the pages.') ?>
+    </fieldset>
+
+    <fieldset class="lkey" data-mode="choose">
+      <legend>Search the web</legend>
+      <div class="lchoice"><?= $radio('search', 'ujeebu', $search, 'Ujeebu', 'ujeebu') ?><?= $radio('search', 'serper', $search, 'Serper (web, maps and news)', 'serper') ?><?= $radio('search', 'none', $search, 'None') ?></div>
+      <div data-pick="search" data-value="serper"><?= $key('serper', 'Google results: web, maps and news (no jobs search).') ?></div>
+      <p class="lkey-note" data-pick="search" data-value="none"><?= $h(\App\Lib\Settings\Routing::NO_SEARCH) ?></p>
+    </fieldset>
+
+    <fieldset class="lkey" data-mode="choose">
+      <legend>Read pages</legend>
+      <div class="lchoice"><?= $radio('pages', 'ujeebu', $pages, 'Ujeebu', 'ujeebu') ?><?= $radio('pages', 'builtin', $pages, 'The built-in fetcher (free)', 'builtin') ?></div>
+      <div data-pick="pages search" data-value="ujeebu"><?= $key('ujeebu', 'Searches and reads pages, JavaScript and crawls included.', 'c_ujeebu') ?></div>
+      <p class="lkey-note" data-pick="pages" data-value="builtin">Plain HTTP from this machine: it keeps to each site's robots.txt, asks a site at most once every <?= $fetchEvery ?> seconds and runs no JavaScript, so a site that blocks plain requests or draws its content with JavaScript reads empty; no site crawls.</p>
+    </fieldset>
+
+    <fieldset class="lkey" data-mode="choose">
+      <legend>The AI</legend>
+      <div class="lchoice"><?= $radio('ai', 'anthropic', $ai, 'Anthropic', 'anthropic') ?><?= $radio('ai', 'openai', $ai, 'OpenAI', 'openai') ?><?= $radio('ai', 'compatible', $ai, 'An OpenAI-compatible endpoint', 'compatible') ?></div>
+      <div data-pick="ai" data-value="anthropic"><?= $key('anthropic', 'Claude models.', 'c_anthropic') ?></div>
+      <div data-pick="ai" data-value="openai"><?= $key('openai', 'GPT models.') ?></div>
+      <div class="lkey-one" data-pick="ai" data-value="compatible" id="block-compatible">
+        <label for="compat-endpoint"><b class="pname"><?= ProviderIcons::svg('compatible') ?>OpenAI-compatible endpoint</b> <span class="lkey-note">A model on this machine or your network (Ollama, LM Studio, vLLM), or OpenRouter, Groq, Mistral, Together, Gemini's compatibility endpoint.</span></label>
+        <input id="compat-endpoint" name="endpoint" value="<?= $h($endpoint) ?>" placeholder="http://localhost:11434/v1" list="compat-presets" autocomplete="off" spellcheck="false"<?= $inv('endpoint') ?>>
+        <datalist id="compat-presets"><?php foreach ((array) (Adapters::of('compatible')['presets'] ?? []) as $n => $u): ?><option value="<?= $h($u) ?>"><?= $h($n) ?></option><?php endforeach ?></datalist>
+        <div class="lkey-row">
+          <input id="compat-reader" name="reader_model" value="<?= $h($readerModel) ?>" placeholder="reader model, like qwen3.5:9b" aria-label="Reader model" autocomplete="off"<?= $inv('reader_model') ?>>
+          <input id="compat-planner" name="planner_model" value="<?= $h($plannerModel) ?>" placeholder="planner model (empty: the reader's)" aria-label="Planner model" autocomplete="off">
+        </div>
+        <div class="lkey-row">
+          <input type="password" id="compat-key" name="compatible_key" autocomplete="off" placeholder="its key, if it needs one" aria-label="Endpoint key">
+          <button class="btn ghost" type="button" hx-post="/first-run/check/compatible" hx-include="#compat-endpoint,#compat-reader,#compat-planner,#compat-key" hx-target="#check-compatible"
+            hx-swap="innerHTML" hx-disabled-elt="this" data-busy="Checking…">Check (free)</button>
+        </div>
+        <?= $err('endpoint') ?><?= $err('reader_model') ?>
+        <div class="lkey-result" id="check-compatible" aria-live="polite"></div>
+        <label class="chk"><input type="checkbox" name="free" value="1"<?= $free ? ' checked' : '' ?>> It runs on my own hardware: its calls cost nothing</label>
+        <p class="lkey-meta"><span>Otherwise its dollars stay unknown until you set its rates in Settings, and each run is capped by tokens. The planner's model must plan well enough to meet ScourJet's plan checks; a small local model may not.</span></p>
+      </div>
+    </fieldset>
+
+    <label class="field"><span>Monthly AI limit</span>
+      <span class="lbudget">$ <input type="number" name="ai_limit" min="0" step="1" inputmode="numeric" value="<?= $h($budget) ?>" required<?= $inv('ai_limit') ?>></span>
+      <?= $err('ai_limit') ?>
+    </label>
+    <p class="lkey-note">Your searches' text, queries, page addresses and page text go to these providers (with a model of your own and the built-in fetcher, only to the sites read). The monthly AI limit is ScourJet's own check before each AI step, not a cap at your AI provider: set one there too. Settings, Providers and Routing hold more connections and their order.</p>
+    <div class="actions">
+      <button class="btn" type="submit" data-busy="Saving…">Save and continue</button>
+      <a href="/first-run/finish">Later</a>
+    </div>
+  </form>
+  <script>
+  // Only the chosen path and the chosen providers' fields are shown (without JavaScript, all of them are).
+  (function () {
+    var form = document.getElementById('keys-form');
+    if (!form) return;
+    function val(n) { var r = form.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; }
+    function show() {
+      var mode = val('mode');
+      form.querySelectorAll('[data-mode]').forEach(function (el) { el.hidden = el.getAttribute('data-mode') !== mode; el.disabled = el.hidden; });
+      form.querySelectorAll('[data-pick]').forEach(function (el) {
+        var want = el.getAttribute('data-value');
+        el.hidden = !el.getAttribute('data-pick').split(' ').some(function (n) { return val(n) === want; });
+      });
+    }
+    form.querySelectorAll('input[type=radio]').forEach(function (r) { r.addEventListener('change', show); });
+    show();
+  })();
+  </script>
+</section>

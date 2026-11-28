@@ -1,0 +1,146 @@
+{
+  "note": "Words that state a relation to something the request names, never a kind of thing one row is (Understanding\\Assignment::isRelation): 'competitors of X' asks for rows of the kind X is. Matched on a phrase's head word, singular or plural, in any of these languages.",
+  "words": [
+    "competitor", "competition", "alternative", "rival", "peer", "supplier", "client", "customer", "counterpart",
+    "lookalike", "substitute", "similar", "concurrent", "concurrence", "fournisseur", "competidor", "competencia",
+    "alternativa", "proveedor", "cliente", "konkurrent", "wettbewerber", "alternativen", "lieferant", "kunde",
+    "kunden", "منافس", "منافسين", "بديل", "بدائل", "مورد", "عميل", "عملاء"
+  ],
+  "note_direction": "The direction of each relation (Understanding\\Assignment::direction, read only with the parked change relation_direction on): same_kind words ask for rows of the kind the named subject is ('competitors of X' are things like X); other_kind words ask for rows of another kind ('customers, users, leads, suppliers of X' are never X's kind: they buy from it, use it or sell to it). With the switch on, every other_kind word is a relation too, the ones 'words' lists and these; off, 'words' alone is read, as before.",
+  "same_kind": [
+    "competitor", "competition", "alternative", "rival", "peer", "counterpart", "lookalike", "substitute",
+    "similar", "concurrent", "concurrence", "competidor", "competencia", "alternativa", "konkurrent",
+    "wettbewerber", "alternativen", "منافس", "منافسين", "بديل", "بدائل"
+  ],
+  "other_kind": [
+    "client", "customer", "lead", "prospect", "user", "buyer", "purchaser", "subscriber", "adopter", "investor",
+    "utilisateur", "acheteur", "abonné", "investisseur", "cliente", "usuario", "comprador", "suscriptor",
+    "inversor", "kunde", "kunden", "nutzer", "käufer", "abonnent", "investor", "عميل", "عملاء", "مستخدم",
+    "مستخدمين", "مشتري", "مشترين", "مستثمر", "顧客", "利用者", "ユーザー", "購入者"
+  ],
+  "note_side_dependent": "Words whose side depends on the subject (Understanding\\Assignment, relation_direction on): 'suppliers of flour' sell what the subject is, 'suppliers of Tesla' sell to it. They state no side: the engine asks the person which side, never guesses. With the switch on, they and the other_kind words are relations only tied to a subject ('distributors of medical devices', 'users of X': subject_links), never alone ('Distributors in Germany', 'Investors in fintech' are kinds); lead and prospect (requester_words) are relations always.",
+  "side_dependent": [
+    "supplier", "reseller", "distributor", "wholesaler", "fournisseur", "revendeur", "distributeur", "grossiste",
+    "proveedor", "revendedor", "distribuidor", "mayorista", "lieferant", "wiederverkäufer", "händler",
+    "großhändler", "fornitore", "rivenditore", "distributore", "fornecedor", "revendedor", "distribuidor", "مورد",
+    "موزع", "تاجر جملة", "サプライヤー", "販売代理店", "卸売業者"
+  ],
+  "note_side": "Which side of a subject a request's rows are on, as the request writes it (Understanding\\Assignment::statedSide, relation_direction on). Only words that attach to the rows count: the head noun of the request's first phrase (up to a relative word, a comma or a phrase_stops word) and the verbs of its first relative clause or of a participle right after it ('companies that use X', 'companies using X', 'Unternehmen, die X nutzen'), never a verb of the person asking ('I need a list of…', 'where to buy…') nor an adjective ('used car dealers'). A seller noun or a same_kind word at the head says the subject's side, whatever the verbs; an other_kind word the other side unless a seller verb attaches too; a side_dependent word, both sides or none say nothing (the engine asks). requester_words relate the rows to the person asking ('leads', 'contacts'): the next noun of the phrase says the side ('leads of users that need X').",
+  "requester_words": [
+    "lead", "prospect", "account", "contact", "target", "opportunity", "piste", "contacto", "oportunidad",
+    "kontakt", "interessent", "عميل محتمل", "見込み客"
+  ],
+  "buyer_verbs": [
+    "use", "uses", "using", "used", "need", "needs", "needing", "buy", "buys", "buying", "purchase", "purchases",
+    "purchasing", "subscribe", "subscribes", "hire", "hires", "hiring", "integrate", "integrates", "integrating",
+    "rely", "relies", "depend", "depends", "adopt", "adopts", "utilise", "utilisent", "utilisant", "besoin",
+    "achètent", "achète", "acheter", "usan", "usa", "utilizan", "necesitan", "necesita", "compran", "compra",
+    "nutzen", "nutzt", "verwenden", "verwendet", "brauchen", "braucht", "kaufen", "kauft", "تستخدم", "يستخدم",
+    "يستخدمون", "تحتاج", "يحتاج", "تشتري", "يشتري", "使う", "使用する", "利用する", "購入する", "必要とする", "comprando", "usando",
+    "necesitando", "usano", "utilizzano", "comprano"
+  ],
+  "seller_nouns": [
+    "provider", "vendor", "seller", "maker", "manufacturer", "éditeur", "vendeur", "fabricant", "prestataire",
+    "vendedor", "fabricante", "anbieter", "hersteller", "verkäufer", "fornitore di servizi", "produttore", "مزود",
+    "بائع", "مصنع", "ベンダー", "プロバイダー", "メーカー"
+  ],
+  "seller_verbs": [
+    "sell", "sells", "selling", "offer", "offers", "offering", "provide", "provides", "providing", "build",
+    "builds", "make", "makes", "vendent", "vend", "proposent", "propose", "venden", "vende", "ofrecen", "ofrece",
+    "verkaufen", "verkauft", "anbieten", "bietet", "تبيع", "يبيع", "تقدم", "يقدم", "提供する", "販売する", "vendant",
+    "proposant", "vendiendo", "ofreciendo", "vendono", "offrono"
+  ],
+  "relative_words": [
+    "that", "who", "which", "whose", "qui", "que", "dont", "lesquels", "lesquelles", "quienes", "cuyos", "cuyas",
+    "welche", "welcher", "welches", "che", "cui", "التي", "الذي", "الذين", "اللواتي", "اللاتي"
+  ],
+  "relative_after_comma": [
+    "die", "der", "das", "den"
+  ],
+  "subject_links": [
+    "of", "for", "de", "d", "du", "des", "pour", "del", "para", "von", "vom", "für", "di", "del", "della", "dei",
+    "degli", "per", "do", "da", "dos", "das", "ل", "لـ", "لدى"
+  ],
+  "subject_links_before": [
+    "の"
+  ],
+  "phrase_stops": [
+    "in", "at", "with", "around", "near", "from", "across", "based", "located", "related", "within", "en", "avec",
+    "à", "au", "aux", "dans", "près", "autour", "liées", "liés", "lié", "liée", "situées", "basées", "con",
+    "cerca", "en", "relacionadas", "relacionados", "situadas", "mit", "bei", "um", "rund", "aus", "im", "nahe",
+    "in", "con", "presso", "vicino", "em", "com", "perto", "في", "مع", "حول", "قرب", "بالقرب"
+  ],
+  "passive_words": [
+    "by", "par", "por", "von", "da", "من قبل"
+  ],
+  "asker_words": [
+    "i", "we", "me", "us", "you", "to", "je", "j", "nous", "on", "moi", "yo", "nosotros", "me", "ich", "wir",
+    "mir", "uns", "io", "noi", "eu", "nós", "أنا", "نحن"
+  ],
+  "side_question": {
+    "en": {
+      "marks": [
+        "the", "of", "with", "that", "and", "in", "for", "to", "their", "around", "related", "who", "which",
+        "companies"
+      ],
+      "noun": "companies",
+      "text": "Do you want {noun} that buy or use {subject}, or {noun} that sell it?",
+      "options": [
+        "Buyers: they use or need it", "Sellers: they offer it"
+      ]
+    },
+    "fr": {
+      "marks": [
+        "de", "des", "les", "avec", "en", "qui", "aux", "une", "un", "leur", "leurs", "et", "pour", "du", "la", "le",
+        "liées", "entreprises"
+      ],
+      "noun": "entreprises",
+      "text": "Voulez-vous des {noun} qui achètent ou utilisent {subject}, ou des {noun} qui le vendent ?",
+      "options": [
+        "Acheteurs : ils l'utilisent ou en ont besoin", "Vendeurs : ils le proposent"
+      ]
+    },
+    "es": {
+      "marks": [
+        "de", "los", "las", "con", "que", "en", "su", "sus", "y", "para", "del", "el", "la", "relacionadas",
+        "empresas"
+      ],
+      "noun": "empresas",
+      "text": "¿Quiere {noun} que compran o usan {subject}, o {noun} que lo venden?",
+      "options": [
+        "Compradores: lo usan o lo necesitan", "Vendedores: lo ofrecen"
+      ]
+    },
+    "de": {
+      "marks": [
+        "und", "mit", "von", "die", "der", "das", "um", "für", "rund", "im", "den", "ihre", "ihrem", "unternehmen"
+      ],
+      "noun": "Unternehmen",
+      "text": "Möchten Sie {noun}, die {subject} kaufen oder nutzen, oder {noun}, die es verkaufen?",
+      "options": [
+        "Käufer: sie nutzen oder brauchen es", "Verkäufer: sie bieten es an"
+      ]
+    },
+    "ar": {
+      "marks": [
+
+      ],
+      "noun": "الشركات",
+      "text": "هل تريد {noun} التي تشتري {subject} أو تستخدمه، أم {noun} التي تبيعه؟",
+      "options": [
+        "المشترون: يستخدمونه أو يحتاجونه", "البائعون: يقدّمونه"
+      ]
+    },
+    "ja": {
+      "marks": [
+
+      ],
+      "noun": "企業",
+      "text": "{subject}を買う・使う{noun}ですか、それとも{subject}を売る{noun}ですか？",
+      "options": [
+        "買い手：使う・必要とする", "売り手：提供する"
+      ]
+    }
+  },
+  "note_side_question": "The side question the engine asks when the reading gives none (Understanding\\Understander::sided): in the request's language (its script, else the language whose marks it has most), naming the rows by the request's own head noun when it has one (else noun) and the subject. Data, not code: add languages here."
+}

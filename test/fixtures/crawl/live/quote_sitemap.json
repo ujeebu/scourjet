@@ -1,0 +1,41 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account) by bin/crawl-smoke.php, scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "POST",
+        "path": "/crawl/quote",
+        "body": {
+            "urls": [
+                "https://ujeebu.com/"
+            ],
+            "scope": {
+                "include": [
+                    "/docs/**"
+                ],
+                "max_depth": 3,
+                "max_pages": 50
+            },
+            "mode": "sitemap"
+        }
+    },
+    "status": 200,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "credits_ceiling": 0,
+        "credits_per_page": 0,
+        "estimate": true,
+        "format": "markdown",
+        "js": true,
+        "max_depth": 3,
+        "max_pages": 50,
+        "mode": "sitemap",
+        "note": "Credits per page come from a price table and are an estimate: each page is billed by the page endpoint for what it actually used (for example the proxy auto-selection may pick a dearer proxy). max_pages counts pages scheduled, including pages that fail.",
+        "sitemap": {
+            "files_read": 4,
+            "in_scope_urls": 23,
+            "truncated": false,
+            "would_list": 23
+        }
+    }
+}

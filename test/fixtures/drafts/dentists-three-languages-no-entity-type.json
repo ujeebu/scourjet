@@ -1,0 +1,85 @@
+{
+ "about": "the drafted config of search ff509f01737cc7b5 as stored (its objective, schema and sources), a recorded draft for the drafting checks (CS30)",
+ "draft": {
+  "objective": "Collect dentists operating in Morocco, including their name, phone number, and website",
+  "schema": [
+   {
+    "name": "dentist_name",
+    "type": "string",
+    "required": true,
+    "priority": "high",
+    "role": "identity"
+   },
+   {
+    "name": "phone_number",
+    "type": "phone",
+    "required": false,
+    "priority": "high",
+    "role": "contact",
+    "validator": "phone:MA"
+   },
+   {
+    "name": "website",
+    "type": "url",
+    "required": false,
+    "priority": "high",
+    "role": "meta",
+    "validator": "url"
+   }
+  ],
+  "sources": {
+   "search_terms": [
+    "dentistes Maroc",
+    "dentist Morocco",
+    "clinique dentaire Maroc",
+    "dental clinic Morocco",
+    "dentistes Casablanca",
+    "dentistes Rabat",
+    "dentistes Fes",
+    "annuaire dentistes Maroc",
+    "liste dentistes Maroc"
+   ],
+   "serp_location": "Morocco",
+   "serp_lang": "fr",
+   "request_language": "en",
+   "languages": [
+    "en",
+    "fr",
+    "ar"
+   ],
+   "serp_search_type": "search",
+   "terms": [
+    {
+     "language": "en",
+     "subject": [
+      "dentists dental clinics"
+     ],
+     "entity": [
+      "dentist"
+     ]
+    },
+    {
+     "language": "fr",
+     "subject": [
+      "dentistes cliniques dentaires"
+     ],
+     "entity": [
+      "dentiste"
+     ]
+    },
+    {
+     "language": "ar",
+     "subject": [
+      "أطباء الأسنان عيادات الأسنان"
+     ],
+     "entity": [
+      "طبيب أسنان"
+     ]
+    }
+   ]
+  },
+  "dedup_key": [
+   "dentist_name"
+  ]
+ }
+}

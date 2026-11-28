@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Example Firm - Directory</title>
+<!-- Structure from a directory detail page with an "Afficher le téléphone" button (anonymised). -->
+<script src="_clicks.js"></script>
+<style>.hide{display:none}.show{display:block}</style></head>
+<body>
+<header><button type="button" onclick="sjMark('login')">Se connecter</button>
+<div class="cookie-bar"><button type="button" onclick="sjMark('cookies')">Tout accepter</button></div></header>
+<div class="card" itemscope itemtype="https://schema.org/LocalBusiness">
+  <h1 itemprop="name">Example Firm</h1>
+  <address itemprop="streetAddress">1 Example Street, Example City</address>
+  <div class="activite"><p>Example activity</p></div>
+  <div class="btns">
+    <button class="tel" type="button" onclick="reveal(this)">
+      <span class="show"><span class="lib-long">Afficher le téléphone</span></span>
+    </button>
+  </div>
+</div>
+<script>
+function reveal(btn) {
+  setTimeout(function () {
+    var ul = document.createElement('ul');
+    ul.className = 'numbers';
+    ul.innerHTML = '<li>Tel 1 : <span class="num">05 00 00 00 01</span></li>';
+    btn.parentNode.appendChild(ul);
+    btn.remove();
+  }, 150);
+}
+</script>
+</body></html>

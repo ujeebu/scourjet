@@ -1,0 +1,29 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"title\":\"semaglutide\",\"mesh\":[\"Diabetes Mellitus Type 2\"],\"published\":{\"from\":\"2025-06-01\",\"to\":\"2025-06-30\"}}, page 1. The heading Diabetes Mellitus, Type 2 written without its comma matches nothing: Europe PMC needs it whole, and a terms filter splits a value at its commas (so the mesh filter takes headings with no comma).",
+    "request": {
+        "method": "GET",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%22semaglutide%22%20AND%20MESH%3A%22Diabetes%20Mellitus%20Type%202%22%20AND%20FIRST_PDATE%3A%5B2025-06-01%20TO%202025-06-30%5D&resultType=core&format=json&pageSize=25&cursorMark=%2A",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json;charset=UTF-8"
+        },
+        "body": {
+            "version": "6.9",
+            "hitCount": 0,
+            "request": {
+                "queryString": "TITLE:\"semaglutide\" AND MESH:\"Diabetes Mellitus Type 2\" AND FIRST_PDATE:[2025-06-01 TO 2025-06-30]",
+                "resultType": "core",
+                "cursorMark": "*",
+                "pageSize": 25,
+                "sort": "",
+                "synonym": false
+            },
+            "resultList": {
+                "result": []
+            }
+        }
+    }
+}

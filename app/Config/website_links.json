@@ -1,0 +1,16 @@
+{
+  "_comment": "Link texts that label a link as the entity's own website. On an entity's detail page an external link with one of these texts (case and accents folded, the whole text) is its website even when the link does not carry its name.",
+  "texts": [
+    "website", "web site", "visit website", "visit our website", "visit site", "official website", "official site", "homepage", "home page", "our website", "go to website", "site", "web",
+    "site web", "site internet", "visiter le site", "voir le site", "site officiel",
+    "webseite", "internetseite", "homepage besuchen", "zur webseite", "website besuchen",
+    "sitio web", "página web", "pagina web", "visitar sitio web", "sitio oficial",
+    "sito web", "sito", "visita il sito", "sito ufficiale",
+    "site oficial", "visitar site",
+    "bezoek website", "naar website",
+    "hemsida", "nettside", "hjemmeside", "kotisivu", "weboldal", "strona www", "strona internetowa", "сайт", "веб-сайт",
+    "web sitesi", "ιστοσελίδα",
+    "الموقع", "الموقع الإلكتروني", "موقع الويب", "زيارة الموقع",
+    "אתר", "אתר אינטרנט", "वेबसाइट", "网站", "官网", "網站", "ウェブサイト", "ホームページ", "웹사이트", "홈페이지"
+  ]
+}

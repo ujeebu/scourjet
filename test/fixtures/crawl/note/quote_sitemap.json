@@ -1,0 +1,31 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "POST",
+    "path": "/crawl/quote"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "estimate": true,
+    "mode": "sitemap",
+    "format": "markdown",
+    "js": false,
+    "credits_per_page": 0,
+    "max_pages": 50,
+    "max_depth": 3,
+    "credits_ceiling": 0,
+    "note": "Sitemap mode lists addresses: no page call, no credit.",
+    "sitemap": {
+      "in_scope_urls": 23,
+      "files_read": 4,
+      "truncated": false,
+      "errors": [
+        "https://site.example.test/sitemap-news.xml: HTTP 404"
+      ],
+      "would_list": 23
+    }
+  }
+}

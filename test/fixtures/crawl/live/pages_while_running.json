@@ -1,0 +1,27 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account) by bin/crawl-smoke.php, scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "GET",
+        "path": "/crawl/c_559fac8b-4927-4bcc-b563-a91a774054da/pages?after=0&limit=50&content=true"
+    },
+    "status": 200,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "finished": false,
+        "has_more": false,
+        "job_id": "c_559fac8b-4927-4bcc-b563-a91a774054da",
+        "next_after": 1,
+        "pages": [
+            {
+                "credits": 0,
+                "depth": 0,
+                "seq": 1,
+                "state": "in_progress",
+                "url": "https://books.toscrape.com/"
+            }
+        ],
+        "status": "processing"
+    }
+}

@@ -1,0 +1,33 @@
+# The starter set of site guides and recipes the open-source tree ships (Apache-2.0, LICENSING.md): one site domain
+# per line, each with every recipe of its domain in app/Config/knowledge/ujeebu/. The full library stays with the
+# hosted knowledge network. The export writes the public copy with:
+#   php bin/knowledge-starter.php --out <export>/app/Config/knowledge/ujeebu
+# Chosen for common, public, non-personal data across kinds of sites; no social network, no people directory.
+
+# Code, models and research
+github.com
+huggingface.co
+stackoverflow.com
+ycombinator.com
+arxiv.org
+nature.com
+
+# Job boards of employers' own career pages
+greenhouse.io
+lever.co
+smartrecruiters.com
+remoteok.com
+
+# Products and software
+bestbuy.com
+newegg.com
+apps.apple.com
+play.google.com
+steampowered.com
+
+# Events, news, sport and public filings
+eventbrite.com
+bbc.com
+theguardian.com
+espn.com
+sec.gov

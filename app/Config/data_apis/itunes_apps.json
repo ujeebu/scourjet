@@ -1,0 +1,177 @@
+{
+    "format": 1,
+    "id": "itunes_apps",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is Apple's (iTunes Search API)",
+    "name": "App Store",
+    "title": "Apple's iTunes Search of the App Store's iPhone and iPad apps, store by store, with their developer, price, rating and genre",
+    "docs": [
+        "https://performance-partners.apple.com/search-api",
+        "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html"
+    ],
+    "checked": "2026-11-26: Apple's Search API page (parameters, limits, legal) and 2 anonymous calls (test/fixtures/data_apis/itunes_apps), 3.5 seconds apart",
+    "record": {
+        "kind": "an iPhone or iPad app on Apple's App Store (by its Apple id), with its developer, price, average rating, genre, version and developer's website",
+        "id": "trackId",
+        "page": "https://apps.apple.com/app/id{trackId}",
+        "page_readable": true,
+        "identity": "name",
+        "keys": ["itunes-app:{trackId}"]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are mobile apps on Apple's App Store (any language): the planner is offered it when the request's kind of row or its words hold one of them; never for another store's apps (the Shopify App Store, Slack apps): no bare apps nor app store among them.",
+        "words": [
+            "mobile apps", "iphone apps", "ipad apps", "ios apps", "mac apps", "the app store", "apple app store", "apple s app store", "ios app store", "mobile applications", "iphone applications", "ios applications",
+            "applis mobiles", "applications mobiles", "applications iphone", "applications ios", "aplicaciones moviles", "apps moviles", "aplicaciones para iphone",
+            "mobile anwendungen", "handy-apps", "iphone-apps", "applicazioni mobili", "app per iphone", "aplicativos", "aplicativos moveis"
+        ]
+    },
+    "coverage": {
+        "about": "the iPhone and iPad apps of each country's App Store (one store a call: the United States when none is given), searched by words in their names, developers and descriptions; no Android app",
+        "period": "apps as they are now: their price, rating and version today",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://itunes.apple.com/search",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"term": "{query:text}", "media": "software", "entity": "{query:device}", "country": "{query:country}", "limit": "{limit}"},
+        "query": {"join": " ", "needs_one_of": ["text"]}
+    },
+    "response": {"records": "results", "total": "resultCount", "error": ["errorMessage", "error"]},
+    "paging": {"style": "none", "page_size": 200, "max_page_size": 200, "max_records": 200,
+        "about": "one call of up to 200 apps: the Search API has no page beyond it"},
+    "limits": {
+        "calls_per_minute": 20,
+        "min_interval_ms": 3500,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 20, "max_wait_seconds": 60},
+        "about": "about 20 calls a minute (\"subject to change\"), shared with Apple Podcasts' search; Apple asks heavier users to use its Enterprise Partner Feed; at most 200 results a call"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: Apple's Search API page (its Legal and Overview sections)",
+        "docs": ["https://performance-partners.apple.com/search-api"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Apple's page rules its promotional content (artwork, screenshots, previews): used only to promote store content, previews never stored; none is ever mapped here (no artwork, no screenshot, no description). It says nothing on storing search metadata (names, developers, prices, ratings), beyond asking large sites to cache searches. Each row links its app's App Store page; the operator decides before selling datasets made mostly of it."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words its name, developer or description hold (budget, meditation, language learning)",
+            "max_words": 5,
+            "clause": "{value}"
+        },
+        "country": {
+            "type": "countries",
+            "in": "country",
+            "what": "the country's App Store to search, one (none given: the United States)",
+            "code": "alpha2",
+            "max": 1,
+            "clause": "{values}"
+        },
+        "device": {
+            "type": "choice",
+            "in": "device",
+            "what": "which apps (none: iPhone apps)",
+            "choices": {"iphone": {"values": ["software"], "what": "iPhone apps"}, "ipad": {"values": ["iPadSoftware"], "what": "iPad apps"}, "mac": {"values": ["macSoftware"], "what": "Mac apps"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["trackName"],
+            "type": "text",
+            "what": "its name on the App Store",
+            "columns": ["name", "app", "apps", "app name", "application", "title", "nom", "appli", "nombre", "aplicacion", "aplicativo", "anwendung", "titel"]
+        },
+        "link": {
+            "from": ["trackViewUrl"],
+            "type": "url",
+            "what": "its App Store page",
+            "columns": ["link", "url", "app store", "app store link", "app store url", "store link", "page", "lien", "enlace"]
+        },
+        "developer": {
+            "from": ["sellerName", "artistName"],
+            "type": "text",
+            "what": "its developer (the seller Apple names)",
+            "columns": ["developer", "publisher", "company", "seller", "maker", "studio", "editeur", "developpeur", "desarrollador", "entwickler", "sviluppatore"]
+        },
+        "price": {
+            "from": ["price"],
+            "currency": ["currency"],
+            "type": "money",
+            "what": "its price in that store (0 for a free app; in-app purchases not said)",
+            "columns": ["price", "cost", "prix", "precio", "preis", "prezzo", "preco"]
+        },
+        "rating": {
+            "from": ["averageUserRating"],
+            "type": "number",
+            "what": "its average user rating (out of 5)",
+            "columns": ["rating", "average rating", "stars", "user rating", "score", "note", "calificacion", "bewertung", "valutazione"]
+        },
+        "ratings": {
+            "from": ["userRatingCount"],
+            "type": "number",
+            "what": "how many users rated it",
+            "columns": ["ratings", "rating count", "number of ratings", "reviews", "review count", "avis", "resenas"]
+        },
+        "genre": {
+            "from": ["primaryGenreName"],
+            "type": "text",
+            "what": "its main genre (category)",
+            "columns": ["genre", "category", "categorie", "categoria", "kategorie"]
+        },
+        "genres": {
+            "from": ["genres"],
+            "type": "text",
+            "list": "all",
+            "what": "all its genres",
+            "columns": ["genres", "categories", "tags"]
+        },
+        "released": {
+            "from": ["releaseDate"],
+            "type": "date",
+            "what": "the day it was first released",
+            "columns": ["released", "release date", "launched", "launch date", "date de sortie", "fecha de lanzamiento"]
+        },
+        "updated": {
+            "from": ["currentVersionReleaseDate"],
+            "type": "date",
+            "what": "the day its current version was released",
+            "columns": ["updated", "last updated", "last update", "latest version date", "derniere mise a jour", "ultima actualizacion"]
+        },
+        "version": {
+            "from": ["version"],
+            "type": "text",
+            "what": "its current version",
+            "columns": ["version", "current version", "latest version"]
+        },
+        "website": {
+            "from": ["sellerUrl"],
+            "type": "url",
+            "what": "its developer's website, when it gives one",
+            "columns": ["website", "web site", "developer website", "homepage", "site", "site web", "sitio web", "webseite"]
+        },
+        "content_rating": {
+            "from": ["trackContentRating", "contentAdvisoryRating"],
+            "type": "text",
+            "what": "its age rating (4+, 12+, 17+)",
+            "columns": ["age rating", "content rating", "rated", "classification"]
+        },
+        "bundle_id": {
+            "from": ["bundleId"],
+            "type": "text",
+            "what": "its bundle id",
+            "columns": ["bundle id", "bundle", "package"]
+        },
+        "apple_id": {
+            "from": ["trackId"],
+            "type": "text",
+            "what": "its Apple id",
+            "columns": ["apple id", "itunes id", "app id"]
+        }
+    }
+}

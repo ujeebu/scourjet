@@ -1,0 +1,237 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "FT ~ (cloud hosting) AND buyer-country = IRL AND notice-type IN (cn-standard cn-social)",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 5,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 200,
+  "body": {
+   "notices": [
+    {
+     "notice-type": "cn-standard",
+     "publication-number": "34060-2017",
+     "classification-cpv": [
+      "72000000",
+      "72212170",
+      "72212441",
+      "72212517",
+      "72212700"
+     ],
+     "publication-date": "2017-01-28+01:00",
+     "buyer-name": {
+      "eng": [
+       "Ervia"
+      ]
+     },
+     "buyer-country": [
+      "IRL"
+     ],
+     "notice-title": {
+      "fra": "Irlande-Cork: Services de développement de logiciels de vérification de conformité",
+      "deu": "Irland-Cork: Entwicklung von Konformitätssoftware (\"Compliance software\")",
+      "eng": "Ireland-Cork: Compliance software development services"
+     },
+     "buyer-city": {
+      "fra": [
+       "Cork"
+      ],
+      "deu": [
+       "Cork"
+      ],
+      "eng": [
+       "Cork"
+      ]
+     }
+    },
+    {
+     "notice-type": "cn-standard",
+     "publication-number": "279629-2018",
+     "classification-cpv": [
+      "30233000",
+      "30233100",
+      "30233110",
+      "30233120",
+      "30233130",
+      "30233140",
+      "30233180",
+      "30234000",
+      "30234500",
+      "30237110",
+      "30237135",
+      "32400000",
+      "32420000",
+      "32421000",
+      "32422000",
+      "32423000",
+      "32424000",
+      "32425000",
+      "32426000",
+      "32427000",
+      "32428000",
+      "48820000",
+      "48821000",
+      "48822000",
+      "48823000",
+      "48824000",
+      "48825000",
+      "72317000"
+     ],
+     "publication-date": "2018-06-29+02:00",
+     "buyer-name": {
+      "eng": [
+       "National Transport Authority"
+      ]
+     },
+     "buyer-country": [
+      "IRL"
+     ],
+     "notice-title": {
+      "fra": "Irlande-Harcourt Lane: Serveurs de réseau",
+      "deu": "Irland-Harcourt Lane: Netzwerkserver",
+      "eng": "Ireland-Harcourt Lane: Network servers"
+     },
+     "buyer-city": {
+      "fra": [
+       "Harcourt Lane"
+      ],
+      "deu": [
+       "Harcourt Lane"
+      ],
+      "eng": [
+       "Harcourt Lane"
+      ]
+     }
+    },
+    {
+     "notice-type": "cn-standard",
+     "publication-number": "491147-2018",
+     "classification-cpv": [
+      "72000000"
+     ],
+     "publication-date": "2018-11-07+01:00",
+     "buyer-name": {
+      "eng": [
+       "Electricity Supply Board (ESB)"
+      ]
+     },
+     "buyer-country": [
+      "IRL"
+     ],
+     "notice-title": {
+      "fra": "Irlande-Dublin: Services de technologies de l'information, conseil, développement de logiciels, internet et appui",
+      "deu": "Irland-Dublin: IT-Dienste: Beratung, Software-Entwicklung, Internet und Hilfestellung",
+      "eng": "Ireland-Dublin: IT services: consulting, software development, Internet and support"
+     },
+     "buyer-city": {
+      "fra": [
+       "Dublin"
+      ],
+      "deu": [
+       "Dublin"
+      ],
+      "eng": [
+       "Dublin"
+      ]
+     }
+    },
+    {
+     "notice-type": "cn-standard",
+     "publication-number": "540156-2018",
+     "classification-cpv": [
+      "48441000",
+      "48442000",
+      "48812000"
+     ],
+     "publication-date": "2018-12-07+01:00",
+     "buyer-name": {
+      "eng": [
+       "Iarnrod Eireann-Irish Rail"
+      ]
+     },
+     "buyer-country": [
+      "IRL"
+     ],
+     "notice-title": {
+      "fra": "Irlande-Dublin: Logiciels d'analyse financière",
+      "deu": "Irland-Dublin: Finanzanalysesoftwarepaket",
+      "eng": "Ireland-Dublin: Financial analysis software package"
+     },
+     "buyer-city": {
+      "fra": [
+       "Dublin"
+      ],
+      "deu": [
+       "Dublin"
+      ],
+      "eng": [
+       "Dublin"
+      ]
+     }
+    },
+    {
+     "notice-type": "cn-standard",
+     "publication-number": "10453-2019",
+     "classification-cpv": [
+      "45234115",
+      "48140000",
+      "72000000",
+      "72212140",
+      "72222000",
+      "72222100",
+      "72222200"
+     ],
+     "publication-date": "2019-01-09+01:00",
+     "buyer-name": {
+      "eng": [
+       "Iarnrod Eireann-Irish Rail"
+      ]
+     },
+     "buyer-country": [
+      "IRL"
+     ],
+     "notice-title": {
+      "fra": "Irlande-Dublin: Services d'analyse stratégique et de planification de systèmes ou de technologies de l'information",
+      "deu": "Irland-Dublin: Strategische Prüfung und Planung im Bereich Informationssysteme oder -technologie",
+      "eng": "Ireland-Dublin: Information systems or technology strategic review and planning services"
+     },
+     "buyer-city": {
+      "fra": [
+       "Dublin"
+      ],
+      "deu": [
+       "Dublin"
+      ],
+      "eng": [
+       "Dublin"
+      ]
+     }
+    }
+   ],
+   "totalNoticeCount": 170,
+   "iterationNextToken": null,
+   "timedOut": false
+  }
+ }
+}

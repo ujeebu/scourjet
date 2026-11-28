@@ -1,0 +1,10 @@
+#!/usr/bin/env php
+<?php
+/**
+ * The self-hosted edition's command line (App\Lib\Local\Cli): setup links, the admin password, sessions, maintenance,
+ * the start-up reconcile and the demo search. `scourjet help` lists the commands; docs/self-hosted/gate-and-setup.md
+ * documents them for the installer. Reads SCOURJET_STORAGE (and SCOURJET_ENV_FILE, when set) as the app does.
+ */
+require __DIR__ . '/../vendor/autoload.php';
+\App\Lib\Production\EnvFile::loadOrExit('scourjet');
+exit(\App\Lib\Local\Cli::main($argv, STDIN, STDOUT, STDERR));

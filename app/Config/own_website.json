@@ -1,0 +1,22 @@
+{
+  "_comment": "What an entity's own website is not (Attribution\\OwnWebsite). social_hosts: social networks and link-in-bio pages: a link there is the entity's profile, kept in a social or profile column when the schema has one (social_field_words: words of such a column's name; a column named for one network takes only that network's links), never as its website. link_hosts: maps, search engine and share links (a host ending with a dot is any of its country domains; the hosts of non_source_hosts.json count too). placeholder_hosts: domains reserved for examples, never a real site. site_builder_hosts: free site builders whose pages are their owners' own sites, however deep. A directory or booking profile (Attribution\\OwnWebsite) takes positive evidence: a host known to list entries, or a page whose path names none of the entity's words, two segments deep or ending with a record number of 4 digits or more.",
+  "social_hosts": [
+    "instagram.com", "facebook.com", "fb.com", "fb.me", "linkedin.com", "youtube.com", "youtu.be", "tiktok.com",
+    "pinterest.com", "x.com", "twitter.com", "snapchat.com", "threads.net", "linktr.ee", "taplink.cc", "beacons.ai"
+  ],
+  "social_field_words": ["social", "socials", "profile", "profiles", "instagram", "facebook", "linkedin", "tiktok", "twitter", "youtube", "pinterest", "snapchat"],
+  "link_hosts": ["google.", "maps.google.", "share.google", "g.co", "goo.gl", "maps.app.goo.gl", "g.page", "waze.com", "maps.apple.com", "bing.com"],
+  "placeholder_hosts": ["example.com", "example.org", "example.net"],
+  "site_builder_hosts": [
+    "sites.google.com", "business.site", "wixsite.com", "wordpress.com", "blogspot.com", "weebly.com", "jimdofree.com",
+    "jimdosite.com", "webnode.page", "webnode.fr", "squarespace.com", "carrd.co", "github.io", "netlify.app", "vercel.app"
+  ],
+  "_code_hosts": "Code hosts whose repository pages (host/owner/repo, a path inside the repo allowed) are a tool's own site when the tool has none of its own and the repo or its owner is named after it (OwnWebsite::repository); their other pages (a user's or an organisation's profile, the host's own pages under code_host_paths) are no entity's site. nested: hosts whose repos may sit in nested groups, the repo path ending before a '-' segment.",
+  "code_hosts": ["github.com", "gitlab.com", "codeberg.org"],
+  "code_hosts_nested": ["gitlab.com"],
+  "code_host_paths": [
+    "about", "apps", "collections", "codespaces", "contact", "customer-stories", "dashboard", "enterprise", "events", "explore",
+    "features", "groups", "help", "issues", "join", "login", "marketplace", "new", "notifications", "orgs", "organizations",
+    "pricing", "pulls", "readme", "search", "security", "settings", "signup", "site", "sponsors", "team", "topics", "trending", "user", "users"
+  ]
+}

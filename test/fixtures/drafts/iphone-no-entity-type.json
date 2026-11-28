@@ -1,0 +1,104 @@
+{
+ "about": "the drafted config of search 60d0ee66e9a1d361 as stored (its objective, schema and sources), a recorded draft for the drafting checks (CS30)",
+ "draft": {
+  "objective": "Collect prices of the iPhone 17 Pro 256 GB from major US and UK retailers, including retailer name, price, currency, and product link",
+  "schema": [
+   {
+    "name": "retailer",
+    "type": "string",
+    "required": true,
+    "priority": "high",
+    "role": "identity"
+   },
+   {
+    "name": "price",
+    "type": "price",
+    "required": false,
+    "priority": "high",
+    "role": "value",
+    "validator": "price"
+   },
+   {
+    "name": "currency",
+    "type": "string",
+    "required": false,
+    "priority": "high",
+    "role": "value",
+    "rules": {
+     "hint": [
+      "USD",
+      "GBP"
+     ]
+    }
+   },
+   {
+    "name": "product_link",
+    "type": "url",
+    "required": false,
+    "priority": "high",
+    "role": "meta",
+    "validator": "url"
+   },
+   {
+    "name": "product_name",
+    "type": "string",
+    "required": false,
+    "priority": "high",
+    "role": "value"
+   },
+   {
+    "name": "storage_capacity",
+    "type": "string",
+    "required": false,
+    "priority": "high",
+    "role": "value",
+    "rules_off": [
+     {
+      "rules": {
+       "in": [
+        "256 GB"
+       ]
+      },
+      "why": "the column's own example \"256GB\" fails it"
+     }
+    ]
+   }
+  ],
+  "sources": {
+   "search_terms": [
+    "iPhone 17 Pro 256GB price",
+    "iPhone 17 Pro 256 GB buy",
+    "iPhone 17 Pro 256GB retailers",
+    "iPhone 17 Pro 256GB US price",
+    "iPhone 17 Pro 256GB UK price"
+   ],
+   "serp_location": "US,UK",
+   "serp_lang": "en",
+   "request_language": "en",
+   "languages": [
+    "en"
+   ],
+   "serp_search_type": "shopping",
+   "terms": [
+    {
+     "language": "en",
+     "subject": [
+      "iPhone 17 Pro 256 GB price"
+     ],
+     "entity": [
+      "retailer listing"
+     ]
+    }
+   ],
+   "item": {
+    "name": "iPhone 17 Pro",
+    "qualifiers": {
+     "storage_capacity": "256 GB"
+    }
+   }
+  },
+  "dedup_key": [
+   "retailer"
+  ]
+ }
+}

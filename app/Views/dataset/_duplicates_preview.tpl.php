@@ -1,0 +1,37 @@
+<?php
+/**
+ * Setup, Duplicates: the preview "Find duplicates" shows (RunService::rematch as a dry run).
+ * Each pair is two stored rows the resolver now finds to be one entity, with what matched; the
+ * form merges them all. Nothing has changed yet.
+ *
+ * Vars: $datasetId (HTML-escaped by the view layer), $plan (the dry run's result).
+ */
+$h      = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$hid    = $h(rawurlencode(html_entity_decode((string) $datasetId, ENT_QUOTES, 'UTF-8')));
+$merges = (array) ($plan['merges'] ?? []);
+$apart  = count((array) ($plan['kept_apart'] ?? []));
+$shown  = array_slice($merges, 0, 50);
+$side   = static fn(string $name, array $hosts): string => $h($name !== '' ? $name : '(no name)') . ' <span class="muted">' . $h(implode(', ', $hosts)) . '</span>';
+// The keys that agree, as the person reads them: a Maps place's id is "the same Maps place" (Entity\MapsPlace).
+$keys   = static fn(array $keys): array => array_values(array_unique(array_map(static fn($k): string => str_starts_with((string) $k, 'place ') ? 'the same Maps place' : (string) $k, $keys)));
+?>
+<?php if ($merges === []): ?>
+  <p class="msg info" role="status">No duplicates found among the stored rows.<?= $apart > 0 ? ' ' . $apart . ' ' . ($apart === 1 ? 'pair stays' : 'pairs stay') . ' apart because of your Keep and Cut marks.' : '' ?></p>
+<?php else: ?>
+  <p class="msg info" role="status"><?= count($merges) === 1 ? '1 pair of rows is' : count($merges) . ' pairs of rows are' ?> one entity: <?= (int) ($plan['rows_before'] ?? 0) ?> rows would become <?= (int) ($plan['rows_after'] ?? 0) ?>. Nothing has changed yet.</p>
+  <ul class="dup-list">
+    <?php foreach ($shown as $m): ?>
+      <li>
+        <?= $side((string) ($m['identities'][0] ?? ''), (array) ($m['hosts'][0] ?? [])) ?>
+        <br>+ <?= $side((string) ($m['identities'][1] ?? ''), (array) ($m['hosts'][1] ?? [])) ?>
+        <br><span class="muted">Matched on <?= $h($m['keys'] !== [] ? implode(', ', $keys((array) $m['keys'])) : (['identity' => 'the name and place', 'name' => 'the name and another detail', 'code' => 'a model code and another detail', 'own_page' => 'the same name and the same profile link', 'own_name' => 'the same name, whose own website the rows show', 'address' => 'the same name at the same street address', 'place_name' => 'the same name in the same place, its kind\'s words left out'][$m['via']] ?? 'the same values')) ?><?php if (array_merge(...array_map('array_values', (array) $m['locality'])) !== []): ?>, place <?= $h(implode(' / ', array_map(static fn($l) => implode(' ', (array) $l) ?: '?', (array) $m['locality']))) ?><?php endif ?></span>
+      </li>
+    <?php endforeach ?>
+  </ul>
+  <?php if (count($merges) > count($shown)): ?><p class="hint">And <?= count($merges) - count($shown) ?> more.</p><?php endif ?>
+  <form class="sform" method="post" action="/datasets/<?= $hid ?>/duplicates" hx-post="/datasets/<?= $hid ?>/duplicates" hx-target="#details-pane" hx-swap="innerHTML">
+    <?php foreach ($merges as $m): ?><input type="hidden" name="pairs[]" value="<?= $h($m['keep'] . ':' . $m['merged']) ?>"><?php endforeach ?>
+    <div class="factions"><button class="btn sm" type="submit" data-busy="Merging…">Merge <?= count($merges) === 1 ? 'this pair' : 'these ' . count($merges) . ' pairs' ?></button></div>
+    <p class="hint">Every value is kept. A row you marked Keep stays the one shown.</p>
+  </form>
+<?php endif ?>

@@ -1,0 +1,343 @@
+{
+  "_note": "Engine thresholds (spec section 10): each kept here with its reason, and tuned on the benchmark. Read by App\\Lib\\Engine\\Thresholds::get('<group>.<name>').",
+  "scope": {
+    "cut_at": {
+      "value": 0.8,
+      "reason": "R4: the confidence a quoted 'out' verdict needs before a row is cut; below it the row goes to Needs a check (a wrong cut loses a true row silently, a check costs a look). Starting value from M1, to tune on the benchmark."
+    }
+  },
+  "provider": {
+    "retry_after_cap_seconds": {
+      "value": 60,
+      "reason": "R7: a site's throttle (429, 408, no answer) is tried once more after the wait it asks; a wait longer than this is not waited out within a search (a run has a deadline), and retrying sooner than asked would disrespect the site, so the URL is given up for the search instead. Starting value, to tune on the benchmark."
+    },
+    "retry_after_default_seconds": {
+      "value": 10,
+      "reason": "R7: the wait before the one later retry when the site names none (no Retry-After, or one that does not parse). Starting value, to tune on the benchmark."
+    }
+  },
+  "action": {
+    "batch_steps": {
+      "value": 8,
+      "reason": "Steps the action loop takes between two looks back (a gap-fill round, the stop rules, a reconsideration): small enough that a dead family is left early, large enough that the fill and the checks are not run after every page. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "pages_per_step": {
+      "value": 2,
+      "reason": "Pages one step reads of a listing before the model weighs it again against the other actions (v1 read 2 per host a round). Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "explore_pages": {
+      "value": 3,
+      "reason": "Cold start (spec 6.4): pages of a search family's results read before its yield is judged, so a family is never judged on a single page. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "zero_streak": {
+      "value": 4,
+      "reason": "R6, spec 6.5: a family (a search type in a language, a site's search, a host's pages) is left after this many settled actions in a row that kept no row: the k of the zero-yield rule. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "prior_weight_credits": {
+      "value": 20,
+      "reason": "How many credits of evidence a prior is worth: the run's own numbers outweigh the prior after about this much spend on a family. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "ai_credits_per_usd": {
+      "value": 3333,
+      "reason": "A stand-in weight, never a price: how many credits one AI dollar weighs in an action's cost (Engine\\Run\\ActionLoop), so its AI and its page credits are one unit, where the pass has no account rate (self-hosted, or a hosted account whose rate could not be read). Hosted, a step's AI is weighed at the account's own rate (CreditRate::perUsd: what the customer's plan makes an AI dollar), and nothing shown to a customer reads this figure. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "plateau_batches": {
+      "value": 2,
+      "reason": "R6, spec 6.5 rule 3: once every family was sampled, this many batches in a row that kept no row and found no new source end the pass as a plateau. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "default_fill": {
+      "value": 0.5,
+      "reason": "A source is scored by its useful rows: each kept row weighted by the share of the request's wanted columns it fills (Engine\\Run\\RowValue). Where no row was read for it (an older memory entry, a learned figure, a default prior, a step with no row store) a row counts this much, so every figure stays in the same unit. Half filled: a starting value (2026-11-23), to tune on the benchmark."
+    }
+  },
+  "prior": {
+    "rows_search": {
+      "value": 0.2,
+      "reason": "Expected kept rows per credit before the run or the memory says more (spec 6.4: a default per source type), worth action.prior_weight_credits of evidence. A search whose results are rows (places, postings): about 10 rows a 5-credit call in phase 2-3 measurements (tool-choice set: Lyon maps 9 to 10 rows per 2 calls). Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "web_search": {
+      "value": 0.07,
+      "reason": "Expected kept rows per credit before the run or the memory says more (spec 6.4: a default per source type), worth action.prior_weight_credits of evidence. A web search and the pages it finds: about 7 rows per 100 credits in phase 2-3 (tool-choice set). Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "site_search": {
+      "value": 0.1,
+      "reason": "Expected kept rows per credit before the run or the memory says more (spec 6.4: a default per source type), worth action.prior_weight_credits of evidence. A site's own search read by its recipe: a listing with no AI, between a web search and a rows search. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "page": {
+      "value": 0.07,
+      "reason": "Expected kept rows per credit before the run or the memory says more (spec 6.4: a default per source type), worth action.prior_weight_credits of evidence. A page with no evidence yet: as a web search's pages. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "lead": {
+      "value": 0.1,
+      "reason": "Expected kept rows per credit before the run or the memory says more (spec 6.4: a default per source type), worth action.prior_weight_credits of evidence. A lead's own page: one read that confirms one row. Starting value for the minimal v2 (2026-11-23), to tune on the benchmark."
+    },
+    "data_api": {
+      "value": 1.0,
+      "reason": "Expected kept rows per credit before the run or the memory says more (spec 6.4: a default per source type), worth action.prior_weight_credits of evidence. A data API's records (Engine\\DataApi, the parked data_apis): structured rows of the request's kind for no credit, a page of up to 50 records a call; its rows cost only their checks' AI, so one useful row a credit puts it before every web action once its plan rank is past. Starting value (2026-11-25, TED's tapes: 61 notices in two calls), to tune on the battery."
+    },
+    "learned_weight": {
+      "value": 0.25,
+      "reason": "What a host's figures from v1's learned store (Engine\\Memory\\LearnedSites: its kept rows for the credits read there) are worth as a prior, as a share of the evidence v2's own memory is worth (action.prior_weight_credits): measured on other passes with v1's engine, counted from rows kept, never from the columns they filled, so a few credits of this run's own evidence outweigh them. Used only for a family v2's own memory has no figure for. Starting value (2026-11-23), to tune on the benchmark."
+    }
+  },
+  "plan": {
+    "max_actions": {
+      "value": 40,
+      "reason": "Source-selection 6.1: the deciding model ranks its actions and they run in its order until the budget or the stop rules end the pass, so the plan holds more than one pass reads; this caps the answer's size (v1's planner wrote 40 to 80). Starting value for the minimal v2 (2026-11-23), to tune on the labelled requests."
+    },
+    "max_output_tokens": {
+      "value": 4000,
+      "reason": "The source plan call's output room (max_tokens), so its worst cost is a real one: the AI client raises it on the deciding model for its tokenizer (x1.3) and adds its thinking room (8,192 at medium), 13,392 tokens on claude-fable-5-2. Measured 2026-11-23 on the 14 v2 searches of the live check: the largest answer was 6,778 bytes (27 actions, at most 251 bytes an action), and no planning spent over $0.149, so no deciding call wrote over 3,718 tokens with its thinking ($0.149 at $40 a million). A full answer at plan.max_actions (40 of the largest actions and its other fields: about 10,600 bytes, 3,533 tokens at 3 bytes a token) fits in 4,000 with room to spare. An answer cut there is never used: the plan falls back to v1's planner, and the call is metered."
+    },
+    "sites_listed_max": {
+      "value": 12,
+      "reason": "Most sites with their own search the source plan's prompt lists (Engine\\Plan\\Arsenal, the parked tools_relevant_sites): the ones that fit the request, the named ones first, so about 40 consumer sites (Amazon, Vinted, IMDb...) no longer push the model toward sites the request is not about. 12 holds every site of the largest category that fits one country (ecommerce: the search's country's shops and the generic ones) and the sites a request names. Starting value (2026-11-25), to tune on the plan-only battery."
+    }
+  },
+  "reconsider": {
+    "cap_share": {
+      "value": 0.1,
+      "reason": "Source-selection 6.5: the reconsiderations of a pass share at most this share of its AI cap (a $3 pass gets $0.30, about two calls on the deciding model). Starting value for the minimal v2 (2026-11-23), tuned by the live check."
+    },
+    "call_usd": {
+      "value": 0.13,
+      "reason": "Source-selection 6.5: one reconsideration's expected cost on the deciding model (about 9,000 tokens in, 1,500 out); a call is made only when it fits under the cap. Starting value for the minimal v2 (2026-11-23), tuned by the live check."
+    },
+    "sample_rows": {
+      "value": 12,
+      "reason": "Rows of the search sent with a reconsideration so the model sees what the sources return (the latest stored first). Starting value for the minimal v2 (2026-11-23), tuned by the live check."
+    },
+    "max_more": {
+      "value": 6,
+      "reason": "Most new searches one reconsideration may add on its own (more searches like an approved one); more is a suggestion. Starting value for the minimal v2 (2026-11-23), tuned by the live check."
+    },
+    "max_output_tokens": {
+      "value": 1500,
+      "reason": "A reconsideration's output room (max_tokens), so its worst cost is a real one: raised on the deciding model for its tokenizer (x1.3) and its thinking room (8,192 at medium), 10,142 tokens on claude-fable-5-2. Measured 2026-11-23 on the 7 reconsiderations of the live check (llm-log, purpose reconsider): the largest answer was 2,007 bytes and the most output 1,498 tokens with its thinking. 1,500 (about 4,500 bytes at 3 bytes a token, before the tokenizer's 30% and the thinking room are added) holds twice the largest answer, and is the floor of the AI actions' rooms (AiActions::MAX_TOKENS). A cut answer changes nothing: the pass goes on with its plan, and the call is metered."
+    }
+  },
+  "samples": {
+    "rows": {
+      "value": 3,
+      "reason": "Spec 6.7, source-selection 6.6 (judged samples per source, the parked source_samples): the first rows a source keeps that are checked, one row-kind check (Judge\\KindCheck on the fast model) for every source due, before more is spent on it. Three is the smallest sample in which a majority means something, and a listing page gives that many on its first step; on Haiku about 25 tokens a row in and 30 out, under $0.001 a source. Starting value (2026-11-24), tuned by the live check."
+    },
+    "fail_at": {
+      "value": 2,
+      "reason": "Rows of another kind in a source's sample that leave it (the person's named sources are read last instead); fewer than this and it is read after the others by the share of its sample that was right. Two of three: one wrong row is a page's noise (a directory's own entry, a sponsor), two is the source. Starting value (2026-11-24), tuned by the live check."
+    },
+    "max_sources": {
+      "value": 20,
+      "reason": "Sources a pass checks a sample of: past it a source is read on its yield alone. Bounds the checks' AI to about $0.02 a pass on Haiku whatever the number of hosts a pass meets (a pass that reads hundreds of hosts reads most of them once). Starting value (2026-11-24)."
+    },
+    "pages_before": {
+      "value": 1,
+      "reason": "Listing pages a source's step reads before its sample is judged (its detail pages: at most samples.rows, the sample's own), so the sample comes before more is spent on the source. The conferences canary of 2026-11-24 judged its first source only after one step had read 2 listing pages and 25 detail pages for 140 credits, every row outside the requested 2027; one page and 3 detail pages is about 20 credits. A listing page gives samples.rows rows on its own in every canary source measured (10 to 25 a page). Starting value (2026-11-24), tuned by the live check."
+    }
+  },
+  "review": {
+    "plan_usd_estimate": {
+      "value": 0.35,
+      "reason": "The plan review's generator (bin/plan-review.php): what one plan of a review request is expected to cost before any is measured (one setup call on the strong model and one source plan on the deciding model, about 40 ranked actions). Once a plan is measured, the measured average of every attempt replaces it. Operator's starting estimate, 2026-11-23."
+    },
+    "max_usd": {
+      "value": 6,
+      "reason": "The plan review's budget for generating its plans, across runs: the generator's default --max-usd. Operator's decision, 2026-11-23 ($6 for the 40 requests)."
+    }
+  },
+  "share": {
+    "days": {
+      "value": 90,
+      "reason": "How long a share link works after it is made or updated (Update renews it). The design's default (2026-11-23, share links and examples, section 4)."
+    },
+    "max_rows": {
+      "value": 500,
+      "reason": "The most rows a share link's or an example's frozen copy holds, the first in table order; the page says when more were found. The design author's call (2026-11-23, section 3): a page a person reads, not an export."
+    },
+    "links_per_day": {
+      "value": 20,
+      "reason": "Share links one workspace may create in a day (Update and Revoke are not counted). The design author's call (2026-11-23, section 4)."
+    },
+    "views_per_minute": {
+      "value": 60,
+      "reason": "Views of share pages one client may make in a minute; past it the page answers 429. The design author's call (2026-11-23, section 4)."
+    }
+  },
+  "examples": {
+    "review_days": {
+      "value": 90,
+      "reason": "A public example's default review-by date, in days from its publication: past it the page turns noindex and leaves the gallery and the sitemap until an admin reviews it. The design's default (2026-11-23, section 5)."
+    },
+    "intro_chars": {
+      "value": 600,
+      "reason": "The longest intro an example takes (plain text: what it shows and its limits). The design's figure (2026-11-23, section 5)."
+    }
+  },
+  "reads": {
+    "avoid_after": {
+      "value": 2,
+      "reason": "A host's page type (its listings, its own search, its home page...) is avoided only after this many failed reads of it in a row with none working since (Engine\\Access\\ReadFacts): one failure makes it doubtful, never avoided, so a single bad read never bans anything, and never a whole host. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "retry_share": {
+      "value": 0.5,
+      "reason": "An avoided page type is tried once more after this share of its failures' lifetime has passed (one retry, then the next failure starts the wait again): a host that was fixed, or that let us in again, is found again. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "doubt_factor": {
+      "value": 0.5,
+      "reason": "What a doubtful page type's actions are worth in the action model's order (its expected rows a credit times this): one failure moves it behind the sources that read, without leaving it. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "blocked_days": {
+      "value": 14,
+      "reason": "How long a read the host refused (403, a bot check) is remembered: blocks change slowly. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "login_wall_days": {
+      "value": 30,
+      "reason": "How long a page behind a login (401, a sign-in) is remembered: rarely lifted. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "rate_limited_days": {
+      "value": 1,
+      "reason": "How long a throttled read (429) is remembered: a throttle is about the moment. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "server_error_days": {
+      "value": 2,
+      "reason": "How long a host's own failure (5xx) is remembered: usually passing. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "timeout_days": {
+      "value": 3,
+      "reason": "How long a read the host did not answer in time is remembered. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "unfetchable_days": {
+      "value": 7,
+      "reason": "How long an address the provider could not fetch, saying no more, is remembered. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "unsupported_days": {
+      "value": 30,
+      "reason": "How long a document type the reader cannot read is remembered: it does not change by itself. Starting value for the planner's phase 1 (2026-11-25), behind the parked read_failure_feedback; to tune on the battery and the read facts it gathers."
+    },
+    "app_shell_days": {
+      "value": 14,
+      "reason": "How long a page type that is a JavaScript app which did not show its content, also after a read with a wait (Read\\AppShell), is remembered: an app's way of loading changes with its releases, not by the day; the retry at retry_share finds one that now renders. Starting value (2026-11-25), behind the parked read_retries and read_failure_feedback; to tune on the read facts it gathers."
+    },
+    "retry_pause_ms": {
+      "value": 3000,
+      "reason": "The pause before the one retry of a read that failed for a passing reason (the site did not answer, Ujeebu could not fetch it and says no more, a timeout, a connection reset: Read\\TransientFailure). Long enough for a slow site's moment to pass, short against a page read's 4 to 22 s. Evidence: www.etenders.gov.ie failed in search 52a7da2e03f4deb1 with 'the site did not answer' and read with the same options later the same day (898 characters, 5 credits). Starting value (2026-11-25), behind the parked read_retries."
+    },
+    "fail_fast_retry_failures": {
+      "value": 1,
+      "reason": "With the parked fail_fast_reads and read_retries on, how many of a host's reads again after a passing failure (the site did not answer, a bare 'could not be fetched', 408 or 504) may fail again in a pass before its later passing failures are final at once, with no pause and no second call (Read\\FailFast, UjeebuPageReader::markdownRead): a host that did not answer on a page and on its read again is not waited for twice on every later page (its later pages still get their one read). One, as read facts count a page type doubtful after one failure. Battery runs 1 to 3 and the scout run (98 passes, recorded with read_retries off, so no read again is in them): 96 passing failures, 4 hosts with two or more in one pass; a host's later reads in the pass after its first passing failure: 23 read, 11 failed again for a passing reason (248 s), 4 not found. Starting value (2026-11-26), to tune on the read retries' live notices."
+    },
+    "shell_max_chars": {
+      "value": 200,
+      "reason": "The longest own text (letters and digits, once a page's chrome is set aside: language pickers, cookie banners, navigation, footers) a rendered page may have to be read as a JavaScript app's shell (Read\\AppShell). TED's search page read as markdown left 0 (its language picker only, on the default read) and 138 (the EU header beside its cookie banner, with a wait of 8 s); the shortest real page of the check's fixtures without contact details or entries, a studio's About page, has 213. Starting value (2026-11-25), behind the parked read_retries; to tune on the pages the canary flags."
+    },
+    "shell_wait_ms": {
+      "value": 5000,
+      "reason": "How long the one read again of a page found to be an app shell waits for the app to render (/markdown wait); a site guide's own wait (wait_for in milliseconds) wins when longer, and its selector is waited for (wait_for_selector). TED's search page showed more with 8,000 (its cookie banner, still no results): 5 s is the start, to tune on the canary's shells. Behind the parked read_retries."
+    }
+  },
+  "weak": {
+    "value_fill": {
+      "value": 0.34,
+      "reason": "A family's kept rows are weak for the request when they fill less than this share of its value columns on average (the columns the request asks about: a founding year, a price, a requirement; not the name, contacts or website), as the row-loss audit found Maps rows for companies and list articles for SaaS pricing (Engine\\Run\\WeakRows, the parked weak_rows_wait). Starting value for the planner's phase 1 (2026-11-25), to tune on the battery."
+    },
+    "target_share": {
+      "value": 0.5,
+      "reason": "The share of the row target a weak family's rows may count for while other actions of the pass have not run yet: past it, its rows are stored but wait to count, and its actions go after the others, until nothing else may run (WeakRows). Starting value for the planner's phase 1 (2026-11-25), to tune on the battery."
+    }
+  },
+  "scout": {
+    "max_pages": {
+      "value": 60,
+      "reason": "Most pages a first answer's rows cite that a pass reads as its starting rows (Engine\\Scout\\ScoutReads; the plan's v2.scout keeps the pages cited by the most rows first, the rows of the others counted as left out): the head-to-head answers of 2026-11-25 cited 1 to 41 pages for 8 to 50 rows, so every page of an answer of the battery's size is read, and a larger answer costs at most this many page reads. Starting value for the first answer (the parked scout_answer, 2026-11-25), to tune on the battery."
+    },
+    "prompt_hosts": {
+      "value": 12,
+      "reason": "Most sites the first answer cites that the planning prompt lists one by one, with its rows on each and example pages (Engine\\Scout\\ScoutPrompt), the most rows first; the others are counted in one line. Enough to name every site that holds several rows (the head-to-head answers put their rows on 1 to 40 sites, most of them one row each), few enough to keep the section near a thousand tokens. Starting value for the first answer (the parked scout_answer, 2026-11-25), to tune on the battery."
+    },
+    "prompt_pages": {
+      "value": 3,
+      "reason": "Most example pages the planning prompt shows for one site the first answer cites (Engine\\Scout\\ScoutPrompt): the pages the most rows cite first (a page several rows cite lists rows), then the shortest addresses. Starting value for the first answer (the parked scout_answer, 2026-11-25), to tune on the battery."
+    },
+    "prompt_words": {
+      "value": 20,
+      "reason": "Most words of the first answer's row names the planning prompt lists (Engine\\Scout\\ScoutPrompt): only words two names or more use, the most used first: the words real pages name such rows with. Starting value for the first answer (the parked scout_answer, 2026-11-25), to tune on the battery."
+    },
+    "prompt_chars": {
+      "value": 3500,
+      "reason": "Most characters of the first answer's section in the planning prompt (Engine\\Scout\\ScoutPrompt): its site lines are cut from the end until it fits, the cut ones counted, so a long answer never crowds out the request, the tools and the memory (about 900 tokens). Starting value for the first answer (the parked scout_answer, 2026-11-25), to tune on the battery."
+    }
+  },
+  "models": {
+    "dedupe_candidate": {
+      "value": 0.75,
+      "reason": "Least cosine of two rows' folded names (Qwen3-Embedding-0.6B, Entity\\ModelDuplicates::INSTRUCTION) for the rules to look at them as one entity at all (the parked model_dedupe): on battery runs 1 to 3 and the two-arm runs (2026-11-25) the lowest pair of one entity seen stood at 0.79 ('PyMuPDF' and 'GitHub - pymupdf/PyMuPDF: Layout-aware...'; 'Pdfminer' and 'pdfminer.six' 0.81)."
+    },
+    "dedupe_same": {
+      "value": 0.95,
+      "reason": "Least cosine of two rows whose names are the same once case, accents, punctuation and word order are left out: they are one entity when nothing tells them apart. Folded names embed alike (1.0); the bound only keeps a rule match the model reads otherwise apart."
+    },
+    "dedupe_nested": {
+      "value": 0.80,
+      "reason": "Least cosine of two rows one of whose names holds the other with only the dataset's own words or a company form beyond it ('Geranium', 'Geranium Restaurant'; 'Personio', 'Personio GmbH'). Starting value (2026-11-25): on the battery runs' kept rows the one such pair, 'Geranium' and 'Geranium Restaurant', stood at 0.82 (bin/models-eval.php --dedupe); to tune when more occur."
+    },
+    "rank_factor_low": {
+      "value": 0.5,
+      "reason": "What a search's result page not read yet is weighed by when the local reranker (Qwen3-Reranker-0.6B, Engine\\Run\\PageRanker, the parked model_rank) scores it 0 against the request: half its search's expected rows a credit, so of one search's pages the likeliest go first, and a page the reranker doubts still runs before a family that kept nothing. Starting value (2026-11-25), to tune on the battery with bin/models-eval.php --rank."
+    },
+    "rank_factor_high": {
+      "value": 1.5,
+      "reason": "What a result page is weighed by when the reranker scores it 1: half again its search's rate. With rank_factor_low, a page's weight is 0.5 + its score; a page with no score weighs 1, as without the ranker."
+    },
+    "dedupe_variant": {
+      "value": 0.85,
+      "reason": "Least cosine of two rows of other names (another script or language, a brand and its company) that a key both give agrees on (the same website, phone, email or repository) or the same listing card: one entity. Starting value (2026-11-25): no such pair occurred among the battery runs' kept rows (bin/models-eval.php --dedupe), where distinct entities of one kind reached 0.94 by their names alone ('Espai Yoga Barcelona', 'Yoga Barcelona'), hence the agreeing key."
+    }
+  },
+  "data_api": {
+    "listed_max": {
+      "value": 3,
+      "reason": "Most data APIs the planning prompt lists for one search (Engine\\DataApi\\DataApis::relevant, the parked data_apis): only those whose fit words the request's kind of row or its words hold and whose coverage its place is in, the best fitting first; each takes about 400 tokens. Starting value (2026-11-25, one API described), to tune once several are."
+    },
+    "max_actions": {
+      "value": 3,
+      "reason": "Most data API actions one plan keeps (PlanCheck, the parked data_apis): one API asked for a few sets of filters (a group of countries apart, two classifications); more are cut, saying so. Starting value (2026-11-25), to tune on the battery."
+    },
+    "calls_estimate": {
+      "value": 2,
+      "reason": "Calls one data API action is expected to make in a run, for the estimate before it (Engine\\DataApi\\DataApiEstimate: each at the edition's price, its page's records at a record's price): a first page and one more, as TED's tenders took (61 notices at 50 a page, 2026-11-25). Hosted, a free API's call is 5 credits, so an action is estimated at 10. Starting value (2026-11-26), to tune on the battery's data API cases."
+    }
+  },
+  "column_fill": {
+    "share": {
+      "value": 0.2,
+      "reason": "The share of a pass's credit cap the column fill (Engine\\Fill\\ColumnFill, the parked column_fill) may spend in all while discovery runs, so it never starves discovery: as v1's gap fill share. Starting value (2026-11-26), to tune on the battery's next live checkpoint."
+    },
+    "closing_share": {
+      "value": 0.4,
+      "reason": "The share of a pass's credit cap the column fill may have spent in all once discovery is over (its row target met, nothing left to read, its time): the rows in hand are completed with what is left, no other action waiting. Battery run 3: of its 12 searches, 6 stopped on their row target with half their pass credits or more unspent. Starting value (2026-11-26), to tune on the battery."
+    },
+    "explore_reads": {
+      "value": 4,
+      "reason": "Pages read for a column before its useful values per credit are weighed against the pass's other actions (ActionModel::bestScore): enough to see whether its pages give it, as action.explore_pages for a search family. Starting value (2026-11-26), to tune on the battery."
+    },
+    "zero_streak": {
+      "value": 6,
+      "reason": "Pages read for a column in a row that filled nothing before the column fill stops reading it in the pass (spec 6.5's zero-yield rule, for a column): the own sites of its rows do not show it. Starting value (2026-11-26), to tune on the battery."
+    },
+    "prior_fill": {
+      "value": 0.3,
+      "reason": "The share of the pages read for a column expected to fill it before the pass has its own numbers (a value worth 1/N of a row of N wanted columns, as RowValue counts it): the head-to-head's first answer found 3 of the tea shops' prices on their own sites' tea pages, 1 of the refugee advisers' languages on their own advice page. Worth action.prior_weight_credits of evidence. Starting value (2026-11-26), to tune on the battery."
+    },
+    "read_credits": {
+      "value": 5,
+      "reason": "Credits a page the column fill reads is expected to cost before the pass measured its own: one /markdown read of an own site (battery run 3's own-site reads cost 5, 10 with a country proxy, 30 with js). Starting value (2026-11-26)."
+    },
+    "pages_per_row": {
+      "value": 4,
+      "reason": "Most pages the column fill reads for one row in a pass: its detail page, its own home page and two of its site's pages for the columns still empty (their likeliest ones). Starting value (2026-11-26), to tune on the battery."
+    },
+    "max_reveals": {
+      "value": 10,
+      "reason": "Most pages the column fill reveals in a pass (with page reveals on): a page whose HTML shows a control of a still-empty column's kind, read once more with its controls clicked (a rendered scrape, about 5 credits). Starting value (2026-11-26), to tune live: a replay has no reveal to read."
+    }
+  }
+}

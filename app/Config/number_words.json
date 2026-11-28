@@ -1,0 +1,10 @@
+{
+  "_comment": "Numbers written in words, for a number column whose value a page wrote that way ('more than two million'): 'units' are the words of a number below one hundred, 'scales' multiply what comes before them (Validators\\ValueCleaner::number). Folded to lower case. Data, not code: add languages here.",
+  "units": {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+    "a": 1, "an": 1, "half": 0.5
+  },
+  "scales": {"hundred": 100, "thousand": 1000, "million": 1000000, "billion": 1000000000}
+}

@@ -1,0 +1,130 @@
+{
+  "note": "What the request's reading lists as its assumptions (Understanding\\Assumptions, AssignmentReader): each kind of choice where another reading of the request would change its rows. The reading names an assumption's kind by its key; 'what' is what the reading is told the kind covers; 'condition' says a choice of that kind is something every row must meet, so it is folded into what makes a row count (Assignment::criteria) and the row checks apply it; 'sets_kind' says a choice of that kind is what one row is, so the person's choice becomes the reading's kind. 'asks' is the impact rule (Understanding\\Impact, never the model's say): when a choice of that kind is asked before the search plans, each policy as 'policies' says. The keys' order is the order the questions are asked in. Generic: no use case, site, country or language is named here.",
+  "max_questions": 3,
+  "max_alternatives": 3,
+  "kinds": {
+    "unit": {
+      "what": "what one row is where the request's own noun allows two: one row per place or per person, per product or per offer",
+      "condition": true,
+      "sets_kind": true,
+      "asks": "never"
+    },
+    "counts": {
+      "what": "a condition every row must meet that the request's words leave open: the state or condition of what is listed (new or used, cleared for which use), the exact model, edition, size or variant of a named thing, the kind of price or offer, whether a word of the request is met in full or in part (only fully X, or also with X options), what shows that a row qualifies; never the sub-kinds a category word covers (that is scope) nor how a value is read (that is value)",
+      "condition": true,
+      "asks": "open"
+    },
+    "scope": {
+      "what": "which sub-kinds or fields a category word of the request covers (what counts as a kind of business, technology, product, event or trade): planned with its plain meaning, as sources use the word",
+      "condition": false,
+      "asks": "never"
+    },
+    "sources": {
+      "what": "which sources count: which ones a word of the request such as major, top, leading, main or official names, or where to look",
+      "condition": false,
+      "asks": "qualified"
+    },
+    "time": {
+      "what": "the time window the rows fall in: when they were posted, published, held, valid or open (the request's own window, else the current one)",
+      "condition": false,
+      "asks": "never"
+    },
+    "place": {
+      "what": "the place the rows are in, sold in or serve, where the request names none or only a vague area",
+      "condition": false,
+      "asks": "unnamed"
+    },
+    "languages": {
+      "what": "the languages of the sources or of the rows",
+      "condition": false,
+      "asks": "never"
+    },
+    "value": {
+      "what": "how a column's value is read or written: which of several prices or figures, a figure as stated or as checked, a range's ends, with or without tax or fees; never which rows count",
+      "condition": false,
+      "asks": "never"
+    }
+  },
+  "policies": {
+    "open": "asked when the request leaves it open: none of its options is the request's own words, its first option is more than the request's plain words (nor is the part of it before what it takes in), the request's own words it is about are kept by one of its other options unless those only widen past them, it is no product's condition with new first (unless the request names a condition), and it is no question about method, about what shows a row meets the request's words (unless about a name it writes), about rows missing a value or closed, or about a price's basis",
+    "qualified": "asked only when a word of 'qualifiers' in the request names what it is about (its label, question or options use a word next to it, never past a conjunction before it), and the request leaves it open as 'open' says",
+    "unnamed": "asked only when the request names no place (no country, region or people's name: Entity\\Countries; none of the words of its options, the kind's aside) or only a vague area (a word of 'vague_places'), and it is no question about method or about rows missing a value",
+    "never": "never asked: planned with as the best guess, shown on the plan card, where the person can change it"
+  },
+  "words": {
+    "note": "Folded like names (lower case, no accents). 'function': words a comparison of the request with a choice leaves out; 'plain': words that add nothing to the request's own (a choice made of the request's words and these is its plain reading); 'qualifiers': words that leave which sources count open; 'vague_places': words that leave the place open; 'method': a question about where to look or which source to trust; 'fill': a question about rows missing a value, or closed or inactive ones (a phrase of several words matches as written); 'proof': a question about what shows or proves that a row meets a word of the request; 'widen': an option that widens the one before it ('also', 'include'); 'includes': where a choice goes on to what it takes in; 'negations': a word that says the next one is not met; 'conjunctions': words that end a qualifier's reach back; 'column_marks': words after which a request lists the columns it asks for; 'new': a product's new condition, the plain reading of its price or listing; 'condition': a product's other conditions, or the word for it; 'condition_names': the words a request names a condition with (a column of it); 'unit_phrases': how a choice says what one row is (the words after it are the kind); 'unit_ends': where that kind ends.",
+    "function": ["a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "from", "with", "and", "or", "nor", "but", "as", "is", "are", "be", "was", "were", "that", "which", "who", "whose", "whom", "this", "these", "those", "it", "its", "their", "them", "they", "there", "should", "would", "could", "can", "do", "does", "did", "you", "your", "we", "i", "me", "my", "if", "than", "then", "into", "per", "via",
+      "le", "la", "les", "l", "un", "une", "des", "de", "du", "d", "et", "ou", "en", "au", "aux", "a", "dans", "sur", "pour", "par", "avec", "ce", "cette", "ces", "qui", "que", "dont", "est", "sont", "il", "elle", "ils", "elles", "leur", "leurs", "son", "sa", "ses", "se", "s", "vous", "votre", "faut",
+      "el", "los", "las", "unos", "unas", "del", "al", "y", "o", "con", "por", "para", "quien", "cual", "es", "son", "su", "sus", "lo", "te", "tu",
+      "der", "die", "das", "ein", "eine", "und", "oder", "im", "mit", "von", "zu", "auf", "fur",
+      "في", "من", "على", "الى", "او", "و", "عن", "مع", "هل", "ما", "ام", "التي", "الذي", "ذلك", "هذه", "هذا"],
+    "plain": ["any", "all", "every", "each", "standard", "general", "usual", "regular", "typical", "common", "widely", "used", "main", "whole", "entire", "overall", "plain", "ordinary", "normal", "listed", "shown", "published", "stated", "as", "such", "announced", "reported", "declared",
+      "tout", "tous", "toute", "toutes", "habituel", "courant", "classique", "publie", "affiche", "annonce", "annoncee", "annonces", "annoncees", "declare", "declaree",
+      "cualquier", "todo", "todos", "toda", "todas", "estandar", "habitual", "comun", "publicado", "anunciado", "anunciada", "anunciados", "anunciadas", "declarado", "declarada",
+      "jede", "jeder", "alle", "ublich", "angekundigt", "gemeldet",
+      "اي", "كل", "عام", "عامة", "عادي", "معلن", "معلنة", "المعلنة"],
+    "qualifiers": ["major", "top", "leading", "main", "biggest", "largest", "big", "best", "popular", "official", "principal", "key", "notable", "prominent", "known", "famous", "reputable",
+      "grand", "grands", "grande", "grandes", "principaux", "principales", "meilleur", "meilleurs", "meilleures", "majeur", "majeurs", "majeures", "officiel", "officiels", "connus",
+      "mayor", "mayores", "principal", "mejores", "oficial", "oficiales", "conocidos",
+      "grossen", "grosse", "fuhrenden", "besten", "offiziellen",
+      "كبرى", "الكبرى", "اكبر", "اهم", "اشهر", "الرئيسية", "الرسمية"],
+    "vague_places": ["area", "region", "around", "near", "nearby", "greater", "metro", "metropolitan", "surroundings", "surrounding", "vicinity", "outskirts",
+      "zone", "environs", "alentours", "agglomeration", "proximite", "pres", "autour",
+      "zona", "alrededores", "cerca", "cercanias", "comarca", "entorno",
+      "umgebung", "raum", "nahe",
+      "منطقة", "ضواحي", "حول", "قرب", "محيط"],
+    "method": ["source", "sources", "directory", "directories", "registry", "registries", "database", "databases", "platform", "platforms", "portal", "portals", "trust", "trusted", "prefer", "preferred", "preference",
+      "fuente", "fuentes", "directorio", "directorios", "registro", "registros", "plataforma", "plataformas", "confiar", "prefieres", "preferida", "preferido", "preferidas", "preferidos",
+      "annuaire", "annuaires", "registre", "registres", "plateforme", "plateformes", "preferez", "preferee", "preferees", "preferes",
+      "verzeichnis", "register", "plattform", "bevorzugen",
+      "مصدر", "مصادر", "دليل", "منصة", "منصات", "تفضل", "تفضيل"],
+    "fill": ["without", "missing", "empty", "blank", "unlisted", "closed", "closing", "inactive", "defunct", "shut", "dissolved", "dormant", "bankrupt", "liquidated",
+      "currently open", "still open", "open now", "now open", "no longer open", "currently operating", "still operating", "no longer operating", "currently active", "still active", "no longer active",
+      "in operation", "in business", "out of business", "still trading", "ceased trading",
+      "sin", "vacio", "vacia", "vacios", "cerrado", "cerrados", "cerrada", "cerradas", "inactivo", "inactivos", "inactiva", "inactivas", "quiebra", "liquidacion",
+      "abierto actualmente", "abierta actualmente", "abiertos actualmente", "abiertas actualmente", "actualmente abierto", "actualmente abierta", "actualmente abiertos", "actualmente abiertas",
+      "sigue abierto", "sigue abierta", "siguen abiertos", "siguen abiertas", "en funcionamiento", "en activo", "sigue operando", "siguen operando", "operando actualmente", "actualmente operando", "de baja",
+      "sans", "vide", "vides", "ferme", "fermes", "fermee", "fermees", "inactif", "inactifs", "inactive", "inactives", "radie", "radiee", "radies", "radiees", "liquidation",
+      "encore ouvert", "encore ouverte", "encore ouverts", "encore ouvertes", "toujours ouvert", "toujours ouverte", "toujours ouverts", "toujours ouvertes",
+      "actuellement ouvert", "actuellement ouverte", "actuellement ouverts", "actuellement ouvertes", "ouverts actuellement", "ouvertes actuellement", "en activite", "toujours en activite",
+      "ohne", "leer", "geschlossen", "geschlossene", "inaktiv", "noch geoffnet", "derzeit geoffnet", "in betrieb", "aufgegeben",
+      "بدون", "دون", "فارغ", "مغلق", "مغلقة", "المغلقة", "متوقف", "متوقفة", "المتوقفة", "اغلقت",
+      "تعمل حاليا", "العاملة حاليا", "مفتوح حاليا", "مفتوحة حاليا", "المفتوحة حاليا", "ما زالت تعمل", "لا تزال تعمل", "ما زال يعمل", "لا يزال يعمل", "قيد التشغيل"],
+    "proof": ["evidence", "proof", "proofs", "prove", "proves", "proven", "what shows", "what makes",
+      "preuve", "preuves", "prouve", "prouvent", "prouver", "atteste", "attestent", "attester", "qu est ce qui fait",
+      "prueba", "pruebas", "evidencia", "evidencias", "acreditar", "acredita", "acreditan", "acredite", "demuestra", "demuestran", "demostrar", "que muestra", "que hace que", "que basta",
+      "nachweis", "nachweise", "beweis", "belegt", "was zeigt",
+      "اثبات", "يثبت", "تثبت", "ما الذي يجعل", "ما الذي يثبت"],
+    "widen": ["also", "too", "as well", "include", "includes", "including", "even",
+      "aussi", "egalement", "y compris", "inclure", "inclus", "incluant", "meme",
+      "tambien", "incluir", "incluye", "incluyendo", "incluso", "ademas",
+      "auch", "einschliesslich", "inklusive",
+      "ايضا", "يشمل", "تشمل", "بما فيها", "بما فيهم", "بما في ذلك"],
+    "includes": ["including", "includes", "such as", "for example", "e g",
+      "y compris", "notamment", "dont", "par exemple",
+      "incluyendo", "incluidos", "incluidas", "incluido", "incluida", "por ejemplo",
+      "einschliesslich", "inklusive", "darunter", "zum beispiel",
+      "بما في ذلك", "بما فيها", "بما فيهم", "مثل"],
+    "negations": ["not", "non", "no", "never", "without", "neither", "nor",
+      "pas", "ne", "ni", "sans", "jamais", "aucun", "aucune",
+      "sin", "nunca", "ningun", "ninguna",
+      "kein", "keine", "nicht", "ohne",
+      "غير", "ليس", "ليست", "لا", "لم", "بدون", "دون"],
+    "conjunctions": ["and", "or", "et", "ou", "y", "e", "o", "u", "und", "oder", "و", "او"],
+    "column_marks": ["with", "including", "avec", "con", "mit", "مع"],
+    "new": ["new", "brand new", "neuf", "neuve", "neufs", "neuves", "nuevo", "nueva", "nuevos", "nuevas", "neu", "neue", "neuen", "neuer",
+      "جديد", "جديدة", "الجديد", "الجديدة"],
+    "condition": ["condition", "used", "refurbished", "renewed", "reconditioned", "second hand", "secondhand", "pre owned", "preowned", "open box", "like new",
+      "occasion", "reconditionne", "reconditionnee", "reconditionnes", "reconditionnees", "seconde main",
+      "usado", "usada", "usados", "usadas", "reacondicionado", "reacondicionada", "reacondicionados", "reacondicionadas", "segunda mano", "seminuevo", "seminuevos",
+      "gebraucht", "gebrauchte", "generaluberholt",
+      "مستعمل", "مستعملة", "المستعمل", "المستعملة", "مجدد", "مجددة", "المجدد"],
+    "condition_names": ["condition", "conditions", "etat", "estado", "zustand", "حالة", "الحالة"],
+    "unit_phrases": ["one row per", "one row for each", "a row per", "a row for each", "each row is", "each row a", "one row is",
+      "une ligne par", "une ligne pour chaque", "chaque ligne est",
+      "una fila por", "una fila para cada", "cada fila es",
+      "eine zeile pro", "eine zeile je", "jede zeile ist",
+      "صف لكل", "سطر لكل", "كل صف"],
+    "unit_ends": ["with", "using", "including", "and its", "as", "only", "alone", "solely", "avec", "en", "seulement", "uniquement", "con", "solo", "solamente", "unicamente", "mit", "nur", "allein", "مع", "فقط"]
+  }
+}

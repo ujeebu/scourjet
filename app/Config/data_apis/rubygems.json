@@ -1,0 +1,125 @@
+{
+    "format": 1,
+    "id": "rubygems",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is RubyGems.org's (Ruby Central)",
+    "name": "RubyGems",
+    "title": "RubyGems.org's gem search, the public Ruby libraries",
+    "docs": [
+        "https://guides.rubygems.org/rubygems-org-api/",
+        "https://guides.rubygems.org/rubygems-org-rate-limits/",
+        "https://rubygems.org/policies/terms-of-service",
+        "https://rubygems.org/policies/acceptable-use"
+    ],
+    "checked": "2026-11-26: the RubyGems.org API guide, its terms of service and acceptable use policy, and anonymous calls (test/fixtures/data_apis/rubygems)",
+    "record": {
+        "kind": "a public Ruby gem (a library, a framework plugin or a command-line tool), with its version, licences and downloads",
+        "id": "name",
+        "page": "https://rubygems.org/gems/{name}",
+        "page_readable": true,
+        "identity": "name",
+        "keys": [{"template": "rubygems:{name}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are Ruby gems or libraries (any language).",
+        "words": [
+            "rubygems", "ruby gem", "ruby gems", "gem", "gems", "ruby library", "ruby libraries", "rails gem", "rails gems", "rails plugin", "rails plugins",
+            "gema de ruby", "gemas de ruby", "libreria ruby", "librerias ruby", "bibliotheque ruby", "bibliotheques ruby", "ruby-bibliothek", "ruby-bibliotheken", "libreria ruby"
+        ]
+    },
+    "coverage": {
+        "about": "every public gem on RubyGems.org (about 190,000), worldwide",
+        "period": "gems as they are now: their latest version, downloads in all",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://rubygems.org/api/v1/search.json",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"query": "{query}", "page": "{page}"},
+        "query": {"join": " ", "needs_one_of": ["text"]}
+    },
+    "response": {"records": "*", "error": ["error", "message"]},
+    "paging": {"style": "page_number", "page_size": 30, "max_page_size": 30, "max_records": 900},
+    "limits": {
+        "requests_per_second": 10,
+        "min_interval_ms": 500,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 5, "max_wait_seconds": 30},
+        "about": "10 requests a second per address for the API; 30 gems a page, fixed (no page size to ask); its acceptable use policy bars excessive automated bulk activity: two calls a second at most, a search's few pages only"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: RubyGems.org's terms of service and acceptable use policy (no clause on reusing its metadata; excessive automated bulk activity barred)",
+        "docs": ["https://rubygems.org/policies/terms-of-service", "https://rubygems.org/policies/acceptable-use"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Its terms and acceptable use policy say nothing on reusing gem metadata (each gem's own licence governs the gem); its metadata is public and each row links the gem's page. Its authors and owners (people) are never mapped. Excessive automated bulk activity is barred: bulk reads go to its data dumps."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "what": "words the gems found hold in their name or summary (what they do: pdf, background jobs)",
+            "max_words": 6,
+            "clause": "{value}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["name"],
+            "type": "text",
+            "what": "the gem's name",
+            "columns": ["name", "gem", "gem name", "library", "libraries", "package", "tool", "plugin", "framework", "nombre", "gema", "libreria", "nom", "bibliotheque", "bibliothek"]
+        },
+        "link": {
+            "from": ["project_uri"],
+            "type": "url",
+            "what": "its page on RubyGems.org",
+            "columns": ["link", "url", "rubygems", "rubygems page", "gem page", "source", "enlace", "lien"]
+        },
+        "version": {
+            "from": ["version"],
+            "type": "text",
+            "what": "its latest version",
+            "columns": ["version", "latest version", "current version", "version actual", "version actuelle", "aktuelle version"]
+        },
+        "description": {
+            "from": ["info"],
+            "type": "text",
+            "html": true,
+            "what": "its description (its HTML entities and line breaks read as text)",
+            "columns": ["description", "summary", "about", "what it does", "descripcion", "beschreibung"]
+        },
+        "licenses": {
+            "from": ["licenses"],
+            "type": "text",
+            "list": "all",
+            "what": "its licences (SPDX ids: MIT, Apache-2.0)",
+            "columns": ["licence", "license", "licences", "licenses", "licencia", "lizenz", "licenza"]
+        },
+        "downloads": {
+            "from": ["downloads"],
+            "type": "number",
+            "what": "its downloads in all",
+            "columns": ["downloads", "total downloads", "popularity", "descargas", "telechargements"]
+        },
+        "homepage": {
+            "from": ["homepage_uri"],
+            "type": "url",
+            "what": "its homepage",
+            "columns": ["homepage", "website", "site", "sitio web", "site web", "webseite"]
+        },
+        "repository": {
+            "from": ["source_code_uri"],
+            "type": "url",
+            "what": "its source repository, when it gives one",
+            "columns": ["repository", "repo", "github", "source code", "code", "repositorio", "depot", "quellcode"]
+        },
+        "documentation": {
+            "from": ["documentation_uri"],
+            "type": "url",
+            "what": "its documentation, when it gives one",
+            "columns": ["documentation", "docs", "documentacion"]
+        }
+    }
+}

@@ -1,0 +1,1577 @@
+{
+  "about": "The tool knowledge base's curated layer (Knowledge\\ToolCatalog): what the synced site guides and the API description do not say about each tool the engine can reach. A tool is an endpoint with its type (a SERP search type), a recipe or a site search: what it returns (rows: entities with values; links: results to read; page: one page's text; answer: an answer engine's reply; free: costs nothing), the kind of result it gives (`result`: a few words for what one result is, and the fields a result carries), its credits and typical seconds, each with where the figure comes from, and how the engine uses it today. Recipes and site searches are not listed one by one: the guides give them with their credits, status and fields; `categories` says what the results of each of the guides' categories are. The tool policy matches every tool's kind of result against what one row of a search is (its head word, in the drafter's English entity terms for any language) and against the search's columns (field fit), with one code path for every tool: nothing here names a use case. Measured figures are replaced by what the server's own searches measured once a tool has data (Knowledge\\ToolOutcomes). `short` is the tool's name on the plan card's source lines (Service\\PlanSources): Google Jobs, a listing page, a site's own search after the site's name. Data, not code: add tools, kinds and words here.",
+  "measured_on": "2026-11-16: the recorded runs of this server and the frozen searches (search answers with their billed credits: 3,145 credits over 629 paid /serp calls, 0 for each of 563 /serp/resolve calls and 89 failed calls), and the run events' timestamps of 2026-11-12 to 2026-11-16 (966 web search steps, 2,310 listing page steps)",
+  "generic_heads": [
+    "listing",
+    "item",
+    "entry",
+    "record",
+    "result",
+    "page",
+    "profile",
+    "ad",
+    "detail",
+    "info"
+  ],
+  "field_aliases": {
+    "name": {
+      "words": [
+        "name",
+        "names",
+        "title",
+        "headline",
+        "company",
+        "retailer",
+        "firm",
+        "business",
+        "organisation",
+        "organization",
+        "brand",
+        "store",
+        "shop",
+        "seller",
+        "vendor",
+        "provider",
+        "job",
+        "position",
+        "role"
+      ],
+      "types": []
+    },
+    "phone": {
+      "words": [
+        "phone",
+        "telephone",
+        "tel",
+        "mobile",
+        "whatsapp"
+      ],
+      "types": [
+        "phone"
+      ]
+    },
+    "email": {
+      "words": [
+        "email",
+        "mail"
+      ],
+      "types": [
+        "email"
+      ]
+    },
+    "address": {
+      "words": [
+        "address",
+        "street",
+        "location",
+        "city",
+        "area",
+        "neighbourhood",
+        "neighborhood",
+        "district",
+        "country",
+        "region",
+        "place",
+        "where"
+      ],
+      "types": [
+        "address"
+      ]
+    },
+    "website": {
+      "words": [
+        "website",
+        "site",
+        "homepage",
+        "web",
+        "url",
+        "domain"
+      ],
+      "types": [
+        "url"
+      ]
+    },
+    "link": {
+      "words": [
+        "link",
+        "url",
+        "page",
+        "listing",
+        "apply",
+        "application",
+        "source"
+      ],
+      "types": [
+        "url"
+      ]
+    },
+    "price": {
+      "words": [
+        "price",
+        "prices",
+        "cost",
+        "fee",
+        "fees",
+        "rent",
+        "pricing"
+      ],
+      "types": [
+        "price"
+      ]
+    },
+    "salary": {
+      "words": [
+        "salary",
+        "pay",
+        "compensation",
+        "wage",
+        "wages"
+      ],
+      "types": []
+    },
+    "date": {
+      "words": [
+        "date",
+        "dates",
+        "posted",
+        "published",
+        "publication",
+        "day",
+        "when",
+        "deadline"
+      ],
+      "types": [
+        "date"
+      ]
+    },
+    "company": {
+      "words": [
+        "company",
+        "employer",
+        "organisation",
+        "organization",
+        "firm"
+      ],
+      "types": []
+    },
+    "outlet": {
+      "words": [
+        "outlet",
+        "publisher",
+        "source",
+        "newspaper",
+        "publication",
+        "journal",
+        "media"
+      ],
+      "types": []
+    },
+    "author": {
+      "words": [
+        "author",
+        "authors",
+        "byline",
+        "writer",
+        "journalist"
+      ],
+      "types": []
+    },
+    "rating": {
+      "words": [
+        "rating",
+        "ratings",
+        "stars",
+        "reviews",
+        "score"
+      ],
+      "types": []
+    },
+    "hours": {
+      "words": [
+        "hours",
+        "opening",
+        "schedule"
+      ],
+      "types": []
+    },
+    "channel": {
+      "words": [
+        "channel",
+        "subscribers",
+        "subscriber",
+        "views",
+        "creator"
+      ],
+      "types": []
+    },
+    "duration": {
+      "words": [
+        "duration",
+        "length"
+      ],
+      "types": []
+    },
+    "condition": {
+      "words": [
+        "condition",
+        "refurbished",
+        "used",
+        "new"
+      ],
+      "types": []
+    },
+    "size": {
+      "words": [
+        "size",
+        "surface",
+        "area",
+        "bedrooms",
+        "rooms",
+        "sqm",
+        "sqft"
+      ],
+      "types": []
+    },
+    "category": {
+      "words": [
+        "category",
+        "type",
+        "kind",
+        "sector",
+        "industry",
+        "employment"
+      ],
+      "types": []
+    },
+    "description": {
+      "words": [
+        "description",
+        "summary",
+        "about",
+        "offer",
+        "offers",
+        "offering",
+        "abstract",
+        "snippet"
+      ],
+      "types": []
+    },
+    "image": {
+      "words": [
+        "image",
+        "photo",
+        "picture",
+        "logo",
+        "thumbnail"
+      ],
+      "types": []
+    }
+  },
+  "categories": {
+    "jobs": {
+      "what": "job postings",
+      "words": [
+        "job",
+        "posting",
+        "vacancy",
+        "opening",
+        "position",
+        "internship",
+        "apprenticeship",
+        "role",
+        "career"
+      ],
+      "fields": [
+        "name",
+        "company",
+        "address",
+        "salary",
+        "date",
+        "link",
+        "description",
+        "category"
+      ],
+      "distinct": [
+        "salary"
+      ]
+    },
+    "freelance": {
+      "what": "freelance gigs and freelancers",
+      "words": [
+        "gig",
+        "freelancer",
+        "freelance",
+        "contractor",
+        "project"
+      ],
+      "fields": [
+        "name",
+        "price",
+        "description",
+        "link",
+        "rating"
+      ],
+      "distinct": []
+    },
+    "ecommerce": {
+      "what": "products and offers",
+      "words": [
+        "product",
+        "offer",
+        "deal",
+        "price",
+        "item",
+        "model"
+      ],
+      "fields": [
+        "name",
+        "price",
+        "link",
+        "rating",
+        "condition",
+        "image"
+      ],
+      "distinct": [
+        "price",
+        "condition"
+      ]
+    },
+    "grocery": {
+      "what": "grocery products",
+      "words": [
+        "grocery",
+        "food",
+        "product",
+        "item"
+      ],
+      "fields": [
+        "name",
+        "price",
+        "link"
+      ],
+      "distinct": []
+    },
+    "real_estate": {
+      "what": "homes and rentals",
+      "words": [
+        "apartment",
+        "flat",
+        "house",
+        "home",
+        "property",
+        "rental",
+        "condo",
+        "studio",
+        "villa",
+        "room",
+        "estate"
+      ],
+      "fields": [
+        "price",
+        "address",
+        "size",
+        "link",
+        "image",
+        "description"
+      ],
+      "distinct": [
+        "size"
+      ]
+    },
+    "classifieds": {
+      "what": "classified ads",
+      "words": [
+        "ad",
+        "classified"
+      ],
+      "fields": [
+        "name",
+        "price",
+        "address",
+        "link",
+        "date",
+        "image"
+      ],
+      "distinct": []
+    },
+    "automotive": {
+      "what": "vehicles and parts",
+      "words": [
+        "car",
+        "vehicle",
+        "truck",
+        "motorcycle",
+        "van",
+        "part"
+      ],
+      "fields": [
+        "name",
+        "price",
+        "link",
+        "date",
+        "condition"
+      ],
+      "distinct": []
+    },
+    "local": {
+      "what": "local places and businesses",
+      "words": [
+        "restaurant",
+        "shop",
+        "store",
+        "cafe",
+        "bar",
+        "salon",
+        "gym",
+        "clinic",
+        "venue",
+        "place",
+        "business"
+      ],
+      "fields": [
+        "name",
+        "address",
+        "phone",
+        "rating",
+        "website",
+        "category",
+        "hours"
+      ],
+      "distinct": [
+        "phone",
+        "hours",
+        "rating"
+      ]
+    },
+    "food": {
+      "what": "restaurants, dishes and recipes",
+      "words": [
+        "restaurant",
+        "dish",
+        "recipe",
+        "meal",
+        "cafe"
+      ],
+      "fields": [
+        "name",
+        "address",
+        "rating",
+        "price",
+        "link"
+      ],
+      "distinct": [
+        "rating"
+      ]
+    },
+    "travel": {
+      "what": "stays, hotels and trips",
+      "words": [
+        "hotel",
+        "stay",
+        "rental",
+        "flight",
+        "trip",
+        "tour",
+        "hostel",
+        "accommodation"
+      ],
+      "fields": [
+        "name",
+        "price",
+        "address",
+        "rating",
+        "link"
+      ],
+      "distinct": [
+        "rating"
+      ]
+    },
+    "news": {
+      "what": "news articles",
+      "words": [
+        "news",
+        "story",
+        "headline",
+        "release",
+        "announcement",
+        "editorial",
+        "column",
+        "breaking"
+      ],
+      "fields": [
+        "name",
+        "outlet",
+        "author",
+        "date",
+        "link",
+        "description"
+      ],
+      "distinct": [
+        "author"
+      ]
+    },
+    "entertainment": {
+      "what": "books, films, shows and events",
+      "words": [
+        "book",
+        "film",
+        "movie",
+        "show",
+        "series",
+        "game",
+        "album",
+        "song",
+        "podcast",
+        "festival",
+        "concert"
+      ],
+      "fields": [
+        "name",
+        "date",
+        "rating",
+        "link",
+        "description"
+      ],
+      "distinct": []
+    },
+    "social": {
+      "what": "profiles and posts",
+      "words": [
+        "profile",
+        "account",
+        "influencer",
+        "post",
+        "tweet",
+        "creator",
+        "page"
+      ],
+      "fields": [
+        "name",
+        "link",
+        "description",
+        "channel"
+      ],
+      "distinct": [
+        "channel"
+      ]
+    },
+    "dev": {
+      "what": "code repositories, packages and models",
+      "words": [
+        "repository",
+        "repo",
+        "package",
+        "library",
+        "framework",
+        "model",
+        "dataset",
+        "project",
+        "question"
+      ],
+      "fields": [
+        "name",
+        "description",
+        "link",
+        "rating",
+        "date"
+      ],
+      "distinct": []
+    },
+    "software": {
+      "what": "apps and software",
+      "words": [
+        "app",
+        "application",
+        "software",
+        "extension",
+        "plugin"
+      ],
+      "fields": [
+        "name",
+        "description",
+        "rating",
+        "price",
+        "link"
+      ],
+      "distinct": []
+    },
+    "search_engines": {
+      "what": "search results",
+      "words": [
+        "result"
+      ],
+      "fields": [
+        "name",
+        "link",
+        "description"
+      ],
+      "distinct": []
+    },
+    "government": {
+      "what": "public notices and tenders",
+      "words": [
+        "tender",
+        "procurement",
+        "bid",
+        "contract",
+        "notice",
+        "grant",
+        "filing",
+        "regulation"
+      ],
+      "fields": [
+        "name",
+        "date",
+        "outlet",
+        "link",
+        "price"
+      ],
+      "distinct": []
+    },
+    "sports": {
+      "what": "matches, teams and players",
+      "words": [
+        "match",
+        "game",
+        "team",
+        "player",
+        "fixture",
+        "score"
+      ],
+      "fields": [
+        "name",
+        "date",
+        "rating",
+        "link"
+      ],
+      "distinct": []
+    }
+  },
+  "answer_engines": {
+    "what": "an answer engine is asked for the names of the kind of row the request wants, one per line; each name becomes a lead searched for its own page (CampaignStepper's lead follow-ups) and is a row only once its own page is read: never a row from the answer alone",
+    "when": "the request states a relation to something it names (app/Config/relation_words.json: competitors, alternatives, suppliers...); or no specialised source fits its kind of row usably (no SERP type and no site search of a matching category, or each found unfit by the learned data), and its identity column is a name; or earlier searches of the same kind found few rows on the web (fewer than min_web_rows_per_100_credits kept rows per 100 credits)",
+    "min_web_rows_per_100_credits": 1.0,
+    "max_candidates": 20,
+    "prompt": "A data request: \"{request}\". List up to {n} {plural} that fit it, the most relevant first. Answer with the names only, one name per line, no numbering, no descriptions, no other text.",
+    "engines": [
+      "answer:chatgpt",
+      "answer:gemini",
+      "serp:ai"
+    ]
+  },
+  "policy": {
+    "what": "the tool policy's knobs (Discovery\\ToolPolicy): quality first (the share of a tool's rows kept), then credits per kept row, then seconds per kept row; a tool with no data for the kind is tried on a small share of searches (explore_share) and at most explore_calls times in a pass",
+    "min_precision": 0.5,
+    "min_rows_for_precision": 10,
+    "prior_precision": 0.7,
+    "explore_share": 0.25,
+    "explore_calls": 2,
+    "pause_after_calls": 3,
+    "pause_after_credits": 60,
+    "site_searches_added": 2,
+    "typed_searches_added": 3,
+    "match_head": 1.0,
+    "match_modifier": 0.3,
+    "match_fields_weight": 0.6,
+    "match_min": 0.8,
+    "fit_only_min": 0.75,
+    "worse_share": 0.1,
+    "worse_share_why": "an added tool's share is counted in the pass's steps too (ToolPolicy::due): one that has not earned its turns is due while its steps are under explore_share (no data) or worse_share (worse than the plan's searches) of the pass's steps, since one round can last the whole pass (the crawl tool's first live evaluation; phase 4's iPhone pass never asked the answer engine it chose to explore)"
+  },
+  "crawl": {
+    "what": "the crawl tool's knobs (Campaign\\CrawlTool, parked crawl_tool): a host is a candidate once the pass's own rows from it that count reach min_rows (or earlier searches confirmed it); a listing walk needs min_rows_per_page rows a page measured on the host, is capped at max_pages pages, max_depth links deep and the lower of max_credits and max_share of the pass's remaining credits, starting from at most max_seeds pages; at most max_jobs jobs a pass; a sitemap listing reads at most sitemap_batches lists of 50 addresses and queues at most sitemap_reads of them; its share is counted in the pass's steps: a job polls every poll_every_steps steps, and its pages take at most the tool's share of the steps (the policy's explore_share with no data, up to max_step_share when it earned more, worse_share when it did worse); a job is polled every poll_seconds at most max_polls times in a step when nothing else waits, at most max_polls_per_pass page lists a pass, and a job the API did not answer waits for the next round (counted in polls, so a replay makes the run's calls); a tool whose pages gave no row after pause_after_pages pages is paused for the pass; a refused host is not crawled again for refused_days days",
+    "min_rows": 3,
+    "min_rows_per_page": 1.0,
+    "max_jobs": 2,
+    "max_pages": 30,
+    "max_depth": 2,
+    "max_share": 0.5,
+    "max_credits": 300,
+    "concurrency": 2,
+    "max_seeds": 20,
+    "sitemap_batches": 10,
+    "sitemap_reads": 20,
+    "poll_seconds": 4,
+    "max_polls": 8,
+    "batches_per_step": 4,
+    "pause_after_pages": 6,
+    "refused_days": 30,
+    "busy_tries": 3,
+    "credits_per_page": 10,
+    "poll_every_steps": 4,
+    "max_step_share": 0.5,
+    "worse_share": 0.1,
+    "max_polls_per_pass": 120
+  },
+  "web_beside": {
+    "what": "plain web search beside a search's own type when that type is not web search (Discovery\\WebBeside, parked web_beside_own_type): of every round's queries_per_round new searches, per_round run the plan's plain queries on the web too (a query and its web search, the web one first), the others only as the own type. Sized by the learned yield of both for the kind of row (Knowledge\\ToolOutcomes: right rows per 100 credits): with no learned yield for both (each at least min_credits spent on the kind), they take turns (half the round's searches, the mix the remote PHP jobs canary measured with a jobs search 1st and 3rd of four); web search as good or better, half; worse, its share of the right rows per credit, never under min_per_round a round (it is never crowded out: phase 5's canaries kept rows from the job boards web search found, nodesk 11 new rows in one run); its learned precision under the policy's min_precision, min_per_round. Never more than half: the own type keeps its place too",
+    "min_per_round": 1,
+    "min_credits": 100
+  },
+  "tools": {
+    "serp:search": {
+      "endpoint": "/serp",
+      "label": "web searches",
+      "short": "Google Search",
+      "params": {
+        "search_type": "search"
+      },
+      "returns": "links",
+      "what": "Google web results: links to pages to read, with Google's AI overview and knowledge graph in the same answer",
+      "credits": {
+        "per_call": 5,
+        "source": "measured: 5 credits for each paid /serp call of the recorded runs (2026-11-12 to 16), a failed call billed 0; Ujeebu bills a search 5 credits"
+      },
+      "seconds": {
+        "typical": 5,
+        "slow": 30,
+        "source": "a default, not a measurement: a search answer in a few seconds, slower ones up to half a minute"
+      },
+      "results_per_call": {
+        "typical": 10,
+        "source": "API description: results_count defaults to 10; measured median 9 organic results"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the plan's seed queries and the evaluator's next queries; each result link is a listing to read; deferred link resolving",
+        "when": "every search"
+      }
+    },
+    "serp:news": {
+      "endpoint": "/serp",
+      "label": "Google News searches",
+      "short": "Google News",
+      "params": {
+        "search_type": "news"
+      },
+      "returns": "links",
+      "result": {
+        "what": "news articles",
+        "words": [
+          "news",
+          "story",
+          "headline",
+          "release",
+          "announcement",
+          "editorial",
+          "breaking"
+        ],
+        "fields": [
+          "name",
+          "outlet",
+          "date",
+          "link",
+          "description"
+        ],
+        "distinct": [
+          "outlet"
+        ]
+      },
+      "what": "Google News results: dated articles from news sites",
+      "credits": {
+        "per_call": 5,
+        "source": "measured: 26 paid news searches of the recorded runs at 5 credits each"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a web search (same endpoint)"
+      },
+      "results_per_call": {
+        "typical": 10,
+        "source": "measured median of 26 news answers"
+      },
+      "engine_use": {
+        "status": "partly",
+        "how": "only when the planner writes a news serp_input or the drafter sets the search type to news",
+        "when": "news requests, at the planner's choice; queued behind the plain web searches unless typed_searches_first is on"
+      }
+    },
+    "serp:videos": {
+      "endpoint": "/serp",
+      "label": "video searches",
+      "short": "Google Videos",
+      "params": {
+        "search_type": "videos"
+      },
+      "returns": "links",
+      "result": {
+        "what": "videos (each with the channel that posted it)",
+        "words_why": "a videos search's result is a video: its channel is a field of it, never the result itself. Measured: 63 videos searches of this server's searches kept 0 channel rows before phase 2, and 6 more kept 1 in phase 2 (the tool evaluation's YouTube channels passes); so channel, creator and youtuber are no words of its kind of result, and a channel asked is no sign of it: its distinctive field is a video's own, its duration (phase 6)",
+        "words": [
+          "video",
+          "vlog",
+          "episode",
+          "tutorial",
+          "clip",
+          "talk",
+          "webinar"
+        ],
+        "fields": [
+          "name",
+          "channel",
+          "link",
+          "date",
+          "duration",
+          "image"
+        ],
+        "distinct": [
+          "duration"
+        ]
+      },
+      "what": "Google video results: videos with their channel and site",
+      "credits": {
+        "per_call": 5,
+        "source": "measured: 63 paid videos searches of the recorded runs at 5 credits each"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a web search (same endpoint)"
+      },
+      "results_per_call": {
+        "typical": 10,
+        "source": "measured median of 63 videos answers"
+      },
+      "engine_use": {
+        "status": "partly",
+        "how": "when the planner writes a videos serp_input; a video result is another kind than a channel, followed to the channel's own page",
+        "when": "video and channel requests, at the planner's choice"
+      }
+    },
+    "serp:images": {
+      "endpoint": "/serp",
+      "label": "image searches",
+      "short": "Google Images",
+      "params": {
+        "search_type": "images"
+      },
+      "returns": "links",
+      "result": {
+        "what": "images",
+        "words": [
+          "image",
+          "photo",
+          "picture",
+          "logo",
+          "illustration",
+          "icon"
+        ],
+        "fields": [
+          "image",
+          "name",
+          "link"
+        ],
+        "distinct": [
+          "image"
+        ]
+      },
+      "what": "Google image results: images with the page each is on",
+      "credits": {
+        "per_call": 5,
+        "source": "Ujeebu bills a search 5 credits, whatever its type (no images search recorded yet)"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a web search (same endpoint)"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "no kind of row the engine collects is an image; an image's page is reached by a web search as well"
+      }
+    },
+    "serp:maps": {
+      "endpoint": "/serp",
+      "label": "Google Maps searches",
+      "short": "Google Maps",
+      "params": {
+        "search_type": "maps"
+      },
+      "returns": "rows",
+      "result": {
+        "what": "places with an address",
+        "words": [
+          "place",
+          "business",
+          "shop",
+          "store",
+          "restaurant",
+          "cafe",
+          "clinic",
+          "practice",
+          "office",
+          "hotel",
+          "venue",
+          "agency",
+          "station",
+          "gym",
+          "salon",
+          "pharmacy",
+          "garage",
+          "school",
+          "coworking",
+          "space"
+        ],
+        "fields": [
+          "name",
+          "address",
+          "phone",
+          "website",
+          "rating",
+          "category",
+          "hours",
+          "price"
+        ],
+        "distinct": [
+          "phone",
+          "hours",
+          "rating"
+        ]
+      },
+      "what": "Google Maps places as rows: name, address, phone, website, category, rating, reviews, hours, coordinates",
+      "credits": {
+        "per_call": 5,
+        "source": "measured: 8 maps searches of the recorded runs at 5 credits each"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a web search (same endpoint)"
+      },
+      "results_per_call": {
+        "typical": 20,
+        "source": "measured: 20 places in each of 8 maps answers"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "every web search runs on maps too when the drafter sets the search type to maps; places are rows at once",
+        "when": "requests for places with a phone or an address"
+      }
+    },
+    "serp:jobs": {
+      "endpoint": "/serp",
+      "label": "Google Jobs searches",
+      "short": "Google Jobs",
+      "params": {
+        "search_type": "jobs"
+      },
+      "returns": "rows",
+      "result": {
+        "what": "job postings",
+        "words": [
+          "job",
+          "posting",
+          "vacancy",
+          "opening",
+          "position",
+          "internship",
+          "apprenticeship",
+          "role"
+        ],
+        "fields": [
+          "name",
+          "company",
+          "address",
+          "salary",
+          "date",
+          "link",
+          "description",
+          "category"
+        ],
+        "distinct": [
+          "salary"
+        ]
+      },
+      "what": "Google Jobs postings as rows: title, company, location, posted, salary, schedule, apply links; filters remote, date_posted, employment_type",
+      "credits": {
+        "per_call": 5,
+        "source": "measured: 8 jobs searches of the recorded runs at 5 credits each"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a web search (same endpoint)"
+      },
+      "results_per_call": {
+        "typical": 10,
+        "source": "API description: 10 jobs per page, pages 1 to 40; measured 10 in each of 8 answers"
+      },
+      "engine_use": {
+        "status": "partly",
+        "how": "the planner may write jobs serp_inputs with their filters; they wait behind all plain web searches (the remote PHP jobs search never ran its 8); only page 1 of each is read",
+        "when": "job requests, if the pass gets that far; typed_searches_first brings the plan's typed searches forward, and the tool policy adds them for any request whose kind of row they list"
+      }
+    },
+    "serp:job": {
+      "endpoint": "/serp",
+      "label": "Google Jobs posting lookups",
+      "params": {
+        "search_type": "job"
+      },
+      "returns": "page",
+      "result": {
+        "what": "one job posting in full",
+        "words": [
+          "job",
+          "posting",
+          "vacancy",
+          "opening",
+          "position"
+        ],
+        "fields": [
+          "name",
+          "company",
+          "address",
+          "salary",
+          "date",
+          "description"
+        ],
+        "distinct": [],
+        "lookup": true
+      },
+      "what": "one Google Jobs posting in full, by its job_id",
+      "credits": {
+        "per_call": 5,
+        "source": "Ujeebu bills a search 5 credits, whatever its type (none recorded)"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a web search (same endpoint)"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "a posting's own apply page is read instead; this would fill a posting's full description without reading its page"
+      }
+    },
+    "serp:ai": {
+      "endpoint": "/serp",
+      "label": "Google's AI mode",
+      "params": {
+        "search_type": "ai"
+      },
+      "returns": "answer",
+      "result": {
+        "what": "an answer naming things",
+        "words": [],
+        "fields": [
+          "name"
+        ],
+        "distinct": []
+      },
+      "what": "Google's AI mode reply to the search (ai_results.answer_text)",
+      "credits": {
+        "per_call": 5,
+        "source": "Ujeebu bills a search 5 credits, whatever its type (none recorded)"
+      },
+      "seconds": {
+        "typical": 15,
+        "source": "assumed as an answer engine; not measured"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "not wired before the tool policy; with tool_policy on it is a third answer engine (its answer_text read for names), the cheapest at 5 credits"
+      }
+    },
+    "serp:ai_overview": {
+      "endpoint": "/serp",
+      "label": "Google AI overviews",
+      "params": {
+        "search_type": "search"
+      },
+      "returns": "answer",
+      "free_with": "serp:search",
+      "what": "the AI overview Google adds to a web search's answer: a paragraph that often names the entities of a list request",
+      "credits": {
+        "per_call": 0,
+        "source": "part of a web search's answer, already paid: 229 of 708 recorded web search answers carry one"
+      },
+      "seconds": {
+        "typical": 0,
+        "source": "in the web search's answer"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "its text is prose paragraphs only (401 of 401 recorded blocks), so names would need an AI read; kept for a later step"
+      }
+    },
+    "serp:batch": {
+      "endpoint": "/serp",
+      "label": "searches of 100 results",
+      "params": {
+        "batch": true
+      },
+      "returns": "links",
+      "what": "up to 100 results of one search in one call",
+      "credits": {
+        "per_10_results": 5,
+        "source": "API description: 5 credits per 10 results requested"
+      },
+      "seconds": {
+        "typical": 15,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "the engine reads the first 10 results of a search and writes more searches instead; the same price per result"
+      }
+    },
+    "serp:next_page": {
+      "endpoint": "/serp",
+      "label": "next pages of a search",
+      "params": {
+        "page": 2
+      },
+      "returns": "links",
+      "what": "the next page of a search's results (Google Jobs included: 10 postings a page, up to page 40)",
+      "credits": {
+        "per_call": 5,
+        "source": "as a search"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "as a search"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "a query is searched once (Frontier: a search's cursor closes after its first page); a productive jobs search could page on"
+      }
+    },
+    "serp:resolve": {
+      "endpoint": "/serp/resolve",
+      "label": "redirect link resolving",
+      "returns": "free",
+      "what": "Google redirect links in a search answer turned into the real addresses",
+      "credits": {
+        "per_call": 0,
+        "source": "API description: free (Ujb-Credits: 0); measured 0 on 563 recorded calls"
+      },
+      "seconds": {
+        "typical": 1,
+        "slow": 30,
+        "source": "API description: about 1 second once the answer is 30 seconds old, up to about 30 before"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "web searches are answered at once and their redirect links resolved later (deferred), free",
+        "when": "every web search with redirect links"
+      }
+    },
+    "markdown": {
+      "endpoint": "/markdown",
+      "label": "page reads",
+      "short": "Listing page",
+      "returns": "page",
+      "what": "a page as clean markdown (the full copy and the fit copy), with its links as numbered references",
+      "credits": {
+        "per_call": 10,
+        "source": "Ujeebu bills /markdown 10 credits, with or without JS (its billed rate, 2026-10-10)"
+      },
+      "seconds": {
+        "typical": 4,
+        "slow": 22,
+        "source": "measured: median and 90th percentile of 2,310 listing page steps in the run events, 2026-11-12 to 16 (read and reading)"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the page reader's copy of every page with no recipe: listings, detail pages, gap fill; the fit copy first, the full one for contact details and datelines",
+        "when": "every search"
+      }
+    },
+    "markdown:bm25": {
+      "endpoint": "/markdown",
+      "label": "query-filtered page reads",
+      "params": {
+        "filter": "bm25"
+      },
+      "returns": "page",
+      "what": "the parts of a page that match a query (BM25), so the reading AI reads fewer words",
+      "credits": {
+        "per_call": 10,
+        "source": "as /markdown"
+      },
+      "seconds": {
+        "typical": 4,
+        "source": "as /markdown"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "the saved copy of a page serves every later read of it (listing, detail, fill); a query-filtered copy would hide what another read needs. A candidate for gap-fill reads of long pages, with its own cache key"
+      }
+    },
+    "scrape": {
+      "endpoint": "/scrape",
+      "label": "page reads from the HTML",
+      "returns": "page",
+      "what": "a page's HTML, rendered with JS when asked, through a proxy tier",
+      "credits": {
+        "per_call": 5,
+        "no_js": 1,
+        "premium_js": 25,
+        "source": "Ujeebu's billed rates: 1 credit without JS, 5 with JS on rotating proxies, 25 with JS on premium (2026-10-10)"
+      },
+      "seconds": {
+        "typical": 6,
+        "source": "not measured apart from markdown reads"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "pages whose text view hides links or contacts are read from their HTML; reveals run a script (custom_js); the scrape fallback chain",
+        "when": "hosts the page cache notes as read from HTML, reveals"
+      }
+    },
+    "scrape:recipe": {
+      "endpoint": "/scrape",
+      "label": "site recipes",
+      "params": {
+        "recipe": "<name>"
+      },
+      "returns": "rows",
+      "what": "a page read by one of the guides' recipes: its fields as JSON, no AI",
+      "credits": {
+        "source": "each recipe's own credits in the guides (recipes.json)"
+      },
+      "seconds": {
+        "typical": 6,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "a page whose address matches a recipe is read with it (read.page), its fields mapped to the columns once per recipe",
+        "when": "a result or seed on a recipe's site"
+      }
+    },
+    "scrape:site_search": {
+      "endpoint": "/scrape",
+      "label": "sites' own searches",
+      "short": "its own search",
+      "params": {
+        "recipe": "<site>/search"
+      },
+      "returns": "rows",
+      "what": "a site's own search, called with search parameters: its listing read with the result recipe",
+      "credits": {
+        "source": "billed as the listing page: the site's credits per page in the guides (sites.json price)"
+      },
+      "seconds": {
+        "typical": 6,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "partly",
+        "how": "only the site searches the planner writes ({site, search}); an entity parameter only with a name the request states",
+        "when": "when the planner chooses; queued behind the plain web searches unless typed_searches_first is on"
+      }
+    },
+    "extract": {
+      "endpoint": "/extract",
+      "label": "article extraction",
+      "returns": "page",
+      "result": {
+        "what": "an article page: its text, author and date",
+        "words": [
+          "article",
+          "news",
+          "story",
+          "post",
+          "report",
+          "paper",
+          "publication",
+          "preprint",
+          "study",
+          "blog",
+          "essay",
+          "review",
+          "release"
+        ],
+        "fields": [
+          "name",
+          "author",
+          "date",
+          "outlet",
+          "description"
+        ],
+        "distinct": [
+          "author"
+        ],
+        "reads": "own pages"
+      },
+      "what": "an article's text with its author, publish date, images and feeds, and how likely the page is an article",
+      "credits": {
+        "per_call": 5,
+        "js": 10,
+        "source": "Ujeebu's billed rates for /extract on rotating proxies: 5 without JS, 10 with (2026-10-10)"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "dropped when /extract?type=auto stopped answering (P0); the page reader reads every page as markdown. A candidate for an article's own page: its date and author without the reading AI"
+      }
+    },
+    "answer:chatgpt": {
+      "endpoint": "/chatgpt",
+      "label": "ChatGPT",
+      "params": {
+        "enable_web_search": true
+      },
+      "returns": "answer",
+      "result": {
+        "what": "an answer naming things",
+        "words": [],
+        "fields": [
+          "name"
+        ],
+        "distinct": []
+      },
+      "what": "ChatGPT's reply to a prompt, with its web search on",
+      "credits": {
+        "per_call": 25,
+        "source": "Ujeebu bills /chatgpt 25 credits a prompt (its billed rate, 2026-10-10)"
+      },
+      "seconds": {
+        "typical": 15,
+        "slow": 60,
+        "source": "a default, not a measurement: an answer engine's reply in about 15 seconds, slower ones up to a minute"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "not wired before the tool policy; with tool_policy on it names candidates for a list of named things, each confirmed on its own page"
+      }
+    },
+    "answer:gemini": {
+      "endpoint": "/gemini",
+      "label": "Gemini",
+      "returns": "answer",
+      "result": {
+        "what": "an answer naming things",
+        "words": [],
+        "fields": [
+          "name"
+        ],
+        "distinct": []
+      },
+      "what": "Gemini's reply to a prompt",
+      "credits": {
+        "per_call": 25,
+        "source": "Ujeebu bills /gemini 25 credits a prompt (its billed rate, 2026-10-10)"
+      },
+      "seconds": {
+        "typical": 15,
+        "slow": 60,
+        "source": "a default, not a measurement: an answer engine's reply in about 15 seconds, slower ones up to a minute"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "not wired before the tool policy; with tool_policy on it is the second answer engine, tried when ChatGPT gave little"
+      }
+    },
+    "crawl": {
+      "endpoint": "/crawl",
+      "label": "site crawls",
+      "params": {
+        "mode": "crawl"
+      },
+      "returns": "page",
+      "needs": "crawl_access",
+      "result": {
+        "what": "pages of one host",
+        "words": [],
+        "fields": [],
+        "distinct": []
+      },
+      "what": "one host walked breadth-first by Ujeebu's batch service within include and exclude path patterns, each page read with one /markdown call (markdown filter raw when the page is read for its entries' contact details, fit otherwise; or /scrape html) on the account's own key; the pages come back as records with their state, links and content in a resumable list, and a refused page says why (blocked, not_found, timeout, robots); page records and the job's status are kept 7 days from its creation, the pages' contents and the archive 72 hours from its completion",
+      "credits": {
+        "per_page": 10,
+        "html_no_js": 1,
+        "html_js": 5,
+        "quote": 0,
+        "source": "per job, the quote (POST /crawl/quote, free) gives credits_per_page and the ceiling; the price list (integration note, 2026-11-16; quoted live 2026-11-17): markdown 10 (read with JS), html 1 without JS, 5 with; failed, refused and robots-skipped pages are free; max_credits is the hard bound (live: a 10-credit cap stopped the job after one markdown page, 10 credits used)"
+      },
+      "seconds": {
+        "typical": 12,
+        "per_page": 2.1,
+        "source": "measured once (live smoke, 2026-11-17): a job of one markdown page took 12 s from creation to completion, the page itself 2.1 s, 17 s until a 3-second poll saw it finished; not yet a typical figure"
+      },
+      "limits": {
+        "start_urls": 20,
+        "max_pages": 2000,
+        "max_depth": 20,
+        "concurrency": 5,
+        "running_jobs_per_account": 2,
+        "answer_mb": 8,
+        "content_url_over_mb": 2,
+        "retention_hours": 72,
+        "max_duration_hours": 6,
+        "record_days": 7
+      },
+      "access": {
+        "grant": "crawl_access",
+        "no_access": "403 from the gateway, or a 404 on the account's crawl routes (GET /crawl answers 200 with access, a plain-text 404 without; a job's unknown id answers the API's JSON 404 instead): noted once per account (Provider\\Crawl\\CrawlAccess); a pass asks GET /crawl (free) once before its first job",
+        "recheck_days": 30
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "behind the parked switch crawl_tool, off until its live check passes (app/Config/parked.json)",
+        "how": "behind the parked switch crawl_tool (Campaign\\CrawlTool): a productive host's listing whose walk ended with more of its pages unread is crawled from them, on the tool's own share of each round; its pages are saved in the page cache and read once by the existing reader",
+        "when": "after a round, for a host the pass's own counting rows (or earlier searches) show productive, when the free quote fits the pass's remaining credits at credits a page no worse than the host's own listing reads"
+      }
+    },
+    "crawl:sitemap": {
+      "endpoint": "/crawl",
+      "label": "sitemap listings",
+      "params": {
+        "mode": "sitemap"
+      },
+      "returns": "links",
+      "needs": "crawl_access",
+      "result": {
+        "what": "addresses of one host's pages from its sitemaps",
+        "words": [],
+        "fields": [],
+        "distinct": []
+      },
+      "what": "the in-scope addresses of a host's sitemaps (include and exclude path patterns), listed by the batch service with no page call: a productive host's detail pages found without reading them",
+      "credits": {
+        "per_call": 0,
+        "source": "the integration note: sitemap mode makes no page call and costs nothing (live 2026-11-17: 23 addresses listed, 0 credits used)"
+      },
+      "seconds": {
+        "typical": 6,
+        "source": "measured once (live smoke, 2026-11-17): 23 addresses of one host's 4 sitemap files, 2 s from creation to completion, 6 s with the polls"
+      },
+      "engine_use": {
+        "status": "unused",
+        "why_not": "behind the parked switch crawl_tool, off until its live check passes (app/Config/parked.json)",
+        "how": "behind the parked switch crawl_tool (Campaign\\CrawlTool): a productive host whose detail pages the pass read gets a free sitemap listing within those pages' layouts; the addresses naming the request's own words are read as entities' own pages",
+        "when": "after a round, once the pass read detail pages of a productive host"
+      }
+    },
+    "account": {
+      "endpoint": "/account",
+      "label": "the account's balance",
+      "returns": "free",
+      "what": "the key's plan, quota, credits used and balance",
+      "credits": {
+        "per_call": 0,
+        "source": "API description: no credits, at most 10 calls a minute"
+      },
+      "seconds": {
+        "typical": 1,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the self-hosted credits balance (CreditsService, cached); the hosted edition reads the balance from Ujeebu's partner API instead",
+        "when": "the Usage page and before a search starts"
+      }
+    },
+    "serper:search": {
+      "endpoint": "serper",
+      "label": "Serper web searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google web results through Serper, with the user's own key",
+      "credits": {
+        "usd_per_1000_calls": 1.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 2,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "a fallback of the search chain after Ujeebu, when SERPER_API_KEY is set",
+        "when": "self-hosted only; the hosted edition searches through Ujeebu production only"
+      }
+    },
+    "serper:maps": {
+      "endpoint": "serper",
+      "label": "Serper maps searches",
+      "returns": "rows",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google Maps places through Serper as rows: name, address, phone, website, category, rating, reviews, coordinates (no opening hours)",
+      "credits": {
+        "usd_per_1000_calls": 1.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 2,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the maps search of the web search role, when a Serper connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "serper:news": {
+      "endpoint": "serper",
+      "label": "Serper news searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google News results through Serper: title, link, snippet, date",
+      "credits": {
+        "usd_per_1000_calls": 1.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 2,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the news search of the web search role, when a Serper connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "scraperapi:scrape": {
+      "endpoint": "scraperapi",
+      "label": "ScraperAPI page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML through ScraperAPI, with the user's own key",
+      "credits": {
+        "usd_per_1000_calls": 3.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 6,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "a fallback of the scrape chain after Ujeebu, when SCRAPERAPI_KEY is set",
+        "when": "self-hosted only"
+      }
+    },
+    "builtin:fetch": {
+      "endpoint": "builtin",
+      "label": "Built-in fetcher page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML with plain HTTP from the install's own machine: robots.txt kept to, one request to a site every 2 seconds, no JavaScript (a site that blocks plain requests or draws its content with JavaScript reads empty)",
+      "credits": {
+        "usd_per_1000_calls": 0.0,
+        "source": "free: no provider"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the last of the scrape chain, when Settings turn the built-in fetcher on (SCOURJET_BUILTIN_FETCHER=1)",
+        "when": "self-hosted only"
+      }
+    }
+  }
+}

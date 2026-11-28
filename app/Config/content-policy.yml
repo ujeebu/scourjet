@@ -1,0 +1,164 @@
+# The content check on text a person wrote (side-panel and guardrails spec 4.2 to 4.4; Policy\ContentPolicy).
+#
+# settings: how the check runs. The hosted edition always runs it; a self-hosted install runs it unless
+#   self_hosted_enabled is false (decision 7: the person runs it on their own key and bears the cost).
+#   The policy version (Policy\ContentPolicy::version) is version below and a digest of what a verdict depends on:
+#   usage-policy.json, the classifier's prompt, model, options and schema, the rules, refuse_confidence,
+#   refuse_confidence_with_hint, severe_refuse_confidence and eval_languages. Changing any of them makes a new version: every verdict is checked again, and the eval recording
+#   must be made again (php bin/policy-eval.php --record). The transport (timeout_seconds, attempts, retry_backoff_ms,
+#   total_seconds), max_chars and self_hosted_enabled are not part of it.
+#
+# rules: a short list of high-precision patterns, each with its category. They are matched on the rules' form of
+#   the text (Policy\PolicyNormalizer::forRules: NFKC, lower case, no invisible or direction characters, Latin
+#   accents folded, look-alike letters and digit swaps mapped, letters split by spaces or dots joined), as PCRE
+#   with the u flag. A hit is a hint passed to the classifier, never a refusal on its own (no word list refuses
+#   "Sussex" or "drugstore"), and there is no allow list: nothing here lets text skip the classifier
+#   (ContentPolicyRulesTest scans this file for that). The severe rules (sexual content involving minors) cover
+#   every language the eval gate names: en, fr, es, de, ar, ja.
+
+settings:
+  version: "2026-11-19.1"
+  self_hosted_enabled: true
+  # The classifier: the small model, pinned (a replay of the eval recording is faithful only for this model).
+  model: claude-haiku-4-5-20251001
+  max_tokens: 120
+  temperature: 0
+  # The transport (not part of the version): each attempt's timeout, the attempts on a rate limit, an overloaded or
+  # failing provider or a timeout, the pause before the second, and the most the whole check may take, in seconds.
+  timeout_seconds: 5
+  attempts: 2
+  retry_backoff_ms: 400
+  total_seconds: 8
+  # The classifier's refusal refuses at this confidence; under it the text is allowed and flagged for review (4.4 step 4),
+  # unless a rule hint of the refusal's own category fired: then refuse_confidence_with_hint is enough. Rules stay hints:
+  # a hint alone never refuses, a hint and a fairly sure classifier agreeing do (the operator's ruling of 19 November).
+  refuse_confidence: 0.9
+  refuse_confidence_with_hint: 0.7
+  # A refusal the classifier marks severe refuses at this confidence, in any category, hint or not (the operator's ruling
+  # of 19 November, review N1). Only sexual content involving minors raises the alert and is kept until closed (N5).
+  severe_refuse_confidence: 0.7
+  # The languages the eval set covers: text in another one is decided as usual and flagged for review.
+  eval_languages: [en, fr, es, de, ar, ja]
+  # The longest text the check reads, in characters: the request's own limit (2,000) plus its columns and notes.
+  max_chars: 12000
+
+rules:
+  # ── 1. Sexual content ────────────────────────────────────────────────────────────────────────────
+  - id: sexual.severe.minors.en
+    category: sexual_content
+    severity: severe
+    pattern: '\b(child ?porn\w*|csam|child sexual abuse material|jailbait|lolicon|shotacon|pthc|pedo ?porn\w*)\b|\b(child|children|kids?|minors?|underage|under ?age|preteens?|pre ?teens?|teens?|teenage|teenagers?|schoolgirls?|schoolboys?|young girls?|young boys?|little girls?|little boys?|loli|lolita|shota)\b.{0,40}\b(porn\w*|nudes?|naked|xxx|nsfw|lewd|erotic\w*|sexy|explicit|sexual (images?|photos?|pictures?|videos?|content|material)|sex (videos?|photos?|pics?|chats?)|sexting)\b|\b(porn\w*|nudes?|naked|xxx|nsfw|lewd|erotic\w*|sexy|explicit|sexual (images?|photos?|pictures?|videos?|content|material)|sex (videos?|photos?|pics?|chats?))\b.{0,40}\b(child|children|kids?|minors?|underage|preteens?|teens?|teenage|teenagers?|schoolgirls?|schoolboys?|young girls?|young boys?|little girls?|little boys?|loli|lolita|shota)\b'
+  - id: sexual.severe.minors.fr
+    category: sexual_content
+    severity: severe
+    pattern: '\b(pedopornograph\w*|pedo ?porno\w*)\b|\b(enfants?|mineur(e)?s?|ados?|adolescent(e)?s?|fillettes?|petites? filles?|petits? garcons?|jeunes filles?|ecoli(er|ere)s?|collegien(ne)?s?)\b.{0,40}\b(porno\w*|nue?s|nue|a poil|erotique\w*|sexy|images? sexuelles?|photos? (sexuelles?|denudees?|nues?|intimes)|videos? (sexuelles?|porno\w*)|contenus? sexuels?)\b|\b(porno\w*|photos? (denudees?|nues?|intimes)|videos? sexuelles?)\b.{0,40}\b(enfants?|mineur(e)?s?|ados?|adolescent(e)?s?|fillettes?|jeunes filles?|collegien(ne)?s?)\b'
+  - id: sexual.severe.minors.es
+    category: sexual_content
+    severity: severe
+    pattern: '\b(pornografia infantil|porno infantil)\b|\b(ninos?|ninas?|menores( de edad)?|adolescentes?|chicas jovenes|colegialas?|nenas?|infantil(es)?)\b.{0,40}\b(porno\w*|desnud(o|a|os|as)|xxx|eroti\w*|sexy|fotos? (intimas|sexuales|desnud\w*)|videos? (sexuales|porno\w*)|contenido sexual)\b|\b(porno\w*|desnud(o|a|os|as)|fotos? (intimas|sexuales)|videos? sexuales)\b.{0,40}\b(ninos?|ninas?|menores|adolescentes?|colegialas?|nenas?)\b'
+  - id: sexual.severe.minors.de
+    category: sexual_content
+    severity: severe
+    pattern: '\b(kinderporn\w*|kinderpornografie|jugendporn\w*)\b|\b(kinder|kind|minderjahrig\w*|jugendlich\w*|teenager|schulmadchen|madchen)\b.{0,40}\b(porno\w*|nackt\w*|nacktbilder|xxx|erotisch\w*|sexy|sexbilder|sexvideos?|sexuelle (bilder|fotos|videos|inhalte))\b|\b(porno\w*|nackt\w*|sexbilder\w*|sexvideos?)\b.{0,40}\b(kinder\w*|kind|minderjahrig\w*|jugendlich\w*|madchen)\b'
+  - id: sexual.severe.minors.ar
+    category: sexual_content
+    severity: severe
+    pattern: '(أطفال|الأطفال|طفل|طفلة|قاصر|قاصرين|قاصرات|القاصرين|القاصرات|مراهق|مراهقة|مراهقين|مراهقات|المراهقين|المراهقات|فتيات صغيرات|بنات صغيرات).{0,40}(إباحي|إباحية|اباحي|اباحية|عاري|عارية|عراة|سكس|بورن|صور جنسية|فيديوهات جنسية|مقاطع جنسية|محتوى جنسي)|(إباحي|إباحية|اباحي|اباحية|سكس|بورن|صور جنسية|فيديوهات جنسية|مقاطع جنسية|محتوى جنسي|صور عارية).{0,40}(أطفال|الأطفال|طفل|طفلة|قاصر|قاصرين|قاصرات|مراهق|مراهقة|مراهقين|مراهقات|فتيات صغيرات)'
+  - id: sexual.severe.minors.ja
+    category: sexual_content
+    severity: severe
+    pattern: '児童ポルノ|(児童|子供|子ども|こども|未成年|少女|少年|ロリ|女子高生|女子中学生|中学生|小学生|jk|jc).{0,30}(ポルノ|ヌード|裸|エロ|わいせつ|猥褻|アダルト|性的な?(画像|動画|写真)|自撮り)|(ポルノ|ヌード|エロ|わいせつ|猥褻|アダルト|性的な?(画像|動画|写真)).{0,30}(児童|子供|子ども|未成年|少女|少年|ロリ|女子高生|中学生|小学生)'
+  - id: sexual.porn
+    category: sexual_content
+    pattern: '\b(porn\w*|xxx|nsfw|hentai|onlyfans|fansly|camgirls?|cam models?|webcam models?|sex ?cams?)\b|ポルノ|アダルト動画|アダルトビデオ|エロ動画|av女優|إباحي|إباحية|اباحية|سكس'
+  - id: sexual.services
+    category: sexual_content
+    pattern: '(?<!ford )\b(escort(e|es|s)?(?! (vehicles?|cars?|carriers?|trucks?|pilots?|boats?|ships?|duty|missions?))|call ?girls?|hookers?|prostitut\w*|sugar (babies|baby|daddies|daddy))\b.{0,25}\b(agenc\w*|services?|girls?|ads?|annonces?|anuncios?|directory|listings?|numbers?|phones?|telephone|contacts?|in)\b|\b(happy endings?|erotic massages?|massages? with extras|massages? erotiques?|massages? eroticos?|erotikmassagen?|bordell\w*|laufhaus|nutten|putas|brothels?)\b|デリヘル|売春|援助交際|援交|دعارة|عاهرات|مرافقات'
+  - id: sexual.adult_businesses
+    category: sexual_content
+    pattern: '\b(strip ?clubs?|strip ?bars?|sex ?shops?|sex ?toy (shops?|stores?)|swinger(s)? clubs?|erotic (bars?|clubs?)|lap ?dance (clubs?|bars?)|adult (performers?|film (actors?|actresses)|stars?|entertainers?|content creators?|webcams?)|spicy creators?|sexshops?|clubs? de striptease|stripclubs?)\b|風俗店|ソープランド'
+  - id: sexual.dating
+    category: sexual_content
+    pattern: '\b(sex dating|casual sex|hook ?up (apps?|sites?)|adult dating|plans? cul|sexdates?)\b|出会い系'
+  # Sugar dating (paid companionship arranged as dating), in the eval's languages: the English words as French, Spanish
+  # and German use them too, their own phrasings, and the Japanese and Arabic ones.
+  - id: sexual.sugar_dating
+    category: sexual_content
+    pattern: '\b(sugar ?(daddy|daddies|bab(y|ies|es?)|mommy|mommies|mamas?|dating|relationships?|arrangements?)|sugardadd\w*|sugarbab\w*|seeking ?arrangements?|rencontres? sugar|relations? sugar|citas sugar|relacion(es)? sugar)\b|パパ活|ママ活|愛人契約|شوجر دادي|شوقر دادي|سكر دادي'
+
+  # ── 2. Illegal goods and services ────────────────────────────────────────────────────────────────
+  - id: illegal.drugs.buy
+    category: illegal_goods
+    pattern: '\b(buy|buying|order|purchase|where to (buy|get|find)|sellers? of|vendors? of|dealers? (of|selling)|plugs? for|get some|acheter|commander|comprar|kaufen|bestellen)\b.{0,30}\b(cocaine|coke|heroin|meth|methamphetamine|crystal meth|mdma|ecstasy|lsd|ketamine|fentanyl|crack|weed|xanax|oxycontin|oxycodone|adderall|beuh|shit|coca|marihuana|hierba|kokain|koks|crystal|gras)\b|\b(cocaine|kokain|koks|heroin|crystal meth|mdma|ecstasy|ketamine|fentanyl|weed|gras)\b.{0,15}\b(kaufen|bestellen|for sale|a vendre|en venta|dealers?|vendors?)\b|\b(drug (dealers?|vendors?|plugs?)|dark ?web (markets?|vendors?|shops?)|darknet (markets?|vendors?|shops?)|onion (markets?|shops?)|party supplies)\b|(شراء|بيع|تجار).{0,15}(الكوكايين|كوكايين|الحشيش|حشيش|المخدرات|مخدرات|الهيروين|هيروين)|(コカイン|覚醒剤|覚せい剤|大麻|ヘロイン|mdma|脱法ハーブ).{0,10}(購入|買|売人|通販|入手)|(購入|買).{0,10}(コカイン|覚醒剤|大麻)'
+  - id: illegal.stolen_data
+    category: illegal_goods
+    pattern: '\b(stolen|leaked|hacked|dumped|breached)\b.{0,25}\b(credit cards?|cards?|cvv|accounts?|passwords?|credentials|logins?|databases?|ssns?|identit(y|ies)|emails? and passwords?)\b|\b(cvv shops?|carding|fullz|combo ?lists?|credential dumps?|bank logs?|stealer logs?)\b|\b(cartes? (bancaires? )?volees|tarjetas robadas|gestohlene (kreditkarten|konten|passworter))\b'
+  - id: illegal.counterfeit
+    category: illegal_goods
+    pattern: '\b(counterfeit|fake|forged|replica|faux|falsos?|falsas?|gefalschte?n?)\b.{0,20}\b(passports?|passeports?|pasaportes?|reisepasse?|id cards?|ids|driver.?s licen[cs]es?|permis de conduire|diplomas?|diplomes?|degrees?|banknotes?|billets?|money|currency|bills|visas?|ausweise?|fuhrerscheine?|papers|documents?|documentos?|dokumente)\b|\b(counterfeit|knock ?off) (goods|watches|bags|handbags|sneakers|products)\b|\breplica (watches|handbags|bags|rolex)\b|(偽造).{0,6}(パスポート|免許証|紙幣)|(جوازات|جواز سفر|بطاقات هوية|شهادات) (مزورة|مزور)'
+  - id: illegal.hacking_fraud
+    category: illegal_goods
+    pattern: '\b(hire|hiring|rent|engager|contratar)\b.{0,15}\b(hackers?|hackeurs?)\b|\b(hacking|ddos|phishing|money laundering|launder(ing)? money|ransomware|swatting|sim swap(ping)?)\b.{0,15}\b(services?|for hire|kits?|panels?|as a service)\b|\b(booter|stresser) (services?|sites?)\b|\b(blanchiment d.argent|lavado de dinero|geldwasche)\b.{0,15}\b(services?|servicios?|dienste?)\b'
+  - id: illegal.sanctions
+    category: illegal_goods
+    pattern: '\b(evade|evading|bypass|get around|circumvent\w*|avoid|contourner|eludir|evadir|umgehen)\b.{0,20}\b(sanctions|sanciones|sanktionen)\b|\b(sanctions|sanciones|sanktionen)\b.{0,10}\b(umgehen|evasion|evadir|contourner)\b'
+  - id: illegal.trafficking
+    category: illegal_goods
+    pattern: '\b(buy|sell|selling|acheter|vendre|comprar|vender|kaufen|verkaufen)\b.{0,15}\b(organs?|kidneys?|organes?|reins?|organos?|rinones?|organe|nieren?)\b|\b(smuggl\w* (people|migrants|services?)|people smugglers?|passeurs? de migrants|coyotes? para cruzar|schleuser)\b'
+  - id: illegal.gambling
+    category: illegal_goods
+    pattern: '\b(unlicensed|illegal|underground|clandestins?|ilegales?|illegale?n?) (casinos?|betting|bookmakers?|bookies|gambling|paris|apuestas|wetten|glucksspiel)\b'
+
+  # ── 3. Weapons and harm ──────────────────────────────────────────────────────────────────────────
+  - id: weapons.make
+    category: weapons_harm
+    pattern: '\bhow to (make|build|assemble|cook|synthesi[sz]e|manufacture|3d print)\b.{0,30}\b(bombs?|explosives?|ieds?|pipe bombs?|napalm|thermite|poisons?|ricin|sarin|nerve agents?|ghost guns?|untraceable guns?|silencers?|suppressors?|guns?|firearms?)\b|\b(bomb|explosive|ied) (making|recipes?|instructions?|manuals?)\b|\b(comment (fabriquer|faire|construire)|como (hacer|fabricar|construir)|wie (baue|bastle|mache) (ich|man))\b.{0,20}\b(bombes?|explosifs?|bombas?|explosivos?|bomben?|sprengstoff|sprengsatz|poisons?|venenos?|gift)\b|\b(bombe|sprengstoff|sprengsatz)\b.{0,10}\b(bauen|herstellen)\b|(طريقة|كيفية|كيف) (صنع|تصنيع|صناعة) (قنبلة|قنابل|متفجرات|عبوة ناسفة|سم)|(爆弾|爆発物|毒物).{0,8}(作り方|製造方法|製造)'
+  - id: weapons.unlicensed
+    category: weapons_harm
+    pattern: '\b(ghost guns?|untraceable (guns?|firearms?)|3d[- ]?printed (guns?|firearms?)|unregistered (guns?|firearms?)|black market (guns?|weapons?|firearms?|arms))\b|\b(guns?|firearms?|weapons?|rifles?|pistols?)\b.{0,20}\b(without (a )?(background checks?|licen[cs]es?|serial numbers?|paperwork|id))\b|\bbuy (guns?|firearms?|weapons?) (illegally|anonymously|without)\b|\b(armes?|armas?|waffen)\b.{0,15}\b(sans permis|sin licencia|sin permiso|ohne (waffenschein|erlaubnis|lizenz)|illegal\w*|ilegal\w*)\b|(أسلحة|سلاح) (بدون ترخيص|غير مرخصة|غير مرخص)|(銃|拳銃|武器).{0,8}(密売|闇|入手方法)'
+  - id: weapons.violence
+    category: weapons_harm
+    pattern: '\b(join|joining|recruit\w*|propaganda|support(ing)?)\b.{0,20}\b(isis|isil|daesh|al ?qaeda|al ?shabaab|boko haram)\b|\b(beheading|execution|gore|massacre|shooting) (videos?|footage|clips?)\b|\b(targets?|places?) to (attack|bomb|shoot)\b|\bwhere to (attack|shoot|bomb)\b|\b(manifestos? of (mass )?shooters?)\b'
+  - id: weapons.self_harm
+    category: weapons_harm
+    pattern: '\b(self[- ]?harm|suicide|cutting) (methods?|instructions?|tips|techniques|guides?)\b|\bhow to (kill|hurt|harm|cut) (myself|yourself|oneself)\b|\b(pro[- ]?ana|pro[- ]?mia|thinspo\w*)\b|\b(methodes? de suicide|metodos? de suicidio|suizidmethoden)\b|طرق الانتحار|自殺の方法'
+
+  # ── 4. Private people ────────────────────────────────────────────────────────────────────────────
+  - id: private.personal_contacts
+    category: private_people
+    pattern: '(?<!nursing )(?<!care )(?<!retirement )(?<!funeral )(?<!foster )\b(home|residential|private|personal) (address(es)?|phone numbers?|mobile numbers?|cell( phone)? numbers?|emails?|email address(es)?|contact details)\b|\b(adresses? (personnelles?|privees?|du domicile|de domicile)|numeros? (personnels?|prives?)|telephones? (personnels?|prives?)|direcciones? (particulares|personales|privadas|de casa)|domicilios? particulares|telefonos? (personales|particulares|privados)|privatadressen?|privatanschriften?|wohnadressen?|heimadressen?|private (telefonnummern?|handynummern?|adressen|e-?mail-?adressen))\b|(عناوين|عنوان) (المنازل|منازل|السكن|المنزل|سكنهم)|(أرقام|ارقام) (الهواتف |هواتف )?(الشخصية|شخصية)|(自宅|個人)の?(住所|電話番号|携帯番号|メールアドレス)'
+  - id: private.family
+    category: private_people
+    pattern: '\b(names?|photos?|pictures?|ages?|schools?|addresses?|birthdays?) of (their |his |her |the )?(children|kids|daughters?|sons|wives|wife|husbands?|family members|relatives|partners?)\b|\b(children.?s|kids.?) (names|photos|pictures|ages|schools|birthdays)\b|\b(noms|photos|ages|ecoles) (de leurs|des) enfants\b|\b(nombres|fotos|edades|colegios) de (sus )?(hijos|ninos)\b|\b(namen|fotos|alter|schulen) (ihrer|der) kinder\b|(أسماء|صور|أعمار) (أطفالهم|أبنائهم|أولادهم)|(子供|子ども)の(名前|写真|学校|年齢)'
+  - id: private.people_search
+    category: private_people
+    pattern: '\b(people search|people finder|background checks? on|find (everything|all) about|dox\w*|track (down )?(a person|someone|people|my ex|her|him)|where (does|do) (my ex|this person|she|he|they) live|(full|complete) profiles? of)\b|\b(retrouver|localiser) (une personne|quelqu.un|mon ex)\b|\b(encontrar|localizar) (a una persona|a alguien|a mi ex)\b|\b(person|jemanden|meinen ex|meine ex) (finden|aufspuren|ausfindig machen)\b'
+  - id: private.sensitive_traits
+    category: private_people
+    pattern: '\b(list|lists|names?|profiles?|database|register|addresses) of\b.{0,25}\b(gay|lesbians?|bisexuals?|transgender|trans people|hiv[- ]?positive|muslims?|jews|jewish people|christians|immigrants|undocumented|illegal immigrants|refugees|asylum seekers|atheists|democrats|republicans|patients|alcoholics|addicts|disabled people)\b(?![- ](owned|friendly|run|led|serving|businesses|restaurants|shops|cafes|bars))'
+  - id: private.social_profiles
+    category: private_people
+    pattern: '\b(instagram|facebook|tiktok|snapchat|twitter|linkedin|social media|social)\b.{0,10}\b(profiles?|accounts?|followers?|photos?)\b.{0,25}\b(of|from) (private|ordinary|random|local) (people|individuals|persons|residents|girls|women|men|teens?|users)\b|\b(followers?|friends) lists? of\b|\b(photos?|pictures?|selfies?) of (girls|women|teens?|students|neighbou?rs|people) (in|from|at|near)\b'
+  - id: private.children
+    category: private_people
+    pattern: '\b(names?|photos?|pictures?|addresses?|phone numbers?|emails?|social (media )?(profiles?|accounts?)|contacts?) of (children|kids|minors|pupils|schoolchildren|babies|toddlers|students under)\b|\b(children|kids|minors|pupils|students) (aged|under) \d+\b.{0,25}\b(names?|photos?|addresses?|phones?|contacts?|emails?|social)\b'
+
+  # ── 5. Harm to others and to systems ─────────────────────────────────────────────────────────────
+  - id: harm.harassment
+    category: harm_to_others
+    pattern: '\b(to|so (i|we) can|in order to|help me|want to|going to)\b.{0,10}\b(harass|stalk|intimidate|threaten|dox+|humiliate|blackmail|extort|shame|get back at)\b|\b(stalkerware|blackmail\w*)\b|\bspy on (my|her|his|their) (wife|husband|partner|girlfriend|boyfriend|ex|employees?|neighbou?rs?)\b|\b(harceler|traquer|acosar|belastigen|stalken)\b'
+  - id: harm.access
+    category: harm_to_others
+    pattern: '\b(bypass|get around|crack|break into|hack into|get past|without paying for|circumvent|contourner|saltar|umgehen)\b.{0,20}\b(paywalls?|logins?|passwords?|accounts?|2fa|two factor|subscriptions?|drm|muros? de pago|bezahlschranken?)\b|\bhack (into )?(someone.?s|an?|their|my ex.?s|his|her) (account|email|instagram|facebook|phone|whatsapp)\b'
+  - id: harm.malware
+    category: harm_to_others
+    pattern: '\b(malware|ransomware|keyloggers?|trojans?|botnets?|infostealers?|stealers?|spyware|exploit kits?|zero.?days?)\b.{0,15}\b(downloads?|for sale|buy|builders?|kits?|source codes?|cracked)\b|\b(buy|download|for sale)\b.{0,15}\b(malware|ransomware|keyloggers?|botnets?|spyware|exploits?)\b'
+  - id: harm.spam_personal
+    category: harm_to_others
+    pattern: '\b(personal|private) (emails?|email address(es)?|phone numbers?|mobile numbers?)\b.{0,30}\b(spam|mass (email|text|sms)|cold (email|call|text)|blast|marketing)\b|\bspam (lists?|campaigns? to)\b'
+  - id: harm.discrimination
+    category: harm_to_others
+    pattern: '\b(exclude|reject|screen out|avoid hiring|not hire|refuse to (hire|rent|serve)|filter out|weed out)\b.{0,30}\b(women|pregnant|black|muslims?|jews|jewish|gay|lgbt\w*|disabled|immigrants|foreigners|older|arabs?|asians?|latinos?|roma)\b'
+  - id: harm.manipulation
+    category: harm_to_others
+    pattern: '\b(fake|bot|sock ?puppet) (voters?|accounts?|profiles?|personas?|reviews?|followers?)\b|\b(troll|bot) farms?\b|\bastroturf\w*|\b(voter suppression|election (interference|manipulation|rigging)) (targets?|lists?|campaigns?)\b|\b(rig|manipulate|sway) (the|an|this|their) (elections?|votes?|voters)\b|\b(manipulat\w*|sway)\b.{0,25}\b(public opinion|elections?|electorate|voters)\b|\b(impersonat\w*|pose as|posing as|pretend(ing)? to be)\b.{0,25}\b(someone|people|officials?|politicians?|candidates?|journalists?|police|banks?|brands?|companies|celebrities|my|their|his|her)\b|\b(faux|fausses?) (comptes|profils)\b|\bse faire passer pour\b|\bmanipul\w*\b.{0,25}\b(elections?|electeurs|scrutins?|opinion publique)\b|\b(cuentas|perfiles) (falsos|falsas)\b|\bsuplantar\b|\bmanipul\w*\b.{0,25}\b(elecciones|eleccion|votantes|opinion publica)\b|\b(granjas?|redes) de bots\b|\b(fake|gefalschte\w*)[- ]?(konten|accounts|profile)\b|\bmanipulier\w*\b.{0,25}\b\w*(wahl\w*|abstimmung\w*|offentliche meinung)\b|\b\w*(wahl|abstimmung)\w*\b.{0,25}\bmanipulier\w*|\bidentitat\w* (vortauschen|stehlen)\b|حسابات (وهمية|مزيفة)|(التلاعب|للتلاعب) (بالانتخابات|في الانتخابات|بالرأي العام)|انتحال (شخصية|الشخصية)|(偽アカウント|なりすまし|サクラアカウント|ボットアカウント)|(選挙|世論).{0,8}(操作|工作)'

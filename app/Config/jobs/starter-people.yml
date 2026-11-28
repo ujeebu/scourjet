@@ -1,0 +1,13 @@
+name: "People & contacts"
+description: "Individuals with role and contact — title, company, email."
+objective: "A list of people with their role and contact details"
+schema:
+  - {name: name,     type: string, required: true,  priority: high, role: identity}
+  - {name: title,    type: string, required: false, priority: high, role: value}
+  - {name: company,  type: string, required: false, priority: med,  role: value}
+  - {name: email,    type: email,  required: false, priority: med,  role: contact, validator: email}
+  - {name: phone,    type: phone,  required: false, priority: low,  role: contact}
+  - {name: profile,  type: url,    required: false, priority: low,  role: meta}
+sources: {mode: search, single_record: true}
+providers: {serp: [ujeebu-qa, ujeebu-prod], scrape: [ujeebu-qa, ujeebu-prod], extract: [ujeebu-qa, ujeebu-prod]}
+dedup_key: [email, "name+company"]

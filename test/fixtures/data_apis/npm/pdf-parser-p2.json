@@ -1,0 +1,305 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"text\":\"pdf parser\",\"keyword\":[\"pdf\"]}, page 2.  Each record trimmed to the fields the description reads (bin/data-api-tape.php --trim). Kept its first 10 packages; each package without its publisher and maintainers (people: never mapped nor kept).",
+    "request": {
+        "method": "GET",
+        "url": "https://registry.npmjs.org/-/v1/search?text=pdf%20parser%20keywords%3Apdf&size=50&from=50",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "objects": [
+                {
+                    "downloads": {
+                        "monthly": 629264,
+                        "weekly": 153996
+                    },
+                    "dependents": "8",
+                    "package": {
+                        "name": "@pdfme/converter",
+                        "keywords": [
+                            "pdf",
+                            "pdf-designer",
+                            "pdf-generation",
+                            "pdf-viewer",
+                            "react",
+                            "typescript"
+                        ],
+                        "version": "6.2.8",
+                        "description": "TypeScript base PDF generator and React base UI. Open source, developed by the community, and completely free to use under the MIT license!",
+                        "license": "MIT",
+                        "date": "2026-10-21T09:19:53.573Z",
+                        "links": {
+                            "homepage": "https://pdfme.com",
+                            "repository": "git+ssh://git@github.com/pdfme/pdfme.git",
+                            "npm": "https://www.npmjs.com/package/@pdfme/converter"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 2120481,
+                        "weekly": 583353
+                    },
+                    "dependents": "15",
+                    "package": {
+                        "name": "@signpdf/signpdf",
+                        "keywords": [
+                            "sign",
+                            "pdf",
+                            "node",
+                            "nodejs",
+                            "esign",
+                            "adobe",
+                            "ppklite",
+                            "sign detached",
+                            "pkcs7",
+                            "pkcs#7",
+                            "pades",
+                            "digital signature"
+                        ],
+                        "version": "4.0.0",
+                        "description": "Simple signing of PDFs in node.",
+                        "license": "MIT",
+                        "date": "2026-10-19T16:10:01.167Z",
+                        "links": {
+                            "homepage": "https://github.com/vbuch/node-signpdf#readme",
+                            "repository": "git+https://github.com/vbuch/node-signpdf.git",
+                            "npm": "https://www.npmjs.com/package/@signpdf/signpdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 480867,
+                        "weekly": 127944
+                    },
+                    "dependents": "3",
+                    "package": {
+                        "name": "@syncfusion/ej2-pdf",
+                        "keywords": [
+                            "ej2",
+                            "syncfusion",
+                            "ej2-pdf",
+                            "web-components",
+                            "JavaScript",
+                            "TypeScript",
+                            "pdf"
+                        ],
+                        "version": "35.2.14",
+                        "description": "Feature-rich JavaScript PDF library with built-in support for loading and manipulating PDF document.",
+                        "license": "SEE LICENSE IN license",
+                        "date": "2026-11-26T19:07:47.117Z",
+                        "links": {
+                            "homepage": "https://www.syncfusion.com/javascript-ui-controls",
+                            "repository": "git+https://github.com/syncfusion/ej2-javascript-ui-controls.git#master",
+                            "npm": "https://www.npmjs.com/package/@syncfusion/ej2-pdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 612238,
+                        "weekly": 159502
+                    },
+                    "dependents": "10",
+                    "package": {
+                        "name": "takumi-pdf",
+                        "keywords": [
+                            "chromium-free",
+                            "cjk",
+                            "css",
+                            "html-to-pdf",
+                            "invoice",
+                            "jsx",
+                            "pdf",
+                            "pdf-generation",
+                            "react",
+                            "receipt",
+                            "tailwind",
+                            "webassembly"
+                        ],
+                        "version": "0.21.3",
+                        "description": "Render paged PDFs from JSX, HTML, and CSS. No headless browser.",
+                        "license": "(MIT OR Apache-2.0)",
+                        "date": "2026-11-21T04:40:57.280Z",
+                        "links": {
+                            "homepage": "https://takumi.kane.tw/docs/",
+                            "repository": "git+https://github.com/kane50613/takumi.git",
+                            "npm": "https://www.npmjs.com/package/takumi-pdf"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 433115,
+                        "weekly": 120802
+                    },
+                    "dependents": "0",
+                    "package": {
+                        "name": "react-native-pdf-renderer",
+                        "keywords": [
+                            "react-native",
+                            "android",
+                            "ios",
+                            "pdf",
+                            "PdfRenderer",
+                            "PdfKit"
+                        ],
+                        "version": "3.1.0",
+                        "description": "⚛ A zoomable, blazing fast, zero dependencies, pure native, typed PDF Renderer for Android and iOS.",
+                        "license": "MIT",
+                        "date": "2026-11-26T01:16:08.543Z",
+                        "links": {
+                            "homepage": "https://github.com/douglasjunior/react-native-pdf-renderer",
+                            "repository": "git+https://github.com/douglasjunior/react-native-pdf-renderer.git",
+                            "npm": "https://www.npmjs.com/package/react-native-pdf-renderer"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 4321,
+                        "weekly": 1083
+                    },
+                    "dependents": 0,
+                    "package": {
+                        "name": "pdf-parser.js",
+                        "keywords": [
+                            "pdf",
+                            "pdf-parser",
+                            "pdf-writer",
+                            "pdf-generation",
+                            "codec",
+                            "round-trip",
+                            "zod",
+                            "mathml"
+                        ],
+                        "version": "5.10.1",
+                        "description": "Hand-written, dependency-minimal PDF codec: parses arbitrary real-world PDFs and generates new ones, built on its own codec-owned LayoutDocument item model and Zod 4 codecs.",
+                        "license": "MIT",
+                        "date": "2026-11-26T09:40:34.937Z",
+                        "links": {
+                            "homepage": "https://github.com/ExaDev/documents.js/tree/main/packages/pdf-codec",
+                            "repository": "git+https://github.com/ExaDev/documents.js.git",
+                            "npm": "https://www.npmjs.com/package/pdf-parser.js"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 566163,
+                        "weekly": 112433
+                    },
+                    "dependents": "9",
+                    "package": {
+                        "name": "react-pdf-tailwind",
+                        "keywords": [
+                            "tailwind",
+                            "react",
+                            "pdf"
+                        ],
+                        "version": "3.0.0",
+                        "description": "Use Tailwind CSS to style PDFs created with react-pdf",
+                        "license": "MIT",
+                        "date": "2025-08-15T10:11:46.939Z",
+                        "links": {
+                            "homepage": "https://github.com/aanckar/react-pdf-tailwind",
+                            "npm": "https://www.npmjs.com/package/react-pdf-tailwind"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 1738662,
+                        "weekly": 425194
+                    },
+                    "dependents": "10",
+                    "package": {
+                        "name": "pdfast",
+                        "keywords": [
+                            "pdf",
+                            "kde",
+                            "probabilty",
+                            "density",
+                            "function",
+                            "estimation",
+                            "kernel",
+                            "estimator"
+                        ],
+                        "version": "0.2.0",
+                        "description": "Fast kernel density estimation library",
+                        "license": "MIT",
+                        "date": "2016-09-01T17:06:38.477Z",
+                        "links": {
+                            "homepage": "https://github.com/gyosh/pdfast",
+                            "repository": "git+https://github.com/gyosh/pdfast.git",
+                            "npm": "https://www.npmjs.com/package/pdfast"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 1473240,
+                        "weekly": 368791
+                    },
+                    "dependents": "10",
+                    "package": {
+                        "name": "@libpdf/core",
+                        "keywords": [
+                            "digital-signature",
+                            "document",
+                            "esign",
+                            "generator",
+                            "parser",
+                            "pdf",
+                            "pkcs7",
+                            "signing",
+                            "typescript"
+                        ],
+                        "version": "0.5.3",
+                        "description": "A modern PDF library for TypeScript - parsing and generation",
+                        "license": "MIT",
+                        "date": "2026-10-16T06:23:14.616Z",
+                        "links": {
+                            "homepage": "https://libpdf.dev",
+                            "repository": "git+https://github.com/LibPDF-js/core.git",
+                            "npm": "https://www.npmjs.com/package/@libpdf/core"
+                        }
+                    }
+                },
+                {
+                    "downloads": {
+                        "monthly": 412618,
+                        "weekly": 110366
+                    },
+                    "dependents": "2",
+                    "package": {
+                        "name": "@syncfusion/ej2-pdf-data-extract",
+                        "keywords": [
+                            "ej2",
+                            "syncfusion",
+                            "JavaScript",
+                            "TypeScript",
+                            "pdf"
+                        ],
+                        "version": "35.2.14",
+                        "description": "This repository provides advanced support for data extraction from PDF documents",
+                        "license": "SEE LICENSE IN license",
+                        "date": "2026-11-26T19:01:46.747Z",
+                        "links": {
+                            "homepage": "https://www.syncfusion.com/javascript-ui-controls",
+                            "repository": "git+https://github.com/syncfusion/ej2-pdf.git",
+                            "npm": "https://www.npmjs.com/package/@syncfusion/ej2-pdf-data-extract"
+                        }
+                    }
+                }
+            ],
+            "total": 9858,
+            "time": "2026-11-26T19:58:07.405Z"
+        }
+    }
+}

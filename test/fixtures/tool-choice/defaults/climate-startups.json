@@ -1,0 +1,311 @@
+{
+    "id": "climate-startups",
+    "request": "Collect climate tech startups in Germany with their name, city, founding year, funding stage and website",
+    "setting": "defaults",
+    "commit": "45b0b6b",
+    "run_date": "2026-11-17",
+    "recorded_at": "2026-11-17T03:58:56+00:00",
+    "usd": 0.0278,
+    "seconds": 23.4,
+    "objective": "Collect climate tech startups in Germany with their name, city, founding year, funding stage and website",
+    "schema": [
+        {
+            "name": "startup_name",
+            "type": "string",
+            "required": true,
+            "priority": "high",
+            "role": "identity"
+        },
+        {
+            "name": "city",
+            "type": "string",
+            "required": false,
+            "priority": "high",
+            "role": "value"
+        },
+        {
+            "name": "founding_year",
+            "type": "number",
+            "required": false,
+            "priority": "high",
+            "role": "value",
+            "rules": {
+                "min": 1900,
+                "max": 2025
+            }
+        },
+        {
+            "name": "funding_stage",
+            "type": "string",
+            "required": false,
+            "priority": "high",
+            "role": "value",
+            "rules": {
+                "hint": [
+                    "Seed",
+                    "Series A",
+                    "Series B",
+                    "Series C",
+                    "Series D",
+                    "Series E",
+                    "Series F",
+                    "Growth",
+                    "Late Stage",
+                    "Pre-seed",
+                    "Angel"
+                ]
+            }
+        },
+        {
+            "name": "website",
+            "type": "url",
+            "required": false,
+            "priority": "high",
+            "role": "meta",
+            "validator": "url"
+        }
+    ],
+    "sources": {
+        "mode": "search",
+        "entity_type": "climate tech startup",
+        "entity_terms": [
+            "climate tech startups",
+            "climate technology company",
+            "climate innovation startup",
+            "cleantech startup"
+        ],
+        "request_language": "en",
+        "languages": [
+            "en"
+        ],
+        "terms": [
+            {
+                "language": "en",
+                "subject": [
+                    "climate tech startups Germany"
+                ],
+                "entity": [
+                    "climate tech startup",
+                    "climate tech startups"
+                ]
+            },
+            {
+                "language": "de",
+                "subject": [
+                    "Klima-Tech Startups Deutschland"
+                ],
+                "entity": [
+                    "Klima-Tech Startup",
+                    "Klima-Tech Startups"
+                ]
+            }
+        ]
+    },
+    "providers": {
+        "serp": [
+            "ujeebu-prod",
+            "ujeebu-qa",
+            "serper"
+        ],
+        "scrape": [
+            "ujeebu-prod",
+            "ujeebu-qa",
+            "scraperapi"
+        ]
+    },
+    "budget": {
+        "max_credits_monthly": 0,
+        "max_rows": 25,
+        "max_credits": 300,
+        "max_cycles": 1,
+        "max_seconds": 900,
+        "ask_credits": 1000,
+        "ask_seconds": 3600
+    },
+    "plan": {
+        "queries": [
+            "climate tech startups Germany",
+            "Klima-Tech Startups Deutschland",
+            "climate technology startups Berlin",
+            "climate innovation companies Germany",
+            "cleantech startups Germany",
+            "green tech startups Germany",
+            "climate solutions startups Germany",
+            "renewable energy startups Germany",
+            "carbon tech startups Germany",
+            "climate tech Munich",
+            "climate tech Hamburg",
+            "climate tech Frankfurt",
+            "climate tech Cologne",
+            "climate tech Stuttgart",
+            "climate tech Düsseldorf",
+            "climate tech Dresden",
+            "climate tech Leipzig",
+            "climate tech Hannover",
+            "climate tech Nuremberg",
+            "climate tech Bonn",
+            "climate tech startups Berlin 2023",
+            "climate tech startups Germany 2024",
+            "climate tech startups Germany 2022",
+            "climate tech startups Germany 2021",
+            "climate tech startups Germany 2020",
+            "climate tech startups Germany funding",
+            "climate tech startups Germany Series A",
+            "climate tech startups Germany Series B",
+            "climate tech startups Germany seed",
+            "climate tech startups Germany venture capital",
+            "climate tech startups Germany investors",
+            "climate tech startups Germany list",
+            "climate tech startups Germany directory",
+            "climate tech startups Germany database",
+            "climate tech startups Germany companies",
+            "climate tech startups Germany ecosystem",
+            "climate tech startups Germany accelerator",
+            "climate tech startups Germany incubator",
+            "climate tech startups Germany founded",
+            "climate tech startups Germany established",
+            "climate tech startups Germany new",
+            "climate tech startups Germany emerging",
+            "climate tech startups Germany innovative",
+            "climate tech startups Germany sustainable",
+            "climate tech startups Germany environmental",
+            "climate tech startups Germany carbon neutral",
+            "climate tech startups Germany net zero",
+            "climate tech startups Germany ESG",
+            "climate tech startups Germany green finance",
+            "climate tech startups Germany climate solutions",
+            "climate tech startups Germany energy transition",
+            "climate tech startups Germany decarbonization",
+            "climate tech startups Germany circular economy",
+            "climate tech startups Germany sustainability tech",
+            "climate tech startups Germany climate adaptation",
+            "climate tech startups Germany climate mitigation",
+            "climate tech startups Germany climate resilience",
+            "climate tech startups Germany climate innovation",
+            "climate tech startups Germany climate technology",
+            "climate tech startups Germany climate business",
+            "climate tech startups Germany climate ventures",
+            "climate tech startups Germany climate entrepreneurs",
+            "climate tech startups Germany climate founders",
+            "climate tech startups Germany climate companies",
+            "climate tech startups Germany climate organizations",
+            "climate tech startups Germany climate initiatives",
+            "climate tech startups Germany climate projects",
+            "climate tech startups Germany climate startups",
+            "climate tech startups Germany climate tech",
+            "climate tech startups Germany climate innovation",
+            "climate tech startups Germany climate solutions",
+            "climate tech startups Germany climate technology",
+            "climate tech startups Germany climate business",
+            "climate tech startups Germany climate ventures",
+            "climate tech startups Germany climate entrepreneurs",
+            "climate tech startups Germany climate founders",
+            "climate tech startups Germany climate companies",
+            "climate tech startups Germany climate organizations",
+            "climate tech startups Germany climate initiatives",
+            "climate tech startups Germany climate projects",
+            "climate tech startups Germany",
+            "Klima-Tech Startups Deutschland",
+            "climate technology startups Germany",
+            "cleantech startups Germany",
+            "climate innovation startups Germany",
+            "green tech startups Germany",
+            "climate tech Berlin startups",
+            "climate tech Munich startups",
+            "climate tech Hamburg startups",
+            "climate tech Frankfurt startups",
+            "climate tech Cologne startups",
+            "climate tech Stuttgart startups",
+            "climate tech startups Germany Series A",
+            "climate tech startups Germany Series B",
+            "climate tech startups Germany seed funding",
+            "climate tech startups Germany 2024",
+            "climate tech startups Germany 2023",
+            "climate tech startups Germany directory",
+            "climate tech startups Germany list",
+            "renewable energy startups Germany",
+            "carbon tech startups Germany",
+            "sustainability tech startups Germany",
+            "climate solutions startups Germany",
+            "climate tech startups Germany ecosystem",
+            "climate tech startups Germany accelerator",
+            "Klima-Tech Startups Berlin",
+            "Klima-Tech Startups München",
+            "Klima-Tech Startups Hamburg",
+            "Klima-Tech Startups Frankfurt",
+            "Klima-Tech Startups Köln",
+            "Klima-Tech Startups Stuttgart",
+            "Klima-Tech Startups Finanzierung",
+            "Klima-Tech Startups Verzeichnis",
+            "Klima-Tech Startups Liste",
+            "Klima-Tech Startups 2024",
+            "Klima-Tech Startups 2023",
+            "Klima-Tech Startups Gründung",
+            "Klima-Tech Startups Investitionen",
+            "Klima-Tech Startups Ökosystem",
+            "Klima-Tech Startups Beschleuniger",
+            "climate tech startups Germany venture capital"
+        ],
+        "inputs": [],
+        "seeds": {
+            "2": ""
+        },
+        "sources": [
+            {
+                "tool": "serp.search",
+                "purpose": "Discover climate tech startups in Germany using diverse search queries across English and German languages, covering different cities, funding stages, and time periods",
+                "params": {
+                    "queries": "seed_queries and serp_inputs"
+                }
+            },
+            {
+                "tool": "read.page",
+                "purpose": "Extract startup information from listing pages and directories identified in SERP results",
+                "params": {
+                    "extract_fields": [
+                        "startup_name",
+                        "city",
+                        "founding_year",
+                        "funding_stage",
+                        "website"
+                    ]
+                }
+            },
+            {
+                "tool": "scrape.css",
+                "purpose": "Extract detailed startup information from individual startup pages when listing pages don't provide complete data",
+                "params": {
+                    "extract_rules": "startup_name, city, founding_year, funding_stage, website"
+                }
+            }
+        ],
+        "field_rules": [
+            {
+                "when": "missing:founding_year",
+                "tool": "scrape.css"
+            },
+            {
+                "when": "missing:funding_stage",
+                "tool": "scrape.css"
+            },
+            {
+                "when": "missing:website",
+                "tool": "scrape.css"
+            },
+            {
+                "when": "missing:city",
+                "tool": "scrape.css"
+            }
+        ],
+        "stop_conditions": [],
+        "entity_type": "climate tech startup",
+        "entity_terms": [
+            "climate tech startups",
+            "climate technology company",
+            "climate innovation startup",
+            "cleantech startup"
+        ]
+    },
+    "asked": null,
+    "status": "waiting"
+}

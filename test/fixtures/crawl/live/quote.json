@@ -1,0 +1,39 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account) by bin/crawl-smoke.php, scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "POST",
+        "path": "/crawl/quote",
+        "body": {
+            "urls": [
+                "https://books.toscrape.com/"
+            ],
+            "scope": {
+                "max_depth": 3,
+                "max_pages": 3
+            },
+            "mode": "crawl",
+            "format": "markdown",
+            "markdown": {
+                "filter": "fit"
+            },
+            "max_credits": 10,
+            "concurrency": 2
+        }
+    },
+    "status": 200,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "credits_ceiling": 10,
+        "credits_per_page": 10,
+        "estimate": true,
+        "format": "markdown",
+        "js": true,
+        "max_credits": 10,
+        "max_depth": 3,
+        "max_pages": 3,
+        "mode": "crawl",
+        "note": "Credits per page come from a price table and are an estimate: each page is billed by the page endpoint for what it actually used (for example the proxy auto-selection may pick a dearer proxy). max_pages counts pages scheduled, including pages that fail."
+    }
+}

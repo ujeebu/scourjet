@@ -1,0 +1,153 @@
+{
+    "format": 1,
+    "id": "itunes_podcasts",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is Apple's (iTunes Search API)",
+    "name": "Apple Podcasts",
+    "title": "Apple's iTunes Search of the podcasts in Apple Podcasts, store by store, with their feed, host, genre and episode count",
+    "docs": [
+        "https://performance-partners.apple.com/search-api",
+        "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html"
+    ],
+    "checked": "2026-11-26: Apple's Search API page (parameters, limits, legal) and 2 anonymous calls (test/fixtures/data_apis/itunes_podcasts), 3.5 seconds apart",
+    "record": {
+        "kind": "a podcast in Apple Podcasts (a show, by its Apple id), with its RSS feed, host, genre, episode count and latest episode's day",
+        "id": "collectionId",
+        "page": "https://podcasts.apple.com/podcast/id{collectionId}",
+        "page_readable": true,
+        "identity": "name",
+        "keys": ["itunes:{collectionId}"]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are podcasts (any language): the planner is offered it when the request's kind of row or its words hold one of them.",
+        "words": [
+            "podcast", "podcasts", "podcast shows", "podcast series", "apple podcasts", "itunes podcasts", "audio shows",
+            "balado", "balados", "baladodiffusion", "emissions de podcast", "podcasts francais", "podcasts sobre", "podcasts en espanol", "podcasts auf deutsch", "podcast italiani"
+        ]
+    },
+    "coverage": {
+        "about": "the podcasts of Apple Podcasts in each country's store (one store a call: the United States when none is given), searched by words in their titles, hosts and descriptions",
+        "period": "podcasts as they are now: their episode count and latest episode today",
+        "updates": "live"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://itunes.apple.com/search",
+        "headers": {"Accept": "application/json", "User-Agent": "ScourJet/1.0 (+https://scourjet.com; support@ujeebu.com)"},
+        "params": {"term": "{query:text}", "media": "podcast", "entity": "podcast", "country": "{query:country}", "explicit": "{query:explicit}", "limit": "{limit}"},
+        "query": {"join": " ", "needs_one_of": ["text"]}
+    },
+    "response": {"records": "results", "total": "resultCount", "error": ["errorMessage", "error"]},
+    "paging": {"style": "none", "page_size": 200, "max_page_size": 200, "max_records": 200,
+        "about": "one call: the Search API has no page beyond it; 200 asked (its documented most), 100 given for a podcast search on 2026-11-26"},
+    "limits": {
+        "calls_per_minute": 20,
+        "min_interval_ms": 3500,
+        "retry": {"on": [429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 20, "max_wait_seconds": 60},
+        "about": "about 20 calls a minute (\"subject to change\"), shared with Apple's App Store search; Apple asks heavier users to use its Enterprise Partner Feed; at most 200 results a call"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "none: anonymous"},
+    "terms": {
+        "checked": "2026-11-26: Apple's Search API page (its Legal and Overview sections)",
+        "docs": ["https://performance-partners.apple.com/search-api"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Apple's page rules its promotional content (artwork, previews): used only to promote store content, previews streamed and never stored; neither is ever mapped here (no artwork, no preview). It says nothing on storing search metadata (names, feeds, counts), beyond asking large sites to cache searches; \"provided courtesy of iTunes\" is asked for previews only. Each row links its podcast's Apple page; the operator decides before selling datasets made mostly of it."
+    },
+    "filters": {
+        "text": {
+            "type": "text",
+            "in": "text",
+            "what": "words its title, host or description hold (technology, true crime, personal finance)",
+            "max_words": 5,
+            "clause": "{value}"
+        },
+        "country": {
+            "type": "countries",
+            "in": "country",
+            "what": "the country's Apple store to search, one (none given: the United States)",
+            "code": "alpha2",
+            "max": 1,
+            "clause": "{values}"
+        },
+        "explicit": {
+            "type": "choice",
+            "in": "explicit",
+            "what": "whether to leave out explicit podcasts",
+            "choices": {"clean": {"values": ["No"], "what": "no explicit podcasts"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["collectionName", "trackName"],
+            "type": "text",
+            "what": "its title",
+            "columns": ["name", "podcast", "podcasts", "podcast name", "show", "title", "nom", "titre", "emission", "nombre", "titulo", "programa", "titel", "sendung"]
+        },
+        "link": {
+            "from": ["collectionViewUrl"],
+            "type": "url",
+            "what": "its page on Apple Podcasts",
+            "columns": ["link", "url", "apple podcasts", "apple podcasts link", "itunes", "itunes link", "page", "lien", "enlace"]
+        },
+        "feed": {
+            "from": ["feedUrl"],
+            "type": "url",
+            "what": "its RSS feed",
+            "columns": ["feed", "rss", "rss feed", "feed url", "flux", "flux rss", "fuente rss"]
+        },
+        "host": {
+            "from": ["artistName"],
+            "type": "text",
+            "what": "its host or publisher as Apple lists it",
+            "columns": ["host", "hosts", "author", "publisher", "creator", "network", "producer", "animateur", "auteur", "editeur", "presentador", "autor", "moderator"]
+        },
+        "genre": {
+            "from": ["primaryGenreName"],
+            "type": "text",
+            "what": "its main genre",
+            "columns": ["genre", "category", "categorie", "categoria", "kategorie", "topic"]
+        },
+        "genres": {
+            "from": ["genres"],
+            "type": "text",
+            "list": "all",
+            "what": "all its genres",
+            "columns": ["genres", "categories", "tags"]
+        },
+        "episodes": {
+            "from": ["trackCount"],
+            "type": "number",
+            "what": "its number of episodes",
+            "columns": ["episodes", "episode count", "number of episodes", "episodios", "folgen"]
+        },
+        "latest_episode": {
+            "from": ["releaseDate"],
+            "type": "date",
+            "what": "the day of its latest episode",
+            "columns": ["latest episode", "last episode", "last published", "latest release", "last updated", "dernier episode", "ultimo episodio", "letzte folge"]
+        },
+        "country": {
+            "from": ["country"],
+            "type": "country",
+            "what": "the store's country it was found in",
+            "columns": ["country", "store", "pays", "pais", "land"]
+        },
+        "explicit": {
+            "from": ["contentAdvisoryRating", "collectionExplicitness"],
+            "type": "label",
+            "labels": {"Clean": "clean", "Explicit": "explicit", "notExplicit": "clean", "explicit": "explicit", "cleaned": "clean"},
+            "what": "whether it is explicit",
+            "columns": ["explicit", "content rating", "advisory"]
+        },
+        "apple_id": {
+            "from": ["collectionId"],
+            "type": "text",
+            "what": "its Apple id",
+            "columns": ["apple id", "itunes id", "podcast id"]
+        }
+    },
+    "place": {"country": "country"}
+}

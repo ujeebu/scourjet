@@ -1,0 +1,44 @@
+{
+ "about": "TED Search API v3 answer recorded 2026-11-25 (anonymous, free); trimmed by the recorder: links dropped, notice-title and buyer-city in eng/fra/deu/mul and the notice's own languages, each CPV code once",
+ "request": {
+  "method": "POST",
+  "url": "https://api.ted.europa.eu/v3/notices/search",
+  "body": {
+   "query": "tender-colour = red",
+   "fields": [
+    "publication-number",
+    "notice-title",
+    "title-proc",
+    "notice-type",
+    "publication-date",
+    "buyer-name",
+    "buyer-country",
+    "buyer-city",
+    "classification-cpv",
+    "deadline-receipt-tender-date-lot",
+    "estimated-value-proc",
+    "estimated-value-cur-proc",
+    "estimated-value-lot",
+    "estimated-value-cur-lot"
+   ],
+   "limit": 5,
+   "page": 1
+  }
+ },
+ "response": {
+  "status": 400,
+  "body": {
+   "message": "Unknown search field 'tender-colour' found in expert query",
+   "error": {
+    "type": "QUERY_UNKNOWN_FIELD",
+    "location": {
+     "beginColumn": 0,
+     "beginLine": 1,
+     "endColumn": 13,
+     "endLine": 1
+    },
+    "fieldName": "tender-colour"
+   }
+  }
+ }
+}

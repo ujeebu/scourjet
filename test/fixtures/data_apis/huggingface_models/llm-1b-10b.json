@@ -1,0 +1,1724 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"task\":[\"text-generation\"],\"parameters\":{\"from\":1000000000,\"to\":10000000000},\"sort\":[\"downloads\"]}, page 1. Nested objects (cardData, safetensors) trimmed to the keys the description reads. Each record's tags and card languages cut to their first 8. The answer cut to its first 60 models (of 200).",
+    "request": {
+        "method": "GET",
+        "url": "https://huggingface.co/api/models?expand%5B%5D=author&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=library_name&expand%5B%5D=tags&expand%5B%5D=createdAt&expand%5B%5D=lastModified&expand%5B%5D=gated&expand%5B%5D=safetensors&expand%5B%5D=cardData&pipeline_tag=text-generation&num_parameters=min%3A1000000000%2Cmax%3A10000000000&sort=downloads&direction=-1&limit=200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": [
+            {
+                "id": "Qwen/Qwen3-4B-Instruct-2507",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-09-17T06:56:53.000Z",
+                "likes": 1076,
+                "downloads": 11349952,
+                "safetensors": {
+                    "total": 4022468096
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2505.09388",
+                    "license:apache-2.0",
+                    "eval-results"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-08-05T10:58:03.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-7B-Instruct",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-01-12T02:10:10.000Z",
+                "likes": 2512,
+                "downloads": 6421868,
+                "safetensors": {
+                    "total": 7615616512
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "chat",
+                    "conversational",
+                    "en",
+                    "arxiv:2309.00071"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-16T11:55:40.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-8B",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-07-26T03:49:13.000Z",
+                "likes": 2217,
+                "downloads": 5764137,
+                "safetensors": {
+                    "total": 8190735360
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2309.00071",
+                    "arxiv:2505.09388",
+                    "base_model:Qwen/Qwen3-8B-Base"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-27T03:42:21.000Z"
+            },
+            {
+                "id": "ornith-ai/Ornith-1.5-9B-GGUF",
+                "author": "ornith-ai",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-08-24T02:45:24.000Z",
+                "likes": 833,
+                "downloads": 5086272,
+                "tags": [
+                    "transformers",
+                    "gguf",
+                    "text-generation",
+                    "license:mit",
+                    "endpoints_compatible",
+                    "region:us",
+                    "conversational"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-08-19T00:02:44.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-1.5B-Instruct",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-09-25T12:32:50.000Z",
+                "likes": 960,
+                "downloads": 4677952,
+                "safetensors": {
+                    "total": 1543714304
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "chat",
+                    "conversational",
+                    "en",
+                    "arxiv:2407.10671"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-17T14:10:29.000Z"
+            },
+            {
+                "id": "meta-llama/Llama-3.1-8B-Instruct",
+                "author": "meta-llama",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "pt",
+                        "hi",
+                        "es",
+                        "th"
+                    ],
+                    "license": "llama3.1"
+                },
+                "gated": "manual",
+                "lastModified": "2024-09-25T17:00:57.000Z",
+                "likes": 9138,
+                "downloads": 3855296,
+                "safetensors": {
+                    "total": 8030261248
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "facebook",
+                    "meta",
+                    "pytorch",
+                    "llama-3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-07-18T08:56:00.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-4B",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-07-26T03:46:39.000Z",
+                "likes": 811,
+                "downloads": 2943901,
+                "safetensors": {
+                    "total": 4022468096
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2309.00071",
+                    "arxiv:2505.09388",
+                    "base_model:Qwen/Qwen3-4B-Base"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-27T03:41:29.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-1.7B",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-07-26T03:46:32.000Z",
+                "likes": 638,
+                "downloads": 2601108,
+                "safetensors": {
+                    "total": 2031739904
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2505.09388",
+                    "base_model:Qwen/Qwen3-1.7B-Base",
+                    "base_model:finetune:Qwen/Qwen3-1.7B-Base"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-27T03:41:05.000Z"
+            },
+            {
+                "id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+                "author": "peasantsmith",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-11-19T11:45:19.000Z",
+                "likes": 134,
+                "downloads": 1979344,
+                "tags": [
+                    "gguf",
+                    "imatrix",
+                    "mixture-of-experts",
+                    "glm",
+                    "project-maya",
+                    "vision",
+                    "text-generation",
+                    "base_model:zai-org/GLM-5.3-Flash"
+                ],
+                "pipeline_tag": "text-generation",
+                "createdAt": "2026-10-07T07:25:49.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-3B-Instruct",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "other",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-09-25T12:33:00.000Z",
+                "likes": 649,
+                "downloads": 1864217,
+                "safetensors": {
+                    "total": 3085938688
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "chat",
+                    "conversational",
+                    "en",
+                    "arxiv:2407.10671"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-17T14:08:52.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-09-17T06:57:02.000Z",
+                "likes": 92,
+                "downloads": 1838830,
+                "safetensors": {
+                    "total": 4411646016
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2505.09388",
+                    "base_model:Qwen/Qwen3-4B-Instruct-2507",
+                    "base_model:quantized:Qwen/Qwen3-4B-Instruct-2507"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-08-06T06:51:43.000Z"
+            },
+            {
+                "id": "ornith-ai/Ornith-1.0-9B-GGUF",
+                "author": "ornith-ai",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-06-25T14:12:12.000Z",
+                "likes": 703,
+                "downloads": 1830658,
+                "tags": [
+                    "transformers",
+                    "gguf",
+                    "text-generation",
+                    "license:mit",
+                    "endpoints_compatible",
+                    "region:us",
+                    "conversational"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-06-25T04:56:13.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-01-12T02:03:41.000Z",
+                "likes": 878,
+                "downloads": 1681699,
+                "safetensors": {
+                    "total": 7615616512
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "code",
+                    "codeqwen",
+                    "chat",
+                    "qwen"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-17T13:38:49.000Z"
+            },
+            {
+                "id": "meta-llama/Llama-3.2-1B-Instruct",
+                "author": "meta-llama",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "pt",
+                        "hi",
+                        "es",
+                        "th"
+                    ],
+                    "license": "llama3.2"
+                },
+                "gated": "manual",
+                "lastModified": "2024-10-24T15:07:51.000Z",
+                "likes": 2040,
+                "downloads": 1365927,
+                "safetensors": {
+                    "total": 1235814400
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "facebook",
+                    "meta",
+                    "pytorch",
+                    "llama-3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-18T15:12:47.000Z"
+            },
+            {
+                "id": "OsaurusAI/Diplodocus-preview-GGUF",
+                "author": "OsaurusAI",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-10-15T03:56:03.000Z",
+                "likes": 2,
+                "downloads": 1296509,
+                "tags": [
+                    "gguf",
+                    "llama.cpp",
+                    "quantized",
+                    "imatrix",
+                    "reasoning",
+                    "tool-use",
+                    "finance",
+                    "documents"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-10-15T03:13:13.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+                "author": "Qwen",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2024-10-09T12:26:45.000Z",
+                "likes": 63,
+                "downloads": 1289568,
+                "safetensors": {
+                    "total": 7615616512
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "chat",
+                    "conversational",
+                    "en",
+                    "arxiv:2309.00071"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-17T13:55:09.000Z"
+            },
+            {
+                "id": "ornith-ai/Ornith-1.5-9B-NVFP4",
+                "author": "ornith-ai",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-08-26T06:48:00.000Z",
+                "likes": 97,
+                "downloads": 1077746,
+                "safetensors": {
+                    "total": 9653104368
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3_5",
+                    "image-text-to-text",
+                    "text-generation",
+                    "conversational",
+                    "license:mit",
+                    "endpoints_compatible"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-08-26T06:32:35.000Z"
+            },
+            {
+                "id": "XHToken/Spark-X2.6-4B-GGUF",
+                "author": "XHToken",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en",
+                        "zh"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-06T12:51:43.000Z",
+                "likes": 336,
+                "downloads": 1005307,
+                "tags": [
+                    "transformers",
+                    "gguf",
+                    "llm",
+                    "sparkx2_5",
+                    "text-generation",
+                    "en",
+                    "zh",
+                    "base_model:XHToken/Spark-X2.6-4B"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-10-19T09:49:37.000Z"
+            },
+            {
+                "id": "prism-ml/Bonsai-27B-mlx-1bit",
+                "author": "prism-ml",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-07-14T21:39:12.000Z",
+                "likes": 298,
+                "downloads": 988958,
+                "safetensors": {
+                    "total": 1724001520
+                },
+                "tags": [
+                    "mlx",
+                    "safetensors",
+                    "qwen3_5",
+                    "conversational",
+                    "1-bit",
+                    "cuda",
+                    "metal",
+                    "on-device"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "mlx",
+                "createdAt": "2026-07-04T00:24:55.000Z"
+            },
+            {
+                "id": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+                "author": "TinyLlama",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-03-17T05:07:08.000Z",
+                "likes": 1919,
+                "downloads": 978837,
+                "safetensors": {
+                    "total": 1100048384
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "conversational",
+                    "en",
+                    "dataset:cerebras/SlimPajama-627B",
+                    "dataset:bigcode/starcoderdata"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2023-12-30T06:27:30.000Z"
+            },
+            {
+                "id": "openbmb/MiniCPM5-2B",
+                "author": "openbmb",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en",
+                        "zh"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-09T08:14:20.000Z",
+                "likes": 1875,
+                "downloads": 935460,
+                "safetensors": {
+                    "total": 2516756480
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "minicpm",
+                    "minicpm5",
+                    "long-context",
+                    "tool-calling"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-09-06T11:12:19.000Z"
+            },
+            {
+                "id": "mistralai/Mistral-7B-Instruct-v0.2",
+                "author": "mistralai",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-11-24T08:18:12.000Z",
+                "likes": 3285,
+                "downloads": 918175,
+                "safetensors": {
+                    "total": 7241732096
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "safetensors",
+                    "mistral",
+                    "text-generation",
+                    "finetuned",
+                    "mistral-common",
+                    "conversational"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2023-12-11T13:18:44.000Z"
+            },
+            {
+                "id": "peculiar-ragdoll/Sharp-Spark-X2.5-4B-GGUF",
+                "author": "peculiar-ragdoll",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-11-04T23:34:01.000Z",
+                "likes": 167,
+                "downloads": 909939,
+                "tags": [
+                    "gguf",
+                    "llama.cpp",
+                    "imatrix",
+                    "spark2_5",
+                    "long-context",
+                    "coding",
+                    "sharp-template",
+                    "token-efficient"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-09-03T23:54:02.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-8B-GGUF",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-05-21T06:31:50.000Z",
+                "likes": 416,
+                "downloads": 864743,
+                "tags": [
+                    "gguf",
+                    "text-generation",
+                    "arxiv:2309.00071",
+                    "arxiv:2505.09388",
+                    "base_model:Qwen/Qwen3-8B",
+                    "base_model:quantized:Qwen/Qwen3-8B",
+                    "license:apache-2.0",
+                    "endpoints_compatible"
+                ],
+                "pipeline_tag": "text-generation",
+                "createdAt": "2025-05-03T06:33:59.000Z"
+            },
+            {
+                "id": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+                "author": "unsloth",
+                "cardData": {
+                    "license": "other",
+                    "language": [
+                        "en",
+                        "ar",
+                        "bg",
+                        "cs",
+                        "da",
+                        "de",
+                        "el",
+                        "es"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-24T04:00:15.000Z",
+                "likes": 231,
+                "downloads": 818871,
+                "tags": [
+                    "gguf",
+                    "nvidia",
+                    "pytorch",
+                    "nemotron-3.5",
+                    "unsloth",
+                    "text-generation",
+                    "en",
+                    "ar"
+                ],
+                "pipeline_tag": "text-generation",
+                "createdAt": "2026-10-23T09:47:55.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+                "author": "Qwen",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "other"
+                },
+                "gated": false,
+                "lastModified": "2024-10-09T12:27:00.000Z",
+                "likes": 28,
+                "downloads": 809680,
+                "safetensors": {
+                    "total": 3397103616
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "chat",
+                    "conversational",
+                    "en",
+                    "arxiv:2407.10671"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-17T13:54:58.000Z"
+            },
+            {
+                "id": "hugging-quants/gemma-2-9b-it-AWQ-INT4",
+                "author": "hugging-quants",
+                "cardData": {
+                    "license": "gemma",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-10-17T08:31:37.000Z",
+                "likes": 10,
+                "downloads": 800072,
+                "safetensors": {
+                    "total": 9241705984
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "gemma2",
+                    "text-generation",
+                    "google",
+                    "autoawq",
+                    "conversational",
+                    "en"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-10-15T15:17:54.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-4B-GGUF",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-05-21T06:32:23.000Z",
+                "likes": 236,
+                "downloads": 791950,
+                "tags": [
+                    "gguf",
+                    "text-generation",
+                    "arxiv:2309.00071",
+                    "arxiv:2505.09388",
+                    "base_model:Qwen/Qwen3-4B",
+                    "base_model:quantized:Qwen/Qwen3-4B",
+                    "license:apache-2.0",
+                    "endpoints_compatible"
+                ],
+                "pipeline_tag": "text-generation",
+                "createdAt": "2025-05-05T08:48:20.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-09-20T06:31:38.000Z",
+                "likes": 209,
+                "downloads": 744996,
+                "tags": [
+                    "gguf",
+                    "chat",
+                    "text-generation",
+                    "en",
+                    "arxiv:2407.10671",
+                    "base_model:Qwen/Qwen2.5-1.5B-Instruct",
+                    "base_model:quantized:Qwen/Qwen2.5-1.5B-Instruct",
+                    "license:apache-2.0"
+                ],
+                "pipeline_tag": "text-generation",
+                "createdAt": "2024-09-17T13:57:52.000Z"
+            },
+            {
+                "id": "openbmb/MiniCPM5-2B-GGUF",
+                "author": "openbmb",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en",
+                        "zh"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-11T03:36:23.000Z",
+                "likes": 407,
+                "downloads": 724196,
+                "tags": [
+                    "llama.cpp",
+                    "gguf",
+                    "minicpm",
+                    "minicpm5",
+                    "llama",
+                    "text-generation",
+                    "long-context",
+                    "tool-calling"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "llama.cpp",
+                "createdAt": "2026-09-05T01:44:34.000Z"
+            },
+            {
+                "id": "meta-llama/Llama-3.2-1B",
+                "author": "meta-llama",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "pt",
+                        "hi",
+                        "es",
+                        "th"
+                    ],
+                    "license": "llama3.2"
+                },
+                "gated": "manual",
+                "lastModified": "2024-10-24T15:08:03.000Z",
+                "likes": 2820,
+                "downloads": 706068,
+                "safetensors": {
+                    "total": 1235814400
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "facebook",
+                    "meta",
+                    "pytorch",
+                    "llama-3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-18T15:03:14.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-11-18T12:54:24.000Z",
+                "likes": 37,
+                "downloads": 692807,
+                "safetensors": {
+                    "total": 7615616512
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "code",
+                    "codeqwen",
+                    "chat",
+                    "qwen"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-20T03:30:26.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-1.7B-Base",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-07-26T03:50:48.000Z",
+                "likes": 102,
+                "downloads": 678347,
+                "safetensors": {
+                    "total": 1720574976
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2505.09388",
+                    "license:apache-2.0",
+                    "text-generation-inference"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-28T05:05:55.000Z"
+            },
+            {
+                "id": "cyankiwi/MiniCPM-SALA-AWQ-8bit",
+                "author": "cyankiwi",
+                "cardData": {
+                    "language": [
+                        "zh",
+                        "en"
+                    ],
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-10-31T20:53:24.000Z",
+                "likes": 1,
+                "downloads": 633055,
+                "safetensors": {
+                    "total": 3098192384
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "minicpm_sala",
+                    "text-generation",
+                    "conversational",
+                    "custom_code",
+                    "zh",
+                    "en"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-02-15T18:10:56.000Z"
+            },
+            {
+                "id": "meta-llama/Llama-3.2-3B-Instruct",
+                "author": "meta-llama",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "pt",
+                        "hi",
+                        "es",
+                        "th"
+                    ],
+                    "license": "llama3.2"
+                },
+                "gated": "manual",
+                "lastModified": "2024-10-24T15:07:29.000Z",
+                "likes": 3091,
+                "downloads": 627243,
+                "safetensors": {
+                    "total": 3212749824
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "facebook",
+                    "meta",
+                    "pytorch",
+                    "llama-3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-18T15:19:20.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-8B-Base",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-05-21T05:59:01.000Z",
+                "likes": 154,
+                "downloads": 616233,
+                "safetensors": {
+                    "total": 8190735360
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2505.09388",
+                    "license:apache-2.0",
+                    "text-generation-inference"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-28T05:03:58.000Z"
+            },
+            {
+                "id": "soyaakinohara/Spark-X2.5-4B-Heretic-jp-gguf",
+                "author": "soyaakinohara",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "ja",
+                        "multilingual"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-09-18T00:50:03.000Z",
+                "likes": 22,
+                "downloads": 613415,
+                "tags": [
+                    "gguf",
+                    "llama.cpp",
+                    "spark2_5",
+                    "uncensored",
+                    "refusal-removed",
+                    "quantized",
+                    "bf16",
+                    "q8_0"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-09-04T02:07:02.000Z"
+            },
+            {
+                "id": "ornith-ai/Ornith-1.5-9B",
+                "author": "ornith-ai",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-08-23T06:24:01.000Z",
+                "likes": 503,
+                "downloads": 587776,
+                "safetensors": {
+                    "total": 9653104368
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3_5",
+                    "image-text-to-text",
+                    "text-generation",
+                    "conversational",
+                    "license:mit",
+                    "eval-results"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-08-18T06:20:12.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-7B",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-09-25T12:32:32.000Z",
+                "likes": 348,
+                "downloads": 584991,
+                "safetensors": {
+                    "total": 7615616512
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "conversational",
+                    "en",
+                    "arxiv:2407.10671",
+                    "license:apache-2.0"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-15T12:17:40.000Z"
+            },
+            {
+                "id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+                "author": "deepseek-ai",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2025-05-29T13:13:34.000Z",
+                "likes": 1129,
+                "downloads": 582068,
+                "safetensors": {
+                    "total": 8190735360
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2501.12948",
+                    "license:mit",
+                    "text-generation-inference"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-05-29T11:07:47.000Z"
+            },
+            {
+                "id": "unsloth/Qwen3-4B-GGUF",
+                "author": "unsloth",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-06-08T08:08:49.000Z",
+                "likes": 259,
+                "downloads": 579891,
+                "tags": [
+                    "transformers",
+                    "gguf",
+                    "qwen3",
+                    "text-generation",
+                    "qwen",
+                    "unsloth",
+                    "en",
+                    "arxiv:2309.00071"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-28T07:55:09.000Z"
+            },
+            {
+                "id": "empero-ai/Qwen3.8-4B-Distill-GGUF",
+                "author": "empero-ai",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-08-16T01:00:50.000Z",
+                "likes": 214,
+                "downloads": 564504,
+                "tags": [
+                    "gguf",
+                    "llama.cpp",
+                    "quantized",
+                    "empero-ai",
+                    "qwen3.5",
+                    "qwen3.8",
+                    "distillation",
+                    "reasoning"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-08-15T18:08:45.000Z"
+            },
+            {
+                "id": "unsloth/Llama-3.2-1B-Instruct",
+                "author": "unsloth",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "llama3.2"
+                },
+                "gated": false,
+                "lastModified": "2025-05-09T20:24:41.000Z",
+                "likes": 112,
+                "downloads": 563155,
+                "safetensors": {
+                    "total": 1235814400
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "llama-3",
+                    "meta",
+                    "facebook",
+                    "unsloth"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-25T18:40:18.000Z"
+            },
+            {
+                "id": "incoai/Qwen3.8-27B-DFlash2",
+                "author": "incoai",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-09-17T22:40:34.000Z",
+                "likes": 308,
+                "downloads": 540797,
+                "safetensors": {
+                    "total": 1924404480
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "dflash2",
+                    "speculative-decoding",
+                    "block-diffusion",
+                    "draft-model",
+                    "sglang"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-08-18T04:09:16.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-11-12T07:59:32.000Z",
+                "likes": 684,
+                "downloads": 531187,
+                "tags": [
+                    "transformers",
+                    "gguf",
+                    "code",
+                    "codeqwen",
+                    "chat",
+                    "qwen",
+                    "qwen-coder",
+                    "text-generation"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-18T11:40:39.000Z"
+            },
+            {
+                "id": "empero-ai/Qwen3.8-9B-Distill-GGUF",
+                "author": "empero-ai",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-08-16T01:00:49.000Z",
+                "likes": 369,
+                "downloads": 524464,
+                "tags": [
+                    "gguf",
+                    "llama.cpp",
+                    "quantized",
+                    "empero-ai",
+                    "qwen3.5",
+                    "qwen3.8",
+                    "distillation",
+                    "reasoning"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-08-15T18:08:44.000Z"
+            },
+            {
+                "id": "empero-ai/Qwen3.8-2B-Distill-GGUF",
+                "author": "empero-ai",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-08-16T01:00:50.000Z",
+                "likes": 185,
+                "downloads": 517117,
+                "tags": [
+                    "gguf",
+                    "llama.cpp",
+                    "quantized",
+                    "empero-ai",
+                    "qwen3.5",
+                    "qwen3.8",
+                    "distillation",
+                    "reasoning"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-08-15T18:08:46.000Z"
+            },
+            {
+                "id": "cyankiwi/Ornith-1.0-9B-AWQ-INT4",
+                "author": "cyankiwi",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-10-19T15:49:08.000Z",
+                "likes": 1,
+                "downloads": 511009,
+                "safetensors": {
+                    "total": 9409813744
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3_5",
+                    "image-text-to-text",
+                    "text-generation",
+                    "conversational",
+                    "base_model:ornith-ai/Ornith-1.0-9B",
+                    "base_model:quantized:ornith-ai/Ornith-1.0-9B"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2026-06-27T09:43:29.000Z"
+            },
+            {
+                "id": "Qwen/Qwen2.5-1.5B",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0",
+                    "language": [
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-10-08T10:56:50.000Z",
+                "likes": 249,
+                "downloads": 494174,
+                "safetensors": {
+                    "total": 1543714304
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "conversational",
+                    "en",
+                    "arxiv:2407.10671",
+                    "license:apache-2.0"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-09-15T12:16:50.000Z"
+            },
+            {
+                "id": "rapid-mlx/Ling-3.0-tiny-MLX-4bit",
+                "author": "rapid-mlx",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-10-13T17:16:49.000Z",
+                "likes": 10,
+                "downloads": 488403,
+                "safetensors": {
+                    "total": 7893392800
+                },
+                "tags": [
+                    "mlx",
+                    "safetensors",
+                    "bailing_hybrid",
+                    "ling",
+                    "moe",
+                    "apple-silicon",
+                    "rapid-mlx",
+                    "text-generation"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "mlx",
+                "createdAt": "2026-08-11T03:08:17.000Z"
+            },
+            {
+                "id": "nvidia/Qwen2.5-VL-7B-Instruct-NVFP4",
+                "author": "nvidia",
+                "cardData": {
+                    "license": "other"
+                },
+                "gated": false,
+                "lastModified": "2025-12-06T00:51:49.000Z",
+                "likes": 29,
+                "downloads": 485731,
+                "safetensors": {
+                    "total": 5029522432
+                },
+                "tags": [
+                    "Model Optimizer",
+                    "safetensors",
+                    "qwen2_5_vl",
+                    "nvidia",
+                    "ModelOpt",
+                    "quantized",
+                    "FP4",
+                    "fp4"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "Model Optimizer",
+                "createdAt": "2025-09-10T03:04:44.000Z"
+            },
+            {
+                "id": "LiquidAI/LFM3-1.7B-GGUF",
+                "author": "LiquidAI",
+                "cardData": {
+                    "license": "other",
+                    "language": [
+                        "en",
+                        "ar",
+                        "zh",
+                        "fr",
+                        "de",
+                        "it",
+                        "ja",
+                        "ko"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-03T14:48:57.000Z",
+                "likes": 356,
+                "downloads": 481802,
+                "tags": [
+                    "gguf",
+                    "liquid",
+                    "lfm3",
+                    "llama.cpp",
+                    "text-generation",
+                    "en",
+                    "ar",
+                    "zh"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "gguf",
+                "createdAt": "2026-10-24T00:46:40.000Z"
+            },
+            {
+                "id": "meta-llama/Meta-Llama-3-8B-Instruct",
+                "author": "meta-llama",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "llama3"
+                },
+                "gated": "manual",
+                "lastModified": "2025-06-18T23:49:51.000Z",
+                "likes": 6710,
+                "downloads": 469704,
+                "safetensors": {
+                    "total": 8030261248
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "facebook",
+                    "meta",
+                    "pytorch",
+                    "llama-3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-04-17T09:35:12.000Z"
+            },
+            {
+                "id": "z-lab/Qwen3.8-27B-DFlash2-GGUF",
+                "author": "z-lab",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2026-08-24T23:07:28.000Z",
+                "likes": 169,
+                "downloads": 468881,
+                "tags": [
+                    "llama.cpp",
+                    "gguf",
+                    "dflash2",
+                    "speculative-decoding",
+                    "draft-model",
+                    "text-generation",
+                    "base_model:Qwen/Qwen3.8-27B",
+                    "base_model:quantized:Qwen/Qwen3.8-27B"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "llama.cpp",
+                "createdAt": "2026-08-18T10:32:40.000Z"
+            },
+            {
+                "id": "unsloth/Ornith-1.0-9B-GGUF",
+                "author": "unsloth",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-07-18T05:20:59.000Z",
+                "likes": 66,
+                "downloads": 456130,
+                "tags": [
+                    "gguf",
+                    "unsloth",
+                    "qwen3_5_moe",
+                    "text-generation",
+                    "base_model:ornith-ai/Ornith-1.0-9B",
+                    "base_model:quantized:ornith-ai/Ornith-1.0-9B",
+                    "license:mit",
+                    "endpoints_compatible"
+                ],
+                "pipeline_tag": "text-generation",
+                "createdAt": "2026-07-17T12:40:14.000Z"
+            },
+            {
+                "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+                "author": "deepseek-ai",
+                "cardData": {
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2025-02-24T03:32:35.000Z",
+                "likes": 1677,
+                "downloads": 441531,
+                "safetensors": {
+                    "total": 1777088000
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen2",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2501.12948",
+                    "license:mit",
+                    "text-generation-inference"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-01-20T09:04:18.000Z"
+            },
+            {
+                "id": "Qwen/Qwen3-4B-Base",
+                "author": "Qwen",
+                "cardData": {
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2025-07-26T03:45:37.000Z",
+                "likes": 120,
+                "downloads": 424841,
+                "safetensors": {
+                    "total": 4022468096
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "qwen3",
+                    "text-generation",
+                    "conversational",
+                    "arxiv:2505.09388",
+                    "license:apache-2.0",
+                    "text-generation-inference"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2025-04-28T05:04:27.000Z"
+            },
+            {
+                "id": "IlyaGusev/saiga_llama3_8b",
+                "author": "IlyaGusev",
+                "cardData": {
+                    "language": [
+                        "ru"
+                    ],
+                    "license": "other"
+                },
+                "gated": false,
+                "lastModified": "2024-07-04T07:34:28.000Z",
+                "likes": 145,
+                "downloads": 413653,
+                "safetensors": {
+                    "total": 8030261248
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "conversational",
+                    "ru",
+                    "dataset:IlyaGusev/saiga_scored",
+                    "doi:10.57967/hf/2368"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-04-18T18:25:25.000Z"
+            },
+            {
+                "id": "meta-llama/Llama-3.1-8B",
+                "author": "meta-llama",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "pt",
+                        "hi",
+                        "es",
+                        "th"
+                    ],
+                    "license": "llama3.1"
+                },
+                "gated": "manual",
+                "lastModified": "2024-10-16T22:00:37.000Z",
+                "likes": 2874,
+                "downloads": 408557,
+                "safetensors": {
+                    "total": 8030261248
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "llama",
+                    "text-generation",
+                    "facebook",
+                    "meta",
+                    "pytorch",
+                    "llama-3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-07-14T22:20:15.000Z"
+            },
+            {
+                "id": "unsloth/mistral-7b-v0.3-bnb-4bit",
+                "author": "unsloth",
+                "cardData": {
+                    "language": [
+                        "en"
+                    ],
+                    "license": "apache-2.0"
+                },
+                "gated": false,
+                "lastModified": "2024-11-22T08:30:49.000Z",
+                "likes": 23,
+                "downloads": 401224,
+                "safetensors": {
+                    "total": 7466691914
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "mistral",
+                    "text-generation",
+                    "unsloth",
+                    "mistral-7b",
+                    "en",
+                    "base_model:mistralai/Mistral-7B-v0.3"
+                ],
+                "pipeline_tag": "text-generation",
+                "library_name": "transformers",
+                "createdAt": "2024-05-22T18:13:59.000Z"
+            }
+        ]
+    }
+}

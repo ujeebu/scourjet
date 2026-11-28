@@ -1,0 +1,39 @@
+{
+  "_comment": "Values a page shows in place of the real one, as data (Validators\\MaskedValue): a teaser that masks characters (\"2125200xxxx0\", \"J***n\", \"06 •• •• ••\"), a name cut short (\"CABINET DENTAIRE RA...\"), a word that says the value is hidden (\"login to view\"), a site address made of a hash (\"lamiabd4e3e95cc68l.com\"). A masked value is never kept as a value; a row whose identity is masked is cut, reversibly, with the reason \"the page hides this value\". Matched case- and accent-insensitively. Data, not code: add languages here.",
+  "mask_chars": ["*", "•", "●", "∙", "·", "■", "█", "#"],
+  "mask_letters": ["x", "X", "×"],
+  "min_run": 2,
+  "hidden_words": {
+    "_comment": "A value that is only one of these (or one in brackets: \"[hidden]\") names nothing. Never a word a column may hold as a value of its own (\"private\" as a kind of school, \"locked\" as a status).",
+    "en": ["hidden", "masked", "redacted", "confidential", "on request", "upon request", "not shown"],
+    "fr": ["masqué", "masquée", "caché", "cachée", "confidentiel", "sur demande", "non affiché"],
+    "es": ["oculto", "oculta", "confidencial", "a petición", "bajo petición"],
+    "de": ["versteckt", "verborgen", "ausgeblendet", "vertraulich", "auf anfrage"],
+    "it": ["nascosto", "riservato", "su richiesta"],
+    "pt": ["oculto", "confidencial", "sob consulta"],
+    "ar": ["مخفي", "سري"],
+    "ja": ["非表示", "非公開"]
+  },
+  "hidden_phrases": {
+    "_comment": "Wherever they stand in a value, these say the value is behind a login, a payment or a click (\"Login to view phone\").",
+    "en": ["login to view", "log in to view", "login to see", "log in to see", "sign in to view", "sign in to see", "sign up to view", "sign up to see", "register to view", "register to see", "subscribe to view", "subscribe to see", "upgrade to view", "upgrade to see", "unlock to view", "unlock this", "unlock contact", "unlock phone", "unlock email", "members only", "for members only", "available to members", "premium members only", "click to reveal", "click to view", "click to show", "show phone number", "show number", "view phone number", "reveal number", "reveal phone", "reveal email", "get contact info", "get phone number", "buy credits", "contact hidden", "phone hidden", "email hidden"],
+    "fr": ["connectez-vous pour voir", "connectez vous pour voir", "se connecter pour voir", "inscrivez-vous pour voir", "abonnez-vous pour voir", "débloquer", "réservé aux membres", "réservé aux abonnés", "afficher le numéro", "voir le numéro", "cliquez pour afficher", "cliquez pour voir", "numéro masqué", "téléphone masqué", "email masqué"],
+    "es": ["inicia sesión para ver", "inicie sesión para ver", "regístrate para ver", "suscríbete para ver", "desbloquear", "solo para miembros", "sólo para miembros", "ver teléfono", "ver número", "mostrar número", "mostrar teléfono", "haz clic para ver", "número oculto", "teléfono oculto"],
+    "de": ["anmelden um zu sehen", "zum anzeigen anmelden", "einloggen um zu sehen", "registrieren um zu sehen", "freischalten", "nur für mitglieder", "nummer anzeigen", "telefonnummer anzeigen", "klicken zum anzeigen", "nummer verborgen"],
+    "it": ["accedi per vedere", "registrati per vedere", "sblocca", "solo per i membri", "mostra numero", "mostra telefono"],
+    "pt": ["faça login para ver", "entre para ver", "cadastre-se para ver", "desbloquear", "apenas para membros", "ver telefone", "mostrar telefone", "mostrar número"],
+    "ar": ["سجل الدخول لعرض", "سجل الدخول للمشاهدة", "سجّل الدخول لعرض", "إظهار الرقم", "اظهار الرقم", "عرض الرقم", "للأعضاء فقط", "فتح القفل"],
+    "ja": ["ログインして表示", "ログインすると表示", "会員限定", "会員のみ", "番号を表示"]
+  },
+  "ends_naturally": {
+    "_comment": "A value may end with \"...\" after one of these words without being cut short (\"cleaning, whitening and more...\").",
+    "words": ["more", "etc", "others", "so on", "on", "plus", "autres", "encore", "etc.", "más", "otros", "mehr", "usw", "weitere", "altro", "altri", "mais", "outros"]
+  },
+  "hashed_host": {
+    "_comment": "A site address one of whose labels holds a run of hexadecimal characters this long or longer, glued into the label's words, digits and letters switching places at least this often (\"cabden354188ef44bal.com\"): a hash standing for the hidden address. A label that is a hash on its own or between hyphens (a generated host) is none.",
+    "min_run": 8,
+    "min_switches": 2,
+    "min_digits": 3,
+    "min_letters": 1
+  }
+}

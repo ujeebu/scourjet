@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-11-20",
+  "default_routes": {"plan": "claude-haiku-5-5", "extractor_write": "claude-sonnet-5-5", "extract": "claude-haiku-5-5", "judge": "claude-haiku-5-5"},
+  "models": {
+    "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "cache_read": 0.01, "batch_factor": 0.5, "routes": ["plan", "extract", "judge"]},
+    "claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "cache_read": 0.10, "batch_factor": 0.5, "routes": ["extractor_write"]}
+  },
+  "hosted_note": "What a hosted person pays: page credits, plus AI dollars as credits at price_per_credit grossed up to leave the margin (App\\Lib\\Account\\AiCredits::credits, Ujeebu's rule).",
+  "hosted": {"margin": 0.5, "price_per_credit": 0.001},
+  "ujeebu": {"serp": 5, "maps": 5, "scrape": {"no_js": 1, "standard": 5, "hard": 15}, "markdown": {"no_js": 1, "standard": 5, "hard": 15}, "crawl_page": {"no_js": 1, "standard": 5, "hard": 15}}
+}

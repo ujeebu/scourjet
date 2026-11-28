@@ -1,0 +1,80 @@
+{
+  "_origin": "Written from the crawl integration note (version 1, 16 November 2026): its documented shapes, not a recording.",
+  "request": {
+    "method": "GET",
+    "path": "/crawl/c_note0001"
+  },
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "job_id": "c_note0001",
+    "status": "completed",
+    "stop_reason": "max_pages",
+    "finished": true,
+    "mode": "crawl",
+    "format": "markdown",
+    "request": {
+      "urls": [
+        "https://books.example.test/"
+      ],
+      "scope": {
+        "allowed_hosts": [
+          "books.example.test"
+        ],
+        "include_subdomains": false,
+        "include": [],
+        "exclude": [],
+        "max_depth": 3,
+        "max_pages": 3
+      },
+      "mode": "crawl",
+      "use_sitemap": false,
+      "format": "markdown",
+      "markdown": {
+        "filter": "fit"
+      },
+      "page": {
+        "js": false,
+        "timeout": 60
+      },
+      "max_credits": 10,
+      "concurrency": 2
+    },
+    "counts": {
+      "discovered": 40,
+      "pending": 0,
+      "in_progress": 0,
+      "done": 3,
+      "failed": 1,
+      "skipped": 0
+    },
+    "credits_used": 30,
+    "max_credits": 40,
+    "max_pages": 4,
+    "max_depth": 3,
+    "errors": {
+      "blocked": 1
+    },
+    "robots": [
+      {
+        "host": "books.example.test",
+        "status": "missing",
+        "http_status": 404,
+        "crawl_delay_ms": 0,
+        "error": null
+      }
+    ],
+    "created_at": "2026-11-16T20:00:00Z",
+    "started_at": "2026-11-16T20:00:01Z",
+    "completed_at": "2026-11-16T20:00:31Z",
+    "archive": {
+      "url": "https://archive.example.test/c_note0001.zip?X-Amz-Signature=abc&X-Amz-Expires=172800",
+      "size_bytes": 48211,
+      "checksum_sha256": "9f2c000000000000000000000000000000000000000000000000000000000000",
+      "file_count": 4,
+      "expires_at": "2026-11-18T20:00:31Z"
+    }
+  }
+}

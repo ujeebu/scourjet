@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Never clicked</title>
+<script src="_clicks.js"></script></head>
+<body>
+<div class="contact">
+  <button type="button" onclick="sjMark('subscribe')">Subscribe to show phone</button>
+  <button type="button" onclick="sjMark('premium')">Show number (premium rate)</button>
+  <button type="button" onclick="sjMark('surcharge')">Afficher le numéro surtaxé</button>
+  <button type="button" onclick="sjMark('cookies')">Accept cookies and show phone</button>
+  <form action="submitted.html" method="get" onsubmit="sjMark('submit')">
+    <input type="hidden" name="q" value="1">
+    <button onclick="sjMark('form-button')">Show phone</button>
+    <input type="submit" value="View number" onclick="sjMark('form-input')">
+  </form>
+  <a href="http://offsite.invalid/phone" onclick="sjMark('offsite')">View phone</a>
+  <a href="other.html" onclick="sjMark('navigates')">Show phone</a>
+  <a href="never_clicked.html" target="_blank" onclick="sjMark('window')">Show contact</a>
+  <a href="tel:+330000000000" onclick="sjMark('tel')">View number</a>
+  <button type="button" disabled onclick="sjMark('disabled')">View phone</button>
+  <div hidden><button type="button" onclick="sjMark('hidden')">View phone</button></div>
+  <button type="button" style="visibility:hidden" onclick="sjMark('invisible')">Show phone</button>
+  <a href="#x" download onclick="sjMark('download');return false">Show email</a>
+  <div aria-hidden="true"><button type="button" onclick="sjMark('aria')">View phone</button></div>
+  <button type="button" style="position:absolute;left:-9999px;top:0" onclick="sjMark('offscreen')">Show phone</button>
+</div>
+</body></html>

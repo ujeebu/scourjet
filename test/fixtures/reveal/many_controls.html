@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Example list</title>
+<!-- Many expandable sections and one toggle that flips back: the reveal clicks each control at
+     most once and never more than the recipe's max_clicks in all. -->
+<script src="_clicks.js"></script>
+<style>.hide{display:none}</style></head>
+<body>
+<button type="button" id="toggle" aria-expanded="false" onclick="flip(this)">Show more</button>
+<div id="toggled" class="hide"><p>More text.</p></div>
+<div id="sections"></div>
+<script>
+function flip(el) {
+  sjMark('toggle');
+  var open = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', open ? 'false' : 'true');
+  el.textContent = 'Show more';
+  document.getElementById('toggled').className = open ? 'hide' : '';
+}
+var s = document.getElementById('sections');
+for (var i = 1; i <= 10; i++) {
+  var d = document.createElement('div');
+  d.innerHTML = '<button type="button" onclick="sjMark(\'s' + i + '\');this.nextElementSibling.className=\'\'">Read more</button><p class="hide">Section ' + i + ' text.</p>';
+  s.appendChild(d);
+}
+</script>
+</body></html>

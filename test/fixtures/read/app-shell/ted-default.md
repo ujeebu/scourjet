@@ -1,0 +1,30 @@
+[Skip to main content](#main-content)
+
+Select your language
+
+- [български](/bg/search/result)
+- [español](/es/search/result)
+- [čeština](/cs/search/result)
+- [dansk](/da/search/result)
+- [Deutsch](/de/search/result)
+- [eesti](/et/search/result)
+- [ελληνικά](/el/search/result)
+- [English](/en/search/result)
+- [français](/fr/search/result)
+- [Gaeilge](/ga/search/result)
+- [hrvatski](/hr/search/result)
+- [italiano](/it/search/result)
+- [latviešu](/lv/search/result)
+- [lietuvių](/lt/search/result)
+- [magyar](/hu/search/result)
+- [Malti](/mt/search/result)
+- [Nederlands](/nl/search/result)
+- [polski](/pl/search/result)
+- [português](/pt/search/result)
+- [română](/ro/search/result)
+- [slovenčina](/sk/search/result)
+- [slovenščina](/sl/search/result)
+- [suomi](/fi/search/result)
+- [svenska](/sv/search/result)
+
+EN

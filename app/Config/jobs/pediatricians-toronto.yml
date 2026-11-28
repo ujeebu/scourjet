@@ -1,0 +1,29 @@
+objective: "Find pediatricians in Toronto with contact details"
+schema:
+  - {name: name,     type: string, required: true,  priority: high, role: identity}
+  - {name: phone,    type: phone,  required: false, priority: high, role: contact, validator: phone}
+  - {name: address,  type: string, required: false, priority: med,  role: contact}
+  - {name: category, type: string, required: false, priority: med,  role: value}
+  - {name: url,      type: url,    required: false, priority: low,  role: meta}
+sources:
+  mode: search
+  location: "Toronto, Canada"
+  serp_location: ca
+  serp_lang: en
+  single_record: true        # individual practice pages -> one lead; directory pages -> listing fallback (many)
+  search_terms:
+    - "pediatrician Toronto"
+    - "pediatric clinic Toronto accepting patients"
+providers:
+  serp:    [ujeebu-qa, ujeebu-prod]
+  scrape:  [ujeebu-qa, ujeebu-prod]
+dedup_key: [name, url]
+budget:
+  max_credits: 1200
+  max_iterations: 6
+  target_rows: 40
+  plateau_patience: 4
+output:
+  csv: storage/out/pediatricians-toronto.csv
+  csv_columns: [name, phone, address, category, url]
+plan_mode: confirm

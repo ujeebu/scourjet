@@ -1,0 +1,60 @@
+{
+  "_note": "Engine v2's planning log (App\\Lib\\Engine\\Log): every planning choice and what it produced, one JSON line each under <storage>/planning-log/<YYYY-MM>/events-<YYYY-MM-DD>.jsonl, to train small models on later (the operator's go of 2026-11-23). Switched by harvester.yml engine.planning_log. What a line of each source may hold is decided here, never in code.",
+  "version": 1,
+  "max_line_bytes": 65536,
+  "max_string_chars": 400,
+  "max_candidates": 40,
+  "error_lines_per_pass": 1,
+  "mark_confidence": 0.5,
+  "own": {
+    "_note": "A search of an admin's own workspace on hosted (AdminAccess, hosted.json admins), the plan review's requests, the test harnesses and the live checks: every field, its secrets hidden (LogRedactor) and its long strings cut."
+  },
+  "customer": {
+    "_note": "Any other hosted search. The operator's standing rule: never train on customers' requests, columns or rows. A customer line keeps only the keys listed in fields (any other key is dropped with its value, at any depth), and of their strings only those under the keys in strings, each a short token (letters, digits and _.:-, at most 100 characters: never free text). So it holds tools, hosts (their registrable domain), languages, place countries, column types and counts, and every number: credits, rows, value, scores, probabilities. Action ids are derived from a search's words or a page's address, so they are replaced by ids of the pass's own.",
+    "fields": [
+      "v", "type", "at", "source", "edition", "engine", "search_id", "run_id", "dataset_id", "plan_id", "plan_version", "cycle",
+      "request", "chars", "words",
+      "columns", "column_type", "role", "required", "columns_count",
+      "place_country", "languages", "language",
+      "row_target", "credit_budget", "ai_cap_usd", "max_seconds", "fill_only",
+      "versions", "planner_model", "prompt_version", "reconsider_prompt_version", "deciding_model", "extractor_model", "thresholds_hash", "memory_snapshot_id",
+      "plan_actions", "plan_fallback", "deciding_usd",
+      "actions", "actions_count", "named_count", "rank", "tool", "family", "family_type", "host", "fallback_tool", "named", "cost_usd", "calls", "tries",
+      "fallback", "fallback_kind",
+      "decision_id", "step", "batch", "round", "decided_by", "selected_action_id", "candidates_total", "candidates_logged", "pages_allowed", "deterministic", "truncated",
+      "candidates", "action_id", "parent_id", "kind", "origin", "tier", "order", "started", "pages_read", "prior_score", "score", "evidence",
+      "rows", "value", "cost", "pages", "steps", "settled", "paid", "dry_streak", "selected", "selection_probability", "exploration",
+      "first", "started_at", "ended_at", "latency_ms", "credits", "ai_usd", "results", "new_unique_rows", "merged_rows", "filled_rows",
+      "status", "error_type", "moved", "left_family", "stop_reason", "stop_rule", "ended_pass",
+      "trigger", "skipped", "changes", "change_type", "queries_count", "applied_left", "applied_added", "suggested_count", "suggested_cards", "applied_accepted", "right", "wrong", "unsure", "decided", "samples", "crawl", "max_pages", "max_credits", "credits_per_page", "rows_per_page", "expected_per_credit", "best_other_per_credit",
+      "batches", "rounds", "credits_by_part", "backlog", "fill", "links", "outside_loop", "ai_by_part", "reconsider", "other",
+      "rows_kept", "families", "left", "log_errors", "lines_written",
+      "row_fates", "passed_gate", "stored", "stored_past_target", "merged", "duplicate", "masked", "not_stored", "row_check", "target_met", "halted",
+      "required_empty", "named_only", "nameless", "over_bound", "excluded", "fails_request",
+      "label_type", "label_value", "label_source", "reviewer", "confidence", "teacher_version", "rubric_version", "audit_sampling_probability",
+      "row_id", "mark", "code", "parts", "part", "verdict"
+    ],
+    "strings": [
+      "type", "at", "source", "edition", "engine", "search_id", "run_id", "dataset_id", "plan_id",
+      "column_type", "role", "place_country", "languages", "language",
+      "planner_model", "prompt_version", "reconsider_prompt_version", "deciding_model", "extractor_model", "thresholds_hash", "memory_snapshot_id",
+      "tool", "family", "family_type", "host", "fallback_tool", "fallback_kind",
+      "decision_id", "decided_by", "selected_action_id", "action_id", "parent_id", "kind", "origin", "tier",
+      "started_at", "ended_at", "status", "error_type", "left_family", "stop_reason", "stop_rule",
+      "trigger", "skipped", "change_type", "left", "decided",
+      "label_type", "label_value", "label_source", "reviewer", "teacher_version", "rubric_version", "row_id", "mark", "code", "part", "verdict"
+    ],
+    "hosts": ["host"],
+    "families": ["family", "left_family", "tool"],
+    "pseudonyms": ["action_id", "parent_id", "selected_action_id"],
+    "column_types": [
+      "string", "text", "number", "integer", "int", "float", "decimal", "boolean", "bool", "array", "list", "object",
+      "phone", "email", "url", "website", "price", "currency", "date", "datetime", "time", "address", "rating", "percent", "percentage",
+      "count", "duration", "image", "file", "location", "coordinates", "postal_code", "country", "city", "language", "category", "identifier"
+    ],
+    "never": [
+      "text", "request_text", "objective", "constraints", "row_kind", "one_row", "name", "column", "column_name", "place", "query", "queries", "url", "site",
+      "reason", "why", "what", "notes", "take", "fallback_reason", "error", "applied", "suggested", "cell_value", "cell_id", "proposed", "request_id", "fields", "user"
+    ]
+  }
+}

@@ -1,0 +1,1667 @@
+{
+    "about": "Recorded 2026-11-26 by bin/data-api-tape.php, a free call. Filters {\"task\":[\"text-classification\"],\"license\":[\"mit\"],\"language\":[\"fr\"],\"sort\":[\"downloads\"]}, page 1. Nested objects (cardData, safetensors) trimmed to the keys the description reads. Each record's tags and card languages cut to their first 8. The answer cut to its first 50 models (of 200).",
+    "request": {
+        "method": "GET",
+        "url": "https://huggingface.co/api/models?expand%5B%5D=author&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=pipeline_tag&expand%5B%5D=library_name&expand%5B%5D=tags&expand%5B%5D=createdAt&expand%5B%5D=lastModified&expand%5B%5D=gated&expand%5B%5D=safetensors&expand%5B%5D=cardData&pipeline_tag=text-classification&filter=license%3Amit%2Cfr&sort=downloads&direction=-1&limit=200",
+        "body": ""
+    },
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": [
+            {
+                "id": "nlptown/bert-base-multilingual-uncased-sentiment",
+                "author": "nlptown",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "nl",
+                        "de",
+                        "fr",
+                        "it",
+                        "es"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2025-01-02T20:13:01.000Z",
+                "likes": 503,
+                "downloads": 524190,
+                "safetensors": {
+                    "total": 167360261
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "tf",
+                    "jax",
+                    "safetensors",
+                    "bert",
+                    "text-classification",
+                    "en"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-02T23:29:05.000Z"
+            },
+            {
+                "id": "papluca/xlm-roberta-base-language-detection",
+                "author": "papluca",
+                "cardData": {
+                    "language": [
+                        "multilingual",
+                        "ar",
+                        "bg",
+                        "de",
+                        "el",
+                        "en",
+                        "es",
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2023-12-28T13:54:18.000Z",
+                "likes": 377,
+                "downloads": 107319,
+                "safetensors": {
+                    "total": 278059542
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "tf",
+                    "safetensors",
+                    "xlm-roberta",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "multilingual"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-02T23:29:05.000Z"
+            },
+            {
+                "id": "yangheng/deberta-v3-base-absa-v1.1",
+                "author": "yangheng",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "ar",
+                        "zh",
+                        "nl",
+                        "fr",
+                        "ru",
+                        "es",
+                        "tr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2025-08-12T18:11:54.000Z",
+                "likes": 74,
+                "downloads": 46924,
+                "safetensors": {
+                    "total": 184424963
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "multilingual-sentiment-analysis",
+                    "sentiment-analysis",
+                    "aspect-based-sentiment-analysis"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-18T23:58:16.000Z"
+            },
+            {
+                "id": "microsoft/Multilingual-MiniLM-L12-H384",
+                "author": "microsoft",
+                "cardData": {
+                    "language": [
+                        "multilingual",
+                        "en",
+                        "ar",
+                        "bg",
+                        "de",
+                        "el",
+                        "es",
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2022-08-10T07:27:42.000Z",
+                "likes": 120,
+                "downloads": 44887,
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "tf",
+                    "jax",
+                    "bert",
+                    "text-classification",
+                    "multilingual",
+                    "en"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-02T23:29:05.000Z"
+            },
+            {
+                "id": "cmarkea/distilcamembert-base-sentiment",
+                "author": "cmarkea",
+                "cardData": {
+                    "language": "fr",
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2024-10-26T07:15:09.000Z",
+                "likes": 40,
+                "downloads": 8537,
+                "safetensors": {
+                    "total": 68099079
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "tf",
+                    "onnx",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-02T23:29:05.000Z"
+            },
+            {
+                "id": "protectai/xlm-roberta-base-language-detection-onnx",
+                "author": "protectai",
+                "cardData": {
+                    "language": [
+                        "multilingual",
+                        "ar",
+                        "bg",
+                        "de",
+                        "el",
+                        "en",
+                        "es",
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-07-09T16:24:44.000Z",
+                "likes": 6,
+                "downloads": 3063,
+                "tags": [
+                    "transformers",
+                    "onnx",
+                    "xlm-roberta",
+                    "text-classification",
+                    "language",
+                    "language-detection",
+                    "multilingual",
+                    "ar"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2023-11-14T13:45:09.000Z"
+            },
+            {
+                "id": "tabularisai/multilingual-emotion-classification",
+                "author": "tabularisai",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "zh",
+                        "es",
+                        "hi",
+                        "ar",
+                        "bn",
+                        "pt",
+                        "ru"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-11-03T18:56:06.000Z",
+                "likes": 28,
+                "downloads": 2246,
+                "safetensors": {
+                    "total": 278052107
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "xlm-roberta",
+                    "text-classification",
+                    "emotion-classification",
+                    "emotion",
+                    "multi-label-classification",
+                    "synthetic data"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-04-14T11:27:46.000Z"
+            },
+            {
+                "id": "sztal/erc-newsuse-valence",
+                "author": "sztal",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "pl",
+                        "fr",
+                        "es"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-02-02T15:15:09.000Z",
+                "likes": 0,
+                "downloads": 1328,
+                "safetensors": {
+                    "total": 561991684
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "newsuse-valence-classifier",
+                    "feature-extraction",
+                    "text-classification",
+                    "custom_code",
+                    "en",
+                    "pl"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-02-02T13:12:53.000Z"
+            },
+            {
+                "id": "NeuralTrust/prompt-guard-oss-small",
+                "author": "NeuralTrust",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "ca",
+                        "de",
+                        "en",
+                        "es",
+                        "fr",
+                        "gl",
+                        "it"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-10T09:09:30.000Z",
+                "likes": 1,
+                "downloads": 964,
+                "safetensors": {
+                    "total": 140642306
+                },
+                "tags": [
+                    "transformers",
+                    "onnx",
+                    "safetensors",
+                    "modernbert",
+                    "text-classification",
+                    "llm-security",
+                    "prompt-injection",
+                    "jailbreak"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-08-25T10:51:50.000Z"
+            },
+            {
+                "id": "afk-live/afk-setfit-camembert-base-v1",
+                "author": "afk-live",
+                "cardData": {
+                    "language": "fr",
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-01-17T12:48:38.000Z",
+                "likes": 0,
+                "downloads": 876,
+                "safetensors": {
+                    "total": 110621952
+                },
+                "tags": [
+                    "setfit",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "news",
+                    "french",
+                    "afk",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "setfit",
+                "createdAt": "2026-01-10T13:55:02.000Z"
+            },
+            {
+                "id": "AnasAlokla/multilingual_go_emotions_V1.2",
+                "author": "AnasAlokla",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "en",
+                        "fr",
+                        "es",
+                        "de",
+                        "tr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-07-06T18:22:51.000Z",
+                "likes": 4,
+                "downloads": 820,
+                "safetensors": {
+                    "total": 177874972
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "bert",
+                    "text-classification",
+                    "emotion",
+                    "classification",
+                    "emojis",
+                    "emotions"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-07-28T08:54:42.000Z"
+            },
+            {
+                "id": "almanach/camembertav2-base-xnli",
+                "author": "almanach",
+                "cardData": {
+                    "language": "fr",
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2024-11-14T16:36:31.000Z",
+                "likes": 0,
+                "downloads": 748,
+                "safetensors": {
+                    "total": 111209475
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "nli",
+                    "fr",
+                    "dataset:FLUE-XNLI"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2024-11-14T16:36:11.000Z"
+            },
+            {
+                "id": "AnasAlokla/multilingual_go_emotions",
+                "author": "AnasAlokla",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "en",
+                        "fr",
+                        "es",
+                        "nl",
+                        "tr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-07-06T18:24:09.000Z",
+                "likes": 12,
+                "downloads": 703,
+                "safetensors": {
+                    "total": 177874972
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "bert",
+                    "text-classification",
+                    "emotion",
+                    "classification",
+                    "emojis",
+                    "emotions"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-03-28T09:23:08.000Z"
+            },
+            {
+                "id": "AnasAlokla/multilingual_go_emotions_V1.1",
+                "author": "AnasAlokla",
+                "cardData": {
+                    "language": [
+                        "ar",
+                        "en",
+                        "fr",
+                        "es",
+                        "de",
+                        "tr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-07-06T18:24:54.000Z",
+                "likes": 2,
+                "downloads": 668,
+                "safetensors": {
+                    "total": 177874972
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "bert",
+                    "text-classification",
+                    "emotion",
+                    "classification",
+                    "emojis",
+                    "emotions"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-05-23T18:46:20.000Z"
+            },
+            {
+                "id": "alexneakameni/language_detection",
+                "author": "alexneakameni",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "fr",
+                        "de",
+                        "es",
+                        "ar",
+                        "el"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-02-25T16:32:57.000Z",
+                "likes": 6,
+                "downloads": 655,
+                "safetensors": {
+                    "total": 24457545
+                },
+                "tags": [
+                    "safetensors",
+                    "bert",
+                    "detection",
+                    "classification",
+                    "language",
+                    "text",
+                    "text-classification",
+                    "en"
+                ],
+                "pipeline_tag": "text-classification",
+                "createdAt": "2025-02-13T10:28:51.000Z"
+            },
+            {
+                "id": "ele-sage/distilbert-base-uncased-name-classifier",
+                "author": "ele-sage",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr",
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-08T13:15:09.000Z",
+                "likes": 0,
+                "downloads": 653,
+                "safetensors": {
+                    "total": 66955010
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "distilbert",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "name",
+                    "person"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-10-06T12:31:35.000Z"
+            },
+            {
+                "id": "agentlans/multilingual-e5-small-aligned-sentiment",
+                "author": "agentlans",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "af",
+                        "am",
+                        "ar",
+                        "as",
+                        "az",
+                        "be",
+                        "bg"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-12-15T07:20:35.000Z",
+                "likes": 18,
+                "downloads": 651,
+                "safetensors": {
+                    "total": 117654145
+                },
+                "tags": [
+                    "safetensors",
+                    "bert",
+                    "multilingual",
+                    "sentiment-assessment",
+                    "text-classification",
+                    "af",
+                    "am",
+                    "ar"
+                ],
+                "pipeline_tag": "text-classification",
+                "createdAt": "2024-12-11T01:46:06.000Z"
+            },
+            {
+                "id": "patronus-studio/wolf-defender-jev",
+                "author": "patronus-studio",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "de",
+                        "es",
+                        "fr",
+                        "it",
+                        "nl",
+                        "pl",
+                        "pt"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-20T10:04:59.000Z",
+                "likes": 6,
+                "downloads": 593,
+                "safetensors": {
+                    "total": 151096577
+                },
+                "tags": [
+                    "pytorch",
+                    "onnx",
+                    "safetensors",
+                    "decision-model",
+                    "jev-like",
+                    "systemone",
+                    "prompt-injection",
+                    "indirect-prompt-injection"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "pytorch",
+                "createdAt": "2026-10-12T13:33:38.000Z"
+            },
+            {
+                "id": "yangheng/deberta-v3-large-absa-v1.1",
+                "author": "yangheng",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "ar",
+                        "zh",
+                        "nl",
+                        "fr",
+                        "ru",
+                        "es",
+                        "tr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2025-07-26T17:12:22.000Z",
+                "likes": 26,
+                "downloads": 559,
+                "safetensors": {
+                    "total": 435065347
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "sentiment-analysis",
+                    "aspect-based-sentiment-analysis",
+                    "deberta"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-19T00:32:37.000Z"
+            },
+            {
+                "id": "onnx-community/xlm-roberta-base-language-detection-ONNX",
+                "author": "onnx-community",
+                "cardData": {
+                    "language": [
+                        "multilingual",
+                        "ar",
+                        "bg",
+                        "de",
+                        "el",
+                        "en",
+                        "es",
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-06-15T07:32:54.000Z",
+                "likes": 1,
+                "downloads": 487,
+                "tags": [
+                    "transformers.js",
+                    "onnx",
+                    "xlm-roberta",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "multilingual",
+                    "ar",
+                    "bg"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers.js",
+                "createdAt": "2026-06-15T07:32:30.000Z"
+            },
+            {
+                "id": "ele-sage/mdeberta-v3-base-name-classifier-v2",
+                "author": "ele-sage",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr",
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-08T13:12:41.000Z",
+                "likes": 0,
+                "downloads": 383,
+                "safetensors": {
+                    "total": 278810882
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "name",
+                    "person"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-12-07T02:18:02.000Z"
+            },
+            {
+                "id": "bardsai/finance-sentiment-fr-base",
+                "author": "bardsai",
+                "cardData": {
+                    "language": [
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-05-25T15:12:03.000Z",
+                "likes": 8,
+                "downloads": 379,
+                "safetensors": {
+                    "total": 110624259
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "financial-sentiment-analysis",
+                    "sentiment-analysis",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2023-09-18T09:53:50.000Z"
+            },
+            {
+                "id": "daniel315a/xlm-roberta-prompt-injection-multilingual",
+                "author": "daniel315a",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "en",
+                        "es",
+                        "fr",
+                        "de"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-02T03:17:09.000Z",
+                "likes": 0,
+                "downloads": 307,
+                "safetensors": {
+                    "total": 278045186
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "xlm-roberta",
+                    "text-classification",
+                    "prompt-injection",
+                    "security",
+                    "llm-security",
+                    "multilingual"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-06-02T03:06:36.000Z"
+            },
+            {
+                "id": "danish-foundation-models/propella-bekko-a25m",
+                "author": "danish-foundation-models",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "da",
+                        "sv",
+                        "no",
+                        "is",
+                        "fo",
+                        "nl",
+                        "de"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-01T18:09:54.000Z",
+                "likes": 2,
+                "downloads": 289,
+                "safetensors": {
+                    "total": 123459652
+                },
+                "tags": [
+                    "pytorch",
+                    "safetensors",
+                    "propella_bekko",
+                    "propella",
+                    "data-curation",
+                    "document-annotation",
+                    "distillation",
+                    "text-classification"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "pytorch",
+                "createdAt": "2026-10-30T20:01:36.000Z"
+            },
+            {
+                "id": "Gabvsss/usbank-transaction-classifier",
+                "author": "Gabvsss",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-06-02T21:28:38.000Z",
+                "likes": 0,
+                "downloads": 223,
+                "safetensors": {
+                    "total": 110625797
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "french",
+                    "banking",
+                    "transactions",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-06-02T21:12:24.000Z"
+            },
+            {
+                "id": "hybrinfox/ukraine-operation_propaganda-detection-FR",
+                "author": "hybrinfox",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-03-20T12:56:12.000Z",
+                "likes": 0,
+                "downloads": 216,
+                "safetensors": {
+                    "total": 110623490
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "fr",
+                    "arxiv:1910.09700",
+                    "license:mit",
+                    "endpoints_compatible"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2024-01-29T13:10:37.000Z"
+            },
+            {
+                "id": "danish-foundation-models/propella-bekko-a8m",
+                "author": "danish-foundation-models",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "da",
+                        "sv",
+                        "no",
+                        "is",
+                        "fo",
+                        "nl",
+                        "de"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-01T18:09:56.000Z",
+                "likes": 0,
+                "downloads": 212,
+                "safetensors": {
+                    "total": 106200388
+                },
+                "tags": [
+                    "pytorch",
+                    "safetensors",
+                    "propella_bekko",
+                    "propella",
+                    "data-curation",
+                    "document-annotation",
+                    "distillation",
+                    "text-classification"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "pytorch",
+                "createdAt": "2026-10-30T23:04:50.000Z"
+            },
+            {
+                "id": "polyglot-tagger/multilabel-language-identification",
+                "author": "polyglot-tagger",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "af",
+                        "am",
+                        "ar",
+                        "as",
+                        "ba",
+                        "be",
+                        "bg"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-04-21T16:52:20.000Z",
+                "likes": 0,
+                "downloads": 211,
+                "safetensors": {
+                    "total": 278124393
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "xlm-roberta",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "language-identification",
+                    "multilingual"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-04-19T10:28:22.000Z"
+            },
+            {
+                "id": "danish-foundation-models/propella-bekko-static",
+                "author": "danish-foundation-models",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "multilingual",
+                        "da",
+                        "sv",
+                        "no",
+                        "is",
+                        "fo",
+                        "nl",
+                        "de"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-01T18:09:58.000Z",
+                "likes": 0,
+                "downloads": 210,
+                "safetensors": {
+                    "total": 206055620
+                },
+                "tags": [
+                    "pytorch",
+                    "safetensors",
+                    "propella_bekko",
+                    "propella",
+                    "data-curation",
+                    "document-annotation",
+                    "distillation",
+                    "text-classification"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "pytorch",
+                "createdAt": "2026-10-30T23:05:09.000Z"
+            },
+            {
+                "id": "Valnivo-labs/valnivo-router-small",
+                "author": "Valnivo-labs",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "fr",
+                        "de",
+                        "es",
+                        "it",
+                        "pt",
+                        "nl",
+                        "pl"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-07T02:50:59.000Z",
+                "likes": 0,
+                "downloads": 197,
+                "tags": [
+                    "transformers.js",
+                    "onnx",
+                    "bert",
+                    "text-classification",
+                    "en",
+                    "fr",
+                    "de",
+                    "es"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers.js",
+                "createdAt": "2026-10-07T02:50:41.000Z"
+            },
+            {
+                "id": "rolf-mozilla/french-intent-embedding-e5-distilled",
+                "author": "rolf-mozilla",
+                "cardData": {
+                    "language": [
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-10-29T12:32:06.000Z",
+                "likes": 0,
+                "downloads": 196,
+                "tags": [
+                    "onnx",
+                    "bert",
+                    "intent-classification",
+                    "sentence-embeddings",
+                    "french",
+                    "text-classification",
+                    "fr",
+                    "dataset:Mozilla/query-intent-detection-dataset-french"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "onnx",
+                "createdAt": "2026-10-29T12:31:58.000Z"
+            },
+            {
+                "id": "Sousan12/multilingual-sentiment-xlmr-onnx",
+                "author": "Sousan12",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "de",
+                        "es",
+                        "fr",
+                        "ja",
+                        "zh",
+                        "hi"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-10-17T17:29:55.000Z",
+                "likes": 1,
+                "downloads": 191,
+                "tags": [
+                    "transformers.js",
+                    "onnx",
+                    "xlm-roberta",
+                    "text-classification",
+                    "en",
+                    "de",
+                    "es",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers.js",
+                "createdAt": "2026-10-17T17:29:42.000Z"
+            },
+            {
+                "id": "BalaRajesh1/mmbert-small-nli",
+                "author": "BalaRajesh1",
+                "cardData": {
+                    "language": [
+                        "multilingual",
+                        "ar",
+                        "bg",
+                        "de",
+                        "el",
+                        "en",
+                        "es",
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-02-28T17:13:46.000Z",
+                "likes": 1,
+                "downloads": 184,
+                "safetensors": {
+                    "total": 140642691
+                },
+                "tags": [
+                    "safetensors",
+                    "modernbert",
+                    "natural-language-inference",
+                    "nli",
+                    "zero-shot-classification",
+                    "multilingual",
+                    "text-classification",
+                    "mmbert"
+                ],
+                "pipeline_tag": "text-classification",
+                "createdAt": "2026-02-26T14:04:17.000Z"
+            },
+            {
+                "id": "malexandersalazar/xlm-roberta-large-binary-cls-toxicity",
+                "author": "malexandersalazar",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "de",
+                        "fr",
+                        "it",
+                        "pt",
+                        "th",
+                        "hi",
+                        "es"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-05-14T19:00:46.000Z",
+                "likes": 1,
+                "downloads": 162,
+                "safetensors": {
+                    "total": 559892482
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "xlm-roberta",
+                    "text-classification",
+                    "xlm-roberta-base",
+                    "toxicity-detection",
+                    "multilingual",
+                    "en"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-05-12T05:31:07.000Z"
+            },
+            {
+                "id": "Ezeck01/camembert-hate-speech-fr",
+                "author": "Ezeck01",
+                "cardData": {
+                    "language": [
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-09-24T20:52:27.000Z",
+                "likes": 0,
+                "downloads": 159,
+                "safetensors": {
+                    "total": 110623490
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "hate-speech",
+                    "content-moderation",
+                    "french",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-09-24T20:39:45.000Z"
+            },
+            {
+                "id": "astrosbd/french_emotion_camembert",
+                "author": "astrosbd",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2024-06-16T14:29:49.000Z",
+                "likes": 1,
+                "downloads": 151,
+                "safetensors": {
+                    "total": 110626566
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "fr",
+                    "base_model:almanach/camembert-base"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2024-06-12T09:18:57.000Z"
+            },
+            {
+                "id": "ele-sage/camembertav2-base-name-classifier-v2",
+                "author": "ele-sage",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr",
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-08T00:11:40.000Z",
+                "likes": 0,
+                "downloads": 144,
+                "safetensors": {
+                    "total": 111208706
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "name",
+                    "person"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-11-26T23:31:44.000Z"
+            },
+            {
+                "id": "patronus-studio/decision-steering-gate",
+                "author": "patronus-studio",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "de",
+                        "es",
+                        "fr",
+                        "it",
+                        "nl",
+                        "pl",
+                        "pt"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2026-11-18T09:33:27.000Z",
+                "likes": 3,
+                "downloads": 142,
+                "safetensors": {
+                    "total": 79984130
+                },
+                "tags": [
+                    "transformers",
+                    "onnx",
+                    "safetensors",
+                    "modernbert",
+                    "text-classification",
+                    "decision-steering",
+                    "prompt-injection",
+                    "indirect-prompt-injection"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-10-16T18:58:33.000Z"
+            },
+            {
+                "id": "ele-sage/camembertav2-base-name-classifier",
+                "author": "ele-sage",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr",
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-07T16:17:11.000Z",
+                "likes": 0,
+                "downloads": 137,
+                "safetensors": {
+                    "total": 111208706
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "name",
+                    "person",
+                    "company",
+                    "deprecated"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-11-26T05:18:12.000Z"
+            },
+            {
+                "id": "agentlans/multilingual-e5-small-refusal-classifier",
+                "author": "agentlans",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "zh",
+                        "fr",
+                        "pt",
+                        "es",
+                        "ja",
+                        "tr",
+                        "ru"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-22T01:56:15.000Z",
+                "likes": 1,
+                "downloads": 134,
+                "safetensors": {
+                    "total": 117642626
+                },
+                "tags": [
+                    "safetensors",
+                    "bert",
+                    "text-classification",
+                    "multilingual",
+                    "refusal-detection",
+                    "alignment",
+                    "conversation-analysis",
+                    "fine-tuned-model"
+                ],
+                "pipeline_tag": "text-classification",
+                "createdAt": "2025-12-21T23:35:08.000Z"
+            },
+            {
+                "id": "oliviercaron/fr-camembert-spplus-sentiment",
+                "author": "oliviercaron",
+                "cardData": {
+                    "language": "fr",
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2025-08-03T23:25:47.000Z",
+                "likes": 0,
+                "downloads": 126,
+                "safetensors": {
+                    "total": 110624259
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "sentiment-analysis",
+                    "french",
+                    "sequence-classification",
+                    "public-services"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-08-01T09:50:50.000Z"
+            },
+            {
+                "id": "nellaw/camembert-spam-detector-fr",
+                "author": "nellaw",
+                "cardData": {
+                    "language": "fr",
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-02-05T07:10:09.000Z",
+                "likes": 0,
+                "downloads": 120,
+                "safetensors": {
+                    "total": 336663554
+                },
+                "tags": [
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "spam-detection",
+                    "french",
+                    "pytorch",
+                    "fr",
+                    "dataset:custom"
+                ],
+                "pipeline_tag": "text-classification",
+                "createdAt": "2025-12-29T06:36:34.000Z"
+            },
+            {
+                "id": "ele-sage/camembert-base-name-classifier",
+                "author": "ele-sage",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr",
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-07T16:17:18.000Z",
+                "likes": 0,
+                "downloads": 118,
+                "safetensors": {
+                    "total": 110623490
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "name",
+                    "person",
+                    "company",
+                    "deprecated"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-11-18T03:27:42.000Z"
+            },
+            {
+                "id": "lincoln/flaubert-mlsum-topic-classification",
+                "author": "lincoln",
+                "cardData": {
+                    "language": [
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2021-10-14T13:26:57.000Z",
+                "likes": 10,
+                "downloads": 116,
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "tf",
+                    "flaubert",
+                    "text-classification",
+                    "fr",
+                    "dataset:MLSUM",
+                    "arxiv:2004.14900"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-03-02T23:29:05.000Z"
+            },
+            {
+                "id": "clapAI/mmBERT-small-multilingual-sentiment",
+                "author": "clapAI",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "en",
+                        "zh",
+                        "vi",
+                        "ko",
+                        "ja",
+                        "ar",
+                        "de",
+                        "es"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-09-20T16:05:32.000Z",
+                "likes": 1,
+                "downloads": 115,
+                "safetensors": {
+                    "total": 140642691
+                },
+                "tags": [
+                    "transformers",
+                    "safetensors",
+                    "modernbert",
+                    "text-classification",
+                    "sentiment",
+                    "multilingual",
+                    "sentiment-analysis",
+                    "product-reviews"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-09-18T15:28:36.000Z"
+            },
+            {
+                "id": "almanach/xlmr-chatgptdetect-noisy",
+                "author": "almanach",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2024-03-21T23:42:42.000Z",
+                "likes": 0,
+                "downloads": 113,
+                "safetensors": {
+                    "total": 278045700
+                },
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "safetensors",
+                    "xlm-roberta",
+                    "text-classification",
+                    "lm-detection",
+                    "en",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2023-06-01T21:29:52.000Z"
+            },
+            {
+                "id": "ele-sage/mdeberta-v3-base-name-classifier",
+                "author": "ele-sage",
+                "cardData": {
+                    "license": "mit",
+                    "language": [
+                        "fr",
+                        "en"
+                    ]
+                },
+                "gated": false,
+                "lastModified": "2025-12-07T16:19:53.000Z",
+                "likes": 0,
+                "downloads": 113,
+                "safetensors": {
+                    "total": 278810882
+                },
+                "tags": [
+                    "transformers",
+                    "tensorboard",
+                    "safetensors",
+                    "deberta-v2",
+                    "text-classification",
+                    "generated_from_trainer",
+                    "name",
+                    "person"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2025-11-28T22:24:40.000Z"
+            },
+            {
+                "id": "HashNuke/barge-in-detector",
+                "author": "HashNuke",
+                "cardData": {
+                    "language": [
+                        "en",
+                        "hi",
+                        "kn",
+                        "ta",
+                        "te",
+                        "ml",
+                        "zh",
+                        "ja"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-11-15T23:51:57.000Z",
+                "likes": 2,
+                "downloads": 106,
+                "safetensors": {
+                    "total": 117654530
+                },
+                "tags": [
+                    "transformers",
+                    "onnx",
+                    "safetensors",
+                    "bert",
+                    "text-classification",
+                    "barge-in",
+                    "backchannel",
+                    "multilingual"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-11-15T13:32:59.000Z"
+            },
+            {
+                "id": "AhamedT04/textsense-distilcamembert-sentiment-3c",
+                "author": "AhamedT04",
+                "cardData": {
+                    "language": "fr",
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2026-11-15T04:11:04.000Z",
+                "likes": 2,
+                "downloads": 82,
+                "safetensors": {
+                    "total": 68097027
+                },
+                "tags": [
+                    "transformers",
+                    "onnx",
+                    "safetensors",
+                    "camembert",
+                    "text-classification",
+                    "sentiment-analysis",
+                    "french",
+                    "fr"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2026-11-12T14:53:45.000Z"
+            },
+            {
+                "id": "nlptown/flaubert_small_cased_sentiment",
+                "author": "nlptown",
+                "cardData": {
+                    "language": [
+                        "fr"
+                    ],
+                    "license": "mit"
+                },
+                "gated": false,
+                "lastModified": "2022-05-17T07:43:58.000Z",
+                "likes": 3,
+                "downloads": 79,
+                "tags": [
+                    "transformers",
+                    "pytorch",
+                    "tf",
+                    "flaubert",
+                    "text-classification",
+                    "fr",
+                    "dataset:amazon_reviews_multi",
+                    "license:mit"
+                ],
+                "pipeline_tag": "text-classification",
+                "library_name": "transformers",
+                "createdAt": "2022-05-17T06:26:02.000Z"
+            }
+        ]
+    }
+}

@@ -1,0 +1,265 @@
+{
+    "format": 1,
+    "id": "github",
+    "version": "1.0.0",
+    "owner": "ScourJet maintainers (data APIs); the API is GitHub's",
+    "name": "GitHub",
+    "title": "GitHub's repository search, the public code repositories hosted on GitHub",
+    "docs": [
+        "https://docs.github.com/en/rest/search/search#search-repositories",
+        "https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories",
+        "https://docs.github.com/en/rest/releases/releases#get-the-latest-release",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+        "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms"
+    ],
+    "checked": "2026-11-26: 23 anonymous calls (test/fixtures/data_apis/github): two repository searches, 18 latest releases, a rate-limited answer; a token makes the same calls at 30 searches a minute (not tried: no token yet)",
+    "record": {
+        "kind": "a public GitHub repository (a library, a tool, an application or any project's code), with its stars, licence, language and topics",
+        "id": "full_name",
+        "page": "https://github.com/{owner.login}/{name}",
+        "page_readable": true,
+        "identity": "name",
+        "keys": [{"template": "github:{full_name}", "lower": true}]
+    },
+    "fits": {
+        "about": "Words of a request whose rows are code repositories or open-source software (any language): the planner is offered GitHub when the request's kind of row or its words hold one of them.",
+        "words": [
+            "github", "github repository", "github repositories", "github repo", "github repos", "repository", "repositories", "repo", "repos", "source code",
+            "open source", "open-source", "opensource", "open source library", "open source libraries", "open source project", "open source projects",
+            "open source tool", "open source tools", "open source software", "software library", "software libraries", "code library", "code libraries",
+            "python library", "python libraries", "python package", "python packages", "javascript library", "javascript libraries", "npm package", "npm packages",
+            "pypi package", "pypi packages", "rust crate", "rust crates", "go module", "go modules", "java library", "java libraries", "php library", "php libraries",
+            "ruby gem", "ruby gems", "sdk", "sdks", "cli tool", "cli tools", "self hosted", "self-hosted",
+            "codigo abierto", "de codigo abierto", "repositorio", "repositorios", "biblioteca de python", "libreria", "librerias",
+            "logiciel libre", "logiciels libres", "code source", "depot", "depots", "bibliotheque python", "bibliotheques",
+            "quelloffen", "quelloffene", "open-source-bibliothek", "bibliothek", "bibliotheken", "softwarebibliothek",
+            "codice aperto", "libreria python", "librerie", "codigo aberto", "biblioteca", "bibliotecas"
+        ]
+    },
+    "coverage": {
+        "about": "every public repository on GitHub, worldwide (its owner's place is not said)",
+        "period": "repositories as they are now: stars, licence and last push today",
+        "updates": "live"
+    },
+    "key": {
+        "env": "SJ_GITHUB_TOKEN",
+        "required": true,
+        "header": {"Authorization": "Bearer {key}"},
+        "hosts": ["api.github.com"],
+        "about": "a fine-grained personal access token with public read only (no scope): 30 searches a minute and 5,000 other calls an hour; without one GitHub allows 10 searches a minute and 60 calls an hour, shared by every caller on the server's address, so it is offered to no search"
+    },
+    "request": {
+        "method": "GET",
+        "url": "https://api.github.com/search/repositories",
+        "headers": {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "ScourJet (+https://scourjet.com)"},
+        "params": {"q": "{query}", "sort": "{query:sort}", "order": "desc", "per_page": "{limit}", "page": "{page}"},
+        "query": {"join": " ", "needs_one_of": ["text", "topic"]}
+    },
+    "response": {"records": "items", "total": "total_count", "error": ["errors.*.message", "message"]},
+    "paging": {"style": "page_number", "page_size": 30, "max_page_size": 100, "max_records": 1000},
+    "limits": {
+        "searches_per_minute": 30,
+        "requests_per_hour": 5000,
+        "min_interval_ms": 2100,
+        "retry": {"on": [403, 429, 500, 502, 503, 504], "times": 1, "backoff_seconds": 10, "max_wait_seconds": 60},
+        "about": "GitHub's search API: 30 searches a minute with a token (10 without), at most 1,000 results a search, 100 a page; a query of at most 256 characters and five AND, OR or NOT; a rate limit is answered 403 or 429 (secondary limits too), with Retry-After when GitHub says"
+    },
+    "cost": {"credits_per_call": 0, "usd_per_call": 0, "key": "SJ_GITHUB_TOKEN (required): a GitHub token, free"},
+    "terms": {
+        "checked": "2026-11-26: GitHub's Terms of Service (section H, API Terms) and Acceptable Use Policies (information usage)",
+        "docs": ["https://docs.github.com/en/site-policy/github-terms/github-terms-of-service", "https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies"],
+        "max_age_days": null,
+        "attribution": null,
+        "no_resale": false,
+        "storage": "Repository data may be stored, its rows linking their repository's page; no attribution is asked. No person's profile, e-mail or contribution history is described (the API must not be used to sell GitHub users' personal information, to recruiters among others); use that would resell GitHub's API itself needs GitHub's subscription access."
+    },
+    "details": [
+        {
+            "as": "latest_release",
+            "url": "https://api.github.com/repos/{owner.login}/{name}/releases/latest",
+            "batch": 1,
+            "optional": [404],
+            "min_interval_ms": 250,
+            "about": "a repository's latest published release (its tag and day); 404 when it has none: asked only when a column takes it, one call a repository"
+        }
+    ],
+    "filters": {
+        "text": {
+            "type": "text",
+            "what": "words every repository found holds in its name, description or topics (a few words: what it does, not its kind)",
+            "max_words": 6,
+            "clause": "{value}"
+        },
+        "topic": {
+            "type": "terms",
+            "what": "GitHub topics every repository found is tagged with (lower-case words joined by hyphens: pdf, table-extraction, web-scraping)",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,49}$",
+            "space": "-",
+            "max": 3,
+            "each": "topic:{value}",
+            "join": " ",
+            "brackets": false,
+            "none": "no GitHub topic"
+        },
+        "language": {
+            "type": "terms",
+            "what": "the repository's main programming language, one (python, javascript, go, rust, java, php...)",
+            "pattern": "^[a-z0-9][a-z0-9+#.-]{0,30}$",
+            "space": "-",
+            "max": 1,
+            "each": "language:{value}",
+            "none": "no language"
+        },
+        "stars": {
+            "type": "number_range",
+            "what": "how many stars it has, a range ({\"from\": 100} or {\"from\": 100, \"to\": 5000})",
+            "both": "stars:{from}..{to}",
+            "from": "stars:>={value}",
+            "to": "stars:<={value}"
+        },
+        "pushed": {
+            "type": "date_range",
+            "what": "the day of its last push (its last change), a range of days ({\"from\": \"YYYY-MM-DD\"}: still worked on since then)",
+            "format": "Y-m-d",
+            "both": "pushed:{from}..{to}",
+            "from": "pushed:>={value}",
+            "to": "pushed:<={value}"
+        },
+        "created": {
+            "type": "date_range",
+            "what": "the day the repository was created, a range of days",
+            "format": "Y-m-d",
+            "both": "created:{from}..{to}",
+            "from": "created:>={value}",
+            "to": "created:<={value}"
+        },
+        "license": {
+            "type": "terms",
+            "what": "its licence, as GitHub's licence keys (mit, apache-2.0, gpl-3.0, bsd-3-clause, agpl-3.0, mpl-2.0, lgpl-3.0)",
+            "pattern": "^[a-z0-9][a-z0-9.-]{1,30}$",
+            "max": 1,
+            "each": "license:{value}",
+            "none": "no licence key"
+        },
+        "archived": {
+            "type": "choice",
+            "what": "whether to leave out archived repositories",
+            "choices": {"active": {"values": ["false"], "what": "only repositories not archived"}, "archived": {"values": ["true"], "what": "only archived ones"}},
+            "clause": "archived:{values}"
+        },
+        "sort": {
+            "type": "choice",
+            "in": "sort",
+            "what": "their order (none: best match)",
+            "choices": {"stars": {"values": ["stars"], "what": "most stars first"}, "updated": {"values": ["updated"], "what": "the most recently updated first"}, "forks": {"values": ["forks"], "what": "most forks first"}},
+            "clause": "{values}"
+        }
+    },
+    "fields": {
+        "name": {
+            "from": ["name"],
+            "type": "text",
+            "what": "the repository's name (a library's or a tool's name, as GitHub writes it)",
+            "columns": ["name", "library", "libraries", "project", "package", "tool", "software", "repository name", "repo name", "framework", "app", "application", "plugin", "crate", "gem", "module", "sdk", "nombre", "libreria", "biblioteca", "nom", "bibliotheque", "outil", "projet", "bibliothek", "werkzeug", "nome", "progetto"]
+        },
+        "repository": {
+            "from": ["html_url"],
+            "type": "url",
+            "what": "the repository's page on GitHub",
+            "columns": ["repository", "repo", "github", "github link", "github url", "github repository", "source code", "code", "repository link", "repository url", "repo link", "source", "link", "url", "repositorio", "depot", "depot github", "code source", "quellcode", "repositorium"]
+        },
+        "full_name": {
+            "from": ["full_name"],
+            "type": "text",
+            "what": "owner/name",
+            "columns": ["full name", "owner name", "slug", "repository id"]
+        },
+        "owner": {
+            "from": ["owner.login"],
+            "type": "text",
+            "what": "the account or organisation that owns it",
+            "columns": ["owner", "author", "maintainer", "organisation", "organization", "publisher", "developer", "autor", "auteur", "proprietaire", "entwickler", "autore"]
+        },
+        "description": {
+            "from": ["description"],
+            "type": "text",
+            "what": "its description, as its owner wrote it",
+            "columns": ["description", "summary", "about", "purpose", "what it does", "descripcion", "resume", "beschreibung", "descrizione"]
+        },
+        "stars": {
+            "from": ["stargazers_count"],
+            "type": "number",
+            "what": "its stars today",
+            "columns": ["stars", "star", "stargazers", "github stars", "popularity", "estrellas", "etoiles", "sterne", "stelle"]
+        },
+        "forks": {
+            "from": ["forks_count"],
+            "type": "number",
+            "what": "its forks",
+            "columns": ["forks", "fork count"]
+        },
+        "open_issues": {
+            "from": ["open_issues_count"],
+            "type": "number",
+            "what": "its open issues and pull requests",
+            "columns": ["open issues", "issues"]
+        },
+        "language": {
+            "from": ["language"],
+            "type": "text",
+            "what": "its main programming language",
+            "columns": ["language", "programming language", "main language", "lenguaje", "langage", "sprache", "linguaggio", "linguagem"]
+        },
+        "topics": {
+            "from": ["topics"],
+            "type": "text",
+            "list": "all",
+            "what": "its GitHub topics",
+            "columns": ["topics", "topic", "tags", "keywords", "temas", "sujets", "themen", "argomenti"]
+        },
+        "license": {
+            "from": ["license.spdx_id", "license.name"],
+            "none": ["NOASSERTION", "Other"],
+            "type": "text",
+            "what": "its licence (an SPDX id: MIT, Apache-2.0; none when GitHub cannot tell)",
+            "columns": ["licence", "license", "licencia", "lizenz", "licenza", "licenca"]
+        },
+        "latest_release": {
+            "from": ["latest_release.published_at"],
+            "type": "date",
+            "what": "the day of its latest published release (a detail call a repository)",
+            "columns": ["latest release", "last release", "release", "release date", "latest release date", "last release date", "ultima version", "fecha de lanzamiento", "derniere version", "date de sortie", "letzte version", "veroffentlichung", "ultima versione", "rilascio"]
+        },
+        "latest_version": {
+            "from": ["latest_release.tag_name"],
+            "type": "text",
+            "what": "the tag of its latest published release",
+            "columns": ["latest version", "version", "current version", "tag", "release tag", "version actual", "version actuelle", "aktuelle version", "versione"]
+        },
+        "pushed": {
+            "from": ["pushed_at"],
+            "type": "date",
+            "what": "the day of its last push (its last change)",
+            "columns": ["last push", "last commit", "last activity", "last updated", "updated", "last update", "pushed", "ultima actualizacion", "derniere mise a jour", "letzte aktualisierung", "ultimo aggiornamento"]
+        },
+        "created": {
+            "from": ["created_at"],
+            "type": "date",
+            "what": "the day it was created",
+            "columns": ["created", "created on", "creation date", "since", "fecha de creacion", "date de creation", "erstellt"]
+        },
+        "homepage": {
+            "from": ["homepage"],
+            "type": "url",
+            "what": "its own website, when it gives one (documentation, project site)",
+            "columns": ["homepage", "website", "web site", "site", "documentation", "docs", "project site", "sitio web", "site web", "webseite", "sito"]
+        },
+        "archived": {
+            "from": ["archived"],
+            "type": "label",
+            "labels": {"1": "archived", "": "active", "true": "archived", "false": "active"},
+            "what": "whether it is archived (read only)",
+            "columns": ["archived"]
+        }
+    }
+}

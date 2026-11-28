@@ -1,0 +1,58 @@
+{
+    "_origin": "Recorded from https://api.ujeebu.com/crawl on 2026-11-17 (a test account) by bin/crawl-smoke.php, scrubbed by CrawlFixtureRecorder.",
+    "request": {
+        "method": "GET",
+        "path": "/crawl/c_559fac8b-4927-4bcc-b563-a91a774054da"
+    },
+    "status": 200,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "counts": {
+            "discovered": 1,
+            "done": 0,
+            "failed": 0,
+            "in_progress": 1,
+            "pending": 0,
+            "skipped": 0
+        },
+        "created_at": "2026-11-17T00:23:33Z",
+        "credits_used": 0,
+        "errors": [],
+        "finished": false,
+        "format": "markdown",
+        "job_id": "c_559fac8b-4927-4bcc-b563-a91a774054da",
+        "max_credits": 10,
+        "max_depth": 3,
+        "max_pages": 3,
+        "mode": "crawl",
+        "request": {
+            "allowed_hosts": [
+                "books.toscrape.com"
+            ],
+            "concurrency": 2,
+            "credits_per_page": 10,
+            "format": "markdown",
+            "markdown_filter": "fit",
+            "max_credits": 10,
+            "max_depth": 3,
+            "max_pages": 3,
+            "mode": "crawl",
+            "page": [],
+            "respect_robots": true,
+            "seeds": [
+                "https://books.toscrape.com/"
+            ]
+        },
+        "robots": [
+            {
+                "host": "books.toscrape.com",
+                "http_status": 404,
+                "status": "missing"
+            }
+        ],
+        "started_at": "2026-11-17T00:23:33Z",
+        "status": "processing"
+    }
+}

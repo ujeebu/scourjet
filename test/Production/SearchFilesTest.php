@@ -1,0 +1,122 @@
+<?php
+namespace App\Test\Production;
+
+use App\Lib\Harvester\Domain\CostEntry;
+use App\Lib\Harvester\Repository\File\FileCostRepository;
+use App\Lib\Harvester\Service\RunServiceFactory;
+use App\Lib\Harvester\Steering\SteeringProfile;
+use App\Lib\Production\SearchFiles;
+use App\Test\Support\{SearchStates, TestDir};
+use PHPUnit\Framework\TestCase;
+
+/**
+ * One search copied out of a storage as plain files (Production\SearchFiles), for the assistant's live check
+ * (bin/assist-answer-check.php) to run on a copy (review fix 1): the copy reads as the search (its rows, runs and their lines,
+ * notes, messages and cost lines, and nothing of another search), and the source storage is only read: every file and folder
+ * of it, its contents and its times, are as they were, the live check's whole run included.
+ */
+final class SearchFilesTest extends TestCase
+{
+    private const PREFIX = 'sj_search_files_';
+
+    private string $dir;
+
+    protected function setUp(): void
+    {
+        $this->dir = TestDir::make(self::PREFIX);
+    }
+
+    protected function tearDown(): void
+    {
+        TestDir::remove($this->dir, self::PREFIX);
+    }
+
+    /** Every path under $root, folders too => [its modification time, its size, its contents' md5]. @return array<string, array{0: int, 1: int, 2: string}> */
+    private static function snapshot(string $root): array
+    {
+        clearstatcache();
+        $out = [];
+        $all = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($all as $f) {
+            $p = $f->getPathname();
+            $out[substr($p, strlen($root))] = [(int) filemtime($p), $f->isDir() ? 0 : (int) filesize($p), $f->isDir() ? '' : (string) md5_file($p)];
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /** A storage with a done search (its run, lines, rows, a note, a message and an answer's cost line) and another search: [storage, id, other id]. */
+    private function source(): array
+    {
+        $src = $this->dir . '/src';
+        mkdir($src);
+        $svc = RunServiceFactory::fileBacked($src);
+        $id = SearchStates::done($svc, $src, 12, 4, ['cut' => 2]);
+        $other = SearchStates::paused($svc, $src);
+        $svc->saveSteering($id, new SteeringProfile('Only rows with a phone'), 'Only rows with a phone');
+        $svc->noteAssist($id, 'Why only 12 rows?', ['kind' => 'answer', 'text' => 'Run 1 reached its row limit.'], 0.002, 900);
+        (new FileCostRepository($src . '/cost'))->record(new CostEntry('ai_answer1', $id, '', 'LLM', 'llm:assist:answer', 2.0, gmdate('Y-m-d\TH:i:s\Z')));
+        // Every file and folder an hour old, so that a write, even within this second, would show in its time.
+        $all = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($all as $f) { touch($f->getPathname(), time() - 3600); }
+        return [$src, $id, $other];
+    }
+
+    public function test_a_search_is_copied_and_its_storage_is_only_read(): void
+    {
+        [$src, $id, $other] = $this->source();
+        $before = self::snapshot($src);
+
+        $n = (new SearchFiles($src))->copyTo($this->dir . '/copy', $id);
+
+        $this->assertSame($before, self::snapshot($src), 'not one file or folder of the source written, made or touched');
+        $this->assertSame(count(array_filter(self::snapshot($this->dir . '/copy'), static fn(array $f): bool => $f[2] !== '')), $n, 'the files it says it copied');
+        $this->assertFileDoesNotExist($this->dir . '/copy/datasets/' . $other . '.json', 'nothing of another search');
+        $this->assertDirectoryDoesNotExist($this->dir . '/copy/rows/' . $other);
+
+        $svc = RunServiceFactory::fileBacked($src);
+        $copy = RunServiceFactory::fileBacked($this->dir . '/copy');
+        $this->assertSame($svc->getDataset($id)->toArray(), $copy->getDataset($id)->toArray());
+        $this->assertCount(14, $copy->rows($id, ['includeCut' => true]), 'its 12 rows and the 2 cut');
+        $this->assertSame(array_map(static fn($r) => $r->id, $svc->runs($id)), array_map(static fn($r) => $r->id, $copy->runs($id)));
+        $run = $copy->runs($id)[0]->id;
+        $this->assertSame(count($svc->runEvents($run, 0)), count($copy->runEvents($run, 0)), 'its run\'s lines');
+        $this->assertSame(['Only rows with a phone'], array_column($copy->steeringNotes($id), 'text'));
+        $this->assertSame(['Why only 12 rows?'], array_map(static fn(array $e): string => (string) $e['metrics']['words'], $copy->assistEvents($id)));
+        $ids = static fn($s): array => array_map(static fn($e) => $e->id, $s->cost('dataset', $id)->entries);
+        $this->assertSame($ids($svc), $ids($copy), 'its cost lines, the answer\'s among them');
+        $this->assertContains('ai_answer1', $ids($copy));
+    }
+
+    public function test_an_unknown_search_is_refused_and_nothing_is_copied(): void
+    {
+        [$src] = $this->source();
+        try {
+            (new SearchFiles($src))->copyTo($this->dir . '/copy', 'nope');
+            $this->fail('refused');
+        } catch (\InvalidArgumentException) {
+        }
+        $this->assertDirectoryDoesNotExist($this->dir . '/copy');
+    }
+
+    /** The live check's whole run, stopped by its cap before any call: the source storage is as it was, and its scratch copy gone. */
+    public function test_the_live_check_leaves_the_source_storage_as_it_was(): void
+    {
+        \App\Test\Support\PrivateData::need('bin/assist-answer-check.php');
+        [$src, $id] = $this->source();
+        $before = self::snapshot($src);
+        $tmp = $this->dir . '/tmp';
+        mkdir($tmp);
+        $p = proc_open([PHP_BINARY, dirname(__DIR__, 2) . '/bin/assist-answer-check.php', '--storage=' . $src, '--search=' . $id, '--max-usd=0.000001', 'Why only 12 rows?'],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null,
+            \App\Lib\Net\NoNetwork::childEnv(['PATH' => (string) getenv('PATH'), 'TMPDIR' => $tmp, 'HOME' => $this->dir, 'ANTHROPIC_API_KEY' => 'test-key-never-sent']));
+        $out = (string) stream_get_contents($pipes[1]);
+        $err = (string) stream_get_contents($pipes[2]);
+        $code = proc_close($p);
+
+        $this->assertSame(1, $code, $out . $err);
+        $this->assertStringContainsString('Stopped before question 1', $out, 'its cap stops it before any call');
+        $this->assertSame($before, self::snapshot($src), 'not one file or folder of the source written, made or touched');
+        $this->assertSame([], glob($tmp . '/sj_assist_check_*') ?: [], 'its copy removed');
+    }
+}
