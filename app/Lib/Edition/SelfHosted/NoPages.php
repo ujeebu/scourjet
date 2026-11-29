@@ -10,7 +10,7 @@ final class NoPages implements Pages
     public function routes(): array { return []; }
     public function controllers(): array { return []; }
     public function staticFiles(): array { return []; }
-    public function look(): array { return ['stylesheets' => [], 'fonts' => []]; }
+    public function look(): array { return ['stylesheets' => [], 'fonts' => [], 'images' => []]; }
     public function translatedFiles(): array { return []; }
     public function copyFiles(): array { return []; }
     public function translatedCopy(): array { return []; }
@@ -21,5 +21,4 @@ final class NoPages implements Pages
     public function startNoticeShown(): void {}
     public function startNoticeShownOnPage(): bool { return false; }
     public function topupOutcome(bool $cancelled): string { return ''; }
-    public function caveats(): array { return []; }
 }

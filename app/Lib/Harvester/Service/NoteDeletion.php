@@ -7,7 +7,8 @@ namespace App\Lib\Harvester\Service;
  * search's notes (RunService::deleteNote), and the profile before it comes back with it when it was the newest note and
  * nothing rewrote the profile since (exact). Else its words leave the row check and the rules it added stay. What it did is
  * said as a command line (AssistReply::command, REPLY) and kept on the search's log (RunService::noteDeleted), so the feed keeps
- * the note's words marked "Deleted" with that line after them. All the words a person sees of it are here.
+ * the note's words marked "Deleted" with that line after them. A row the note was about (its ✎: RowNotes) loses it too. All the
+ * words a person sees of it are here.
  */
 final class NoteDeletion
 {
@@ -38,10 +39,14 @@ final class NoteDeletion
         $this->state = $state ?? fn(string $id): array => (new Workbook($this->svc))->snapshot($id)['state'];
     }
 
-    /** Deletes note $noteId of search $id. @return array<string, mixed> what it did, as a reply (AssistReply::command) */
-    public function delete(string $id, string $noteId): array
+    /**
+     * Deletes note $noteId of search $id, and takes it off the row it was about. @param ?list<\App\Lib\Harvester\Domain\DatasetRow> $rows
+     * set to the rows that lost it, as they are now @return array<string, mixed> what it did, as a reply (AssistReply::command)
+     */
+    public function delete(string $id, string $noteId, ?array &$rows = null): array
     {
         $out = $this->svc->deleteNote($id, $noteId);
+        $rows = (new RowNotes($this->svc))->forget($id, $noteId);
         if ($out === null) { return AssistReply::command(self::REPLY, self::GONE); }
         $reply = AssistReply::command(self::REPLY, $out['exact'] ? $this->exact($id, $out['note']) : self::RULES_STAY);
         $this->svc->noteDeleted($id, $out['note'], $reply);

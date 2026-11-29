@@ -5,8 +5,8 @@ namespace App\Lib\I18n;
 use Taphra\L10n;
 
 /**
- * The language a page is shown in (the public pages: the landing page, Why ScourJet, the examples, the usage policy, the
- * waitlist, sign-up and sign-in). English is the source and keeps the current addresses; French and Spanish live under
+ * The language a page is shown in (the public pages: the landing page, Why ScourJet, the examples, the blog, the usage
+ * policy, the waitlist, sign-up and sign-in). English is the source and keeps the current addresses; French and Spanish live under
  * /fr/ and /es/ (LocaleRoutes reads the prefix). The signed-in app stays English for now. The language comes from the
  * address only: no cookie, no redirect by Accept-Language on an indexed page.
  *
@@ -34,7 +34,7 @@ final class Lang
     public const PSEUDO = 'en-XA';
 
     /** The pages (GET) that exist in every language. */
-    private const PAGES = ['/', '/about', '/why-scourjet', '/examples', '/policy', '/help', '/waitlist', '/signup', '/signin'];
+    private const PAGES = ['/', '/about', '/why-scourjet', '/examples', '/policy', '/help', '/waitlist', '/signup', '/signin', '/blog', '/blog/feed.xml'];
 
     /** The forms those pages send (POST), answered in the page's language. */
     private const FORMS = ['/waitlist', '/signup'];
@@ -97,7 +97,7 @@ final class Lang
     {
         $path = self::norm($path);
         if (in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
-            return in_array($path, self::PAGES, true) || preg_match('#^/examples/[a-z0-9]+(?:-[a-z0-9]+)*$#', $path) === 1;
+            return in_array($path, self::PAGES, true) || preg_match('#^/(?:examples|blog)/[a-z0-9]+(?:-[a-z0-9]+)*$#', $path) === 1;
         }
         return strtoupper($method) === 'POST' && in_array($path, self::FORMS, true);
     }

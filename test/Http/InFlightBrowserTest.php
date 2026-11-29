@@ -209,6 +209,7 @@ JS;
 
         $waits = static fn(string $why): array => ['disabled' => true, 'aria' => 'true', 'title' => $why, 'held' => true];
         $free = static fn(?string $title = null): array => ['disabled' => false, 'aria' => null, 'title' => $title, 'held' => false];
+        $freeOf = static fn(string $c): array => $free($c === 'select' ? 'Select rows' : null);   // free, with its own tooltip back (the corner's Select)
         foreach (self::WIDTHS as [$w]) {
             $at = ' at ' . $w . ': ' . $o;
             // A message on its way.
@@ -249,9 +250,9 @@ JS;
                 }
             }
             $again = $p["replanned-$w"];
-            foreach (['share', 'exportBtn', 'completeOnly', 'select', 'viewCut'] as $c) { $this->assertSame($free(), $again[$c], $c . ' back once planned, rows found' . $at); }
+            foreach (['share', 'exportBtn', 'completeOnly', 'select', 'viewCut'] as $c) { $this->assertSame($freeOf($c), $again[$c], $c . ' back once planned, rows found' . $at); }
             $this->assertSame(0, $again['held'], $at);
-            foreach (['completeOnly', 'select', 'viewCut'] as $c) { $this->assertSame($free(), $done[$c], $c . ' back once planned, with no row' . $at); }
+            foreach (['completeOnly', 'select', 'viewCut'] as $c) { $this->assertSame($freeOf($c), $done[$c], $c . ' back once planned, with no row' . $at); }
             foreach (['share', 'exportBtn'] as $c) { $this->assertSame($waits('Nothing to export yet'), $done[$c], $c . ' waits for a row' . $at); }
 
             // No row yet: Export and Share wait, Share's dialog does not open; the rest of the header is free.
@@ -265,7 +266,7 @@ JS;
 
             // A run going on with rows: Export and Share stay usable.
             $r = $p["running-$w"];
-            foreach (['share', 'exportBtn', 'completeOnly', 'select', 'viewCut'] as $c) { $this->assertSame($free(), $r[$c], $c . ' during a run with rows' . $at); }
+            foreach (['share', 'exportBtn', 'completeOnly', 'select', 'viewCut'] as $c) { $this->assertSame($freeOf($c), $r[$c], $c . ' during a run with rows' . $at); }
             $this->assertSame(0, $r['held'], $at);
             $this->assertTrue($p["running-export-$w"]['exportOpen'], 'the Export menu opens during a run' . $at);
         }

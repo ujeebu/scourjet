@@ -136,7 +136,7 @@ class AccessibilityTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('/\.st\.need \{[^}]*background: var\(--orange\)/', $css, 'a decision keeps the orange');
         $this->assertMatchesRegularExpression('/\.grid tr\.kept td\.rh \{[^}]*var\(--st-done-bg\)/', $css, 'kept rows are green-tinted');
         $this->assertMatchesRegularExpression('/\.grid tr\.cut td\.rh \{[^}]*var\(--st-stop-bg\)/', $css, 'cut rows are red-tinted');
-        $this->assertMatchesRegularExpression('/\.seg button\[data-view="kept"\]\[aria-checked="true"\] \{[^}]*var\(--st-done-bg\)/', $css);
+        $this->assertMatchesRegularExpression('/\.seg button\[data-view="cut"\]\[aria-checked="true"\] \{[^}]*var\(--st-stop-bg\)/', $css, 'the Cut view, picked, is red-tinted');
         $this->assertDoesNotMatchRegularExpression('/\.seg button\[aria-pressed="true"\] \{[^}]*background: var\(--ink\)/', $css, 'an active chip is tinted, not black');
     }
 

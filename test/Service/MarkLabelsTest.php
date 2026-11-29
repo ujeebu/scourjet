@@ -103,6 +103,21 @@ final class MarkLabelsTest extends TestCase
         $this->assertSame('other', $this->labels->current('ws1')[0]['code']);
     }
 
+    public function test_a_restore_is_labelled_a_keep_with_no_reason(): void
+    {
+        // Restore on a cut row: the person says the cut was wrong. No reason is asked, and none sent is kept.
+        $ds = $this->seed();
+        $a = $this->addRow($ds, ['shop_name' => 'A']);
+        $this->svc->markRows($ds, [$a], 'cut', [$a => 'a list page'], [$a => 'not_entity'], 'alice');
+        $this->svc->markRows($ds, [$a], 'restore', [$a => 'typed anyway'], [$a => 'verified'], 'alice');
+
+        $l = $this->labels->current('ws1');
+        $this->assertCount(1, $l);
+        $this->assertEquals(['row' => $a, 'mark' => 'keep', 'code' => null, 'text' => '', 'user' => 'alice'],
+            array_intersect_key($l[0], array_flip(['row', 'mark', 'code', 'text', 'user'])));
+        $this->assertSame(['cut', 'keep'], array_column($this->labels->all('ws1'), 'mark'));
+    }
+
     public function test_marking_the_same_state_again_without_a_code_keeps_it(): void
     {
         $ds = $this->seed();

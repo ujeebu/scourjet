@@ -30,14 +30,13 @@ $exportN = (int) $wb['count'];
 // The row views (wb-filters.js owns their rule; the page opens on Found or Cut): their counts at first paint, the rows the
 // first view leaves out, and each view's line when it has no row.
 $rowView = $rowView ?? 'found';
-$viewN = ['found' => 0, 'kept' => 0, 'check' => 0];
+$viewN = ['found' => 0, 'check' => 0];
 foreach ($grid as $g) {
     if ($g['state'] === 'cut') { continue; }
     $viewN[isset($g['check']) ? 'check' : 'found']++;
-    if ($g['state'] === 'kept') { $viewN['kept']++; }
 }
 $outOfView = static fn(array $g): bool => $rowView === 'cut' ? $g['state'] !== 'cut' : ($g['state'] === 'cut' || isset($g['check']));
-$emptySays = ['found' => 'No rows yet.', 'kept' => 'No rows kept yet.', 'cut' => 'Nothing cut. Rows you cut show here.', 'check' => 'No row needs a check.', 'complete' => 'No complete rows here.'];
+$emptySays = ['found' => 'No rows yet.', 'cut' => 'Nothing cut. Rows you cut show here.', 'check' => 'No row needs a check.', 'complete' => 'No complete rows here.'];
 $emptyNow = !$active && array_filter($grid, static fn(array $g): bool => !$outOfView($g)) === [];
 $exportNote = $active
     ? 'Exports the ' . number_format($exportN) . ($exportN === 1 ? ' row' : ' rows') . ' so far'
@@ -91,18 +90,16 @@ $exportNote = $active
       <span class="grow"></span>
       <?php /* The row views, one at a time, and Complete only with any of them (wb-filters.js). Needs a check: the rows a check left unconfirmed (RowChecks). */ ?>
       <div class="wb-filters" role="group" aria-label="Which rows to show">
-        <span class="seg wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'kept' => 'Kept by you', 'cut' => 'Cut', 'check' => 'Needs a check'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= $v === 'check' && $viewN['check'] === 0 ? ' hidden' : '' ?>><?= $label ?> · <?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
+        <span class="seg wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'cut' => 'Cut', 'check' => 'Needs a check'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= $v === 'check' && $viewN['check'] === 0 ? ' hidden' : '' ?>><?= $label ?> · <?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
         <button class="btn ghost sm wb-filters__complete" type="button" aria-pressed="false" data-complete-only>Complete only</button>
       </div>
-      <button class="btn ghost sm" type="button" data-select-mode aria-pressed="false">Select</button>
       <?php /* Adding a column is the command center's (the Columns pane, /add: spec item 21); the table keeps which columns show. */ ?>
       <?php if (!$wb['zero']) { $mode = 'cols'; include $view . '_column_menu.tpl.php'; } ?>
       <form class="bulk" id="wb-bulk" method="post" action="/datasets/<?= $h($id) ?>/rows/mark" hx-post="/datasets/<?= $h($id) ?>/rows/mark" hx-target="#wb-state" hx-swap="outerHTML" hidden>
         <span class="hint" id="wb-picked" aria-live="polite">0 selected</span>
-        <input type="text" name="reason" maxlength="300" placeholder="Why? (optional)" aria-label="Why? (optional)" autocomplete="off">
-        <?php /* The view on screen shows two of the three (wb-filters.js): Keep and Cut on Found, Restore and Cut on Kept by you, Restore and Keep on Cut. */ ?>
-        <button class="btn ghost sm" type="submit" name="mark" value="clear" data-busy="Saving…"<?= $rowView === 'cut' ? '' : ' hidden' ?>>Restore selected</button>
-        <button class="btn sm" type="submit" name="mark" value="keep" data-busy="Saving…">Keep selected</button>
+        <?php /* The view on screen picks the marks (wb-filters.js): Cut on Found, Restore on Cut (the rows back, locked: no reason
+                 asked), both on Needs a check. Cut selected asks why once its cut is saved (workbook.js's reason picker). */ ?>
+        <button class="btn sm" type="submit" name="mark" value="restore" data-busy="Saving…"<?= $rowView === 'cut' ? '' : ' hidden' ?>>Restore selected</button>
         <button class="btn ghost sm" type="submit" name="mark" value="cut" data-busy="Saving…"<?= $rowView === 'cut' ? ' hidden' : '' ?>>Cut selected</button>
       </form>
     </div>

@@ -9,7 +9,7 @@ use Taphra\Exceptions\NotFoundException;
 /**
  * The person's marks on the workbook's rows and cells (spec item 22), and the Undo of the latest one:
  *
- *   POST /datasets/{id}/rows/mark    ids[] and mark=keep|cut|clear, with an optional reason (markRows)
+ *   POST /datasets/{id}/rows/mark    ids[] and mark=cut|restore (the workbook's), or keep|clear, with an optional reason (markRows)
  *   POST /datasets/{id}/cells/mark   row, column and a cell reason or clear (markCell)
  *   POST /datasets/{id}/rows/undo    undo={the latest mark's id} (undo: MarkUndo)
  *   GET  /datasets/{id}/cells/history, POST /datasets/{id}/cells/restore: a value's versions a refresh kept, and putting an
@@ -24,11 +24,11 @@ final class MarksController extends AppController
     use DatasetViews, MarkUser;
 
     /**
-     * POST /datasets/{id}/rows/mark: ids[] and mark=keep|cut|clear, with an optional reason: code
-     * (MarkReason) or codes[rowId], and reason or reasons[rowId] (the user's words). The mark is
-     * saved at once, with no LLM call, and labelled in the workspace's label store; the next pass
-     * boundary interprets the current marks as steering (RunService::startRun). Ids of other
-     * datasets are ignored.
+     * POST /datasets/{id}/rows/mark: ids[] and mark=cut|restore|keep|clear, with an optional reason: code
+     * (MarkReason) or codes[rowId], and reason or reasons[rowId] (the user's words). The workbook sends cut and restore
+     * (a cut row put back and locked, ReviewWorkflow::markRowsWithBefore); keep and clear stay for scripts and older
+     * pages. The mark is saved at once, with no LLM call, and labelled in the workspace's label store; the next pass
+     * boundary interprets the current marks as steering (RunService::startRun). Ids of other datasets are ignored.
      */
     public function markRows(string $id): string
     {
@@ -40,7 +40,7 @@ final class MarksController extends AppController
             static fn(string $r): bool => (bool) preg_match(DatasetController::ID_PATTERN, $r)));
 
         $marked = [];
-        if (in_array($mark, ['keep', 'cut', 'clear'], true) && $ids !== []) {
+        if (in_array($mark, ['keep', 'cut', 'clear', 'restore'], true) && $ids !== []) {
             // One shared reason (bulk) covers every row; a per-row reasons[rowId] wins over it. Codes alike.
             $perRow = static function (string $one, string $many) use ($ids): array {
                 $shared = is_scalar($_POST[$one] ?? null) ? (string) $_POST[$one] : '';
@@ -164,7 +164,8 @@ final class MarksController extends AppController
     }
 
     /**
-     * The HTMX answer to a mark: the `_state` partial (counts) plus each marked <tr> out of band, replaced in place.
+     * The HTMX answer to a mark: the `_state` partial (counts) plus each marked <tr> out of band, replaced in place (and its row
+     * on the plan card's first look, when the card shows it).
      *
      * @param list<DatasetRow> $marked
      */
@@ -180,6 +181,15 @@ final class MarksController extends AppController
         // a bare <tr>, so htmx would never see it. htmx 2 unwraps templates for oob swaps.
         foreach ($marked as $r) {
             $html .= '<template>' . self::view('_grid_row', ['row' => Workbook::gridRow($r, $columns, $hidden, $showSources), 'datasetId' => $id, 'oob' => true]) . '</template>';
+        }
+        // A row of the first look the plan card shows (FirstLook) is put back there too, as it is now.
+        $look = \App\Lib\Harvester\Service\FirstLook::shownRunOf($dsNow);
+        if ($look !== null) {
+            $labels = array_map([Workbook::class, 'label'], array_values(array_diff($columns, $hidden)));
+            foreach ($marked as $r) {
+                if (\App\Lib\Harvester\Service\FirstLook::runOf($r) !== $look) { continue; }
+                $html .= '<template>' . self::view('_look_row', ['row' => Workbook::gridRow($r, $columns, $hidden, false), 'labels' => $labels, 'datasetId' => $id, 'oob' => true]) . '</template>';
+            }
         }
         return $html;
     }

@@ -15,9 +15,11 @@ $error    = $error ?? '';
 $prompt   = $prompt ?? '';   // what was typed, back after a refused start
 $maxRows  = (int) ($maxRows ?? 0) ?: 500;
 $askCredits = (int) ($askCredits ?? 0) ?: 1000;
-// The run's time limit ("Stop after", TimeLimit): one of the plan card's choices, the default unless a refused start chose another.
-$timeChoices = \App\Lib\Harvester\Domain\TimeLimit::PRESETS;
-$maxSeconds = in_array((int) ($maxSeconds ?? 0), $timeChoices, true) ? (int) $maxSeconds : \App\Lib\Harvester\Domain\TimeLimit::DEFAULT_SECONDS;
+// The run's time limit ("Stop after", TimeLimit): typed in free form, from a minute to 72 hours; the default unless a refused
+// start chose another, or what was typed when the time itself was refused.
+$maxSeconds = (int) ($maxSeconds ?? 0);
+$maxSeconds = $maxSeconds >= \App\Lib\Harvester\Domain\TimeLimit::MIN_SECONDS && $maxSeconds <= \App\Lib\Harvester\Domain\TimeLimit::MAX_SECONDS ? $maxSeconds : \App\Lib\Harvester\Domain\TimeLimit::DEFAULT_SECONDS;
+$stopAfter = is_string($stopAfter ?? null) && trim($stopAfter) !== '' ? mb_substr(trim($stopAfter), 0, 24) : \App\Lib\Harvester\Domain\TimeLimit::said($maxSeconds);
 $columns  = $columns ?? [];
 $blocked  = $blocked ?? null;   // hosted: why no search can start now (StartNotice), with its link
 $refusal  = $refusal ?? null;   // the usage policy refused the request in the box: why, and the links (HomeController::refusal)
@@ -66,7 +68,7 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
         <div class="crow">
           <label class="limit">Up to <input class="n" type="text" inputmode="numeric" name="limits[max_rows]" value="<?= $maxRows ?>" size="5" aria-label="Maximum rows"> rows</label>
           <label class="limit">Ask me past <input class="n" type="text" inputmode="numeric" name="limits[ask_credits]" value="<?= $askCredits ?>" size="5" aria-label="Ask me past this many credits"> credits</label>
-          <label class="limit">Stop after <span class="lsel"><select name="limits[max_seconds]" aria-label="Time limit"><?php foreach ($timeChoices as $t): ?><option value="<?= $t ?>"<?= $t === $maxSeconds ? ' selected' : '' ?>><?= $h(\App\Lib\Harvester\Domain\TimeLimit::said($t)) ?></option><?php endforeach ?></select></span></label>
+          <label class="limit">Stop after <input class="n t" type="text" name="limits[stop_after]" value="<?= $h($stopAfter) ?>" size="7" maxlength="24" placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"<?= !empty($timeRefused) ? ' aria-invalid="true"' : '' ?>></label>
           <span class="grow"></span>
           <?php if ($blocked !== null): ?><span class="hint go-why">No search can start now</span><?php endif ?>
           <button class="btn primary" type="submit" id="go" data-busy="Starting…" disabled<?= $blocked !== null ? ' data-blocked="1" aria-describedby="go-why"' : ($slots !== null ? ' aria-describedby="slots-line"' : '') ?>>Start <?= $arrow ?></button>
@@ -110,9 +112,9 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
   function fit() { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight + 2, Math.round(window.innerHeight * 0.4)) + 'px'; }
   // The draft (prompt, limits, columns) is kept for this tab, so leaving to top up and coming back
   // finds it in place. Per-viewer convenience only: the server never relies on it.
-  var KEY = 'sj-home-draft', time = form.elements['limits[max_seconds]'];
+  var KEY = 'sj-home-draft', time = form.elements['limits[stop_after]'];
   function save() {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ p: prompt.value, r: form.elements['limits[max_rows]'].value, c: form.elements['limits[ask_credits]'].value, t: time.value, cols: cols })); } catch (e) {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ p: prompt.value, r: form.elements['limits[max_rows]'].value, c: form.elements['limits[ask_credits]'].value, st: time.value, cols: cols })); } catch (e) {}
   }
   function restore() {
     if (prompt.value.trim()) return;
@@ -122,8 +124,9 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
     prompt.value = d.p;
     if (d.r) form.elements['limits[max_rows]'].value = d.r;
     if (d.c) form.elements['limits[ask_credits]'].value = d.c;
-    // The time limit only when it is one of the choices; any other value leaves the one shown.
-    if (d.t && Array.prototype.some.call(time.options, function (o) { return o.value === String(d.t); })) time.value = String(d.t);
+    // The time limit as it was typed (st; the server reads it: a time it cannot read is refused, with the request kept). A
+    // draft from before it was typed (t, in seconds) leaves the one shown.
+    if (typeof d.st === 'string' && d.st.trim()) time.value = d.st.slice(0, 24);
     if (Array.isArray(d.cols)) { cols = d.cols.slice(0, 30); drawCols(); }
   }
   prompt.addEventListener('input', function () { hint.value = hint.value && prompt.dataset.fromEx !== prompt.value ? '' : hint.value; sync(); });

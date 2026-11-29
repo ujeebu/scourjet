@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The workbook area (the right side) holds what acts on rows or on the workbook itself: the table, its header, the row
- * count, Cut and Keep, selecting, sorting, the column menu, the export, the cell bar. What is said about the search and
+ * count, Cut and Restore, selecting, sorting, the column menu, the export, the cell bar. What is said about the search and
  * its runs (Adjusted after run N, the leads not confirmed, the competitor-research warning, "You can leave this page",
  * the error from a failed save, the nothing-found card) and every search action (Stop, Pause, Resume, Find more, Retry,
  * Undo, OK) is in the command center's feed. In a real headless Chrome, for each state of a search: nothing of the first

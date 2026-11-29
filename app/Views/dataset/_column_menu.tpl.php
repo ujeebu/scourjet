@@ -5,7 +5,9 @@
  * the server answers with the header rows again.
  *
  * $mode = 'head': the grid's two header rows (spreadsheet letters, then the field names, each
- *                 name a button that opens its column's menu). Also the response to a post.
+ *                 name a button that opens its column's menu), and in their corner, above the
+ *                 row numbers, the Select toggle (workbook.js: a checkbox per row for the bulk
+ *                 marks). Also the response to a post.
  * $mode = 'add':  the Columns pane's two sections (spec item 21: adding a column is the command
  *                 center's, never the workbook's): "Add a column", the same form, empty, and
  *                 "Hidden columns", each with Show (a line when none is). Plain forms, marked
@@ -81,7 +83,7 @@ $form = static function (?int $i, array $f) use ($h, $hx, $types, $checks, $argH
 <?php if ($mode === 'head'): ?>
 <?php $shown = array_values(array_filter($fields, static fn($f): bool => !in_array($f['name'], $hidden, true))); ?>
 <?php $lettered = count($shown) + ($sourcesOn ? 1 : 0); ?>
-<tr class="letters" data-sig="<?= $h(Workbook::headSig($ds)) ?>"><th class="rh"><span class="sr-only">Row</span></th><th class="why" aria-hidden="true"></th>
+<tr class="letters" data-sig="<?= $h(Workbook::headSig($ds)) ?>"><th class="rh corner"><span class="sr-only">Row</span><button class="selmode" type="button" data-select-mode aria-pressed="false" aria-label="Select rows" title="Select rows"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="m5.4 8.2 1.8 1.8 3.4-3.8"/></svg></button></th><th class="why" aria-hidden="true"></th>
   <?php for ($i = 0; $i <= $lettered; $i++): ?>
   <th<?= $i === $lettered ? ' class="src"' : ($sourcesOn && $i === count($shown) ? ' class="nsrc"' : '') ?>><?= Workbook::letter($i) ?></th>
   <?php endfor ?>

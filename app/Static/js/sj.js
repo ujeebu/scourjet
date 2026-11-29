@@ -580,7 +580,7 @@
   var EXTRA = '#plan-card [data-pc-edit], #plan-card [data-pc-edit-of], [data-cc-say], [data-cc-resend], [data-cc-ask]';
   var CANDIDATES = 'button, input[type="submit"], ' + EXTRA;
   var ROWS_OUT = '#wb-share, #wb-export > [data-menu]';
-  var ON_ROWS = ROWS_OUT + ', .wb-filters button, [data-select-mode], #wb-bulk button, '
+  var ON_ROWS = ROWS_OUT + ', .wb-filters button, [data-select-mode], #wb-bulk button[name="mark"], '
     + '#share-dlg form[hx-post$="/share"] button[type="submit"], #share-dlg form[hx-post$="/update"] button[type="submit"]';
 
   function pathOf(u) { try { return new URL(String(u || ''), location.href).pathname; } catch (e) { return ''; } }
@@ -740,8 +740,13 @@
     reason: reason,
     guarded: guarded,
     blocks: function (form, by) { return !!form && !!reason() && guarded(formUrl(form)) && !viewOnly(by); },
-    // A control's own disabled state set by a script (the bulk marks with no row picked): kept under a hold, put back with it.
-    disable: function (el, on) { if (el.__sjHeld) el.__sjHeld.disabled = !!on; else el.disabled = !!on; }
+    // A control a script turns off (the bulk marks with no row picked): aria-disabled, not disabled, so it keeps the keyboard
+    // focus (its script drops the click). Kept under a hold, put back with it.
+    disable: function (el, on) {
+      var v = on ? 'true' : null;
+      if (el.__sjHeld) { el.__sjHeld.aria = v; return; }
+      if (v) el.setAttribute('aria-disabled', v); else el.removeAttribute('aria-disabled');
+    }
   };
   apply();
 })();

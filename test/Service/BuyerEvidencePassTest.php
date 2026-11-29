@@ -104,7 +104,7 @@ final class BuyerEvidencePassTest extends TestCase
         $this->assertSame([BuyerSources::NO_EVIDENCE], self::flags($rows['Borealis Foods']));
         $this->assertSame([], self::flags($rows['Acme Retail']));
         $this->assertSame('pending', $rows['Borealis Foods']->reviewState, 'kept, never cut');
-        $this->assertContains('2 of 3 rows carry the page that names them users of web data APIs, quoted. 1 needs a check: no page read names it so; not in the results until you keep it.', $said);
+        $this->assertContains('2 of 3 rows carry the page that names them users of web data APIs, quoted. 1 needs a check: no page read names it so; not in the results until you restore it.', $said);
         // The evidence goes to the row-kind net with the row's values, and to the cell bar.
         $this->assertSame('Acme Retail uses Vendor A to track prices.', BuyerSources::checkValues($rows['Acme Retail'])['relation_evidence']);
         $this->assertSame(['quote' => 'Acme Retail uses Vendor A to track prices.', 'url' => 'https://vendor-a.test/customers'],

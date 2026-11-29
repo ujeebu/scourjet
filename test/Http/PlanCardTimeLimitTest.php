@@ -8,7 +8,7 @@ use App\Lib\Harvester\Service\{RunDispatcher, RunExecutor, RunService, RunServic
 
 /**
  * The run's time limit on the plan card (operator 2026-11-24): next to the cost, "Stops after 20 min", changed in place like the
- * card's other lines (a preset at one click, or a whole number in minutes or hours, from a minute to a day), saved on the search
+ * card's other lines (a preset at one click, or a whole number in minutes or hours, from a minute to 72 hours), saved on the search
  * before the first run and between runs, never while a pass runs. It plans nothing; the estimate is made again, and when the
  * plan's work takes longer than the limit the card says the run likely stops there before its row target.
  */
@@ -104,7 +104,7 @@ final class PlanCardTimeLimitTest extends ScourjetHttpTestCase
         $this->assertSame(['600', '1200', '3600', '14400', '86400'], $m[1]);
         $this->assertSame(['10 min', '20 min', '1 h', '4 h', '24 h'], $m[3]);
         $this->assertSame(['false', 'true', 'false', 'false', 'false'], $m[2]);
-        $this->assertStringContainsString('<input id="pc-time-n" type="number" name="time" min="1" max="1440" step="1" required value="20" inputmode="numeric">', $card);
+        $this->assertStringContainsString('<input id="pc-time-n" type="number" name="time" min="1" max="4320" step="1" required value="20" inputmode="numeric">', $card);
         $this->assertStringContainsString('<option value="min" selected>min</option><option value="h">h</option>', $card);
         $this->assertStringContainsString('hx-post="/datasets/' . $id . '/plan-card/time"', $card);
         $this->assertStringNotContainsString('data-pc-time-stop', $card, 'the plan fits in 20 minutes: nothing more is said');
@@ -161,25 +161,26 @@ final class PlanCardTimeLimitTest extends ScourjetHttpTestCase
         $this->assertSame(86400, $this->state($id)->limits['max_seconds']);
     }
 
-    public function test_a_time_outside_a_minute_to_a_day_is_refused_with_the_editor_open_and_nothing_saved(): void
+    public function test_a_time_outside_a_minute_to_72_hours_is_refused_with_the_editor_open_and_nothing_saved(): void
     {
         $id = $this->ready();
-        foreach ([['time' => '0', 'unit' => 'min'], ['time' => '25', 'unit' => 'h'], ['time' => '1441', 'unit' => 'min'], ['time' => 'soon', 'unit' => 'min'],
-            ['time' => '10', 'unit' => 'days'], ['time' => '1.5', 'unit' => 'h'], ['seconds' => '59'], ['seconds' => '86401'], ['seconds' => 'x']] as $body) {
+        foreach ([['time' => '0', 'unit' => 'min'], ['time' => '73', 'unit' => 'h'], ['time' => '4321', 'unit' => 'min'], ['time' => 'soon', 'unit' => 'min'],
+            ['time' => '10', 'unit' => 'days'], ['time' => '1.5', 'unit' => 'h'], ['seconds' => '59'], ['seconds' => '259201'], ['seconds' => 'x']] as $body) {
             $card = $this->change($id, $body);
-            $this->assertStringContainsString('<p class="msg err" role="alert">Give a time from 1 minute to 24 hours.</p>', $card, json_encode($body));
+            $this->assertStringContainsString('<p class="msg err" role="alert">Give a time from 1 minute to 72 hours, like 45 min or 6 h.</p>', $card, json_encode($body));
             $this->assertStringContainsString('class="pc-line editing" id="pc-time"', $card, 'a refused change keeps its editor open');
             $this->assertSame('Stops after 20 min', self::line($card, 'time'));
         }
         // What was typed comes back in the editor to correct.
-        $card = $this->change($id, ['time' => '25', 'unit' => 'h']);
-        $this->assertStringContainsString('value="25" inputmode="numeric" aria-invalid="true">', $card);
+        $card = $this->change($id, ['time' => '73', 'unit' => 'h']);
+        $this->assertStringContainsString('value="73" inputmode="numeric" aria-invalid="true">', $card);
         $this->assertStringContainsString('<option value="min">min</option><option value="h" selected>h</option>', $card);
         $this->assertFalse(TimeLimit::isSet($this->svc->getDataset($id)->budget), 'nothing saved');
         $this->assertSame(1200, $this->state($id)->limits['max_seconds']);
         // The bounds themselves are taken.
         $this->assertStringStartsWith('Stops after 1 min', self::line($this->change($id, ['time' => '1', 'unit' => 'min']), 'time'));
         $this->assertSame('Stops after 24 h', self::line($this->change($id, ['time' => '1440', 'unit' => 'min']), 'time'));
+        $this->assertSame('Stops after 72 h', self::line($this->change($id, ['time' => '72', 'unit' => 'h']), 'time'));
     }
 
     public function test_between_runs_it_changes_on_the_card_and_never_while_a_pass_runs(): void

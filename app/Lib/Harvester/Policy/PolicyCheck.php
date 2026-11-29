@@ -40,7 +40,7 @@ final class PolicyCheck implements ContentCheck
         return new self(static function () use ($hosted): ?ContentPolicy {
             $rules = PolicyRules::load();
             if (!$hosted && !self::enabled()) { return null; }
-            $llm = self::appLlm($hosted, (string) $rules->setting('model', 'claude-haiku-4-5-20251001'));
+            $llm = self::appLlm($hosted, (string) $rules->setting('model', 'claude-haiku-5-5'));
             return $llm !== null ? new ContentPolicy($llm, ContentPolicy::storageDir(), $rules) : null;
         }, $hosted);
     }

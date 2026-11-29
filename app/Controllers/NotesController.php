@@ -11,8 +11,9 @@ use Taphra\Exceptions\NotFoundException;
  *   POST /datasets/{id}/notes/{noteId}/delete   "Delete note" (NoteDeletion), asked first on the page
  *
  * HTMX gets the line of what the deletion did, for the feed (_cc_reply), with the state's regions that name the notes out of
- * band (the notes, the count on Steer, the commands' "uses your N new notes", the plan-ready line); the page then draws the
- * feed again (cc-note-delete.js). Without HTMX the page comes back. A malformed id, or an unknown search, is not found.
+ * band (the notes, the count on Steer, the commands' "uses your N new notes", the plan-ready line) and the ✎ of a row the note
+ * was about (RowNotes); the page then draws the feed again (cc-note-delete.js). Without HTMX the page comes back. A malformed
+ * id, or an unknown search, is not found.
  */
 final class NotesController extends AppController
 {
@@ -35,12 +36,12 @@ final class NotesController extends AppController
     /** delete, once it may go on. */
     private function deleteNow(\App\Lib\Harvester\Service\RunService $svc, string $id, string $noteId): string
     {
-        $reply = (new NoteDeletion($svc))->delete($id, $noteId);
+        $reply = (new NoteDeletion($svc))->delete($id, $noteId, $rows);
         if (!$this->isHtmx()) { return $this->redirectTo('/datasets/' . rawurlencode($id)); }
         http_response_code(200);
         $wb = (new Workbook($svc))->snapshot($id)['state'];
         $out = self::view('_cc_reply', ['words' => '', 'reply' => $reply, 'card' => null, 'datasetId' => $id, 'wb' => $wb, 'live' => false]);
         foreach (self::REGIONS as $region) { $out .= self::view('_state', ['wb' => $wb, 'region' => $region, 'forceOob' => true]); }
-        return $out;
+        return $out . self::rowNotesOob($rows ?? [], \App\Lib\Harvester\Service\FirstLook::shownRunOf($svc->getDataset($id)));
     }
 }

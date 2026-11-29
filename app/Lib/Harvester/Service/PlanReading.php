@@ -10,7 +10,8 @@ use App\Lib\Harvester\Read\PageCountry;
 
 /**
  * The plan card's Reading lines (spec 6.1; operator 2026-11-23): how a run of the plan reads, as this install is configured, so a
- * person sees what gets called. Each line is said only from configuration, never guessed:
+ * person sees what gets called. Each line is said only from configuration, never guessed. The hosted edition says no provider
+ * and no model (fetch and models below; operator 2026-11-29), only the lines a person can act on:
  *
  *   fetch     the provider that leads the search's chains (its own provider routing, else providers.yml's; hosted: Ujeebu, as
  *             HostedEnvironment::providerSelection makes every pass), for its searches (when a source is a search: /serp) and its
@@ -61,7 +62,12 @@ final class PlanReading
         $searches = array_filter($sources, static fn(array $l): bool => ($l['endpoint'] ?? '') === '/serp') !== [];
         $pages = $this->lead('scrape', $selection);
         $search = $searches ? $this->lead('serp', $selection) : '';
-        if ($pages !== '' && $search === $pages) {
+        // The hosted edition names no provider and no model (operator 2026-11-29): its pages are always fetched by Ujeebu, and
+        // the AI it uses is its own business; a self-hosted install chose both and sees them.
+        $hosted = \App\Lib\Account\Edition::isHosted();
+        if ($hosted) {
+            // Nothing to name.
+        } elseif ($pages !== '' && $search === $pages) {
             $out[] = 'Searches and pages fetched with ' . $pages . ', JavaScript when needed';
         } else {
             if ($search !== '') { $out[] = 'Searches with ' . $search; }
@@ -74,7 +80,9 @@ final class PlanReading
         $reading = $this->config->readingLlm();
         $model = trim($reading['model']);
         $judge = Models::fastOf($this->config);
-        if (($reading['provider'] === 'anthropic' || !empty($reading['routed'])) && ($model === '' || $model === $judge)) {
+        if ($hosted) {
+            // Nothing to name.
+        } elseif (($reading['provider'] === 'anthropic' || !empty($reading['routed'])) && ($model === '' || $model === $judge)) {
             $out[] = 'AI reads pages and checks rows with ' . self::model($judge) . (!empty($reading['routed']) && $reading['provider'] !== 'anthropic' ? ' (' . (string) ($reading['label'] ?? '') . ')' : '');
         } else {
             if ($model !== '') { $out[] = 'AI reads pages with ' . self::model($model) . ' (' . ucfirst($reading['provider']) . ')'; }

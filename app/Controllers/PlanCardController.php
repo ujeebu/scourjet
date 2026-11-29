@@ -54,8 +54,9 @@ class PlanCardController extends AppController
         $card = self::build($svc, $id);
         $ds = $svc->getDataset($id);
         $before = (array) ($ds->stats['plan_card_before'] ?? []);
-        // Only before the first run (the prompt plans again only then): a later review never says it, nor one whose re-plan failed.
-        $replanned = $card['review'] && isset($before['lines'], $before['plan']) && $before['plan'] !== $card['planId'] && $svc->runs($id) === [] && ($card['wb']['replanFailed'] ?? null) === null;
+        // Only before the run (the prompt plans again only then, its first looks aside): a later review never says it, nor one whose re-plan failed.
+        $replanned = $card['review'] && isset($before['lines'], $before['plan']) && $before['plan'] !== $card['planId']
+            && \App\Lib\Harvester\Service\FirstLook::onlyLooks($svc->runs($id)) && ($card['wb']['replanFailed'] ?? null) === null;
         $changed = $replanned ? PlanCard::changed((array) $before['lines'], $card['lines']) : [];
         $said = $replanned ? ($changed !== [] ? 'Planned again with your change.' : 'Planned again, and nothing on the plan changed.') : '';
         $since = \App\Lib\Harvester\Service\ChangeCards::on() ? self::since($ds, $card) : [];
@@ -253,7 +254,7 @@ class PlanCardController extends AppController
     }
 
     /**
-     * The run's time limit (TimeLimit): a preset's seconds, or a whole number and its unit (min or h), from a minute to a day.
+     * The run's time limit (TimeLimit): a preset's seconds, or a whole number and its unit (min or h), from a minute to 72 hours.
      * Saved on the search, marked as set; a run waiting on this card, or paused or stopped between its passes, takes it now
      * (adoptLimits), else the next run does. The card's limit is the person's say on time: an "ask me past" time below it
      * (Setup, 60 minutes by default) would stop the run to ask before its limit, so it rises to it. @return array{0:string, 1:string}
@@ -263,7 +264,7 @@ class PlanCardController extends AppController
         $seconds = array_key_exists('seconds', $_POST)
             ? (is_scalar($_POST['seconds']) && preg_match('/^\d{1,6}$/', (string) $_POST['seconds']) ? (int) $_POST['seconds'] : null)
             : TimeLimit::fromForm($_POST['time'] ?? null, $_POST['unit'] ?? null);
-        if ($seconds === null || $seconds < TimeLimit::MIN_SECONDS || $seconds > TimeLimit::MAX_SECONDS) { return ['Give a time from 1 minute to 24 hours.', '']; }
+        if ($seconds === null || $seconds < TimeLimit::MIN_SECONDS || $seconds > TimeLimit::MAX_SECONDS) { return [TimeLimit::what(), '']; }
         $raised = false;
         $svc->patchDataset($id, static function (Dataset $d) use ($seconds, &$raised): array {
             $b = TimeLimit::onBudget($d->budget, $seconds);

@@ -1,6 +1,7 @@
-// The workbook's row views (spec item 15): Found (the rows not cut and needing no check, what is exported), Kept by you, Cut
-// and Needs a check, one at a time, plus Complete only with any of them. Every row is on the page, cut ones too, so a view only
-// shows or hides rows: nothing reloads, and a mark updates its row in place. The counts come from the rows on the page.
+// The workbook's row views (spec item 15): Found (the rows not cut and needing no check, what is exported, the rows the person
+// restored among them), Cut and Needs a check, one at a time, plus Complete only with any of them. Every row is on the page,
+// cut ones too, so a view only shows or hides rows: nothing reloads, and a mark updates its row in place. The counts come from
+// the rows on the page.
 // - Reads: sj:rows on #workbook (workbook.js, rows added, changed or removed: {rows}), sj:state (the state regions came again),
 //   sj:only on #workbook (cc.js, an answer's filter: {match: a test of a row, or null}; it answers in the same detail with
 //   shown and of, its rows among the Found ones).
@@ -13,12 +14,12 @@ const bar = root && root.querySelector('.wb-filters');
 
 const IN = {
   found: (tr) => !tr.classList.contains('cut') && !tr.hasAttribute('data-check'),
-  kept: (tr) => tr.classList.contains('kept'),
   cut: (tr) => tr.classList.contains('cut'),
   check: (tr) => tr.hasAttribute('data-check') && !tr.classList.contains('cut'),
 };
-// The bulk marks each view offers, by the bulk form's button values (Restore is mark=clear).
-const BULK = { found: ['keep', 'cut'], check: ['keep', 'cut'], kept: ['clear', 'cut'], cut: ['clear', 'keep'] };
+// The bulk marks each view offers, by the bulk form's button values: Restore puts rows back locked (mark=restore) and asks no
+// reason; Cut selected asks why once its cut is saved (workbook.js).
+const BULK = { found: ['cut'], check: ['restore', 'cut'], cut: ['restore'] };
 
 const FIRST = 120;   // rows shown at once: more than a screen
 const CHUNK = 300;   // then this many a frame
@@ -67,7 +68,7 @@ function applyAll(top) {
 }
 
 function counts() {
-  const n = { found: 0, kept: 0, cut: 0, check: 0 };
+  const n = { found: 0, cut: 0, check: 0 };
   for (const tr of rows()) for (const v in IN) if (IN[v](tr)) n[v]++;
   for (const v in n) bar.querySelectorAll(`[data-view-n="${v}"]`).forEach((el) => { el.textContent = fmt(n[v]); });
   // Needs a check: shown only while a row needs one, or while it is the view.

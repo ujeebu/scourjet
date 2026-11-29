@@ -138,6 +138,7 @@ final class EntityKeys
      */
     public static function of(array $fields, array $schema, Normalizer $n, array $dedupSpec = [], array $fieldSources = [], array $locality = [], array $pathLocality = [], bool $dedupIsUserRule = true, array $placeHints = []): self
     {
+        [$fields, $fieldSources] = self::withoutNameMarks($fields, $fieldSources, Normalizer::identityFieldName($schema));
         $strong = [];
         $homeSites = [];
         if ($dedupSpec !== []) {
@@ -317,6 +318,27 @@ final class EntityKeys
             array_map('strval', array_keys($hosts)), is_scalar($idValue) && IdentityTokens::titled((string) $idValue), $others,
             array_values(array_diff($placeHints, $place, $pathLocality)), array_values($forms), is_scalar($idValue) ? self::writtenAsHost((string) $idValue) : '',
             $otherIdentities, array_values(array_unique($homeSites)), is_scalar($idValue) ? self::venueOf((string) $idValue) : [], $prices);
+    }
+
+    /**
+     * The name, and every name its sources gave, without the marks its page's markup and notes left in it (NameMarks: "**Noma**",
+     * "Kadeau _- ny_"): a row stored before names were cleaned (RowNormalizer) is matched as one stored now.
+     *
+     * @param array<string, mixed> $fields
+     * @param array<string, list<mixed>> $fieldSources
+     * @return array{0: array<string, mixed>, 1: array<string, list<mixed>>}
+     */
+    private static function withoutNameMarks(array $fields, array $fieldSources, ?string $idField): array
+    {
+        if ($idField === null) {
+            return [$fields, $fieldSources];
+        }
+        $clean = static fn(mixed $v): mixed => is_string($v) && ($s = NameMarks::strip($v)) !== '' ? $s : $v;
+        if (array_key_exists($idField, $fields)) { $fields[$idField] = $clean($fields[$idField]); }
+        foreach ((array) ($fieldSources[$idField] ?? []) as $i => $e) {
+            if (is_array($e) && array_key_exists('value', $e)) { $fieldSources[$idField][$i]['value'] = $clean($e['value']); }
+        }
+        return [$fields, $fieldSources];
     }
 
     /**
@@ -928,6 +950,16 @@ final class EntityKeys
             if (\App\Lib\Harvester\Language\TextUnits::isEvidence($t) && !$names->isNameWord($t)) { $words[] = $t; }
         }
         return $words !== [] && $numbers !== [] ? ['words' => $words, 'numbers' => $numbers] : null;
+    }
+
+    /**
+     * Nothing identifies the entity but its name: no strong key (an email, a phone, a website, an own page, an identifier, a
+     * Maps place, a dedup key; a generic one is none: withoutStrong()) and no street address (street()). A town, a count or a
+     * choice (a guide's "Formel B, København, 1 star") identify nothing alone (EntityResolver::nameAlone).
+     */
+    public function nameAlone(): bool
+    {
+        return array_filter($this->strong) === [] && $this->street() === null;
     }
 
     /**

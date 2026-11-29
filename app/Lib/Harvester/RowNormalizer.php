@@ -2,7 +2,7 @@
 namespace App\Lib\Harvester;
 
 use App\Lib\Harvester\Attribution\OwnWebsite;
-use App\Lib\Harvester\Entity\{Countries, Normalizer};
+use App\Lib\Harvester\Entity\{Countries, NameMarks, Normalizer};
 use App\Lib\Harvester\Read\EntityLink;
 use App\Lib\Harvester\Validators\{EntityCount, MaskedValue, PriceBasis};
 use App\Lib\Harvester\Validators\RequestRanges;
@@ -298,6 +298,14 @@ final class RowNormalizer
             $value = $raw[$field->name] ?? null;
             if (!is_scalar($value) || trim((string) $value) === '') { continue; }
             $text = trim((string) $value);
+            // The name without its page's markup and notes ("**Noma**", "Kadeau _- ny_": Entity\NameMarks), the page's text kept
+            // in its field source. Cleaned first: a bold name is no masked one.
+            if ($field->name === $identity && in_array(strtolower($field->type), ['', 'string', 'text'], true)
+                && ($name = NameMarks::strip($text)) !== $text && $name !== '') {
+                $raw[$field->name] = $name;
+                $written[$field->name] = $text;
+                $text = $name;
+            }
             $clean = $text;
             // A value the page shows in place of the real one (a teaser's "2125200xxxx0", a name cut to "CABINET DENTAIRE RA...",
             // "login to view": Validators\MaskedValue) is never kept as a value. The identity stays for the row to be cut by

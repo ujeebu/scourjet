@@ -229,6 +229,16 @@ final class RunService
     /** Change an existing row in place, under the row lock (see Rows::updateRow). */
     public function updateRow(string $datasetId, string $rowId, callable $change): ?DatasetRow { return $this->rows->updateRow($datasetId, $rowId, $change); }
 
+    /** A person's mark on a row, in place under the row lock with no row rev, on the row it became when merged (Rows::markRow). */
+    public function markRow(string $datasetId, string $rowId, callable $change): ?DatasetRow { return $this->rows->markRow($datasetId, $rowId, $change); }
+
+    /** Row $rowId of $datasetId, or the row it became when merged since; null when there is none. */
+    public function row(string $datasetId, string $rowId): ?DatasetRow
+    {
+        $r = $this->rows->find($this->rows->resolveId($datasetId, $rowId));
+        return $r !== null && $r->datasetId === $datasetId ? $r : null;
+    }
+
     /** The dataset's row rev, the workbook stream's update cursor. */
     public function rowRev(string $datasetId): int { return $this->rows->rowRev($datasetId); }
 
@@ -780,11 +790,12 @@ final class RunService
     /**
      * Saves $profile; $note: the person's words it was made from, kept as a note waiting for the next run (SteeringNotes). The
      * note is checked as steer text before it is kept: the verdict steerProfile's check left (cached), so no AI is asked again.
+     * @return ?array the note kept (SteeringNotes::clean), null when none was
      */
-    public function saveSteering(string $datasetId, \App\Lib\Harvester\Steering\SteeringProfile $profile, ?string $note = null): void
+    public function saveSteering(string $datasetId, \App\Lib\Harvester\Steering\SteeringProfile $profile, ?string $note = null): ?array
     {
         if ($note !== null && trim($note) !== '') { $this->checkPersonText('steer', ['note' => $note], $this->records->get($datasetId)); }
-        $this->review->saveSteering($datasetId, $profile, $note);
+        return $this->review->saveSteering($datasetId, $profile, $note);
     }
 
     /** The person's steering notes, oldest first, each with the run that used it (null: waiting). @return list<array> */

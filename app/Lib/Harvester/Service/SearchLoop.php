@@ -183,9 +183,9 @@ final class SearchLoop
                 : $this->nextSessionMoneyLimits($datasetId, $current);
             $limits = array_replace($this->savedLimits($this->runs()->getDataset($datasetId)), $carried, $limits);
             // A new search starts with an empty frontier (Find more instead carries it over:
-            // Frontier::fromArray rolls a frontier of an earlier search over).
+            // Frontier::fromArray rolls a frontier of an earlier search over). So does a plan made again after a first look.
             $this->runs()->resetFrontier($datasetId);
-            $state = $this->save($datasetId, SearchState::fresh($limits)->with(['status' => 'running', 'freshReads' => $freshReads]));
+            $state = $this->save($datasetId, $this->sessionFor($datasetId, $current, $limits)->with(['status' => 'running', 'freshReads' => $freshReads]));
             if (!empty($state->limits['hold_first_pass'])) {
                 // A search made over the API always holds before its first pass, whatever the workspace and the estimate; a key
                 // whose owner let it go ahead up to an amount that covers the estimate approves it at once (autoApproved).
@@ -196,7 +196,18 @@ final class SearchLoop
                 $est = $this->runs()->firstPassEstimate($datasetId);
                 if ($this->asksFirst($datasetId, $state, $est)) {
                     [$crosses, $sums] = $this->crossingOf($datasetId, $state, $est);
-                    return $ready = $this->save($datasetId, $state->with(['status' => 'waiting', 'pending' => self::reviewPending('Pass 1', $est, $crosses, $sums)]));
+                    $pending = self::reviewPending('Pass 1', $est, $crosses, $sums);
+                    $look = $this->firstLook($datasetId);
+                    if ($look === FirstLook::LOOK) {
+                        // The reading is not sure: a first look before the card waits for Proceed (FirstLook). Its pass is the
+                        // session's next, with tight limits; once it ends the card waits with its rows (afterPass: lookEnded).
+                        $this->save($datasetId, $state->with(['sample' => FirstLook::mark($state, FirstLook::RUNNING, ['review' => $pending, 'at' => $state->passes])]));
+                        $this->launch($datasetId, $state->id);
+                        return $this->load($datasetId);
+                    }
+                    // No look: the card waits (after an earlier look, with that look's rows, judged again under the new plan).
+                    return $ready = $this->save($datasetId, $state->with(['status' => 'waiting', 'pending' => $pending]
+                        + ($look === FirstLook::FUNDS ? ['sample' => FirstLook::mark($state, FirstLook::NONE, ['why' => FirstLook::FUNDS])] : [])));
                 }
             }
             $this->launch($datasetId, $state->id);
@@ -204,6 +215,51 @@ final class SearchLoop
         });
         if ($ready !== null) { $this->announceReady($datasetId, $ready); }
         return $result;
+    }
+
+    /**
+     * The session a search begins with $limits: a new one, or, for a search planned again after its first look (FirstLook::looked:
+     * it ran nothing but looks), the same one going on: the looks' passes, spend and time counted, their rows kept as its first
+     * (the confirmed ones counted again: the new plan's checks judged them, LookJudge), nothing of its planning left.
+     * @param array<string, mixed> $limits
+     */
+    private function sessionFor(string $datasetId, ?SearchState $current, array $limits): SearchState
+    {
+        if ($current === null || $current->status !== 'planning' || !FirstLook::looked($current)) { return SearchState::fresh($limits); }
+        return $current->with(['limits' => array_replace($current->limits, $limits), 'pending' => null, 'planner' => null, 'error' => null,
+            'stopReason' => null, 'queued' => null, 'fillAfter' => null, 'summary' => null,
+            'kept' => KeptRows::count($this->runs()->rows($datasetId), $this->runs()->getDataset($datasetId)->schema)]);
+    }
+
+    /**
+     * Whether the search's plan card takes a first look first (FirstLook::decide, the one rule): the switch, a search that has not
+     * run beyond its looks, a look not skipped before, its reading's confidence and choices, and whether the account covers it.
+     */
+    private function firstLook(string $datasetId): string
+    {
+        if (!FirstLook::on()) { return FirstLook::OFF; }
+        $ds = $this->runs()->getDataset($datasetId);
+        $reading = \App\Lib\Harvester\Understanding\Assignment::fromArray($ds->sources['understanding'] ?? null);
+        return FirstLook::decide(true, FirstLook::onlyLooks($this->runs()->runs($datasetId)), $reading, !empty($ds->stats[FirstLook::SKIPPED_KEY]),
+            fn(): bool => $this->coversLook($ds));
+    }
+
+    /**
+     * The account covers a first look of FirstLook::CREDITS credits now: hosted, its balance (the edition's billing, passRefusalFor:
+     * a plan with overage covers it); self-hosted, the provider's credits left when they are known (unknown: it is covered).
+     */
+    private function coversLook(Dataset $ds): bool
+    {
+        if (\App\Lib\Account\Edition::isHosted()) {
+            return \App\Lib\Edition\Extensions::billing()->passRefusalFor($ds, $this->runs(), FirstLook::CREDITS) === null;
+        }
+        if ($this->credits === null) { return true; }
+        try {
+            $b = $this->credits->peek($ds->workspaceId);
+        } catch (\Throwable) {
+            return true;
+        }
+        return empty($b['hasKey']) || !is_numeric($b['remaining'] ?? null) || (float) $b['remaining'] >= FirstLook::CREDITS;
     }
 
     /**
@@ -291,12 +347,13 @@ final class SearchLoop
         $this->kick = $this->slots !== null;   // its slot is free now: a waiting search may start
 
         $ended = null;   // [state, pass] when this pass ended the search: announced after the lock
+        $ready = null;   // the search when this pass was its first look and the plan card now waits with its rows: announced after the lock
         $debited = null;   // hosted: whether Ujeebu just confirmed this pass's debit (the other due debits then go at once)
         // Hosted: every billing call made under the lock (the pass's debit, the balance its next pass is checked against) waits on
         // Ujeebu at most passEndSeconds() in all (review follow-up 3): a slow Ujeebu never keeps a stop of this search waiting long.
         // (A closure, not an arrow function: $ended and $debited are written by reference from inside the lock.)
         $result = \App\Lib\Edition\Extensions::billing()->withinPassEnd(
-            function () use ($datasetId, $searchId, $pass, &$ended, &$debited): ?SearchState { return $this->locked($datasetId, function () use ($datasetId, $searchId, $pass, &$ended, &$debited): ?SearchState {
+            function () use ($datasetId, $searchId, $pass, &$ended, &$ready, &$debited): ?SearchState { return $this->locked($datasetId, function () use ($datasetId, $searchId, $pass, &$ended, &$ready, &$debited): ?SearchState {
             $state = $this->load($datasetId);
             if ($state === null || $state->id !== $searchId) {
                 return $state;   // a pass of an earlier search (e.g. before Find more)
@@ -309,6 +366,8 @@ final class SearchLoop
                 return $state->status === 'done' ? $this->save($datasetId, $state) : $state;
             }
             try { $pass = $this->runs()->getRun($pass->id); } catch (\Throwable) { /* use as given */ }
+            // The search's first look ran (FirstLook): once this pass is folded, the plan card waits with its rows (lookEnded).
+            $looked = FirstLook::running($state);
 
             // 1. Fold the pass into the totals. Hosted: its AI cost is debited from the account
             // (once per pass id; given back if it failed before storing a row). Its planning was charged when it
@@ -336,6 +395,13 @@ final class SearchLoop
                 // (a pass whose worker died stops it, as any pass would).
                 $decided = $this->decide($datasetId, $state, $pass);
                 return $this->save($datasetId, $decided->error !== null ? $decided : $state->with(['status' => 'done', 'pending' => null]));
+            }
+
+            if ($looked) {
+                $next = $this->save($datasetId, $this->lookEnded($datasetId, $state, $this->decide($datasetId, $state, $pass), $pass));
+                if ($next->status === 'waiting') { $ready = $next; }
+                elseif (in_array($next->status, ['done', 'stopped'], true)) { $ended = [$next, $pass]; }
+                return $this->load($datasetId);
             }
 
             $next = $this->save($datasetId, $this->decide($datasetId, $state, $pass));
@@ -373,7 +439,23 @@ final class SearchLoop
         if ($ended !== null) {
             $this->notifyEnded($datasetId, $ended[0], $ended[1]);
         }
+        if ($ready !== null) { $this->announceReady($datasetId, $ready); }
         return $result;
+    }
+
+    /**
+     * The search after its first look's pass (FirstLook), $decided as the decision rules left it: the plan card waits for Proceed
+     * with the look's rows, its estimate the run's from here (Estimates::nextRun reads what the look measured), weighed against
+     * the "ask me past" limit as every plan-ready card's is. A look that ended the search as any pass would (its worker died, the
+     * account cannot go on, the row limit met, nothing more to find) ends it so; either way the look is kept as shown.
+     */
+    private function lookEnded(string $datasetId, SearchState $state, SearchState $decided, Run $pass): SearchState
+    {
+        $shown = FirstLook::mark($state, FirstLook::SHOWN, ['run' => $pass->id, 'looks' => [...FirstLook::looks($state), $pass->id]]);
+        if (!in_array($decided->status, ['running', 'waiting'], true)) { return $decided->with(['sample' => $shown]); }
+        $est = $this->runs()->nextRunEstimate($datasetId, false, $state);
+        [$crosses, $sums] = $this->crossingOf($datasetId, $state, $est);
+        return $state->with(['status' => 'waiting', 'pending' => self::reviewPending('Pass ' . ($state->passes + 1), $est, $crosses, $sums), 'sample' => $shown]);
     }
 
     public function pause(string $datasetId): SearchState
@@ -383,6 +465,7 @@ final class SearchLoop
             if ($state->status !== 'running') {
                 return $state;   // nothing running to pause (waiting keeps its pending decision)
             }
+            // Paused during its first look: the look is over (save), and Resume goes on as the run.
             $state = $this->save($datasetId, $state->with(['status' => 'paused', 'pending' => null]));
             return $this->cancelActive($datasetId, $state, 'paused');
         });
@@ -479,20 +562,7 @@ final class SearchLoop
                     return $this->load($datasetId) ?? $state;
                 }
             }
-            $limits = $state->limits;
-            $review = !empty($state->pending['review']);
-            if ($review) {
-                // The plan-ready card: the limits as Setup says now (an edit made from the card applies).
-                $limits = array_replace($limits, $this->savedLimits($this->runs()->getDataset($datasetId)));
-            }
-            if (!$review || ($state->pending['crosses'] ?? null) !== null) {
-                // Just past what the run takes the search to, in the credits its limit counts (LimitCredits: hosted the AI too).
-                $ds = $this->runs()->getDataset($datasetId);
-                $limits['ask_credits'] = $this->limitCredits($ds)->raisedPast($ds, $state, (float) ($state->pending['est_credits'] ?? 0),
-                    (float) ($state->pending['est_ai_usd'] ?? $state->pending['llm_usd'] ?? 0));
-                $limits['ask_seconds'] = (int) ceil($state->activeSeconds + (float) ($state->pending['est_seconds'] ?? 0)) + 1;
-                $limits['ask_ai_usd'] = max((float) ($limits['ask_ai_usd'] ?? 0), round($this->aiSpent($datasetId, $state) + (float) ($state->pending['est_ai_usd'] ?? 0), 2) + 0.01);
-            }
+            $limits = $this->approvedLimits($datasetId, $state, $state->pending);
             $fill = is_array($state->pending['fill'] ?? null) ? $state->pending['fill'] : null;
             if ($fill === null && self::timeUp($state->with(['limits' => $limits]))) {
                 // Its time limit was lowered below what its passes ran (the plan card, Setup): the run ends, Find more goes on.
@@ -502,6 +572,48 @@ final class SearchLoop
             $state = $this->save($datasetId, $state->with(['status' => 'running', 'limits' => $limits, 'pending' => null, 'fillAfter' => null]));
             $this->launch($datasetId, $state->id, $fill);
             return $this->load($datasetId);
+        });
+    }
+
+    /**
+     * The limits a search goes on with once the person approved $pending (Proceed on the plan-ready card, Go ahead on a decision,
+     * Skip the look): the plan-ready card's are the limits as Setup says now (an edit made from the card applies); past an "ask
+     * me past" limit, and for a decision, they are raised just past what the run takes the search to, in the credits its limit
+     * counts (LimitCredits: hosted the AI too).
+     * @param array<string, mixed> $pending @return array<string, mixed>
+     */
+    private function approvedLimits(string $datasetId, SearchState $state, array $pending): array
+    {
+        $limits = $state->limits;
+        $review = !empty($pending['review']);
+        if ($review) {
+            $limits = array_replace($limits, $this->savedLimits($this->runs()->getDataset($datasetId)));
+        }
+        if (!$review || ($pending['crosses'] ?? null) !== null) {
+            $ds = $this->runs()->getDataset($datasetId);
+            $limits['ask_credits'] = $this->limitCredits($ds)->raisedPast($ds, $state, (float) ($pending['est_credits'] ?? 0),
+                (float) ($pending['est_ai_usd'] ?? $pending['llm_usd'] ?? 0));
+            $limits['ask_seconds'] = (int) ceil($state->activeSeconds + (float) ($pending['est_seconds'] ?? 0)) + 1;
+            $limits['ask_ai_usd'] = max((float) ($limits['ask_ai_usd'] ?? 0), round($this->aiSpent($datasetId, $state) + (float) ($pending['est_ai_usd'] ?? 0), 2) + 0.01);
+        }
+        return $limits;
+    }
+
+    /**
+     * "Skip the look" (FirstLook): the person goes on without waiting for the first look. While its pass runs (or waits to
+     * start) the look is over: its pass goes on as the run's first, with no limit of a look if it has not started yet, and the
+     * run goes on after it with the limits Proceed would give it (approvedLimits, the card's entry); the search takes no look
+     * again (a Start over). Once the look has ended and its card waits, it is Proceed. Anything else is left as it is.
+     */
+    public function skipLook(string $datasetId): SearchState
+    {
+        return $this->locked($datasetId, function () use ($datasetId): SearchState {
+            $state = $this->requireState($datasetId);
+            if (FirstLook::shownRun($state) !== null) { return $this->approve($datasetId); }
+            if (!FirstLook::running($state)) { return $state; }
+            $this->runs()->patchDataset($datasetId, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, [FirstLook::SKIPPED_KEY => true])]);
+            $review = (array) (FirstLook::of($state)['review'] ?? []);
+            return $this->save($datasetId, $state->with(['limits' => $this->approvedLimits($datasetId, $state, $review), 'sample' => FirstLook::mark($state, FirstLook::SKIPPED)]));
         });
     }
 
@@ -1340,6 +1452,11 @@ final class SearchLoop
 
     private function save(string $datasetId, SearchState $state): SearchState
     {
+        if ($state->status !== 'running' && (FirstLook::of($state)['state'] ?? null) === FirstLook::RUNNING) {
+            // A first look its search left before its pass ended (paused, stopped, its pass refused or never started): it is over,
+            // and the next pass of the search, whenever it starts, is one of the run (FirstLook::running).
+            $state = $state->with(['sample' => FirstLook::mark($state, FirstLook::SKIPPED)]);
+        }
         if ($state->queued !== null && $state->status !== 'running') {
             // Paused, stopped or finished while it waited for a slot: it waits no more.
             $state = $state->with(['queued' => null]);

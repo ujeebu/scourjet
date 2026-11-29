@@ -305,11 +305,16 @@ final class CrossSiteMatchingTest extends TestCase
         $this->assertSame(MatchResult::NEW, $recurring->match($column, self::PAPER)->kind);
     }
 
-    public function test_a_place_field_keeps_a_name_alone_from_merging(): void
+    public function test_a_place_field_keeps_a_name_alone_from_merging_in_another_place(): void
     {
+        // With a place column the specific name and the attribute backing it are no key (a branch of one name in each place):
+        // the name is one entity only as the one row of its name, in no other place (EntityResolver::nameAlone).
         $schema = [...self::PAPER, ['name' => 'city', 'type' => 'string', 'required' => false]];
-        $resolver = EntityResolver::fromRows([self::row('p1', ['title' => 'Adaptive Lattice Sampling for Sparse Tide Gauges', 'year' => '2004'], 'papers-a.example')], $schema, Normalizer::forLocation(null));
-        $this->assertSame(MatchResult::NEW, $resolver->match(['title' => 'Adaptive Lattice Sampling for Sparse Tide Gauges', 'year' => '2004'], $schema)->kind);
+        $title = 'Adaptive Lattice Sampling for Sparse Tide Gauges';
+        $resolver = EntityResolver::fromRows([self::row('p1', ['title' => $title, 'year' => '2004', 'city' => 'Lisbon'], 'papers-a.example')], $schema, Normalizer::forLocation(null));
+        $this->assertSame(MatchResult::NEW, $resolver->match(['title' => $title, 'year' => '2004', 'city' => 'Porto'], $schema)->kind);
+        $m = $resolver->match(['title' => $title, 'year' => '2004'], $schema);
+        $this->assertSame([MatchResult::MERGE, EntityResolver::NAME_ALONE], [$m->kind, $m->via], 'the one row of its name, and no other place');
     }
 
     private const ITEM = [

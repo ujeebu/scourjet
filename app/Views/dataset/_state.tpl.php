@@ -64,7 +64,7 @@ $waiting = (int) ($wb['notesWaiting'] ?? 0);
 $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waiting === 1 ? ' new note' : ' new notes') : '');
 ?>
 <?php if ($all || $region === 'toolbar'): ?>
-<div id="wb-state" class="wb-state"<?= $region === 'toolbar' && !empty($forceOob) ? ' hx-swap-oob="true"' : '' ?> data-status="<?= $h($status) ?>" data-plan-waits="<?= $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) ? '1' : '0' ?>" data-pill="<?= $h($wb['pill']) ?>" data-active="<?= $wb['active'] ? '1' : '0' ?>" data-zero="<?= $wb['zero'] ? '1' : '0' ?>" data-count="<?= (int) $wb['count'] ?>" data-complete="<?= (int) $wb['complete'] ?>" data-credits="<?= (int) $wb['credits'] ?>">
+<div id="wb-state" class="wb-state"<?= $region === 'toolbar' && !empty($forceOob) ? ' hx-swap-oob="true"' : '' ?> data-status="<?= $h($status) ?>" data-plan-waits="<?= $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) ? '1' : (($wb['look']['state'] ?? null) === \App\Lib\Harvester\Service\FirstLook::RUNNING ? 'look' : '0') ?>" data-pill="<?= $h($wb['pill']) ?>" data-active="<?= $wb['active'] ? '1' : '0' ?>" data-zero="<?= $wb['zero'] ? '1' : '0' ?>" data-count="<?= (int) $wb['count'] ?>" data-complete="<?= (int) $wb['complete'] ?>" data-credits="<?= (int) $wb['credits'] ?>">
   <?php if (($wb['run'] ?? null) !== null): ?><span class="runno" id="wb-run">Run <?= (int) $wb['run'] ?></span> <?php endif ?><span class="st <?= $h($wb['pillClass']) ?>"><?= $h($wb['pill']) ?></span>
   <?php /* What the search spent is said once, in the command center (#cc-spend, region spend), never here. */ ?>
   <span class="state"><span class="n" id="wb-count"><?= number_format((int) $wb['count']) ?></span> found in this search <span class="what" id="wb-activity">· <?= $h($wb['activity']) ?></span>
@@ -256,7 +256,7 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
   // The command center's buttons (spec 6.4), for the state the search is in: before the first run Advanced setup and
   // Cancel; while it runs Pause, Stop and the views; when done Find more and the views (Export is the table's). A form posts the same
   // form as the header's button did, with the same target and confirm; a view opens over the table. All free: no AI.
-  $planWaitsNow = $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) && (int) ($wb['passes'] ?? 0) === 0;
+  $planWaitsNow = $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) && ((int) ($wb['passes'] ?? 0) === 0 || !empty($wb['looked']));
   $cmdForm = static function (string $name, string $cmd, string $label, string $busyLabel, string $confirm = '') use ($id, $h): string {
       $url = '/datasets/' . $id . '/search/' . $name;
       return '<form class="inline" method="post" action="' . $h($url) . '" hx-post="' . $h($url) . '" hx-target="#wb-state" hx-swap="outerHTML"' . $confirm . '>'

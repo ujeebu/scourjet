@@ -377,6 +377,8 @@ final class RunServiceFactory
             new \App\Lib\Harvester\Knowledge\RecipeMarks($hostKnowledge->rules(), $config->recipesDropAfterMarks(), $config->recipesExpiryDays()),
             $hostKnowledge->rules(), $actions, $noteSearches, $proposals, $knowledge);
         $relevance = new RelevanceCuts($records, $rowSvc, $front, $pageCache, $kindCheck);
+        // A search planned again after its first look: the look's rows judged again under the new plan's checks.
+        $planner->useLookJudge(new LookJudge($records, $rowSvc, $relevance));
         // Without an LLM the self-check still takes its findings as they are (no new searches).
         $check = new SelfCheck($records, $rowSvc, $planner, $front, $selfCheck ?? new \App\Lib\Harvester\Steering\PassSelfCheck(), $budget, $ledger, $steering, $proposals);
         // Refresh sessions (the parked refresh_core): what each one's passes read and saw, and the changes told when it ends; the

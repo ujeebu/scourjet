@@ -24,7 +24,7 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
   <?php elseif ($it['type'] === 'run'):
     // How it stands (CommandFeed: "done" only for a run that finished; the run the search stopped in is "stopped").
     $parts = $it['live']
-        ? ['running', $n($it['rows'], 'new row', 'new rows') . ' so far']
+        ? [$it['state'] === 'first look' ? 'first look' : 'running', $n($it['rows'], 'new row', 'new rows') . ' so far']
         : [(string) $it['state'], $n($it['rows'], 'row', 'rows') . ', ' . number_format($it['complete']) . ' complete'];
     $spend = (string) ($it['spend'] ?? '');
   ?>
@@ -58,7 +58,7 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
   <p class="cc-sys" data-cc-planning><span class="spin" aria-hidden="true"></span><span>Planning<?= is_array($step) && ($step['label'] ?? '') !== '' ? ' · ' . $h($step['label']) : '' ?></span></p>
 <?php endif ?>
 <?php $card = isset($planHtml) && $planHtml instanceof \Closure ? (string) $planHtml() : ''; if ($card !== ''): ?>
-  <div class="cc-said cc-plan"><span class="cc-who"><?= is_array($wb['pending']['question'] ?? null) ? 'ScourJet' : 'The plan for run ' . (int) ($wb['nextRun'] ?? 1) ?></span><?= $card ?></div>
+  <div class="cc-said cc-plan"><span class="cc-who"><?= is_array($wb['pending']['question'] ?? null) ? 'ScourJet' : (!empty($wb['looked']) || ($wb['look']['state'] ?? null) === \App\Lib\Harvester\Service\FirstLook::RUNNING ? 'The plan for the run' : 'The plan for run ' . (int) ($wb['nextRun'] ?? 1)) ?></span><?= $card ?></div>
 <?php endif ?>
 <?php $state('strip') ?>
 <?php $state('proposals') ?>

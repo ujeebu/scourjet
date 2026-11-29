@@ -31,8 +31,11 @@ final class Assumptions
     /** The handle an assumption's id takes: its kind and its number. */
     private const ID = '/^[a-z_]{1,20}-\d{1,2}$/';
 
-    /** The policies a kind's `asks` may name (Impact): asked when open, when the request qualifies it, when it names no place, never. */
-    public const POLICIES = ['open', 'qualified', 'unnamed', 'never'];
+    /**
+     * The policies a kind's `asks` may name (Impact): asked when open, when the request qualifies it, when it names no place, when
+     * the request names examples the choice goes wider than or depends on a name nothing describes, never.
+     */
+    public const POLICIES = ['open', 'qualified', 'unnamed', 'anchored', 'never'];
 
     /** @var array{kinds: array<string, array{what: string, condition: bool, sets_kind: bool, asks: string}>, max_questions: int, max_alternatives: int}|null */
     private static ?array $config = null;

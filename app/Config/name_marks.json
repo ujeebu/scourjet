@@ -1,0 +1,5 @@
+{
+  "_comment": "The marks a page's markup and its own notes leave in an entry's name as a reader copies it (Entity\\NameMarks): emphasis written around words (\"**Noma**\", \"_Kadeau_\") is markup, never part of the name; an emphasised fragment written last after a spaced dash, or beginning with one (\"Kadeau _– ny_\", \"Aure - *new*\"), is the page's note on the entry (new this year, closed), never its name. A mark inside a word (\"camelot_py\", \"M*A*S*H\") and a dash with no emphasis (\"Hotel Arts – Spa\") are the name's own. Data, not code: the marks (longest first) and the dashes are listed here.",
+  "emphasis": ["**", "__", "*", "_"],
+  "dashes": ["-", "‐", "‑", "‒", "–", "—", "―", "−"]
+}

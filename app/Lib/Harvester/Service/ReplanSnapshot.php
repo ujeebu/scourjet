@@ -122,7 +122,7 @@ final class ReplanSnapshot
      */
     public static function failed(Dataset $ds, ?SearchState $s, array $runs, bool $on, \Closure $basis): ?array
     {
-        if ($s === null || $runs !== []) { return null; }
+        if ($s === null || !FirstLook::onlyLooks($runs)) { return null; }   // before the run: no pass but its first looks
         if ($on) {
             $f = $ds->stats[self::FAILED] ?? null;
             if (!is_array($f) || $s->status !== 'waiting' || empty($s->pending['review']) || ($f['basis'] ?? null) !== $basis()) { return null; }

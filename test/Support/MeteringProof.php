@@ -64,6 +64,7 @@ final class MeteringProof
         'ConfigDatasetSynthesizer::synthesizeUnderstood' => 'the synthesizer port: called by planning, under its probe',
         'PlanWorkflow::draftPlan' => 'called by planning and by draftPlanCounted, each under a probe',
         'RelevanceCuts::apply' => 'the pass end cuts: called inside passEndAi',
+        'LookJudge::judgeAgain' => 'a first look\'s rows judged again under a new plan: called only by planning (PlanWorkflow::planAndBegin), inside its probe, its dollars charged with the planning step',
         'PolicyClassifier::*' => 'asks the AI; called only by ContentPolicy::check, inside its spend probe',
     ];
 

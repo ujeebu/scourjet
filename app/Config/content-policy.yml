@@ -20,7 +20,7 @@ settings:
   version: "2026-11-19.1"
   self_hosted_enabled: true
   # The classifier: the small model, pinned (a replay of the eval recording is faithful only for this model).
-  model: claude-haiku-4-5-20251001
+  model: claude-haiku-5-5
   max_tokens: 120
   temperature: 0
   # The transport (not part of the version): each attempt's timeout, the attempts on a rate limit, an overloaded or
@@ -32,7 +32,7 @@ settings:
   # The classifier's refusal refuses at this confidence; under it the text is allowed and flagged for review (4.4 step 4),
   # unless a rule hint of the refusal's own category fired: then refuse_confidence_with_hint is enough. Rules stay hints:
   # a hint alone never refuses, a hint and a fairly sure classifier agreeing do (the operator's ruling of 19 November).
-  refuse_confidence: 0.9
+  refuse_confidence: 0.85
   refuse_confidence_with_hint: 0.7
   # A refusal the classifier marks severe refuses at this confidence, in any category, hint or not (the operator's ruling
   # of 19 November, review N1). Only sexual content involving minors raises the alert and is kept until closed (N5).

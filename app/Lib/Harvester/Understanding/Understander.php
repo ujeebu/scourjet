@@ -151,7 +151,7 @@ final class Understander
         if ($a !== null && \App\Lib\Harvester\Parked::on(Assignment::SWITCH)) {
             $a = self::sided($a, $request, $out);
         }
-        return $a !== null ? self::assumptions($a, $request, $prior?->assumptions ?? []) : null;
+        return $a !== null ? self::assumptions($a, $request, $prior?->assumptions ?? [], array_values(array_filter((array) ($out['named'] ?? []), 'is_array'))) : null;
     }
 
     /**
@@ -164,11 +164,14 @@ final class Understander
      * person saw them and went on). Merged: one that asks the same point as a question asked before it (the reading's own, or
      * another assumption's: Impact::sameQuestion), left out as that question settles it. Dropped: one the request states (one
      * of its readings is in the request's own words: Assumptions::stated), and one the person chose before ($before's, kept as
-     * they chose it). The same reading of the same request always asks the same questions.
+     * they chose it). A choice about a category word's scope is weighed against the examples the request names and the names
+     * it depends on that nothing describes (Impact::anchors, from the reading and $named). The same reading of the same request
+     * always asks the same questions.
      *
      * @param list<array<string, mixed>> $before the assumptions of the reading the search had before (a search planned again)
+     * @param list<array<string, mixed>> $named the named things the reading read (its `named`: each name and whether it knows it)
      */
-    public static function assumptions(Assignment $a, string $request, array $before = []): Assignment
+    public static function assumptions(Assignment $a, string $request, array $before = [], array $named = []): Assignment
     {
         $key = static fn(array $x): string => $x['about'] . '|' . mb_strtolower((string) $x['label']);
         $kept = [];
@@ -186,13 +189,14 @@ final class Understander
         $asked = $a->asks() ? [(string) $a->question['text']] : [];
         $room = Assumptions::maxQuestions() - count($asked);
         $kind = Impact::kindWords($a);
+        $anchors = Impact::anchors($a, $request, $named);
         foreach ($a->assumptions as $x) {
             if (isset($chosen[$key($x)])) { continue; }
             $options = Assumptions::options($x);
             if (Assumptions::stated($options, $request) !== null) { continue; }   // the request settles it
             $question = trim((string) ($x['question'] ?? ''));
             if (self::askedAlready($question, $asked)) { continue; }   // the same point as a question asked: that one settles it
-            $x['impact'] = Impact::of($x, $request, $kind)[0];
+            $x['impact'] = Impact::of($x, $request, $kind, $anchors)[0];
             $ask = $x['impact'] === 'high' && ($x['by'] ?? 'guess') !== 'person' && !isset($shown[$key($x)]);
             if ($ask && $room > 0) {
                 $room--;

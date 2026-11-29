@@ -95,6 +95,29 @@ final class RelevanceCutsTest extends TestCase
         $this->assertSame('pending', $this->repo->find('r')->reviewState);
     }
 
+    public function test_restore_locks_a_cut_row_so_the_location_cut_never_takes_it_again(): void
+    {
+        // The workbook's Restore (mark=restore) on a row the engine cut, and on one the person cut: both kept.
+        $this->row('e', '+33 4 78 94 58 29', 'dir-a.example');
+        $this->row('u', '+33 4 78 94 58 30', 'dir-a.example');
+        $this->svc->markRows($this->ds, ['u'], 'cut', ['u' => 'not a workshop']);
+        $this->assertSame(['e'], $this->svc->applyRelevance($this->ds)['cut']);
+
+        $this->svc->markRows($this->ds, ['e', 'u'], 'restore');
+        foreach (['e', 'u'] as $id) {
+            $r = $this->repo->find($id);
+            $this->assertSame(['kept', null, null], [$r->reviewState, $r->reviewReason, $r->reviewCode], $id . ': kept, the cut\'s reason gone');
+        }
+        $this->assertSame([], $this->svc->applyRelevance($this->ds)['cut'], 'never cut again');
+        $this->assertSame(['kept', 'kept'], [$this->repo->find('e')->reviewState, $this->repo->find('u')->reviewState]);
+
+        // A clear (scripts, older pages) only unmarks a row the person cut: the location cut takes it as any row.
+        $this->row('c', '+33 4 78 94 58 31', 'dir-a.example');
+        $this->svc->markRows($this->ds, ['c'], 'cut', ['c' => 'not a workshop']);
+        $this->svc->markRows($this->ds, ['c'], 'clear');
+        $this->assertSame(['c'], $this->svc->applyRelevance($this->ds)['cut']);
+    }
+
     public function test_a_cut_row_whose_evidence_now_places_it_in_the_location_comes_back(): void
     {
         $this->row('a1', '+33 4 78 94 58 29', 'dir-a.example');

@@ -5,9 +5,9 @@ namespace App\Lib\I18n;
 /**
  * Every English source text the pages translate: the literal first argument of each t(), th(), ta() and __() call in the
  * code (a string, strings joined with ".", or a class constant), with its context (the third argument), and the copy that
- * reaches t() from configuration (the usage policy, the caveats of landing.json, hosted.json's sign-in line). What
- * bin/l10n-check.php and the catalog tests compare the catalogs with; the review page (bin/l10n-review.php) groups it by
- * page.
+ * reaches t() from configuration (the usage policy, the edition's copy: landing.json's working kinds and example checks,
+ * hosted.json's sign-in line). What bin/l10n-check.php and the catalog tests compare the catalogs with; the review page
+ * (bin/l10n-review.php) groups it by page.
  */
 final class Strings
 {
@@ -115,8 +115,8 @@ final class Strings
 
     /**
      * The copy that reaches t() from configuration: the usage policy (app/Config/usage-policy.json, which the content
-     * check also reads, so its translations live in the catalogs), the caveats Why ScourJet lists (landing.json) and the
-     * sign-in page's line from hosted.json (copy.signin_no_password).
+     * check also reads, so its translations live in the catalogs) and the edition's copy (Pages::translatedCopy: the home
+     * page's kinds that work today, what one row of its example is and its checks, the sign-in page's line).
      *
      * @return list<array{source: string, context: null, where: string}>
      */

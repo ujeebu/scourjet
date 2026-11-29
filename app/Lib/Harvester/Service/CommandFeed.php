@@ -27,12 +27,14 @@ final class CommandFeed
     private const CUT_OFF = ['cancelled', 'paused', 'interrupted'];
 
     /**
-     * Whether the state has a plan (or the question before it) waiting for the person: the feed shows the plan card then.
+     * Whether the state has a plan (or the question before it) waiting for the person, or its first look running before its plan
+     * waits (FirstLook): the feed shows the plan card then.
      * @param array<string, mixed> $wb the state (Workbook::state)
      */
     public static function planWaits(array $wb): bool
     {
-        return ($wb['status'] ?? '') === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null));
+        return (($wb['status'] ?? '') === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)))
+            || ($wb['look']['state'] ?? null) === FirstLook::RUNNING;
     }
 
     /**
@@ -69,8 +71,11 @@ final class CommandFeed
                 $events = $svc->runEvents($r->id, 0);
                 foreach (array_slice($events, -self::LIVE_LINES) as $e) { $lines[] = ['seq' => $e->seq, 'msg' => trim($redactor->line($e->message)), 'err' => $e->type === 'error']; }
             }
+            $state = self::runState($r, $live, $r->id === $stoppedIn);
+            // The search's first look (FirstLook) says so, running or done; one that stopped says how, as any run does.
+            if (FirstLook::isPass($r) && in_array($state, ['running', 'done'], true)) { $state = 'first look'; }
             $items[] = ['type' => 'run', 'ts' => (string) $r->startedAt, 'id' => $r->id, 'n' => $r->cycle, 'status' => $r->status->value, 'live' => $live,
-                'state' => self::runState($r, $live, $r->id === $stoppedIn),
+                'state' => $state,
                 'rows' => (int) ($byCycle[$r->cycle]['rows'] ?? 0), 'complete' => (int) ($byCycle[$r->cycle]['complete'] ?? 0),
                 // What the run spent, in the words of the one spend truth (the state's SpendSummary::view): '' when the state has none.
                 'spend' => (string) ($wb['spend']['runs'][$r->id] ?? ''),

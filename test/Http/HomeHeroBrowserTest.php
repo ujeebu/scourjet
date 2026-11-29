@@ -63,20 +63,19 @@ JS;
 
     /**
      * The draft kept for the tab (sj-home-draft), over three loads of the page: the first types a request and picks the limits,
-     * the second finds them in place and Start clears the draft, the third finds a draft whose time limit is not one of the
-     * choices and keeps the default shown.
+     * the second finds them in place and Start clears the draft, the third finds a draft saved before the time was typed (its
+     * time in seconds) and keeps the default shown.
      */
     private const DRAFT_DRIVER = <<<'JS'
 var out = {}, f = document.getElementById('composerForm'), $ = function (n) { return f.elements[n]; }, phase = sessionStorage.getItem('sj-test-phase') || '1';
 try {
-  var time = $('limits[max_seconds]');
+  var time = $('limits[stop_after]');
   if (phase === '1') {
     out.timeAtFirst = time.value;
-    out.choices = Array.prototype.map.call(time.options, function (o) { return o.value + '=' + o.textContent; });
     document.getElementById('prompt').value = 'Dentists in Casablanca';
     document.getElementById('prompt').dispatchEvent(new Event('input', { bubbles: true }));
     $('limits[max_rows]').value = '50';
-    time.value = '3600';
+    time.value = '1h30';
     time.dispatchEvent(new Event('input', { bubbles: true }));
     time.dispatchEvent(new Event('change', { bubbles: true }));
     out.saved = JSON.parse(sessionStorage.getItem('sj-home-draft') || 'null');
@@ -87,12 +86,12 @@ try {
   } else if (phase === '2') {
     var first = JSON.parse(sessionStorage.getItem('sj-test-first'));
     out.first = first;
-    out.restored = { prompt: document.getElementById('prompt').value, rows: $('limits[max_rows]').value, time: time.value, label: time.options[time.selectedIndex].textContent };
+    out.restored = { prompt: document.getElementById('prompt').value, rows: $('limits[max_rows]').value, time: time.value };
     f.addEventListener('submit', function (e) { e.preventDefault(); });
     f.requestSubmit();
     out.draftAfterStart = sessionStorage.getItem('sj-home-draft');
     sessionStorage.setItem('sj-test-second', JSON.stringify(out));
-    sessionStorage.setItem('sj-home-draft', JSON.stringify({ p: 'Bakeries in Porto', r: '80', c: '', t: '5400', cols: [] }));
+    sessionStorage.setItem('sj-home-draft', JSON.stringify({ p: 'Bakeries in Porto', r: '80', c: '', t: '5400', cols: [] }));   // a draft from before: t in seconds
     sessionStorage.setItem('sj-test-phase', '3');
     location.reload();
     out = null;
@@ -109,12 +108,11 @@ JS;
         RunServiceProvider::set(RunServiceFactory::fileBacked($this->tmpDir));
         $out = $this->runInBrowser($this->get('/')->assertOk()->getBody(), '', self::DRAFT_DRIVER);
 
-        $this->assertSame('1200', $out['first']['timeAtFirst'], '20 min to begin with');
-        $this->assertSame(['600=10 min', '1200=20 min', '3600=1 h', '14400=4 h', '86400=24 h'], $out['first']['choices']);
-        $this->assertSame(['p' => 'Dentists in Casablanca', 'r' => '50', 't' => '3600'], array_intersect_key((array) $out['first']['saved'], ['p' => 1, 'r' => 1, 't' => 1]), 'kept with the draft');
-        $this->assertSame(['prompt' => 'Dentists in Casablanca', 'rows' => '50', 'time' => '3600', 'label' => '1 h'], $out['restored'], 'back in place on the next load');
+        $this->assertSame('20 min', $out['first']['timeAtFirst'], '20 min to begin with');
+        $this->assertSame(['p' => 'Dentists in Casablanca', 'r' => '50', 'st' => '1h30'], array_intersect_key((array) $out['first']['saved'], ['p' => 1, 'r' => 1, 'st' => 1]), 'kept with the draft, as typed');
+        $this->assertSame(['prompt' => 'Dentists in Casablanca', 'rows' => '50', 'time' => '1h30'], $out['restored'], 'back in place on the next load');
         $this->assertNull($out['draftAfterStart'], 'Start takes the draft with it');
-        $this->assertSame(['prompt' => 'Bakeries in Porto', 'rows' => '80', 'time' => '1200'], $out['unknown'], 'a time that is not a choice leaves the default shown');
+        $this->assertSame(['prompt' => 'Bakeries in Porto', 'rows' => '80', 'time' => '20 min'], $out['unknown'], 'a draft from before leaves the default shown');
     }
 
     public function test_the_composer_hero_keeps_every_behaviour_and_its_chips_scroll_on_a_phone(): void

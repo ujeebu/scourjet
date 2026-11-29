@@ -13,6 +13,11 @@
  * (PlanCardController) and HTMX puts the card back in place; Proceed and the question's answers post to the
  * search's own actions (/search/approve, /search/answer). details.js opens and closes the line editors.
  *
+ * When the request's reading is not sure, the search's first look (FirstLook) comes first: while it runs the card is read only,
+ * "Taking a first look…" with a spinner, Proceed off until it ends and "Skip the look" beside it (/search/skip-look); once it
+ * ended its rows show under "A first look" (_look_row: each with Cut and its ✎, as in the table), and Proceed starts the run,
+ * which keeps them. A look the account cannot cover is said, and Proceed works as without one.
+ *
  * Vars: $card (PlanCard::build), $datasetId, $changed (line keys), $error, $said (one message each, '' for none),
  * $open (the part whose editor opens: a refused change keeps it open), $since (the changes applied for the next run, as
  * lines: "Changed since the last plan", PlanCardController::inline; [] for none), $oob (put back out of band). After the content check refused a change:
@@ -60,13 +65,21 @@ $cost = $card['cost'];
 $since = (array) ($since ?? []);
 // From run 2 the card is the next run's ("Before run 2"): "Nothing has run yet" would be false.
 $next = (int) ($card['wb']['nextRun'] ?? 1);
-$later = $review && $q === null && ($card['planning'] ?? null) === null && $next >= 2;
+// The search's first look (FirstLook), when its reading is not sure: running (the card read only, Proceed off until it ends, Skip
+// the look), its rows once it ended, or why there is none. Until the run starts, the card is the run's ("Before the run"): its
+// looks are no run of their own, and its plan changes and plans again as before any run.
+$look = is_array($card['look'] ?? null) ? $card['look'] : null;
+$lookState = (string) ($look['state'] ?? '');
+$sampling = $lookState === \App\Lib\Harvester\Service\FirstLook::RUNNING;
+$looked = !empty($card['looked']);
+$later = $review && $q === null && ($card['planning'] ?? null) === null && $next >= 2 && !$looked;
+$notYet = $looked ? 'Only the first look has run.' : 'Nothing has run yet.';
 $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_format((int) ceil($sec / 60)) . ' min';
 ?>
 <section class="plancard" id="plan-card" aria-labelledby="pc-title" data-plan-card<?= $editable ? ' data-editable' : '' ?><?= !empty($oob) ? ' hx-swap-oob="true"' : '' ?>>
   <div class="pc-head">
-    <h3 id="pc-title"><?= $later ? 'Before run ' . $next : ($editable || ($card['planning'] ?? null) !== null ? 'Before we start' : 'The plan') ?></h3>
-    <p class="hint"><?php if (($card['planning'] ?? null) !== null): ?>Nothing has run yet.<?php elseif ($q !== null): ?><?= $h([1 => 'One question', 2 => 'Two questions', 3 => 'Three questions'][$nq] ?? $nq . ' questions') ?> first. Nothing has run yet.<?php elseif ($later): ?>Run <?= $next ?> starts when you proceed. Change any line first.<?php elseif ($review): ?>Nothing has run yet. Change any line, then Proceed.<?php else: ?>What the next run reads and keeps. Advanced setup changes it.<?php endif ?></p>
+    <h3 id="pc-title"><?= $later ? 'Before run ' . $next : ($sampling || $looked ? 'Before the run' : ($editable || ($card['planning'] ?? null) !== null ? 'Before we start' : 'The plan')) ?></h3>
+    <p class="hint"><?php if (($card['planning'] ?? null) !== null): ?><?= $h($notYet) ?><?php elseif ($q !== null): ?><?= $h([1 => 'One question', 2 => 'Two questions', 3 => 'Three questions'][$nq] ?? $nq . ' questions') ?> first. <?= $h($notYet) ?><?php elseif ($sampling): ?>Nothing more runs until you proceed.<?php elseif ($looked && $lookState === \App\Lib\Harvester\Service\FirstLook::SHOWN): ?>The run starts when you proceed and keeps these rows.<?php elseif ($looked && $review): ?>The run starts when you proceed. Change any line first.<?php elseif ($later): ?>Run <?= $next ?> starts when you proceed. Change any line first.<?php elseif ($review): ?>Nothing has run yet. Change any line, then Proceed.<?php else: ?>What the next run reads and keeps. Advanced setup changes it.<?php endif ?></p>
   </div>
   <?php if ($since !== []): ?>
   <section class="pc-since" aria-labelledby="pc-since-title">
@@ -90,6 +103,36 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
   <?php if ($review && is_array($rf = $card['wb']['replanFailed'] ?? null)): /* the change could not be planned, the reviewed plan kept (ReplanSnapshot); Edit puts the words back in the prompt */ ?><p class="msg err act" role="alert"><span><?= $h(\App\Lib\Harvester\Service\ReplanSnapshot::said($rf)) ?></span><?php if ($rf['change'] !== ''): ?> <a class="btn ghost sm" href="#cmp-text" data-cc-fill="<?= $h($rf['change']) ?>" aria-label="Edit your change">Edit</a><?php endif ?></p><?php endif ?>
   <?= (string) ($errorHtml ?? '') /* the content check's refusal, with the policy's (and the review's) link: RefusalCopy */ ?>
   <?php if (($said ?? '') !== ''): ?><p class="msg ok" role="status"><?= $h($said) ?></p><?php endif ?>
+
+  <?php if ($sampling): ?>
+  <section class="pc-look" aria-labelledby="pc-look-t" aria-busy="true" data-pc-look="running">
+    <h4 class="pc-sec" id="pc-look-t">A first look</h4>
+    <p class="pc-look-wait" role="status"><span class="spin" aria-hidden="true"></span><span>Taking a first look… <span class="hint"><?= $h(\App\Lib\Harvester\Service\FirstLook::limitsSaid()) ?></span></span></p>
+  </section>
+  <?php elseif ($lookState === \App\Lib\Harvester\Service\FirstLook::SHOWN):
+    // Its rows (at most FirstLook::ROWS), as the table has them: Cut asks why, ✎ takes a note (workbook.js), each steering the run.
+    $lookRows = (array) ($look['rows'] ?? []);
+    $found = (int) ($look['found'] ?? count($lookRows));
+    $cutN = (int) ($look['cut'] ?? 0);
+    $labels = array_column($card['columns'], 'label');
+    $lookSaid = number_format($found) . ($found === 1 ? ' row' : ' rows') . ($cutN > 0 ? ', ' . number_format($cutN) . ' cut' : '')
+        . ((string) ($look['spend'] ?? '') !== '' ? ' · ' . $look['spend'] : '');
+  ?>
+  <section class="pc-look" aria-labelledby="pc-look-t" data-pc-look="shown">
+    <h4 class="pc-sec" id="pc-look-t">A first look <span class="pc-look-n"><?= $h($lookSaid) ?></span></h4>
+    <?php if ($lookRows === []): ?>
+    <p class="hint">It found no rows.</p>
+    <?php else: ?>
+    <table class="pc-look-rows" data-look-rows aria-labelledby="pc-look-t">
+      <thead class="sr-only"><tr><th scope="col"><?= $h($labels[0] ?? 'Name') ?></th><th scope="col"><?= $h(implode(', ', array_slice($labels, 1))) ?></th><th scope="col">Actions</th></tr></thead>
+      <tbody><?php foreach ($lookRows as $lr) { (static function (array $row, array $labels, string $datasetId): void { $oob = false; include __DIR__ . '/_look_row.tpl.php'; })($lr, $labels, (string) $datasetId); } ?></tbody>
+    </table>
+    <?php if ($found + $cutN > count($lookRows)): ?><p class="hint">+<?= number_format($found + $cutN - count($lookRows)) ?> more in the table.</p><?php endif ?>
+    <?php endif ?>
+  </section>
+  <?php elseif ($lookState === \App\Lib\Harvester\Service\FirstLook::NONE && ($none = \App\Lib\Harvester\Service\FirstLook::noneSaid((string) ($look['why'] ?? ''))) !== ''): ?>
+  <p class="msg info" role="status" data-pc-look="none"><?= $h($none) ?></p>
+  <?php endif ?>
 
   <?php if ($qs !== null):
     // The questions together (understand_first: the reading's own and those about its assumptions), each an option or the
@@ -311,7 +354,7 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
           $unit = $tv('time', 'unit', $unit);
           $timeEditor = '<div class="seg pc-time-presets" role="group" aria-label="Time limit">' . $presets . '</div>'
             . '<form ' . $form('time', 'pc-form pc-time-own') . '><span class="unit"><label class="sr-only" for="pc-time-n">Time limit</label>'
-            . '<input id="pc-time-n" type="number" name="time" min="1" max="1440" step="1" required value="' . $h($num) . '" inputmode="numeric"' . ($open === 'time' ? ' aria-invalid="true"' : '') . '>'
+            . '<input id="pc-time-n" type="number" name="time" min="1" max="4320" step="1" required value="' . $h($num) . '" inputmode="numeric"' . ($open === 'time' ? ' aria-invalid="true"' : '') . '>'
             . '<label class="sr-only" for="pc-time-u">Unit</label><select id="pc-time-u" name="unit">'
             . '<option value="min"' . ($unit === 'min' ? ' selected' : '') . '>min</option><option value="h"' . ($unit === 'h' ? ' selected' : '') . '>h</option></select></span>'
             . $acts() . '</form>';
@@ -325,22 +368,27 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
   <p class="hint">The plan is made once you answer.</p>
   <?php endif ?>
 
-  <?php if ($editable): ?>
+  <?php if ($editable || $sampling): ?>
   <div class="pc-sticky">
   <div class="pc-go">
     <form id="pc-go" class="inline" method="post" action="/datasets/<?= $h($id) ?>/search/approve" hx-post="/datasets/<?= $h($id) ?>/search/approve" hx-target="#wb-state" hx-swap="outerHTML" data-pc-proceed>
       <input type="hidden" name="start_right_away_shown" value="1">
-      <label class="check"><input type="checkbox" name="start_right_away" value="1"<?= !empty($card['wb']['ready']['rightAway']) ? ' checked' : '' ?>> Start right away next time when it costs less than my limit</label>
+      <?php if (!$sampling): ?><label class="check"><input type="checkbox" name="start_right_away" value="1"<?= !empty($card['wb']['ready']['rightAway']) ? ' checked' : '' ?>> Start right away next time when it costs less than my limit</label><?php endif ?>
     </form>
     <span class="btns">
+      <?php if ($sampling): /* Skip the look: the run goes on now, the look's pass as its first (SearchLoop::skipLook) */ ?>
+      <form class="inline" method="post" action="/datasets/<?= $h($id) ?>/search/skip-look" hx-post="/datasets/<?= $h($id) ?>/search/skip-look" hx-target="#wb-state" hx-swap="outerHTML" data-pc-skip-look><button class="btn ghost" type="submit" data-busy="Starting…">Skip the look</button></form>
+      <?php else: ?>
       <a class="pc-adv" href="#details=setup" data-details="setup">Advanced setup</a>
-      <?php if ($q !== null): ?>
+      <?php endif ?>
+      <?php if ($q !== null || $sampling): ?>
       <button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>
       <?php else: ?>
       <button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>
       <?php endif ?>
     </span>
-    <?php if ($q !== null): ?><p class="hint pc-why" id="pc-why"><?= $nq > 1 ? 'Answer the questions above first.' : 'Answer the question above first.' ?></p><?php endif ?>
+    <?php if ($sampling): ?><p class="hint pc-why" id="pc-why">Proceed opens once the first look ends.</p>
+    <?php elseif ($q !== null): ?><p class="hint pc-why" id="pc-why"><?= $nq > 1 ? 'Answer the questions above first.' : 'Answer the question above first.' ?></p><?php endif ?>
   </div>
   <?php /* The change in the person's own words: the composer at the panel's foot (spec P2) plans again with it. */ ?>
   </div>

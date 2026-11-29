@@ -293,6 +293,10 @@ final class RunCoordinator
         // only flips the status while the process churns on, spending credits unseen.
         $summary = $run->summary;
         $summary['worker_pid'] = function_exists('getmypid') ? (int) getmypid() : 0;
+        // The search's first look (FirstLook), as it stands when the pass starts (a look skipped before it started is none): its
+        // pass is marked so, its limits the look's (EngineRunExecutor::passBudget), its rows the look's (PassRowWriter).
+        $look = FirstLook::passNow($ds, is_array($run->summary['fill'] ?? null));
+        if ($look) { $summary[FirstLook::RUN_KEY] = true; }
         // This worker ends the pass and folds it: until it says done, no other process folds it (PassEnd).
         $summary = PassEnd::begin($summary);
         $run = $run->with(['status' => RunStatus::Running, 'summary' => $summary]);
@@ -341,6 +345,7 @@ final class RunCoordinator
         }
         if ($rematchNotice !== '') { $log->record(RunStage::Score, 'notice', $rematchNotice, 0.0, ['models' => 'dedupe']); }
         $writer = new PassRowWriter($this->rows, $ds, $run->cycle, $index, new GenericKeys($this->records, $ds, $index), $log, $this->classifier, $this->scorer, $websites);
+        if ($look) { $writer->fromFirstLook($run->id); }
         // The evidence gate (parked evidence_gate): each value checked on the pages this search saved and the records it kept.
         if (\App\Lib\Engine\Evidence\EvidenceGate::on()) {
             $gate = new \App\Lib\Engine\Evidence\EvidenceGate(\App\Lib\Engine\Evidence\EvidencePages::ofCache($this->pageCaches->pageCache($ds)), $ds->schema);

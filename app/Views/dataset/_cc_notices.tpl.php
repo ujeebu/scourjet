@@ -25,7 +25,7 @@ $leads = array_values(array_filter((array) ($ds->stats['leads']['items'] ?? []),
   </details><?= $okNotice('leads:' . $searchKey, '#wb-leads') ?></div>
 <?php endif ?>
 <?php $nc = (int) ($wb['needsCheck'] ?? 0); if ($nc > 0 && empty($wb['active'])): /* Rows a check left unconfirmed (RowChecks): not results until checked */ ?>
-  <div class="msg info act" id="wb-check" role="status"><span><b><?= $h(number_format($nc) . ($nc === 1 ? ' row needs' : ' rows need')) ?> a check.</b> A check could not confirm <?= $nc === 1 ? 'it' : 'them' ?>, so <?= $nc === 1 ? 'it isn\'t' : 'they aren\'t' ?> in the results or the export until you keep <?= $nc === 1 ? 'it' : 'them' ?>.</span>
+  <div class="msg info act" id="wb-check" role="status"><span><b><?= $h(number_format($nc) . ($nc === 1 ? ' row needs' : ' rows need')) ?> a check.</b> A check could not confirm <?= $nc === 1 ? 'it' : 'them' ?>, so <?= $nc === 1 ? 'it isn\'t' : 'they aren\'t' ?> in the results or the export until you restore <?= $nc === 1 ? 'it' : 'them' ?>.</span>
     <span class="acts"><button class="btn ghost sm" type="button" data-cc-check>Show <?= $nc === 1 ? 'it' : 'them' ?></button></span></div>
 <?php endif ?>
 <?php if (!empty($feasNote) && !\App\Lib\Harvester\Service\Workbook::dismissed($ds, 'feas')): ?>

@@ -8,8 +8,9 @@ use App\Lib\Harvester\Entity\{Countries, IdentityTokens};
  * (the live clarity check, 2026-11-24: the same assumption judged high in one run and low in the next, so the same request
  * asked and did not ask). An assumption is of high impact only when its kind's policy lets it be asked (app/Config/
  * request_assumptions.json `asks`: what counts is asked when open, the sources only when the request qualifies them with a
- * word such as "major", the place only when the request names none or a vague area; one row's unit, a category word's
- * scope, a column's value, the time window and the languages never) and the request leaves it open:
+ * word such as "major", the place only when the request names none or a vague area, a category word's scope only when the
+ * request names examples the choice goes wider than or depends on a name nothing describes; one row's unit, a column's
+ * value, the time window and the languages never) and the request leaves it open:
  *
  * - not a question about method (which source to trust, where to look) or about rows missing a value or closed;
  * - not a question about what shows or proves that a row meets the request's words ("what proves a bakery is artisanal"),
@@ -21,6 +22,11 @@ use App\Lib\Harvester\Entity\{Countries, IdentityTokens};
  *   options only widening past the request's words, or a first option that is the request's plain words and then what
  *   they take in);
  * - for what counts and the sources, its first option is more than the request's plain words ("the main ones", "any X");
+ * - for a category word's scope, the request names examples of what it wants and the choice goes wider than them (a search
+ *   of 2026-11-29: "tools similar to ScourJet and Exa" read as every web data collection tool by
+ *   guess, "only AI search APIs like Exa" never asked, and 146 scrapers and document parsers kept: widens()), or the request
+ *   depends on a name nothing describes and the choice is about what the rows are (anchors()); a clear request names neither,
+ *   and its scope is planned with its plain meaning, as always;
  * - no question about a price's basis (one-time or recurring): a request that names a recurring price settles it, and the
  *   price rule settles it for one that does not (Validators\PriceBasis).
  *
@@ -77,9 +83,11 @@ final class Impact
      *
      * @param array<string, mixed> $x an assumption as Assumptions::clean keeps it
      * @param array<string, true> $kind the reading's kind words (kindWords())
+     * @param array{examples?: list<string>, unknown?: list<string>} $anchors what a choice about a category word's scope is
+     *        weighed against (anchors()); without them, the examples the request writes (examples()) and no name left unknown
      * @return array{0: 'high'|'low', 1: string}
      */
-    public static function of(array $x, string $request, array $kind = []): array
+    public static function of(array $x, string $request, array $kind = [], array $anchors = []): array
     {
         $about = (string) ($x['about'] ?? '');
         $policy = Assumptions::policy($about);
@@ -99,6 +107,7 @@ final class Impact
         if ($policy === 'qualified' && !self::qualified($request, $x)) {
             return ['low', 'the request names its sources, or leaves where to look to the search'];
         }
+        if ($policy === 'anchored' && ($why = self::unanchored($x, $request, $kind, $anchors)) !== null) { return ['low', $why]; }
         if ($policy === 'open' && ($why = self::settled($x, $request, $kind)) !== null) { return ['low', $why]; }
         if (in_array($policy, ['open', 'qualified'], true) && self::restates((string) ($x['chose'] ?? ''), $request, $kind)) {
             return ['low', 'its first option is the request\'s own plain words'];
@@ -146,6 +155,215 @@ final class Impact
             return 'what a word of the request covers: its first option is the request\'s plain words, planned with what they take in';
         }
         return null;
+    }
+
+    /**
+     * What a choice about a category word's scope is weighed against (the `anchored` policy), from the reading $a of $request:
+     * the examples the request names of what it wants (examples(): the reading's subject of a relation of its own kind, and the
+     * names the request writes after a word of `examples`), and the names it depends on that nothing describes: each name the
+     * reading read ($named: its `named` as answered) that the request writes, that it does not know, and that none of its facts
+     * is about. The same reading of the same request always gives the same anchors.
+     *
+     * @param list<array<string, mixed>> $named
+     * @return array{examples: list<string>, unknown: list<string>}
+     */
+    public static function anchors(Assignment $a, string $request, array $named = []): array
+    {
+        $described = [];
+        foreach ($a->facts as $f) {
+            $w = self::words((string) ($f['name'] ?? ''));
+            if ($w !== []) { $described[] = $w; }
+        }
+        $unknown = [];
+        foreach ($named as $n) {
+            if (!is_array($n) || !is_scalar($n['name'] ?? null)) { continue; }
+            $name = trim((string) $n['name']);
+            if ($name === '' || mb_stripos($request, $name) === false || in_array($name, $unknown, true)) { continue; }
+            if (filter_var($n['known'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== false) { continue; }
+            $w = self::words($name);
+            foreach ($described as $d) {
+                if (self::within($w, $d) || self::within($d, $w)) { continue 2; }
+            }
+            $unknown[] = $name;
+        }
+        return ['examples' => self::examples($request, $a->relation, $a->subject), 'unknown' => $unknown];
+    }
+
+    /**
+     * The examples the request names of what it wants, folded, each once, in the order written: the reading's subject when its
+     * relation is of the subject's own kind ("similar to", "alternatives", "competitors": Assignment::sameKind, or a word of
+     * `examples`), each of its names the request writes; then the names the request writes right after a word of `examples`
+     * ("similar to ScourJet and Exa", "like Stripe", "comme Notion et Obsidian"), up to the first word that is neither a name
+     * nor a conjunction between names ("like Stripe and Adyen in Germany": stripe, adyen). [] when it names none: a subject of
+     * another kind ("companies that use Figma") is what the rows are tied to, never one of them.
+     *
+     * @return list<string>
+     */
+    public static function examples(string $request, string $relation = '', string $subject = ''): array
+    {
+        $out = [];
+        $like = self::list('examples');
+        if (trim($subject) !== '' && (Assignment::sameKind($relation) || isset($like[IdentityTokens::fold($relation)]))) {
+            $req = self::words($request);
+            $and = implode('|', array_map(static fn(string $w): string => preg_quote($w, '/'), self::phrases('conjunctions')));
+            foreach (preg_split('/\s*[,;\/&+]\s*' . ($and !== '' ? '|\s+(?:' . $and . ')\s+' : '') . '/iu', $subject) ?: [] as $one) {
+                $w = self::words($one);
+                if ($w !== [] && self::within($w, $req)) { $out[implode(' ', $w)] = true; }
+            }
+        }
+        $tokens = self::tokens($request);
+        $n = count($tokens);
+        $function = self::list('function');
+        $conjunctions = self::list('conjunctions');
+        $marks = array_map(static fn(string $p): array => explode(' ', $p), self::phrases('examples'));
+        for ($i = 0; $i < $n; $i++) {
+            foreach ($marks as $m) {
+                if (!self::marks($tokens, $i, $m)) { continue; }
+                $name = [];
+                $named = false;
+                for ($j = $i + count($m); $j < $n && $tokens[$j] !== null; $j++) {
+                    [$w, $isName] = $tokens[$j];
+                    if ($isName) { $name[] = $w; continue; }
+                    if ($name !== []) { $out[implode(' ', $name)] = true; $name = []; $named = true; }
+                    // An article before the first name ("like the X"), a conjunction between names ("X and Y"): the list goes on.
+                    if ((!$named && isset($function[$w])) || ($named && isset($conjunctions[$w]))) { continue; }
+                    break;
+                }
+                if ($name !== []) { $out[implode(' ', $name)] = true; }
+                break;
+            }
+        }
+        return array_map('strval', array_keys($out));
+    }
+
+    /**
+     * True when a choice goes wider than the examples the request names ($examples, folded: examples()): the assumption is
+     * weighed against them (its label, question or an alternative names one), some of its alternatives keep to them (one names
+     * an example, or keeps to part of what it names with a word of `narrow`: "Only AI search APIs like Exa", "Only tools that
+     * output tables"), and its first option keeps to no part itself (no word of `narrow`) and goes past those alternatives:
+     * naming no example, it adds kinds of things they do not ("AI web search APIs, scrapers and crawlers"), or drops the
+     * examples one of them keeps to ("AI search APIs" beside "Only AI search APIs like Exa"); naming one, it widens past them
+     * with a word of `widen` and adds kinds of things ("AI search APIs like Exa, and also scrapers"). Words are compared by
+     * their stems (kinds()).
+     *
+     * @param array<string, mixed> $x
+     * @param list<string> $examples
+     */
+    public static function widens(array $x, array $examples): bool
+    {
+        $chose = (string) ($x['chose'] ?? '');
+        if ($examples === [] || trim($chose) === '' || self::says($chose, 'narrow')) { return false; }
+        $alts = array_values(array_filter(array_map('strval', (array) ($x['alternatives'] ?? [])), static fn(string $o): bool => trim($o) !== ''));
+        $names = static fn(string $t): bool => self::namesAny($t, $examples);
+        $naming = array_values(array_filter($alts, $names));
+        $kept = array_values(array_filter($alts, static fn(string $o): bool => $names($o) || self::says($o, 'narrow')));
+        $weighed = $naming !== [] || $names((string) ($x['label'] ?? '')) || $names((string) ($x['question'] ?? ''));
+        if (!$weighed || $kept === []) { return false; }
+        $past = [];
+        foreach ($kept as $o) {
+            foreach (self::kinds($o, $examples) as $k) { $past[$k] = true; }
+        }
+        $added = array_values(array_filter(self::kinds($chose, $examples), static fn(string $k): bool => !isset($past[$k])));
+        if ($names($chose)) { return self::says($chose, 'widen') && $added !== []; }
+        return $added !== [] || $naming !== [];
+    }
+
+    /**
+     * Why a choice about a category word's scope is planned with its plain meaning (the `anchored` policy), null when the
+     * request leaves it open: it names examples of what it wants and the choice goes wider than them (widens()), or it depends
+     * on a name nothing describes and the choice is about what the rows are (aboutRows()).
+     *
+     * @param array<string, mixed> $x
+     * @param array<string, true> $kind
+     * @param array{examples?: list<string>, unknown?: list<string>} $anchors
+     */
+    private static function unanchored(array $x, string $request, array $kind, array $anchors): ?string
+    {
+        $examples = array_values(array_map('strval', (array) ($anchors['examples'] ?? self::examples($request))));
+        $unknown = array_values(array_map('strval', (array) ($anchors['unknown'] ?? [])));
+        if (self::widens($x, $examples) || ($unknown !== [] && self::aboutRows($x, $kind, $unknown))) { return null; }
+        $plain = 'a category word\'s scope, planned with its plain meaning: ';
+        if ($examples !== []) { return $plain . 'its first option goes no wider than the examples the request names'; }
+        if ($unknown !== []) { return $plain . 'it is not about what the rows are, which is what a name left unknown leaves open'; }
+        return $plain . 'the request names no examples of what it wants and depends on no name left unknown';
+    }
+
+    /**
+     * True when an assumption is about what the rows are: its label, question or options use one of the reading's kind words
+     * ($kind, by stem) or one of $names (names the request depends on).
+     *
+     * @param array<string, mixed> $x
+     * @param array<string, true> $kind
+     * @param list<string> $names
+     */
+    private static function aboutRows(array $x, array $kind, array $names): bool
+    {
+        $text = implode(' ', [(string) ($x['label'] ?? ''), (string) ($x['question'] ?? ''), ...Assumptions::options($x)]);
+        foreach (self::content($text) as $w) {
+            if (self::ofKind($w, $kind)) { return true; }
+        }
+        $words = self::words($text);
+        foreach ($names as $n) {
+            if (self::within(self::words($n), $words)) { return true; }
+        }
+        return false;
+    }
+
+    /**
+     * The kinds of things a text names, to compare options by: its content words' stems, less the plain words, those that widen,
+     * narrow, take in, name examples or negate (`plain`, `widen`, `narrow`, `includes`, `examples`, `negations`), numbers, and
+     * the words of $examples themselves.
+     *
+     * @param list<string> $examples
+     * @return list<string>
+     */
+    private static function kinds(string $text, array $examples): array
+    {
+        $skip = [];
+        foreach (['plain', 'widen', 'narrow', 'includes', 'examples', 'negations'] as $list) {
+            foreach (array_keys(self::list($list)) as $p) {
+                foreach (explode(' ', (string) $p) as $w) { $skip[$w] = true; }
+            }
+        }
+        foreach ($examples as $p) {
+            foreach (explode(' ', $p) as $w) { $skip[$w] = true; }
+        }
+        $out = [];
+        foreach (self::content($text) as $w) {
+            if (isset($skip[$w]) || preg_match('/^\d+$/', $w) === 1) { continue; }
+            $out[self::stem($w)] = true;
+        }
+        return array_map('strval', array_keys($out));
+    }
+
+    /** True when $text names one of $examples (folded phrases), as a run of its words. @param list<string> $examples */
+    private static function namesAny(string $text, array $examples): bool
+    {
+        $words = self::words($text);
+        foreach ($examples as $e) {
+            if (self::within(explode(' ', $e), $words)) { return true; }
+        }
+        return false;
+    }
+
+    /** True when $tokens (tokens()) hold the words $mark from $at, within one sentence. @param list<string> $mark */
+    private static function marks(array $tokens, int $at, array $mark): bool
+    {
+        foreach ($mark as $k => $w) {
+            if (($tokens[$at + $k] ?? null) === null || $tokens[$at + $k][0] !== $w) { return false; }
+        }
+        return true;
+    }
+
+    /** True when the words $part are a run of $words. @param list<string> $part @param list<string> $words */
+    private static function within(array $part, array $words): bool
+    {
+        $n = count($part);
+        if ($n === 0) { return false; }
+        for ($i = 0; $i + $n <= count($words); $i++) {
+            if (array_slice($words, $i, $n) === $part) { return true; }
+        }
+        return false;
     }
 
     /**
@@ -373,19 +591,37 @@ final class Impact
      */
     private static function names(string $request): array
     {
+        $function = self::list('function');
         $out = [];
-        $other = preg_match('/[^\p{Latin}\p{Common}\p{Inherited}]/u', $request) === 1;
+        foreach (self::tokens($request) as $t) {
+            if ($t !== null && $t[1] && !isset($function[$t[0]])) { $out[$t[0]] = true; }
+        }
+        return $out;
+    }
+
+    /**
+     * The folded words of $text in order, each with whether it is part of a name the text writes (names(): a word written with
+     * a capital inside a sentence, in capitals, with a digit among letters, or in Latin letters within words of another
+     * script), and null at a sentence's end.
+     *
+     * @return list<?array{0: string, 1: bool}>
+     */
+    private static function tokens(string $text): array
+    {
+        $out = [];
+        $other = preg_match('/[^\p{Latin}\p{Common}\p{Inherited}]/u', $text) === 1;
         $start = true;
-        preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\p{M}\'’-]*|[.!?]/u', $request, $m);
+        preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\p{M}\'’-]*|[.!?]/u', $text, $m);
         foreach ($m[0] as $t) {
-            if (preg_match('/^[.!?]$/u', $t) === 1) { $start = true; continue; }
+            if (preg_match('/^[.!?]$/u', $t) === 1) { $start = true; $out[] = null; continue; }
+            // A name's possessive ending and an elided article before it are no part of it ("Exa's", "d'Airtable").
+            $t = (string) preg_replace(['/[\'’]s$/u', '/^(?:[cdjlmnst]|qu)[\'’](?=\p{Lu})/u'], '', $t);
             $name = preg_match('/\p{L}/u', $t) === 1 && preg_match('/\p{N}/u', $t) === 1
                 || preg_match('/^\p{Lu}{2,}$/u', $t) === 1
                 || (!$start && preg_match('/^\p{Lu}/u', $t) === 1)
                 || ($other && preg_match('/^\p{Latin}/u', $t) === 1);
             $start = false;
-            if (!$name) { continue; }
-            foreach (self::content($t) as $w) { $out[$w] = true; }
+            foreach (self::words($t) as $w) { $out[] = [$w, $name]; }
         }
         return $out;
     }

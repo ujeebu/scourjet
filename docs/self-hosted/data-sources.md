@@ -120,6 +120,6 @@ opt-out rules).
 
 ### Adding your own
 
-Today a new source is a new file in `app/Config/data_apis/`, under the Apache License 2.0, with its tests: open a pull
-request ([CONTRIBUTING.md](../../CONTRIBUTING.md)). **Loading your own files from a folder of your own, outside the tree,
-comes in 1.1**; until then a file you add to the tree is lost at the next update.
+A new source is a new file in `app/Config/data_apis/`, under the Apache License 2.0, with its tests: open a pull request
+([CONTRIBUTING.md](../../CONTRIBUTING.md)). An update replaces the tree, so a file you add there and do not send upstream
+is lost at the next update.

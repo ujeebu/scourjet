@@ -63,6 +63,29 @@ final class MarkUndoRunTest extends ScourjetHttpTestCase
         $this->assertSame('<span>A run already used these marks. Restore rows from the Cut view.</span>', $this->line($id));
     }
 
+    public function test_restore_then_undo_puts_the_cut_back_exactly(): void
+    {
+        [$id, $chain] = $this->seed();
+        $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$chain], 'mark' => 'cut', 'reasons' => [$chain => 'A chain'], 'codes' => [$chain => 'wrong_entity']])->assertOk();
+        $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$chain], 'mark' => 'restore'])->assertOk();
+        $this->assertSame('kept', $this->state($chain), 'restored: kept, so no automatic cut takes it');
+        $this->assertStringStartsWith('<span>1 row restored</span><span aria-hidden="true"> · </span><button', $this->line($id));
+
+        $this->htmx('/datasets/' . $id . '/rows/undo', ['undo' => $this->undoId($id)])->assertOk();
+        $row = (new FileRowRepository($this->tmpDir . '/rows'))->find($chain);
+        $this->assertSame(['cut', 'A chain', 'wrong_entity'], [$row->reviewState, $row->reviewReason, $row->reviewCode], 'the cut as it was');
+        $this->assertSame('<span>Undone.</span>', $this->line($id));
+    }
+
+    public function test_restore_then_a_run_starts_says_to_mark_the_rows_again(): void
+    {
+        [$id, $chain] = $this->seed();
+        $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$chain], 'mark' => 'cut'])->assertOk();
+        $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$chain], 'mark' => 'restore'])->assertOk();
+        $this->svc->startRun($id);
+        $this->assertSame('<span>A run already used these marks. Mark the rows again to change them.</span>', $this->line($id), 'no view named that is gone');
+    }
+
     /** A done search with an approved plan and one row. @return array{0: string, 1: string} the search and its row */
     private function seed(): array
     {

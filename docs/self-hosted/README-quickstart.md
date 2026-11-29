@@ -25,7 +25,7 @@ curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/in
 ```
 
 The installer checks the machine, downloads the release's source (checked against the SHA-256 it carries) and builds
-the image on your machine (a few minutes the first time: no image is published for the beta), writes `~/scourjet`
+the image on your machine (a few minutes the first time), writes `~/scourjet`
 (`compose.yaml` and a private `.env` with new secrets), starts ScourJet on `127.0.0.1:8080` and prints a one-time
 setup link. Open it, choose the admin password, add your keys (or **Later**), and open the demo. From a clone,
 `sh deploy/selfhost/install.sh` builds the clone instead. `sh install.sh --dry-run` shows what it would do and changes

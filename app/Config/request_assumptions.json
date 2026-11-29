@@ -17,7 +17,7 @@
     "scope": {
       "what": "which sub-kinds or fields a category word of the request covers (what counts as a kind of business, technology, product, event or trade): planned with its plain meaning, as sources use the word",
       "condition": false,
-      "asks": "never"
+      "asks": "anchored"
     },
     "sources": {
       "what": "which sources count: which ones a word of the request such as major, top, leading, main or official names, or where to look",
@@ -48,11 +48,12 @@
   "policies": {
     "open": "asked when the request leaves it open: none of its options is the request's own words, its first option is more than the request's plain words (nor is the part of it before what it takes in), the request's own words it is about are kept by one of its other options unless those only widen past them, it is no product's condition with new first (unless the request names a condition), and it is no question about method, about what shows a row meets the request's words (unless about a name it writes), about rows missing a value or closed, or about a price's basis",
     "qualified": "asked only when a word of 'qualifiers' in the request names what it is about (its label, question or options use a word next to it, never past a conjunction before it), and the request leaves it open as 'open' says",
+    "anchored": "asked only when the request names examples of what it wants (the reading's relation of the subject's own kind and its subject, such as similar to, alternatives to or competitors of, or names the request writes right after a word of 'examples') and its first option goes wider than them (an option names an example, or an option keeps to part of what it names with a word of 'narrow'; its first option keeps to no part, and adds kinds of things those options do not or, naming no example, drops the examples they keep to; one that names an example goes wider only with a word of 'widen'), or when the request depends on a name nothing describes (the reading does not know it and no FACT is about it) and it is about what the rows are (its label, question or options use the reading's kind words or that name); and it is no question about method or about rows missing a value. Else planned with its plain meaning, as a clear request always is",
     "unnamed": "asked only when the request names no place (no country, region or people's name: Entity\\Countries; none of the words of its options, the kind's aside) or only a vague area (a word of 'vague_places'), and it is no question about method or about rows missing a value",
     "never": "never asked: planned with as the best guess, shown on the plan card, where the person can change it"
   },
   "words": {
-    "note": "Folded like names (lower case, no accents). 'function': words a comparison of the request with a choice leaves out; 'plain': words that add nothing to the request's own (a choice made of the request's words and these is its plain reading); 'qualifiers': words that leave which sources count open; 'vague_places': words that leave the place open; 'method': a question about where to look or which source to trust; 'fill': a question about rows missing a value, or closed or inactive ones (a phrase of several words matches as written); 'proof': a question about what shows or proves that a row meets a word of the request; 'widen': an option that widens the one before it ('also', 'include'); 'includes': where a choice goes on to what it takes in; 'negations': a word that says the next one is not met; 'conjunctions': words that end a qualifier's reach back; 'column_marks': words after which a request lists the columns it asks for; 'new': a product's new condition, the plain reading of its price or listing; 'condition': a product's other conditions, or the word for it; 'condition_names': the words a request names a condition with (a column of it); 'unit_phrases': how a choice says what one row is (the words after it are the kind); 'unit_ends': where that kind ends.",
+    "note": "Folded like names (lower case, no accents). 'function': words a comparison of the request with a choice leaves out; 'plain': words that add nothing to the request's own (a choice made of the request's words and these is its plain reading); 'qualifiers': words that leave which sources count open; 'vague_places': words that leave the place open; 'method': a question about where to look or which source to trust; 'fill': a question about rows missing a value, or closed or inactive ones (a phrase of several words matches as written); 'proof': a question about what shows or proves that a row meets a word of the request; 'widen': an option that widens the one before it ('also', 'include'); 'includes': where a choice goes on to what it takes in; 'negations': a word that says the next one is not met; 'conjunctions': words that end a qualifier's reach back; 'column_marks': words after which a request lists the columns it asks for; 'new': a product's new condition, the plain reading of its price or listing; 'condition': a product's other conditions, or the word for it; 'condition_names': the words a request names a condition with (a column of it); 'unit_phrases': how a choice says what one row is (the words after it are the kind); 'unit_ends': where that kind ends; 'examples': words after which a request names examples of what it wants ('similar to', 'like', 'alternatives to': the names right after them); 'narrow': words that keep an option to part of what it names ('only').",
     "function": ["a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "from", "with", "and", "or", "nor", "but", "as", "is", "are", "be", "was", "were", "that", "which", "who", "whose", "whom", "this", "these", "those", "it", "its", "their", "them", "they", "there", "should", "would", "could", "can", "do", "does", "did", "you", "your", "we", "i", "me", "my", "if", "than", "then", "into", "per", "via",
       "le", "la", "les", "l", "un", "une", "des", "de", "du", "d", "et", "ou", "en", "au", "aux", "a", "dans", "sur", "pour", "par", "avec", "ce", "cette", "ces", "qui", "que", "dont", "est", "sont", "il", "elle", "ils", "elles", "leur", "leurs", "son", "sa", "ses", "se", "s", "vous", "votre", "faut",
       "el", "los", "las", "unos", "unas", "del", "al", "y", "o", "con", "por", "para", "quien", "cual", "es", "son", "su", "sus", "lo", "te", "tu",
@@ -125,6 +126,16 @@
       "una fila por", "una fila para cada", "cada fila es",
       "eine zeile pro", "eine zeile je", "jede zeile ist",
       "صف لكل", "سطر لكل", "كل صف"],
-    "unit_ends": ["with", "using", "including", "and its", "as", "only", "alone", "solely", "avec", "en", "seulement", "uniquement", "con", "solo", "solamente", "unicamente", "mit", "nur", "allein", "مع", "فقط"]
+    "unit_ends": ["with", "using", "including", "and its", "as", "only", "alone", "solely", "avec", "en", "seulement", "uniquement", "con", "solo", "solamente", "unicamente", "mit", "nur", "allein", "مع", "فقط"],
+    "examples": ["similar to", "like", "such as", "for example", "alternatives to", "alternative to", "alternatives for", "comparable to", "competitors of", "competitors to", "rivals of", "the likes of",
+      "comme", "similaire a", "similaires a", "semblable a", "semblables a", "alternative a", "alternatives a", "concurrents de", "par exemple", "du type", "tel que", "tels que", "telle que", "telles que",
+      "como", "similar a", "similares a", "parecido a", "parecida a", "parecidos a", "parecidas a", "alternativa a", "alternativas a", "competidores de", "por ejemplo", "tipo",
+      "wie", "ahnlich wie", "alternative zu", "alternativen zu", "konkurrenten von", "zum beispiel",
+      "مثل", "شبيه", "شبيهة", "على غرار", "بديل", "بدائل", "منافسي"],
+    "narrow": ["only", "just", "solely", "purely", "exclusively", "strictly",
+      "seulement", "uniquement", "exclusivement", "strictement",
+      "solo", "solamente", "unicamente", "exclusivamente",
+      "nur", "ausschliesslich", "lediglich",
+      "فقط", "حصرا"]
   }
 }

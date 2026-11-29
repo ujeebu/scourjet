@@ -209,9 +209,11 @@ final class KindCheck
      * @param list<string> $also the other words for the kind (KindCheck::resolved), the same category
      * @param ?array{word: string, subject: string} $relationTo the relation of another kind the request asks its rows by (relationOf()):
      *        each row is asked whether it is itself the subject's kind
+     * @param bool $qualify ask as the request qualifies its rows whatever kind_qualifier says (a first look's rows judged again after
+     *        the person changed what counts: LookJudge)
      * @return array<string, array{class: string, row_kind: string, quote: string, confidence: float}> row id => its verdict (class other, unsure or same); a row with no answer has none
      */
-    public function check(array $rows, string $kind, string $criteria, string $objective, array $facts = [], array $also = [], ?array $relationTo = null): array
+    public function check(array $rows, string $kind, string $criteria, string $objective, array $facts = [], array $also = [], ?array $relationTo = null, bool $qualify = false): array
     {
         $this->failures = 0;
         $this->unanswered = 0;
@@ -227,7 +229,7 @@ final class KindCheck
         $otherKind = $kindIsRelation || $byRelation;
         // The request's own qualifiers for one row (kind_qualifier, parked): a kind of thing is also asked whether each row is it as the
         // request qualifies it, from the request's words (a drafter's "conference" for "artificial intelligence conferences").
-        $qualified = !$relation && trim($objective) !== '' && \App\Lib\Harvester\Parked::on(self::QUALIFIER_SWITCH);
+        $qualified = !$relation && trim($objective) !== '' && ($qualify || \App\Lib\Harvester\Parked::on(self::QUALIFIER_SWITCH));
         // A kind of thing is judged by its category alone: its head noun, and its other words' heads (the plural, the synonyms),
         // never the words that qualify it (its subject, a place, a condition). A relation is judged as the request and facts say.
         $category = $relation ? $kind : (self::category($kind) ?: $kind);

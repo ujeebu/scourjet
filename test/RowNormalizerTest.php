@@ -351,4 +351,23 @@ class RowNormalizerTest extends TestCase
             $this->assertSame(['value' => '$30.55/mo', 'basis' => 'month'], $row->provenance['price_basis']['price'] ?? null, $objective);
         }
     }
+
+    public function test_a_names_markup_and_its_pages_note_are_no_part_of_it_and_the_pages_text_is_kept(): void
+    {
+        $cfg = JobConfig::fromArray(['objective' => 'Michelin-starred restaurants in Copenhagen', 'schema' => [
+            ['name' => 'Name', 'type' => 'string', 'required' => true, 'role' => 'identity'],
+            ['name' => 'Michelin stars', 'type' => 'string'],
+        ]]);
+        $n = new RowNormalizer($cfg, new ValidatorRegistry());
+        $row = $n->normalize(['Name' => "Kadeau _\u{2013} ny_", 'Michelin stars' => '_3_']);
+        $this->assertSame('Kadeau', $row->data['Name'], 'the list\'s "new" note is not the name');
+        $this->assertSame("Kadeau _\u{2013} ny_", $row->provenance['raw']['Name'] ?? null, 'as the page wrote it');
+        $this->assertSame('_3_', $row->data['Michelin stars'], 'only the name is cleaned');
+        // A bold name is no masked one ("**" is no run of mask characters there).
+        $bold = $n->normalize(['Name' => '**Geranium**']);
+        $this->assertSame('Geranium', $bold->data['Name'] ?? null);
+        $this->assertArrayNotHasKey('masked_identity', $bold->provenance);
+        // A name with nothing to take out keeps no page form.
+        $this->assertArrayNotHasKey('raw', $n->normalize(['Name' => 'camelot_py'])->provenance);
+    }
 }

@@ -6,9 +6,9 @@ use App\Lib\Harvester\Domain\DatasetRow;
 /**
  * Rows a check left unconfirmed need the person's check before they are results (the operator's rule, 2026-11-20): they
  * are left out of Results, their counts and the default export, and listed in the workbook's "Needs a check" view with
- * the check's reason, where Keep and Cut work as usual (a row the person kept is confirmed). One rule for every check
- * that marks a row so: the flag a check puts on the row's identity (a value's sources' `flags`), each behind the parked
- * change that makes it, so with that change off nothing changes (a row flagged while it was on counts as before).
+ * the check's reason, where each row has Restore and Cut (a row the person restored is kept: confirmed). One rule for
+ * every check that marks a row so: the flag a check puts on the row's identity (a value's sources' `flags`), each behind the
+ * parked change that makes it, so with that change off nothing changes (a row flagged while it was on counts as before).
  */
 final class RowChecks
 {

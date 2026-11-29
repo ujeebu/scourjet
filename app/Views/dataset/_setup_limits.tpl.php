@@ -70,7 +70,7 @@ $hints = [
           <?php endforeach ?>
           <?php if ($legend === 'Size and spend'): ?>
           <label class="field"><span>Time limit</span>
-            <span class="unit"><input type="number" name="budget[time_limit]" min="1" max="1440" step="1" value="<?= (int) $timeN ?>" inputmode="numeric"><select name="budget[time_unit]" aria-label="Time limit unit"><option value="min"<?= $timeUnit === 'min' ? ' selected' : '' ?>>min</option><option value="h"<?= $timeUnit === 'h' ? ' selected' : '' ?>>h</option></select></span>
+            <span class="unit"><input type="number" name="budget[time_limit]" min="1" max="4320" step="1" value="<?= (int) $timeN ?>" inputmode="numeric"><select name="budget[time_unit]" aria-label="Time limit unit"><option value="min"<?= $timeUnit === 'min' ? ' selected' : '' ?>>min</option><option value="h"<?= $timeUnit === 'h' ? ' selected' : '' ?>>h</option></select></span>
           </label>
           <?php endif ?>
           <?php if ($legend === 'Each month' && !$hostedCost): ?>

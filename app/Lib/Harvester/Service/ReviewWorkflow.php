@@ -288,12 +288,14 @@ final class ReviewWorkflow
 
     /**
      * Set the review mark of the given rows right away: 'keep' -> kept, 'cut' -> cut,
-     * 'clear' -> pending. Rows are updated in place, never deleted (the workbook stream's
-     * row cursor depends on that). Ids that don't belong to $datasetId are ignored.
+     * 'clear' -> pending, 'restore' -> kept (the workbook's Restore on a cut row: the person says
+     * the cut was wrong, so the row is locked against the automatic cuts, as a kept row is; no
+     * reason is asked, and it is labelled as a keep). Rows are updated in place, never deleted (the
+     * workbook stream's row cursor depends on that). Ids that don't belong to $datasetId are ignored.
      *
      * A reason code (MarkReason: a cut's or a keep's own) sent with the mark is saved with it; a
      * code that is not the mark's own is dropped. A reason text without a code is mapped to one by
-     * keyword. Each mark is appended to the workspace's labels.
+     * keyword; a restore takes neither. Each mark is appended to the workspace's labels.
      *
      * @param list<string> $rowIds
      * @param array<string,string> $reasons rowId => why (optional; trimmed, kept to REASON_MAX characters)
@@ -311,8 +313,9 @@ final class ReviewWorkflow
      */
     public function markRowsWithBefore(string $datasetId, array $rowIds, string $mark, array $reasons = [], array $codes = [], string $user = ''): array
     {
-        $state = ['keep' => 'kept', 'cut' => 'cut', 'clear' => 'pending'][$mark]
+        $state = ['keep' => 'kept', 'cut' => 'cut', 'clear' => 'pending', 'restore' => 'kept'][$mark]
             ?? throw new \InvalidArgumentException("Unknown row mark: {$mark}");
+        if ($mark === 'restore') { [$reasons, $codes] = [[], []]; }   // a restore takes no reason or code; the cut's are dropped with it
         $out = [];
         $before = [];
         foreach (array_unique($rowIds) as $rowId) {
@@ -348,7 +351,7 @@ final class ReviewWorkflow
             });
             if ($row !== null && $was !== null) { $out[] = $row; $before[] = $was; }
         }
-        $this->label($datasetId, $out, $mark === 'clear' ? 'clear' : $mark, null, $user);
+        $this->label($datasetId, $out, $mark === 'restore' ? 'keep' : $mark, null, $user);
         $this->toolMarks($datasetId, $out);
         return [$out, $before];
     }
@@ -849,15 +852,16 @@ final class ReviewWorkflow
     /**
      * Saves $profile as the search's steering, as it is. $note: the person's own words it was made
      * from, kept with it in the same write as a note waiting for the next run (SteeringNotes).
+     * @return ?array the note kept, null when none was (no words, or a store that keeps no notes)
      */
-    public function saveSteering(string $datasetId, SteeringProfile $profile, ?string $note = null): void
+    public function saveSteering(string $datasetId, SteeringProfile $profile, ?string $note = null): ?array
     {
         if ($this->steering === null) { throw new \RuntimeException('Steering needs a steering store.'); }
         if ($note !== null && trim($note) !== '' && $this->steering instanceof SteeringNotesStore) {
-            $this->steering->saveWithNote($datasetId, $profile, $note);
-            return;
+            return $this->steering->saveWithNote($datasetId, $profile, $note);
         }
         $this->steering->save($datasetId, $profile);
+        return null;
     }
 
     /** The person's steering notes on $datasetId, oldest first, each with the run that used it (null: waiting). @return list<array> */

@@ -46,6 +46,10 @@ use App\Lib\Harvester\Domain\DatasetRow;
  * - in a search with no place, the very same name read on other sites (two list articles naming
  *   one product, library or channel, each giving what the other lacks) is one entity when every
  *   value both give agrees and only one row qualifies (sameNameElsewhere());
+ * - in a search of places, a row that carries nothing but its name (no email, phone, website or other strong key, no street
+ *   address: a guide's "Formel B" and its stars) is the one row of that name, its kind's words left out ("Restaurant Aure" is
+ *   "Aure"), when exactly one row carries it, nothing tells the two apart (a date, a code, two places) and no two rows carry
+ *   it on two streets (nameAlone()); two rows of the name are two entities, and a name alone merges into neither;
  * - a candidate matching several rows attaches to the one matched by the strongest key
  *   (dedup, email, phone, website, identity or the card link, then name or code); the others are `possible_duplicate`.
  *
@@ -75,6 +79,8 @@ final class EntityResolver
     private const ELSEWHERE_MIN_WORD = 4;
     /** A merge on one name, its kind's words and its venue left out, in one place (sameNameInPlace()). */
     public const PLACE_NAME = 'place_name';
+    /** A merge on the one row of a name, one of the two carrying nothing but that name (nameAlone()). */
+    public const NAME_ALONE = 'name_alone';
 
     /**
      * A token on more than this share of rows (and more than GENERIC_MIN_ROWS rows) is generic
@@ -560,6 +566,11 @@ final class EntityResolver
                 $mergeable[$rid] = ['rank' => count(EntityKeys::STRONG) + 1, 'via' => self::PLACE_NAME, 'hits' => 0];
             }
         }
+        if ($mergeable === []) {
+            foreach ($this->nameAlone($cand, $hits) as $rid) {
+                $mergeable[$rid] = ['rank' => count(EntityKeys::STRONG) + 1, 'via' => self::NAME_ALONE, 'hits' => 0];
+            }
+        }
 
         $sharedKeys = array_values($shared);
         if ($mergeable !== []) {
@@ -797,6 +808,89 @@ final class EntityResolver
             }
         }
         return false;
+    }
+
+    /**
+     * With nothing else to go on, in a search of places, the one stored row of the candidate's name, when one of the two carries
+     * nothing but that name (EntityKeys::nameAlone: no email, phone, website or other strong key, no street address; a town, a
+     * count or a choice identify nothing alone). A guide's list giving "Formel B" and its stars is the "Formel B" another page
+     * gives at its street address, and two lists' "Aure" are one row, whichever comes first. In a search of a country there is no
+     * city to place a row naming no place in (sameNameInPlace()): battery run 4's Copenhagen search (a search of Denmark) kept
+     * 17 of its 40 rows twice that way.
+     * - one name: the same words once the kind's words, the dataset's generic words and the places they name are left out
+     *   (sameBareName(): "Restaurant Jordnær" is "Jordnær"); no title on either side (two people may share a name);
+     * - exactly one indexed row (cut ones too) carries it: two rows of one name are two entities as far as the rules know (two
+     *   street addresses, two websites, or nothing to tell them apart), and a name alone is either one's;
+     * - nothing tells the two apart: no date that conflicts, no other identity column, variant word or code that differs, and
+     *   their places are not two (placesApart()). A count or a choice that differs (3 stars on one list, 2 on another) is one
+     *   entity's values in two sources, as in sameNameInPlace();
+     * - the name is no brand's: no two rows of the whole dataset carry it on two streets (nameOfBranches()).
+     * A row sharing a strong key that did not merge it is not merged into here: that key keeps them apart.
+     *
+     * @param array<string, mixed> $hits rows sharing a strong key with the candidate
+     * @return list<string> the row id (empty, or one)
+     */
+    private function nameAlone(EntityKeys $cand, array $hits): array
+    {
+        if ($this->placeless || $cand->identity === [] || $cand->titled) {
+            return [];
+        }
+        $generic = $this->genericTokenTest();
+        $tokens = array_values(array_unique([...$this->bareName($cand->identity, $generic), ...$this->bareName($cand->venue['name'] ?? [], $generic)]));
+        if ($tokens === []) {
+            return [];
+        }
+        $named = [];
+        foreach ($this->identityCandidates($cand, $generic) as $rid) {
+            $row = $this->keysOf($rid);
+            if (!$row->titled && $this->sameBareName($cand, $row, $generic)) { $named[] = $rid; }
+        }
+        if (count($named) !== 1 || isset($hits[$named[0]])) {
+            return [];
+        }
+        $row = $this->keysOf($named[0]);
+        if ((!$cand->nameAlone() && !$row->nameAlone()) || $cand->strongConflict($row) || $cand->otherIdentitiesDiffer($row, $this->otherGenericTest())
+            || $cand->markersDiffer($row) || $cand->codesDiffer($row) || $this->placesApart($cand, $row) || $this->nameOfBranches($cand, $named, $tokens, $generic)) {
+            return [];
+        }
+        return $named;
+    }
+
+    /**
+     * The places two rows name are two, one of them a name alone (nameAlone(): it names no street address). Each side's place
+     * is its own (its place fields and addresses) or, when it names none, the search's city (inOnePlace()); a url path's places
+     * count only as listed cities and countries. Two places are two when:
+     * - both name listed cities, or countries (PlaceNames::named), and none in common ("Berlin" against "København");
+     * - neither side's place holds the other's and they share no word ("Tórshavn", "Aarhus"), unless the other is a street
+     *   address that names no listed city nor country: a street alone ("Vesterbrogade 184") says nothing of the town a page
+     *   names ("København"), where a full address ("Baunevej 18, 3720 Aakirkeby, Denmark") does.
+     * A side that names no place is in no other place.
+     */
+    private function placesApart(EntityKeys $a, EntityKeys $b): bool
+    {
+        $names = PlaceNames::standard();
+        $pa = $a->locality !== [] ? $a->locality : $this->city;
+        $pb = $b->locality !== [] ? $b->locality : $this->city;
+        $na = $names->named([...$pa, ...$a->pathLocality]);
+        $nb = $names->named([...$pb, ...$b->pathLocality]);
+        foreach (['cities', 'countries'] as $kind) {
+            if ($na[$kind] !== [] && $nb[$kind] !== [] && array_intersect($na[$kind], $nb[$kind]) === []) {
+                return true;
+            }
+        }
+        if ($pa === [] || $pb === []) {
+            return false;
+        }
+        if (IdentityTokens::coverage($pa, $pb) !== null || IdentityTokens::coverage($pb, $pa) !== null
+            || array_intersect(IdentityTokens::significant($pa), IdentityTokens::significant($pb)) !== []) {
+            return false;
+        }
+        $street = $a->locality !== [] && $a->street() !== null ? $pa : ($b->locality !== [] && $b->street() !== null ? $pb : null);
+        if ($street === null) {
+            return true;
+        }
+        $named = $names->named($street);
+        return $named['cities'] !== [] || $named['countries'] !== [];
     }
 
     /**

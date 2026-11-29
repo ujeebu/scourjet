@@ -108,10 +108,11 @@ final class Workbook
      * hidden. `cell_sources` runs parallel to the shown cells, plus one entry for the Sources
      * cell when shown: the distinct [host, url] pairs behind that cell's current value (for a
      * Sources cell, the row's listings). The cell bar reads it; [] means "use the row source".
+     * `note`, only on a row the person wrote a steering note about (its ✎: RowNotes), is their words.
      *
      * @param list<string> $columns all schema columns
      * @param list<string> $hidden  columns the grid doesn't show
-     * @return array{id:string, cells:list<string>, complete:bool, source_url:string, source_host:string, state:string, reason:string, sources:?int, cell_sources:list<list<array{0:string,1:string}>>, cell_flags?: list<list<string>>}
+     * @return array{id:string, cells:list<string>, complete:bool, source_url:string, source_host:string, state:string, reason:string, sources:?int, cell_sources:list<list<array{0:string,1:string}>>, cell_flags?: list<list<string>>, note?: string}
      */
     public static function gridRow(DatasetRow $r, array $columns, array $hidden = [], bool $showSources = true): array
     {
@@ -155,6 +156,8 @@ final class Workbook
         if (($why = RowChecks::reason($r)) !== null) { $out['check'] = $why; }
         // The page's words naming the row a user of the request's subject (buyer_sources), for the cell bar: only on a row that has them.
         if (($evidence = \App\Lib\Harvester\Discovery\BuyerSources::evidence($r)) !== null) { $out['evidence'] = $evidence; }
+        // The person's steering note about the row (its ✎, RowNotes): their words, only on a row that has one.
+        if (($note = RowNotes::of($r)) !== null) { $out['note'] = $note['text']; }
         // Only on a row with a marked cell: per shown cell, null or {c: reason code, v: the value marked
         // (shown struck through: it is out of the row), to: the column it moved to}. A mark a newer
         // value has superseded is not shown.
@@ -581,7 +584,16 @@ final class Workbook
     private function ready(Dataset $ds, ?SearchState $s, array $spend, SpendSummary $summary, array $runs = [], int $found = 0): ?array
     {
         if ($s === null || $s->status !== 'waiting' || empty($s->pending['review'])) { return null; }
-        $p = $s->pending;
+        return $this->readyFor($ds, $s, $s->pending, $spend, $summary, $runs, $found);
+    }
+
+    /**
+     * The plan-ready card of the pending entry $p (ready(): the one the search waits on; while its first look runs, the card's
+     * entry for the run after it, FirstLook). @param array<string, mixed> $p @param array<string, mixed> $spend
+     * @return array<string, mixed>
+     */
+    private function readyFor(Dataset $ds, SearchState $s, array $p, array $spend, SpendSummary $summary, array $runs, int $found): array
+    {
         try { $plan = $this->svc->approvedPlan($ds->id); } catch (\Throwable) { $plan = null; }
         $queries = array_values(array_filter(array_map('strval', (array) ($plan?->body['queries'] ?? []))));
         $hosts = [];
@@ -789,6 +801,15 @@ final class Workbook
         $ready = $this->ready($ds, $s, $spend, $summary, $runs, $count);
         // While a plan waits with the card's estimate, the strip's estimate line says the card's price (one estimator).
         if (is_array($ready['estimate'] ?? null)) { $spend['next'] = SpendCopy::nextLabel($summary->nextRun) . $ready['estimate']['about']; }
+        // The search's first look (FirstLook) as the plan card shows it: running (the card's estimate for the run after it),
+        // its rows once it ended, or why there is none; null when there is nothing to show.
+        $spendOf = static function (array $ids) use ($summary): string {
+            $f = null;
+            foreach ($ids as $id) { if (isset($summary->runs[$id])) { $f = $f === null ? $summary->runs[$id] : $f->plus($summary->runs[$id]); } }
+            return $f !== null ? SpendCopy::figure($f, $f->live) : '';
+        };
+        $look = FirstLook::view($s, $rows, $columns, self::hidden($ds), $spendOf,
+            fn(array $p): array => $this->readyFor($ds, $s, $p, $spend, $summary, $runs, $count));
 
         $step = $status === 'planning' ? SearchCopy::planStep($s?->planner['stage'] ?? null) : null;
         $updatedTs = (string) ($lastEvent['ts'] ?? '');
@@ -810,6 +831,8 @@ final class Workbook
         $latest = $runs !== [] ? max(array_map(static fn(Run $r): int => $r->cycle, $runs)) : 0;
         $runNo = match (true) {
             $legacy => $latest > 0 ? $latest : null,
+            // Before the run, its first looks aside (FirstLook): a look is no run of its own, and the run has no number yet.
+            FirstLook::running($s) || (FirstLook::looked($s) && in_array($status, ['planning', 'waiting'], true) && FirstLook::onlyLooks($runs)) => null,
             $passLive => $pass->cycle,
             in_array($status, ['planning', 'running', 'waiting'], true) => $latest + 1,
             default => $latest > 0 ? $latest : null,
@@ -844,6 +867,11 @@ final class Workbook
             // The search's spend over the rows kept (cut rows are not rows), with the money a row hosted (SpendCopy::perRow).
             'perRow'     => in_array($status, ['running', 'done'], true) && !$legacy && $spend['search']['credits'] > 0 ? $spend['perRow'] : '',
             'ready'      => $ready,
+            'look'       => $look,
+            // Before the run: nothing run, or only its first looks (FirstLook::beforeTheRun): its plan changes and plans again as
+            // before any run. `looked`: its first looks ran (the plan card is the run's, "Before the run").
+            'beforeRun'  => ($s === null ? $passes === 0 : FirstLook::beforeTheRun($s)) && FirstLook::onlyLooks($runs),
+            'looked'     => FirstLook::looked($s),
             // The limit decision's lines (a run past an "ask me past" limit waits for the OK), with their sums: LimitDecision.
             'decision'   => $ready === null && $s !== null ? LimitDecision::of($s, $spend, $latest + 1, $this->aiSpent($ds, $s), $pricing) : null,
             // Stopped after a run: what Retry's run is expected to take, and hosted the balance (RetryCost); null otherwise.
@@ -901,7 +929,7 @@ final class Workbook
             // The person's latest mark while it can be undone, or how its Undo went (Marks\MarkUndo): the line under the toolbar.
             'lastMark'   => $this->svc->markUndo()->latest($ds),
         ];
-        $vm['signature'] = md5(json_encode([$status, $vm['queued'], $step['n'] ?? 0, $vm['stopReason'], $vm['error'], $vm['pending'], $passes, $vm['credits'], $zero, $vm['weekly'], $cut, $vm['weakest'],
+        $vm['signature'] = md5(json_encode([$status, $vm['queued'], $step['n'] ?? 0, $vm['stopReason'], $vm['error'], $vm['pending'], $look['state'] ?? null, $passes, $vm['credits'], $zero, $vm['weekly'], $cut, $vm['weakest'],
             $vm['perRow'], $spend['signature'], $spend['next'], $ready['estimate'] ?? null, $vm['adjusted'], $passStart, $vm['slotsBusy'], $runNo, array_map(static fn(array $n): array => [$n['id'], $n['run']], $notes),
             // The run's time limit the plan card says (changed in Setup, the card in the feed follows).
             TimeLimit::ofBudget($ds->budget),

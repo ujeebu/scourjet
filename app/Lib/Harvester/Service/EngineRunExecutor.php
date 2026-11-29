@@ -324,7 +324,8 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
      * $monthLeft (what the monthly credit cap leaves) caps the pass's credits, so every paid read
      * (discovery, merges' pages, gap fill, a fill-only pass) stops at the monthly cap.
      * max_seconds is the pass's deadline: the time its run has left (TimeLimit::passSeconds), so
-     * no pass outlives the run's time limit; every pass is bounded.
+     * no pass outlives the run's time limit; every pass is bounded. A search's first look
+     * (FirstLook) is a small pass: its rows, credits and time are at most the look's.
      */
     public static function passBudget(Dataset $d, bool $fillOnly = false, ?int $monthLeft = null): array
     {
@@ -348,7 +349,8 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
             $target = (int) ($budget['target_rows'] ?? 0);
             $budget['target_rows'] = $target > 0 ? min($target, $left) : $left;
         }
-        return $budget;
+        // The search's first look (FirstLook): its pass stops at the look's rows, credits and time, whichever comes first.
+        return FirstLook::passNow($d, $fillOnly) ? FirstLook::passBudget($budget) : $budget;
     }
 
     public function execute(Dataset $d, PlanVersion $plan, callable $onEvent, callable $onRow): array

@@ -142,9 +142,10 @@ final class OwnNameMergeTest extends TestCase
             self::row('r1', ['provider_name' => 'Brewlane', $field => $a], 'https://brewlane.example/locations'),
             self::row('r2', ['provider_name' => 'Brewlane', $field => $b], 'https://dir-b.test/cafes'),
         ];
-        // A branch is one place of a name many places carry; an offer is one of a seller's many.
+        // A branch is one place of a name many places carry; an offer is one of a seller's many. (A name alone whose row is the one
+        // of its name, in no other place, is that row: EntityResolver::nameAlone, NameAloneTest.)
         $placed = [...self::SCHEMA, ['name' => 'city', 'type' => 'string', 'role' => 'location', 'required' => false]];
-        $this->assertSame(['r1' => [], 'r2' => []], self::rematch($rows('city', 'Leeds', ''), $placed));
+        $this->assertSame(['r1' => [], 'r2' => []], self::rematch($rows('city', 'Leeds', 'York'), $placed));
         $priced = [...self::SCHEMA, ['name' => 'price', 'type' => 'price', 'role' => 'value', 'required' => false]];
         $this->assertSame(['r1' => [], 'r2' => []], self::rematch($rows('price', '£3.20', '£2.90'), $priced));
         // A name and contacts only (a directory of people): its own name rule (two words, distinct).

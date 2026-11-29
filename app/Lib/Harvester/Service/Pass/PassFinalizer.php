@@ -101,9 +101,9 @@ final class PassFinalizer
             $summary['dataApiCredits'] = (int) $result['dataApiCredits'];
         }
         // What the run was started with that later steps read: its search, a fill-only pass's fields, and, for a search with
-        // an allowance only, its spend guard's phase and the key whose ledger it books to.
+        // an allowance only, its spend guard's phase and the key whose ledger it books to; whether it is its search's first look.
         // And who ends it (PassEnd: its fold is its own until it is done).
-        foreach (['search_id', 'fill', 'guard_phase', 'guard_id', 'key_id', 'ledger_entry', \App\Lib\Harvester\Service\Pass\PassEnd::KEY] as $k) {
+        foreach (['search_id', 'fill', 'guard_phase', 'guard_id', 'key_id', 'ledger_entry', \App\Lib\Harvester\Service\FirstLook::RUN_KEY, \App\Lib\Harvester\Service\Pass\PassEnd::KEY] as $k) {
             if (isset($run->summary[$k])) { $summary[$k] = $run->summary[$k]; }
         }
         $run = $run->with([

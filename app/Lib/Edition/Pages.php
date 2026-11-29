@@ -26,8 +26,9 @@ interface Pages
 
     /**
      * The edition's look over the core's, for every page of the edition's shell: the style sheets to link and the fonts to
-     * preload, each an address under the web root with its version (/css/hosted.css?v=...).
-     * @return array{stylesheets: list<string>, fonts: list<string>}
+     * preload, each an address under the web root with its version (/css/hosted.css?v=...), and the other origins its pages
+     * show images from (https://ujeebu.com: the hosted blog's covers), which the CSP allows for images only.
+     * @return array{stylesheets: list<string>, fonts: list<string>, images: list<string>}
      */
     public function look(): array;
 
@@ -71,7 +72,4 @@ interface Pages
 
     /** Where a person goes back to after the edition's checkout ($cancelled: its cancel address). */
     public function topupOutcome(bool $cancelled): string;
-
-    /** The marketing pages' facts the core's public pages repeat (what a search never reads, ...). @return list<string> */
-    public function caveats(): array;
 }

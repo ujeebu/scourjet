@@ -69,17 +69,26 @@ class SearchesController extends AppController
         }
         $seconds = self::postedSeconds($limits);
         if (is_int($seconds) && $seconds !== \App\Lib\Harvester\Domain\TimeLimit::DEFAULT_SECONDS) { $q['max_seconds'] = $seconds; }
+        // A time that could not be read comes back as it was typed, to be corrected.
+        if ($seconds === false && is_scalar($limits['stop_after'] ?? null)) { $q['stop_after'] = mb_substr(trim((string) $limits['stop_after']), 0, 24); }
         $cols = array_values(array_filter(array_map(static fn($c): string => mb_substr(trim((string) $c), 0, 80), is_array($post['columns'] ?? null) ? $post['columns'] : [])));
         if ($cols !== []) { $q['columns'] = array_slice($cols, 0, 30); }
         return '/?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
     }
 
     /**
-     * The run's time limit the form posted (limits[max_seconds], in seconds): null when none was given, false when it is not a
-     * whole number from TimeLimit::MIN_SECONDS to TimeLimit::MAX_SECONDS. @param array<mixed> $limits
+     * The run's time limit the form posted, in seconds: "Stop after" as typed (limits[stop_after], TimeLimit::parse: "45 min",
+     * "2 h"), else limits[max_seconds] in seconds (a script's); null when none was given, false when it cannot be read or is
+     * not from TimeLimit::MIN_SECONDS to TimeLimit::MAX_SECONDS. @param array<mixed> $limits
      */
     public static function postedSeconds(array $limits): int|false|null
     {
+        if (array_key_exists('stop_after', $limits)) {
+            $typed = $limits['stop_after'];
+            if ($typed === null || (is_string($typed) && trim($typed) === '')) { return null; }
+            $n = \App\Lib\Harvester\Domain\TimeLimit::parse($typed);
+            return $n !== null && $n >= \App\Lib\Harvester\Domain\TimeLimit::MIN_SECONDS && $n <= \App\Lib\Harvester\Domain\TimeLimit::MAX_SECONDS ? $n : false;
+        }
         $v = $limits['max_seconds'] ?? null;
         if ($v === null || (is_string($v) && trim($v) === '')) { return null; }
         if (!is_scalar($v) || preg_match('/^\d{1,6}$/', trim((string) $v)) !== 1) { return false; }
@@ -123,8 +132,8 @@ class SearchesController extends AppController
             $n = (int) preg_replace('/[^\d]/', '', (string) ($posted[$k] ?? ''));
             if ($n > 0) { $limits[$k] = $n; }
         }
-        // The run's time limit ("Stop after"): refused when it is not a whole number of seconds from a minute to a day, as the
-        // API refuses it; saved (marked as set: TimeLimit::onBudget) only when it is not the default, so a search left at the
+        // The run's time limit ("Stop after"): refused when it cannot be read or is not from a minute to 72 hours, as the API
+        // refuses it; saved (marked as set: TimeLimit::onBudget) only when it is not the default, so a search left at the
         // default sets none and keeps whatever the default becomes.
         $seconds = self::postedSeconds($posted);
         if ($seconds === false) {

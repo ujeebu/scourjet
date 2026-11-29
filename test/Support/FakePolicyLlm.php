@@ -11,7 +11,7 @@ use App\Lib\Harvester\Llm\{Llm, SpendProbe, Usage};
  */
 final class FakePolicyLlm implements Llm
 {
-    public const MODEL = 'claude-haiku-4-5-20251001';
+    public const MODEL = 'claude-haiku-5-5';
 
     /** @var list<string> the person's text of each call */
     public array $calls = [];

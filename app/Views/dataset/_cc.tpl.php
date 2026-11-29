@@ -14,7 +14,7 @@
  */
 $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $cid = rawurlencode((string) $ds->id);
-$firstRun = (int) ($wb['passes'] ?? 0) === 0 && in_array((string) $wb['status'], ['waiting', 'planning'], true);
+$firstRun = ((int) ($wb['passes'] ?? 0) === 0 || !empty($wb['looked'])) && in_array((string) $wb['status'], ['waiting', 'planning'], true);   // its first looks aside
 $asks = !empty($assistant);
 $placeholder = $firstRun ? ($asks ? 'Ask a question, steer the search, or change the plan' : 'Change the plan in your words')
     : ($asks ? 'Ask about the rows, or steer the search' : 'Steer the search in your words');

@@ -31,7 +31,8 @@ use App\Lib\Harvester\Service\BudgetLedger;
  * 8. The search is the runs and outside runs together. An old record's planning not charged yet (stats.planning with no
  *    pass, kept from before planning was charged step by step) is in it self-hosted (paid already), and kept apart hosted
  *    (charged with the next pass, as it was promised).
- * 9. The next run's estimate, while the search waits with one (pending.est_credits), and what finishing takes beside it
+ * 9. The next run's estimate, while the search waits with one (pending.est_credits) or takes its first look before its plan
+ *    card waits (FirstLook: the card's entry for the run after it), and what finishing takes beside it
  *    when that says more than the next run does (pending.to_finish: more runs, or more credits); an estimate with no AI
  *    figure at all says so (aiUnknown), never a zero. A decision of a search with an allowance (pending.decision_id) is
  *    in credits with its AI in them already (SearchLoop::decisionPending): its AI is counted once, never added again,
@@ -521,11 +522,24 @@ final class SpendSummary
         return $parts;
     }
 
+    /**
+     * Rule 9: the pending entry the next run's estimate is said from: the one the search waits on, or, while its first look runs
+     * (FirstLook), the plan card's for the run after it; [] for none.
+     * @return array<string, mixed>
+     */
+    private static function pendingOf(Dataset $ds): array
+    {
+        $status = $ds->search['status'] ?? null;
+        if ($status === 'waiting') { return is_array($ds->search['pending'] ?? null) ? $ds->search['pending'] : []; }
+        if (\App\Lib\Harvester\Service\FirstLook::passNow($ds)) { return (array) ($ds->search['sample']['review'] ?? []); }
+        return [];
+    }
+
     /** Rule 9: the estimate the search waits on, its page credits and its AI (not estimated when it has no AI figure). */
     private static function next(Dataset $ds, SpendPricing $p): ?SpendFigure
     {
-        $pending = is_array($ds->search['pending'] ?? null) ? $ds->search['pending'] : [];
-        if (($ds->search['status'] ?? null) !== 'waiting' || !isset($pending['est_credits'])) { return null; }
+        $pending = self::pendingOf($ds);
+        if (!isset($pending['est_credits'])) { return null; }
         if (self::allIn($pending)) { return self::inCredits($p, (float) $pending['est_credits'] - self::planningIn($pending), (float) ($pending['est_ai_usd'] ?? $pending['llm_usd'] ?? 0.0)); }
         return self::estimate($p, (float) $pending['est_credits'], $pending['est_ai_usd'] ?? $pending['llm_usd'] ?? null);
     }
@@ -536,7 +550,7 @@ final class SpendSummary
      */
     private static function finish(Dataset $ds, SpendPricing $p): ?SpendFigure
     {
-        $pending = (array) ($ds->search['pending'] ?? []);
+        $pending = self::pendingOf($ds);
         $to = $pending['to_finish'] ?? null;
         if (!is_array($to) || !isset($to['credits'])) { return null; }
         if ((int) ($to['passes'] ?? 1) <= 1 && (float) $to['credits'] <= (float) ($pending['est_credits'] ?? 0) + 0.5) { return null; }

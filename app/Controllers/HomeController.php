@@ -80,6 +80,8 @@ class HomeController extends AppController
             'askCredits' => max(0, (int) (is_scalar($in['ask_credits'] ?? null) ? $in['ask_credits'] : 0)),
             // The run's time limit a refused start chose (one of the form's choices, else the default: the view decides).
             'maxSeconds' => max(0, (int) (is_scalar($in['max_seconds'] ?? null) ? $in['max_seconds'] : 0)),
+            'stopAfter' => is_scalar($in['stop_after'] ?? null) ? mb_substr(trim((string) $in['stop_after']), 0, 24) : '',
+            'timeRefused' => ($_GET['error'] ?? '') === 'time_limit',
             'columns'  => array_slice(array_values(array_filter(array_map(static fn($c): string => is_scalar($c) ? mb_substr(trim((string) $c), 0, 80) : '',
                 is_array($in['columns'] ?? null) ? $in['columns'] : []))), 0, 30),
             // Hosted: what stops a new search now (out of credits, the key's cap, a blocked account),
@@ -95,7 +97,7 @@ class HomeController extends AppController
                 'empty'      => 'Describe what you want to find.',
                 'policy_unavailable' => \App\Lib\Harvester\Policy\RefusalCopy::unavailable(),
                 'too_long'   => \App\Lib\Harvester\Policy\RefusalCopy::tooLong((int) (is_scalar($back['limit'] ?? null) ? $back['limit'] : 0)),
-                'time_limit' => 'Give a time from 1 minute to 24 hours.',
+                'time_limit' => \App\Lib\Harvester\Domain\TimeLimit::what(),
                 'llm_budget' => 'Monthly LLM budget reached, so new searches are paused. Raise it in Settings, or wait until next month.',
                 'unavailable' => Extensions::operations()->readinessMessage(),
                 'balance_unavailable' => Extensions::billing()->balanceUnreadMessage(),

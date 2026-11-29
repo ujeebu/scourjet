@@ -227,18 +227,19 @@ class DatasetController extends AppController
     // ── Workbook actions ──────────────────────────────────────────────────────
 
     /** The search controls behind /datasets/{id}/search/{action}. Anything else is a 404. */
-    private const SEARCH_ACTIONS = ['pause', 'resume', 'stop', 'approve', 'finish', 'find-more', 'retry', 'repeat-weekly', 'fill', 'later', 'answer'];
+    private const SEARCH_ACTIONS = ['pause', 'resume', 'stop', 'approve', 'finish', 'find-more', 'retry', 'repeat-weekly', 'fill', 'later', 'answer', 'skip-look'];
 
     /** The actions that start a pass, and so are held back once the monthly LLM budget is spent. */
-    private const STARTS_A_PASS = ['resume', 'approve', 'find-more', 'retry', 'fill', 'answer'];
+    private const STARTS_A_PASS = ['resume', 'approve', 'find-more', 'retry', 'fill', 'answer', 'skip-look'];
 
     /** The search actions that never wait for a change on its way (InFlight): Stop is the way out, Later changes nothing. */
     private const NEVER_WAITS = ['stop', 'later'];
 
     /**
      * POST /datasets/{id}/search/{action}: Pause / Resume / Stop, the decision strip's Go ahead
-     * and Finish here, the Done strip's Find more and Repeat weekly, and the Stopped card's
-     * Retry. SearchLoop guards every transition (a double click or stale button is a no-op).
+     * and Finish here, the Done strip's Find more and Repeat weekly, the Stopped card's
+     * Retry, and the plan card's Skip the look (skip-look). SearchLoop guards every transition (a double click or stale
+     * button is a no-op).
      *
      * HTMX (hx-target="#wb-state"): the `_state` partial, other regions out of band.
      * Otherwise: 302 back to the workbook.
@@ -390,6 +391,7 @@ class DatasetController extends AppController
             'resume'    => $loop->resume($id, $retry),
             'stop'      => $loop->stop($id),
             'approve'   => $loop->approve($id),
+            'skip-look' => $loop->skipLook($id),   // the plan card's "Skip the look" (FirstLook): the run goes on without waiting for it
             'finish'    => $loop->finish($id),
             'find-more' => $loop->findMore($id, true),   // the person's start: the plan-ready card first
             'fill'      => $loop->fill($id, [is_scalar($_POST['field'] ?? null) ? (string) $_POST['field'] : '']),
@@ -528,17 +530,20 @@ class DatasetController extends AppController
      *
      * The note is read (its AI) before any change it belongs to: refused or failed, nothing changes. "Stop and start over
      * with it" reads it against an empty profile (what a Start over leaves), then starts over, then saves it as the
-     * profile's first: the search is never wiped for a note that is then refused.
+     * profile's first: the search is never wiped for a note that is then refused. With row (a row's id): a note about that
+     * row, from its ✎ on the workbook (rowNote).
      */
     /**
      * The steering path for a note (the Steer form's, and the command center's after the first run): hosted readiness,
      * then the funds, then the content check, then "Apply this change" while a run goes on (ask: its card), then the note
-     * read and saved, with what the person's choice made of it. Nothing is changed when it is refused.
+     * read and saved, with what the person's choice made of it. Nothing is changed when it is refused. $beforeRead runs once
+     * the note has passed every check and the choice is in, right before it is read (a row's note replaced: the old one goes
+     * first, so the new one is read against the steering that leaves).
      *
      * @return array{ask: ?string, saved: bool, aiDown: bool, funds: ?\App\Lib\Harvester\Service\AiActionRefused, applied: string, applyErr: string,
-     *               policy: ?\App\Lib\Harvester\Policy\ContentRefused, checkDown: bool, dropped: string}
+     *               policy: ?\App\Lib\Harvester\Policy\ContentRefused, checkDown: bool, dropped: string, note: ?array}
      */
-    private function steerTake(\App\Lib\Harvester\Service\RunService $svc, string $id, string $guidance): array
+    private function steerTake(\App\Lib\Harvester\Service\RunService $svc, string $id, string $guidance, ?\Closure $beforeRead = null): array
     {
         $ask = null;
         $saved = false;
@@ -549,6 +554,7 @@ class DatasetController extends AppController
         $policyRefused = null;   // the usage policy refuses the note (the content check): nothing is saved, nothing restarts
         $checkDown = false;      // the content check could not decide: nothing is saved either
         $dropped = '';     // the note's rules that name no column of the search, said in plain words (SteeringProfile::droppedSaid)
+        $note = null;      // the note kept (SteeringNotes)
         if ($guidance !== '') {
             if (\App\Lib\Edition\Extensions::operations()->readinessRefuse('steer ' . $id)) {
                 $aiDown = true;
@@ -561,6 +567,7 @@ class DatasetController extends AppController
             } else {
                 $restart = ApplyChange::posted($_POST) === ApplyChange::RESTART;
                 $profile = null;
+                if ($beforeRead !== null) { $beforeRead(); }
                 try {
                     // With a start over, its charge waits for the start over: one that fails leaves the note's AI ScourJet's own.
                     $profile = $svc->steerProfile($id, $guidance, $restart, $restart);
@@ -579,7 +586,7 @@ class DatasetController extends AppController
                     // Stop and start over with it: the note read first; Start over empties the steering; the note is its first.
                     if ($restart) { $applied = $this->applyChoice($svc, $id, 'steer', [], $applyErr); }
                     if ($applyErr === '') {
-                        $svc->saveSteering($id, $profile, $guidance);
+                        $note = $svc->saveSteering($id, $profile, $guidance);
                         $saved = true;
                         if ($restart) { $svc->chargeSteering($id); }
                     }
@@ -589,7 +596,7 @@ class DatasetController extends AppController
         }
 
         return ['ask' => $ask, 'saved' => $saved, 'aiDown' => $aiDown, 'funds' => $refused, 'applied' => $applied, 'applyErr' => $applyErr,
-            'policy' => $policyRefused, 'checkDown' => $checkDown, 'dropped' => $dropped];
+            'policy' => $policyRefused, 'checkDown' => $checkDown, 'dropped' => $dropped, 'note' => $note];
     }
 
     public function steer(string $id): string
@@ -597,13 +604,60 @@ class DatasetController extends AppController
         return $this->aChange($id, fn(): string => $this->steerNow($id), InFlight::KIND_MESSAGE);
     }
 
-    /** steer, once it may go on (InFlightGuard). */
+    /** steer, once it may go on (InFlightGuard). row: a note about that row (rowNote). */
     private function steerNow(string $id): string
     {
         $svc = RunServiceProvider::resolve();
         $this->requireDataset($svc, $id);
+        if (is_scalar($_POST['row'] ?? null) && (string) $_POST['row'] !== '') { return $this->rowNote($svc, $id, (string) $_POST['row']); }
         $guidance = mb_substr(trim((string) ($_POST['guidance'] ?? '')), 0, 2000);
-        $t = $this->steerTake($svc, $id, $guidance);
+        return $this->steerAnswer($svc, $id, $guidance, $this->steerTake($svc, $id, $guidance));
+    }
+
+    /**
+     * A steering note about one row, from its ✎ (RowNotes): row = its id, guidance = the person's words. The steering path's
+     * (steerTake), the note's words led by the row they are about (RowNotes::text), and the note kept on the row, so its ✎ shows
+     * it. Words that differ from the row's note replace it: the old note is deleted (NoteDeletion, as "Delete note" deletes one)
+     * once the new one has passed every check and the person's choice is in. No words delete the row's note, and read nothing.
+     * The answer is the steering path's, with the row's ✎ out of band: the row itself is not changed.
+     */
+    private function rowNote(\App\Lib\Harvester\Service\RunService $svc, string $id, string $rowId): string
+    {
+        $notes = new \App\Lib\Harvester\Service\RowNotes($svc);
+        $row = preg_match(self::ID_PATTERN, $rowId) ? $notes->row($id, $rowId) : null;
+        if ($row === null) { throw new NotFoundException('Row not found'); }
+        $words = \App\Lib\Harvester\Service\RowNotes::words($_POST['guidance'] ?? '');
+        $had = \App\Lib\Harvester\Service\RowNotes::of($row);
+        if ($words === '') {
+            $reply = $had !== null ? (new \App\Lib\Harvester\Service\NoteDeletion($svc))->delete($id, $had['id']) : null;
+            if (!$this->isHtmx()) { return $this->redirectTo('/datasets/' . rawurlencode($id)); }
+            http_response_code(200);
+            if ($reply === null) { return '<span class="msg err bare" role="alert">Write what to change first.</span>'; }
+            return $this->noteDeletedAnswer($svc, $id, (string) $reply['result']) . self::rowNotesOob(array_filter([$notes->row($id, $row->id)]), \App\Lib\Harvester\Service\FirstLook::shownRunOf($svc->getDataset($id)));
+        }
+        $text = \App\Lib\Harvester\Service\RowNotes::text($row, $svc->getDataset($id)->schema, $words);
+        $t = $this->steerTake($svc, $id, $text, $had === null ? null : static function () use ($svc, $id, $had): void {
+            (new \App\Lib\Harvester\Service\NoteDeletion($svc))->delete($id, $had['id']);
+        });
+        if ($t['saved']) { $notes->mark($id, $row->id, $t['note'], $words); }
+        $answer = $this->steerAnswer($svc, $id, $text, $t);
+        return $t['ask'] === null && $this->isHtmx() ? $answer . self::rowNotesOob(array_filter([$notes->row($id, $row->id)]), \App\Lib\Harvester\Service\FirstLook::shownRunOf($svc->getDataset($id))) : $answer;
+    }
+
+    /** What a row's note deleted says ($said: NoteDeletion's line), with the state's regions that name the notes out of band. */
+    private function noteDeletedAnswer(\App\Lib\Harvester\Service\RunService $svc, string $id, string $said): string
+    {
+        $wb = (new Workbook($svc))->snapshot($id)['state'];
+        $out = '<span class="msg ok bare" role="status" data-cmp-ok>' . htmlspecialchars($said, ENT_QUOTES, 'UTF-8') . '</span>';
+        foreach (['notes', 'steern', 'chips', 'ready'] as $region) {
+            $out .= (string) $this->renderPartial('_state', ['wb' => $wb, 'region' => $region, 'forceOob' => true], false);
+        }
+        return $out;
+    }
+
+    /** The steering path's answer to the note $guidance (steerTake's $t): its card, its line, or the page back without HTMX. */
+    private function steerAnswer(\App\Lib\Harvester\Service\RunService $svc, string $id, string $guidance, array $t): string
+    {
         if ($t['ask'] !== null) { return $t['ask']; }
         ['saved' => $saved, 'aiDown' => $aiDown, 'funds' => $refused, 'applied' => $applied, 'applyErr' => $applyErr, 'policy' => $policyRefused,
             'checkDown' => $checkDown, 'dropped' => $dropped] = $t;
@@ -1391,7 +1445,7 @@ class DatasetController extends AppController
         if (isset($post['cache_ttl_days']) && is_scalar($post['cache_ttl_days'])) {
             $budget['cache_ttl_days'] = max(1, min(365, (int) $post['cache_ttl_days']));
         }
-        // The run's time limit ("Time limit": a whole number in minutes or hours, from a minute to 24 hours). Saved only when it
+        // The run's time limit ("Time limit": a whole number in minutes or hours, from a minute to 72 hours). Saved only when it
         // differs from what the form showed, so a search that set none keeps the default (TimeLimit) when the form is saved untouched.
         if (isset($post['time_limit']) && is_scalar($post['time_limit'])) {
             $seconds = \App\Lib\Harvester\Domain\TimeLimit::fromForm($post['time_limit'], $post['time_unit'] ?? 'min');

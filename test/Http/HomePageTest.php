@@ -153,28 +153,28 @@ class HomePageTest extends ScourjetHttpTestCase
         $this->assertSame(750, $ds->search['limits']['ask_credits']);
     }
 
-    public function test_the_composer_offers_the_run_time_limit_as_the_plan_cards_choices_with_20_min_chosen(): void
+    public function test_the_composer_offers_the_run_time_limit_as_a_free_form_time_showing_20_min(): void
     {
         $this->svc();
         $body = $this->get('/')->assertOk()->getBody();
-        $this->assertStringContainsString('<label class="limit">Stop after <span class="lsel"><select name="limits[max_seconds]" aria-label="Time limit">'
-            . '<option value="600">10 min</option><option value="1200" selected>20 min</option><option value="3600">1 h</option>'
-            . '<option value="14400">4 h</option><option value="86400">24 h</option></select></span></label>', $body);
+        $this->assertStringContainsString('<label class="limit">Stop after <input class="n t" type="text" name="limits[stop_after]" value="20 min" size="7" maxlength="24" '
+            . 'placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"></label>', $body);
         // After the other two limits, before Start.
-        $this->assertMatchesRegularExpression('#name="limits\[max_rows\]".*name="limits\[ask_credits\]".*name="limits\[max_seconds\]".*id="go"#s', $body);
-        // A refused start brings its choice back; a value that is not one of the choices shows the default.
-        $this->assertStringContainsString('<option value="3600" selected>1 h</option>', $this->get('/?error=empty&max_seconds=3600')->getBody());
-        $this->assertStringContainsString('<option value="1200" selected>20 min</option>', $this->get('/?error=empty&max_seconds=5400')->getBody());
+        $this->assertMatchesRegularExpression('#name="limits\[max_rows\]".*name="limits\[ask_credits\]".*name="limits\[stop_after\]".*id="go"#s', $body);
+        // A refused start brings its time back, in the form's words; one out of bounds shows the default.
+        $this->assertStringContainsString('name="limits[stop_after]" value="1 h 30 min"', $this->get('/?error=empty&max_seconds=5400')->getBody());
+        $this->assertStringContainsString('name="limits[stop_after]" value="72 h"', $this->get('/?error=empty&max_seconds=259200')->getBody());
+        $this->assertStringContainsString('name="limits[stop_after]" value="20 min"', $this->get('/?error=empty&max_seconds=999999')->getBody());
     }
 
     public function test_a_start_left_at_20_min_sets_no_time_limit_and_keeps_the_default(): void
     {
         $svc = $this->svc();
-        foreach ([['max_seconds' => '1200'], []] as $i => $limits) {
+        foreach ([['max_seconds' => '1200'], [], ['stop_after' => '20 min'], ['stop_after' => '']] as $i => $limits) {
             $this->post('/searches', ['prompt' => 'Dentists in Casablanca ' . $i, 'limits' => ['max_rows' => '50'] + $limits])->assertRedirect();
         }
         $list = $svc->datasets(WorkspaceContext::default());
-        $this->assertCount(2, $list);
+        $this->assertCount(4, $list);
         foreach ($list as $ds) {
             $this->assertArrayNotHasKey('max_seconds', $ds->budget, 'the default is not saved as a choice');
             $this->assertArrayNotHasKey(TimeLimit::SET_KEY, $ds->budget);
@@ -194,29 +194,38 @@ class HomePageTest extends ScourjetHttpTestCase
         $this->assertSame(3600, TimeLimit::ofBudget($ds->budget));
         $this->assertSame(3600, $ds->search['limits']['max_seconds']);
         $this->assertSame(50, $ds->search['limits']['max_rows'], 'the other limits as before');
-        // The bounds are choices too: a minute and a day.
-        $this->post('/searches', ['prompt' => 'A minute', 'limits' => ['max_seconds' => '60']])->assertRedirect();
-        $this->post('/searches', ['prompt' => 'A day', 'limits' => ['max_seconds' => '86400']])->assertRedirect();
+        // Typed in free form, and the bounds too: a minute and 72 hours.
+        foreach (['A minute' => '1 min', 'Ninety minutes' => '1h30', 'Three days' => '72h', 'Forty-five' => '45'] as $prompt => $typed) {
+            $this->post('/searches', ['prompt' => $prompt, 'limits' => ['stop_after' => $typed]])->assertRedirect();
+        }
+        $this->post('/searches', ['prompt' => 'A script', 'limits' => ['max_seconds' => '86400']])->assertRedirect();
         $by = [];
         foreach ($svc->datasets(WorkspaceContext::default()) as $d) { $by[$d->objective] = $d->budget['max_seconds'] ?? null; }
-        $this->assertSame(60, $by['A minute']);
-        $this->assertSame(86400, $by['A day']);
+        $want = ['A minute' => 60, 'Ninety minutes' => 5400, 'Three days' => 259200, 'Forty-five' => 2700, 'A script' => 86400];
+        $got = array_intersect_key($by, $want);
+        ksort($want); ksort($got);
+        $this->assertSame($want, $got);
     }
 
-    public function test_a_time_limit_out_of_a_minute_to_a_day_is_refused_and_nothing_is_made(): void
+    public function test_a_time_limit_it_cannot_read_or_out_of_a_minute_to_72_hours_is_refused_and_nothing_is_made(): void
     {
         $svc = $this->svc();
-        foreach (['59', '86401', '0', '-60', '1200.5', '20 min', 'abc', '9999999'] as $bad) {
+        foreach (['30 s', '73 h', '0', '-60', 'soon', '4 days', '1:75'] as $bad) {
+            $this->post('/searches', ['prompt' => 'Dentists in Casablanca', 'limits' => ['max_rows' => '50', 'stop_after' => $bad]])
+                ->assertRedirect('/?error=time_limit&prompt=Dentists%20in%20Casablanca&max_rows=50&stop_after=' . rawurlencode($bad));
+        }
+        foreach (['59', '259201', '1200.5', '20 min'] as $bad) {
             $this->post('/searches', ['prompt' => 'Dentists in Casablanca', 'limits' => ['max_rows' => '50', 'max_seconds' => $bad]])
                 ->assertRedirect('/?error=time_limit&prompt=Dentists%20in%20Casablanca&max_rows=50');
         }
-        $this->post('/searches', ['prompt' => 'Dentists in Casablanca', 'limits' => ['max_seconds' => ['3600']]])
+        $this->post('/searches', ['prompt' => 'Dentists in Casablanca', 'limits' => ['stop_after' => ['3600']]])
             ->assertRedirect('/?error=time_limit&prompt=Dentists%20in%20Casablanca');
         $this->assertSame([], $svc->datasets(WorkspaceContext::default()), 'no search was made');
-        $home = $this->get('/?error=time_limit&prompt=Dentists%20in%20Casablanca&max_rows=50')->assertOk()->getBody();
-        $this->assertStringContainsString('Give a time from 1 minute to 24 hours.', $home);
+        $home = $this->get('/?error=time_limit&prompt=Dentists%20in%20Casablanca&max_rows=50&stop_after=73%20h')->assertOk()->getBody();
+        $this->assertStringContainsString('Give a time from 1 minute to 72 hours, like 45 min or 6 h.', $home);
         $this->assertStringContainsString('name="limits[max_rows]" value="50"', $home);
-        $this->assertStringContainsString('<option value="1200" selected>20 min</option>', $home);
+        $this->assertStringContainsString('name="limits[stop_after]" value="73 h"', $home, 'what was typed, to correct');
+        $this->assertStringContainsString('aria-invalid="true"', $home);
     }
 
     public function test_a_refused_start_carries_a_chosen_time_limit_back_and_leaves_the_default_out(): void
@@ -225,6 +234,8 @@ class HomePageTest extends ScourjetHttpTestCase
             SearchesController::backUrl('llm_budget', ['prompt' => 'p', 'limits' => ['max_rows' => '50', 'max_seconds' => '3600']]));
         $this->assertSame('/?error=llm_budget&prompt=p', SearchesController::backUrl('llm_budget', ['prompt' => 'p', 'limits' => ['max_seconds' => '1200']]));
         $this->assertSame('/?error=llm_budget&prompt=p', SearchesController::backUrl('llm_budget', ['prompt' => 'p', 'limits' => ['max_seconds' => '59']]));
+        $this->assertSame('/?error=llm_budget&prompt=p&max_seconds=7200', SearchesController::backUrl('llm_budget', ['prompt' => 'p', 'limits' => ['stop_after' => '2 h']]));
+        $this->assertSame('/?error=llm_budget&prompt=p', SearchesController::backUrl('llm_budget', ['prompt' => 'p', 'limits' => ['stop_after' => '20 min']]));
     }
 
     public function test_post_prompt_is_refused_once_the_monthly_llm_budget_is_spent(): void

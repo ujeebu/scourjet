@@ -7,8 +7,8 @@
  * regions, updates the activity line, and reconnects with its cursors when the server ends
  * a stream that is still live. Also: auto-scroll with "Jump to newest", cell selection with
  * the cell bar, arrow-key navigation, the row-actions toggle, Select mode (a checkbox per row
- * for the bulk marks), the reason picker after a keep or cut, marking one cell wrong from the
- * cell bar, and on small screens the
+ * for the bulk marks, its toggle in the sheet's corner), the reason picker after a cut, a row's
+ * note (its ✎), marking one cell wrong from the cell bar, and on small screens the
  * bottom dock: Export moves next to the decision strip in a fixed bar that never covers rows.
  *
  * window.sjWorkbook = { connect(), applyState(html) }   (The search and row actions swap
@@ -61,7 +61,29 @@
     return c;
   }
 
-  // Same as _grid_row.tpl.php: Keep toggles (a kept row's ✓ clears it); a cut row's ✕ is Restore.
+  // Same as _row_note.tpl.php: the row's ✎, pressed (filled) while it has a note, its words in data-note and its tooltip.
+  var NOTE_LABEL = 'Note about this row';
+  function noteButton(row) {
+    var b = document.createElement('button'), note = row.note || '';
+    b.type = 'button'; b.id = 'rn-' + row.id; b.className = 'rnote'; b.setAttribute('data-row-note', '');
+    b.setAttribute('aria-label', NOTE_LABEL); b.title = note || NOTE_LABEL;
+    b.setAttribute('aria-pressed', String(!!note));
+    if (note) b.setAttribute('data-note', note);
+    b.appendChild(icon(['M10.6 2.9a1.7 1.7 0 0 1 2.5 2.5L5.6 12.9l-3.1.6.6-3.1z', 'm9.4 4.1 2.5 2.5']));
+    return b;
+  }
+  // An icon as the page's own are drawn (16 by 16, a 1.7 stroke in the text's color), hidden from screen readers.
+  function icon(paths) {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    paths.forEach(function (d) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.appendChild(p); });
+    return svg;
+  }
+
+  // Same as _grid_row.tpl.php: Cut on a row, Restore in its place on a cut one (the row back, locked: mark=restore), both on a
+  // row waiting for a check. No Keep: a row is kept by default.
   function markButton(row, mark, label, glyph, pressed) {
     var b = document.createElement('button');
     b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.textContent = glyph;
@@ -115,9 +137,9 @@
     tr.appendChild(td(row.source_host || '', 'src'));
     var act = document.createElement('td'); act.className = 'act';
     var ra = document.createElement('span'); ra.className = 'ra';
-    var kept = row.state === 'kept';
-    ra.appendChild(markButton(row, kept ? 'clear' : 'keep', 'Keep', '✓', kept));
-    ra.appendChild(row.state === 'cut' ? markButton(row, 'clear', 'Restore', '↺') : markButton(row, 'cut', 'Cut', '✕', false));
+    ra.appendChild(noteButton(row));
+    if (row.state === 'cut' || row.check) ra.appendChild(markButton(row, 'restore', 'Restore', '↺'));
+    if (row.state !== 'cut') ra.appendChild(markButton(row, 'cut', 'Cut', '✕', false));
     act.appendChild(ra); tr.appendChild(act);
     if (selecting) addPick(tr);
     return tr;
@@ -211,7 +233,23 @@
 
   function setCount(el, n) { if (el) el.textContent = fmt(n); }
   // Rows added, changed or removed: the row views (wb-filters.js) show or hide them and count again.
-  function rowsChanged(trs) { root.dispatchEvent(new CustomEvent('sj:rows', { detail: { rows: trs } })); }
+  // A row built here (added or replaced by the stream) has its Cut or Restore as hx-post buttons: htmx wires them only once it has
+  // processed the row, or a click does nothing (a search running: its rows all come this way).
+  function rowsChanged(trs) {
+    if (window.htmx) trs.forEach(function (tr) { window.htmx.process(tr); });
+    // The row views (wb-filters.js) are the table's: a row of the plan card's first look is never shown or hidden by them.
+    var grid = trs.filter(function (tr) { return !!tr.closest('#wb-rows'); });
+    if (grid.length) root.dispatchEvent(new CustomEvent('sj:rows', { detail: { rows: grid } }));
+  }
+  // The rows that have the table's actions (_row_acts): the table's, and the plan card's first look's (_look_row).
+  var ROWS = '#wb-rows, [data-look-rows]';
+  // A row's own element, by its id (the table's r-<id>, the first look's pcs-<id>), else the table's row of $rowId.
+  function rowById(trId, rowId) { return (trId && $(trId)) || $('r-' + rowId); }
+  // What a box opened on a row stays inside: the table's grid box, else the region the row scrolls in (the command center's feed).
+  function boundsOf(tr) {
+    var box = tr && !tr.closest('#wb-rows') ? tr.closest('#cc-feed, .pane, .plancard') : null;
+    return (box || $('wb-gridbox') || root).getBoundingClientRect();
+  }
   function cssEscape(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
 
   // ---- state regions ----
@@ -453,6 +491,8 @@
     var t = e.target;
     if (t.closest('#wb-jump')) { jump(); return; }
     if (t.closest('[data-select-mode]')) { setSelecting(!selecting); return; }
+    var noteB = t.closest('.ra [data-row-note]');
+    if (noteB && noteB.closest(ROWS)) { toggleNote(noteB.closest('tr')); return; }
     var focusBtn = t.closest('[data-focus]');
     if (focusBtn) { var el = document.querySelector(focusBtn.getAttribute('data-focus')); if (el) el.focus(); return; }
     // In Select mode the whole row-number cell is the checkbox's touch target.
@@ -470,6 +510,7 @@
 
   root.addEventListener('keydown', function (e) {
     if (!e.target.closest || !e.target.closest('#wb-gridbox')) return;
+    if (e.target.matches('input:not([type="checkbox"]), textarea')) return;   // a box's field (a reason, a row's note): its own keys
     var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!d) return;
     e.preventDefault();
@@ -510,16 +551,23 @@
     var n = body.querySelectorAll('td.rh .pick:checked').length;
     if ($('wb-picked')) $('wb-picked').textContent = fmt(n) + ' selected';
     var bulk = $('wb-bulk');
-    // Kept under a hold while the search plans (sj.js sjHold), put back with it.
-    if (bulk) bulk.querySelectorAll('button[type="submit"]').forEach(function (b) { if (window.sjHold) window.sjHold.disable(b, n === 0); else b.disabled = n === 0; });
+    // With no row picked the marks are off: aria-disabled, so Cut selected keeps the focus its question gives back (a click on
+    // one sends nothing: the reason picker's click handler). Kept under a hold while the search plans (sj.js sjHold), put back with it.
+    if (bulk) bulk.querySelectorAll('button[type="submit"]').forEach(function (b) {
+      if (window.sjHold) window.sjHold.disable(b, n === 0);
+      else if (n === 0) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
   }
   function setSelecting(on) {
+    if (!on && why && why.bulk) closeWhy(true);   // Select ends: Cut selected's question with it, what was given saved
     selecting = on;
     var wb = $('wb'); if (wb) wb.classList.toggle('selecting', on);
-    var btn = root.querySelector('[data-select-mode]'); if (btn) btn.setAttribute('aria-pressed', String(on));
+    syncSelect();
     if ($('wb-bulk')) $('wb-bulk').hidden = !on;
     syncPicks();
   }
+  // The toggle in the sheet's corner (#wb-head, drawn again when a column changes) says whether Select is on.
+  function syncSelect() { var btn = root.querySelector('[data-select-mode]'); if (btn) btn.setAttribute('aria-pressed', String(selecting)); }
   // The small menu beside Pause closes on an outside click or Escape.
   document.addEventListener('click', function (e) {
     root.querySelectorAll('details.ctl-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
@@ -530,75 +578,90 @@
   });
   root.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('pick')) syncPicks(); });
 
-  // ---- the reason picker after a keep or cut ----
-  // Clicking ✓ or ✕ saves the mark right away, then a small picker asks why: the reasons as chips
-  // (a cut: five; a keep: Verified) and an optional note. A chip saves its reason with the note at
+  // ---- the reason picker after a cut ----
+  // Clicking ✕ saves the cut right away, then a small picker asks why: the five reasons as chips
+  // and an optional note (Restore asks nothing: the row is back, locked). A chip saves its reason with the note at
   // once (the same mark again, with codes[id] and reasons[id]); Other waits for the note. Enter or
   // leaving the picker saves what was given; Esc skips. A row the view would hide now (a cut on
   // Found) stays in view (struck through) until the question is answered.
+  // Cut selected (the bulk bar) asks the same, under the bar, once its cut is saved: the answer is one reason and code for
+  // every row it cut (the shared reason and code), and those rows stay in view alike. Restore selected asks nothing.
+  // A row of the plan card's first look (_look_row) has the same Cut and the same picker, under its own row there.
   var REASONS = {
     cut: [['wrong_entity', 'Not what I asked for'], ['not_entity', 'Not an entry', 'A category, a directory or a list page, not an entry'],
-      ['outside_area', 'Outside the area'], ['duplicate', 'Duplicate'], ['other', 'Other']],
-    keep: [['verified', 'Verified', 'You checked its values']]
+      ['outside_area', 'Outside the area'], ['duplicate', 'Duplicate'], ['other', 'Other']]
   };
-  var why = null;   // { id, mark, shown, code }
+  // The question: { ids, mark, shown, code, label (a row's: its mark button), bulk (Cut selected's), ready (bulk: its cut saved), box }
+  var why = null;
   var whyPost = null;   // the reason POST in flight (a later mark waits for it, so the two never race)
-  function postWhy(id, mark, text, code) {
-    var vals = { 'ids[]': id, mark: mark };
-    vals['reasons[' + id + ']'] = text;
-    if (code) vals['codes[' + id + ']'] = code;
+  function postWhy(w, text, code) {
+    var vals = { 'ids[]': w.bulk ? w.ids : w.ids[0], mark: w.mark };
+    if (w.bulk) { vals.reason = text; if (code) vals.code = code; }
+    else { vals['reasons[' + w.ids[0] + ']'] = text; if (code) vals['codes[' + w.ids[0] + ']'] = code; }
     var done = function () { if (whyPost === p) whyPost = null; };
     var p = whyPost = Promise.resolve(htmx.ajax('POST', '/datasets/' + encodeURIComponent(root.getAttribute('data-dataset')) + '/rows/mark',
       { values: vals, target: '#wb-state', swap: 'outerHTML' })).then(done, done);
   }
+  function bulkCut() { var f = $('wb-bulk'); return f && f.querySelector('button[name="mark"][value="cut"]'); }
+  function askedRows(w) { return (w.bulk ? w.ids.map(function (id) { return $('r-' + id); }) : [rowById(w.tr, w.ids[0])]).filter(Boolean); }
   // Focus goes back to the button that opened the picker (or what took its place once the row came back).
-  var refocus = null;   // { id, label }
+  var refocus = null;   // { id, label } a row's mark, or { bulk: true } Cut selected
   function focusBack() {
     if (!refocus) return;
-    var row = $('r-' + refocus.id);
-    var b = row && !row.hidden && (row.querySelector('.ra button[aria-label="' + refocus.label + '"]') || row.querySelector('.ra button'));
+    var b = null;
+    if (refocus.bulk) { b = bulkCut(); if (b && (b.disabled || b.closest('[hidden]'))) b = null; }
+    else {
+      var row = rowById(refocus.tr, refocus.id);
+      b = row && !row.hidden && (row.querySelector('.ra button[aria-label="' + refocus.label + '"]') || row.querySelector('.ra button[hx-vals]'));
+    }
     (b || $('wb-gridbox') || root).focus();
   }
-  function closeWhy(tr, commit, code) {
+  function closeWhy(commit, code) {
     var w = why; why = null;
-    if (!w) return;
-    refocus = { id: w.id, label: w.label || '' };
-    var input = tr && tr.querySelector('.why-in');
+    if (!w || !w.shown) return;   // never asked: nothing to save, the focus stays where it is
+    refocus = w.bulk ? { bulk: true } : { id: w.ids[0], label: w.label || '', tr: w.tr || '' };
+    var input = w.box && w.box.querySelector('.why-in');
     var text = input ? input.value.trim() : '';
-    var box = tr && tr.querySelector('.why-box');
-    if (box) box.parentNode.removeChild(box);
-    if (tr) { tr.classList.remove('why-open'); rowsChanged([tr]); }   // answered: the view may hide it now
+    if (w.box && w.box.parentNode) w.box.parentNode.removeChild(w.box);
+    var trs = askedRows(w);
+    trs.forEach(function (tr) { tr.classList.remove('why-open'); });
+    if (trs.length) rowsChanged(trs);   // answered: the view may hide them now
     code = code || w.code || '';
-    if (commit && (text || code)) { postWhy(w.id, w.mark, text, code); focusBack(); return; }
+    if (commit && (text || code)) { postWhy(w, text, code); focusBack(); return; }
     focusBack();
     refocus = null;
   }
-  function openWhy(tr) {
-    if (!why || why.shown || !tr) return;
-    var act = tr.querySelector('td.act'); if (!act) return;
-    why.shown = true;
-    var box = document.createElement('div'); box.className = 'why-box';
-    box.setAttribute('role', 'group'); box.setAttribute('aria-label', why.mark === 'cut' ? 'Why cut it?' : 'Why keep it?');
+  function openWhy() {
+    var w = why;
+    if (!w || w.shown || (w.bulk && !w.ready)) return;
+    var form = $('wb-bulk'), tr = w.bulk ? null : rowById(w.tr, w.ids[0]);
+    var at = w.bulk ? (form && !form.hidden ? form : null) : (tr && tr.querySelector('td.act'));
+    if (!at) return;
+    w.shown = true;
+    var ask = w.bulk && w.ids.length > 1 ? 'Why cut these ' + fmt(w.ids.length) + ' rows?' : 'Why cut it?';
+    var box = w.box = document.createElement('div'); box.className = 'why-box';
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', ask);
     var head = document.createElement('p'); head.className = 'why-h';
-    head.textContent = why.mark === 'cut' ? 'Why cut it? (optional)' : 'Checked it? (optional)';
+    head.textContent = ask + ' (optional)';
     box.appendChild(head);
     var chips = document.createElement('div'); chips.className = 'why-chips';
     var input = document.createElement('input');
-    (REASONS[why.mark] || []).forEach(function (r) {
+    (REASONS[w.mark] || []).forEach(function (r) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'why-c'; b.textContent = r[1];
       b.setAttribute('data-code', r[0]); b.setAttribute('aria-pressed', 'false');
       if (r[2]) b.title = r[2];
       b.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
+        if (why !== w) return;
         if (r[0] === 'other') {   // Other: the note says why
-          if (why) why.code = 'other';
+          w.code = 'other';
           b.setAttribute('aria-pressed', 'true');
           input.placeholder = 'Say why, then press Enter';
           input.focus();
           return;
         }
-        closeWhy(tr, true, r[0]);
+        closeWhy(true, r[0]);
       });
       chips.appendChild(b);
     });
@@ -607,32 +670,42 @@
     input.placeholder = 'Add a note (optional)'; input.setAttribute('aria-label', 'Note (optional)');
     input.autocomplete = 'off';
     box.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); e.stopPropagation(); closeWhy(tr, true); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.value = ''; if (why) why.code = ''; closeWhy(tr, false); }
+      if (why !== w) return;
+      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); e.stopPropagation(); closeWhy(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.value = ''; w.code = ''; closeWhy(false); }
     });
     // Leaving the picker (not moving within it) saves what was given.
     box.addEventListener('focusout', function (e) {
       if (e.relatedTarget && box.contains(e.relatedTarget)) return;
-      setTimeout(function () { if (why && box.isConnected && !box.contains(document.activeElement)) closeWhy(tr, true); }, 0);
+      setTimeout(function () { if (why === w && box.isConnected && !box.contains(document.activeElement)) closeWhy(true); }, 0);
     });
     box.appendChild(input);
-    act.appendChild(box);
-    tr.classList.add('why-open');
-    // Near the bottom of the grid it opens upward, so it is never cut off.
-    var gb = $('wb-gridbox');
-    if (gb) { var g = gb.getBoundingClientRect(), r = tr.getBoundingClientRect(); if (r.bottom + box.offsetHeight > g.bottom && r.top - box.offsetHeight > g.top) box.classList.add('up'); }
+    at.appendChild(box);
+    askedRows(w).forEach(function (row) { row.classList.add('why-open'); });
+    // Never cut off: a row's opens upward near the bottom of the grid, the bar's upward when the table (in the window) has
+    // no room below it.
+    var g = w.bulk ? $('wb') : null;
+    g = g ? g.getBoundingClientRect() : (w.bulk ? null : boundsOf(tr));
+    if (g && w.bulk) g = { top: Math.max(0, g.top), bottom: Math.min(window.innerHeight, g.bottom) };
+    upward(box, (w.bulk ? form : tr).getBoundingClientRect(), g, w.bulk ? 6 : 0);
     var first = chips.querySelector('button'); (first || input).focus();
+  }
+  // A box under its anchor (r) opens upward when it has no room below inside g and has room above.
+  function upward(box, r, g, gap) {
+    if (g && r.bottom + gap + box.offsetHeight > g.bottom && r.top - gap - box.offsetHeight > g.top) box.classList.add('up');
   }
   var replaying = null;   // a mark click held back until the pending reason has been saved
   root.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.ra button[hx-vals]');
+    var b = e.target.closest && e.target.closest('.ra button[hx-vals], #wb-bulk button[name="mark"]');
     if (!b) return;
-    var v; try { v = JSON.parse(b.getAttribute('hx-vals')); } catch (err) { return; }
-    var id = v['ids[]'];
+    var bulk = !!b.closest('#wb-bulk'), v = null;
+    // A bulk mark with no row picked is off (aria-disabled, syncPicks): it sends nothing.
+    if (bulk && !document.querySelector('#wb-rows td.rh .pick:checked')) { e.preventDefault(); e.stopPropagation(); return; }
+    if (!bulk) { try { v = JSON.parse(b.getAttribute('hx-vals')); } catch (err) { return; } }
     if (replaying === b) replaying = null;
     else {
-      // Marking another row while a reason is open: save the reason once, then send the new mark.
-      if (why) closeWhy($('r-' + why.id), true);
+      // Marking while a reason is open: save the reason once, then send the new mark.
+      if (why) closeWhy(true);
       if (whyPost) {
         e.stopPropagation(); e.preventDefault();
         replaying = b;
@@ -640,8 +713,149 @@
         return;
       }
     }
-    if (id && (v.mark === 'keep' || v.mark === 'cut')) why = { id: id, mark: v.mark, shown: false, code: '', label: b.getAttribute('aria-label') || '' };
+    // Cut selected's question is set as its cut leaves (htmx:beforeSend, below), with the rows it sends.
+    if (v && v['ids[]'] && v.mark === 'cut') why = { ids: [v['ids[]']], mark: v.mark, shown: false, code: '', label: b.getAttribute('aria-label') || '', tr: (b.closest('tr') || {}).id || '' };
   }, true);
+  document.body.addEventListener('htmx:beforeSend', function (e) {
+    var d = e.detail || {}, f = d.requestConfig && d.requestConfig.formData;
+    if (!d.elt || d.elt.id !== 'wb-bulk' || !f || f.get('mark') !== 'cut') return;
+    if (why) closeWhy(true);
+    var ids = f.getAll('ids[]').map(String);
+    if (ids.length) why = { ids: ids, mark: 'cut', shown: false, code: '', bulk: true, ready: false };
+  });
+  // Its cut saved: the question opens once the rows are back (htmx:afterSettle). Refused or lost: nothing was cut, nothing to ask.
+  document.body.addEventListener('htmx:afterRequest', function (e) {
+    var d = e.detail || {};
+    if (!why || !why.bulk || why.shown || !d.elt || d.elt.id !== 'wb-bulk') return;
+    if (d.successful) why.ready = true; else why = null;
+  });
+
+  // ---- a note about one row (its ✎) ----
+  // ✎ on every row opens a small box in the reason picker's style: "Note about this row" and one field, its words if the row has
+  // a note. Enter saves, Esc cancels, and leaving the box with its words changed saves them; the focus goes back to ✎ (unless
+  // the person took it somewhere else). Saving posts the words with the row to the steering path (/steer with row=,
+  // DatasetController::rowNote), which names the row in the note and keeps the note on the row: the answer puts the row's ✎
+  // back out of band (filled, or not), the row and the box left alone. Changed words replace the note, none delete it, the
+  // same words send nothing. While the answer is on its way the box is busy (a spinner, its field read-only) and saves nothing
+  // more; a refusal is said in the box, the words kept. "Apply this change" (sj.js, while a run goes on) sends its form again.
+  var NOTE_HINT = 'What should the search learn from this row?';
+  var noteOpen = null;    // the box open on a row: { id, box, head, input, msg, was, busy, asking }
+  var noteAsked = null;   // the box whose save "Apply this change" asks about
+  function focusLost() { var a = document.activeElement; return !a || a === document.body || !a.isConnected; }
+  function toggleNote(tr) {
+    if (!tr) return;
+    if (noteOpen && noteOpen.tr === tr.id && noteOpen.box.isConnected) { leaveNote(noteOpen, true); return; }   // ✎ again: done with it
+    openNote(tr);
+  }
+  function openNote(tr) {
+    var id = tr.getAttribute('data-row-id'), at = tr.querySelector('td.act'), btn = tr.querySelector('.ra [data-row-note]');
+    if (!at || !btn) return;
+    if (noteOpen) leaveNote(noteOpen, false);   // another row's box: its words saved as leaving it saves them
+    if (why) closeWhy(true);
+    // The row and its ✎ by their own ids (the table's, or the first look's on the plan card), and the box's ids from them.
+    var key = tr.id === 'r-' + id ? id : tr.id;
+    var n = { id: id, tr: tr.id, btn: btn.id, was: btn.getAttribute('data-note') || '', busy: false, asking: false };
+    var box = n.box = document.createElement('form');
+    box.className = 'why-box note-box';
+    box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'rn-h-' + key);
+    box.setAttribute('hx-post', '/datasets/' + encodeURIComponent(root.getAttribute('data-dataset')) + '/steer');
+    box.setAttribute('hx-target', 'find .note-msg'); box.setAttribute('hx-swap', 'innerHTML');
+    var row = document.createElement('input'); row.type = 'hidden'; row.name = 'row'; row.value = id;
+    var head = n.head = document.createElement('label');
+    head.className = 'why-h'; head.id = 'rn-h-' + key; head.htmlFor = 'rn-in-' + key; head.textContent = NOTE_LABEL;
+    var input = n.input = document.createElement('input');
+    input.type = 'text'; input.className = 'why-in'; input.id = 'rn-in-' + key; input.name = 'guidance'; input.maxLength = 300;
+    input.placeholder = NOTE_HINT; input.autocomplete = 'off'; input.value = n.was;
+    var msg = n.msg = document.createElement('span'); msg.className = 'note-msg';
+    box.appendChild(row); box.appendChild(head); box.appendChild(input); box.appendChild(msg);
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); e.stopPropagation(); saveNote(n); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!n.busy) closeNote(n, true); }
+    });
+    // Leaving the box (not moving within it) saves changed words; not while its answer, or its "Apply this change", is awaited.
+    box.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && box.contains(e.relatedTarget)) return;
+      setTimeout(function () { if (box.isConnected && !box.contains(document.activeElement)) leaveNote(n, false); }, 0);
+    });
+    // The box's own request (its answer may take the form out of the page: these hear it all the same).
+    box.addEventListener('htmx:beforeRequest', function (e) { if (e.detail.elt === box) noteBusy(n, true); });
+    box.addEventListener('htmx:responseError', function (e) {
+      if (e.detail.elt !== box) return;
+      e.detail.sjHandled = true;   // said here, in the box: no second toast
+      var x = e.detail.xhr, t = x && x.status === 409 ? String(x.responseText || '').trim().slice(0, 300) : '';
+      noteSays(n, t || "Couldn't save that. Try again.");
+    });
+    box.addEventListener('htmx:afterRequest', function (e) { if (e.detail.elt === box) noteAnswered(n, e.detail); });
+    at.appendChild(box);
+    tr.classList.add('why-open');
+    if (window.htmx) window.htmx.process(box);
+    upward(box, tr.getBoundingClientRect(), boundsOf(tr), 0);
+    noteOpen = n;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+  function saveNote(n) {
+    if (n.busy || n.asking || !n.box.isConnected) return;
+    if (n.input.value.trim() === n.was.trim()) { closeNote(n, true); return; }   // nothing changed: nothing to send
+    n.msg.textContent = '';
+    if (n.box.requestSubmit) n.box.requestSubmit(); else window.htmx.trigger(n.box, 'submit');
+  }
+  // The person left the box: changed words saved (the box stays until its answer), else it closes. $back: the focus goes to ✎.
+  function leaveNote(n, back) {
+    if (n.busy || n.asking || !n.box.isConnected) return;
+    if (n.input.value.trim() !== n.was.trim()) { saveNote(n); return; }
+    closeNote(n, back || focusLost());
+  }
+  function closeNote(n, focus) {
+    if (noteOpen === n) noteOpen = null;
+    if (n.box.parentNode) n.box.parentNode.removeChild(n.box);
+    var tr = rowById(n.tr, n.id), b = $(n.btn) || $('rn-' + n.id);
+    if (tr) { tr.classList.remove('why-open'); rowsChanged([tr]); }   // answered: the view may hide it now
+    if (focus) (b && !b.closest('[hidden]') ? b : ($('wb-gridbox') || root)).focus();
+  }
+  function noteBusy(n, on) {
+    n.busy = on;
+    n.input.readOnly = on;
+    n.box.classList.toggle('is-busy', on);
+    var sp = n.head.querySelector('.spin');
+    if (on && !sp) { sp = document.createElement('span'); sp.className = 'spin'; sp.setAttribute('aria-hidden', 'true'); n.head.appendChild(sp); }
+    if (!on && sp) sp.remove();
+  }
+  function noteSays(n, text) {
+    var s = document.createElement('span');
+    s.className = 'msg err bare'; s.setAttribute('role', 'alert'); s.textContent = text;
+    n.msg.textContent = ''; n.msg.appendChild(s);
+  }
+  function noteAnswered(n, d) {
+    noteBusy(n, false);
+    if (d.xhr && d.xhr.getResponseHeader('HX-Retarget') === '#sj-apply') { n.asking = true; noteAsked = n; return; }   // asked first
+    n.asking = false;
+    var ok = d.successful && n.msg.querySelector('[data-cmp-ok]');
+    if (ok) {
+      // Saved or deleted: its ✎ came back with the answer. The feed and "Your notes" show the note (drawn again).
+      var said = ok.textContent;
+      closeNote(n, focusLost() || n.box.contains(document.activeElement));
+      if (window.sjAnnounce && said) window.sjAnnounce(said);
+      document.dispatchEvent(new CustomEvent('sj:feed-stale'));
+      return;
+    }
+    // Refused or failed: said in the box, the words kept to try again.
+    if (n.box.isConnected && (focusLost() || n.box.contains(document.activeElement))) n.input.focus();
+  }
+  // "Apply this change" closed: Apply sent the box's form again (it is busy now); Cancel saved nothing, the box is as it was.
+  var applyHost = $('sj-apply');
+  if (applyHost && window.MutationObserver) new MutationObserver(function () {
+    var n = noteAsked;
+    if (!n || applyHost.querySelector('[data-apply-form]')) return;
+    noteAsked = null;
+    n.asking = false;
+    if (!n.busy && n.box.isConnected) n.input.focus();
+  }).observe(applyHost, { childList: true });
+  // ✎ of the open box closes it: pressed, it keeps the focus in the box, so leaving it does not save first.
+  root.addEventListener('mousedown', function (e) {
+    var b = e.target.closest && e.target.closest('.ra [data-row-note]');
+    if (b && b.closest(ROWS) && noteOpen && noteOpen.box.isConnected && b.id === noteOpen.btn) e.preventDefault();
+  });
 
   // ---- marking one cell wrong, from the cell bar ----
   // The cell bar's "Mark wrong" menu posts the selected cell's row, column and reason to
@@ -767,7 +981,7 @@
     if (note && window.sjMsg) window.sjMsg(note, 'error', /restore$/.test(path) ? "Couldn't restore that value. Reload and try again." : "Couldn't mark that cell. Reload and try again.");
   });
 
-  // An out-of-band row swap (a keep/cut) replaces the <tr>: keep its row number, keep it out of view if it was, tell the views.
+  // An out-of-band row swap (a cut or a restore) replaces the <tr>: keep its row number, keep it out of view if it was, tell the views.
   var oobRows = [];
   document.body.addEventListener('htmx:oobBeforeSwap', function (e) {
     var old = e.detail && e.detail.target;
@@ -781,7 +995,7 @@
 
   // The search and row actions swap #wb-state (plus out-of-band regions): resync and go live again.
   document.body.addEventListener('htmx:afterSettle', function () {
-    if (why && !why.shown) openWhy($('r-' + why.id));
+    if (why && !why.shown) openWhy();
     if (refocus && !why) { focusBack(); refocus = null; }   // the row came back after the reason was saved
     if (cellPending) {   // the marked cell's row was replaced: select the cell again
       var ptr = $('r-' + cellPending.id), pc = ptr ? dataCells(ptr)[cellPending.col] : null;
@@ -861,6 +1075,7 @@
     var sig = r.getAttribute('data-sig');
     if (sig !== headSig) { location.reload(); return; }
     headSig = sig;
+    syncSelect();   // the corner's toggle came again with the header
     var back = lastHead && document.querySelector('#wb-head [data-menu-target="' + lastHead + '"]');
     if (back) back.focus();
   });

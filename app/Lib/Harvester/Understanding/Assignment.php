@@ -154,6 +154,16 @@ final class Assignment
     }
 
     /**
+     * True when the phrase states a relation whose rows are of the kind its subject is ("similar to", "alternatives",
+     * "competitors of": relation_words.json same_kind), whether or not relation_direction is on: its subject is then an
+     * example of what the rows are (Impact::examples).
+     */
+    public static function sameKind(string $phrase): bool
+    {
+        return self::headIn($phrase, self::list(self::SAME_KIND));
+    }
+
+    /**
      * The direction of the relation a phrase states (relation_direction on): SAME_KIND ("competitors of
      * X": rows of X's kind), OTHER_KIND ("customers of X", "leads", "users of X": rows of another kind
      * than X), or null when it states none or the switch is off.

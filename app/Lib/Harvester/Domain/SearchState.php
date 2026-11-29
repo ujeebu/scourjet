@@ -71,6 +71,12 @@ final class SearchState
          * unix time, 'occurrence' => the Go scheduler's occurrence id, when it started it]. Null for every other search.
          */
         public readonly ?array $refresh = null,
+        /**
+         * The search's first look (Service\FirstLook): its first pass taken with tight limits before the plan card waits for
+         * Proceed, when the request's reading is not sure. ['state' => running|shown|skipped|none, ...] (FirstLook says each).
+         * Null for a search that takes none.
+         */
+        public readonly ?array $sample = null,
     ) {
         if (!in_array($status, self::STATUSES, true)) {
             throw new \InvalidArgumentException("Unknown search status: {$status}");
@@ -129,6 +135,7 @@ final class SearchState
             isset($a['queued']) && is_array($a['queued']) ? $a['queued'] : null,
             isset($a['fillAfter']) && is_array($a['fillAfter']) && $a['fillAfter'] !== [] ? array_values(array_map('strval', $a['fillAfter'])) : null,
             isset($a['refresh']) && is_array($a['refresh']) ? $a['refresh'] : null,
+            isset($a['sample']) && is_array($a['sample']) ? $a['sample'] : null,
         );
     }
 
@@ -154,7 +161,8 @@ final class SearchState
             + ($this->kept !== null ? ['kept' => $this->kept] : [])
             + ($this->queued !== null ? ['queued' => $this->queued] : [])
             + ($this->fillAfter !== null ? ['fillAfter' => $this->fillAfter] : [])
-            + ($this->refresh !== null ? ['refresh' => $this->refresh] : []);
+            + ($this->refresh !== null ? ['refresh' => $this->refresh] : [])
+            + ($this->sample !== null ? ['sample' => $this->sample] : []);
     }
 
     public function with(array $patch): self
@@ -172,6 +180,7 @@ final class SearchState
             $g('queued', $this->queued),
             $g('fillAfter', $this->fillAfter),
             $g('refresh', $this->refresh),
+            $g('sample', $this->sample),
         );
     }
 

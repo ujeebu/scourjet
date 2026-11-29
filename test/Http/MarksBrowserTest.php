@@ -10,11 +10,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Marks (spec item 22) in a real headless Chrome against the self-hosted router, at 1440 and 390 px (the phone in its table
- * view), on a done search with 10 rows: every row shows Keep and Cut with no hover (each with its name and pressed state); at
- * rest the line under the toolbar says what marks are for; two rows cut in Select mode say "2 rows cut · Undo", and Undo
+ * view), on a done search with 10 rows: every row shows Cut with no hover (its name and pressed state), and no row shows Keep;
+ * at rest the line under the toolbar says what marks are for; two rows cut in Select mode say "2 rows cut · Undo", and Undo
  * puts them back (10 found again, "Undone."); the cell bar's button is "Wrong value", and a value marked wrong has its own
- * Undo; a kept row's view offers Restore selected and Cut selected. The page never loads again. No sideways scroll, no dash
- * or exclamation mark.
+ * Undo; a row cut from its ✕ shows Restore in the Cut view, which asks nothing and puts it back kept ("1 row restored ·
+ * Undo"), with Cut again; the Cut view's bulk bar offers Restore selected only. The page never loads again. No sideways
+ * scroll, no dash or exclamation mark.
  */
 #[Group('browser')]
 final class MarksBrowserTest extends TestCase
@@ -27,13 +28,14 @@ final class MarksBrowserTest extends TestCase
     private const FOUND = "+document.querySelector('.wb-filters [data-view-n=\"found\"]').textContent.replace(/,/g, '')";
     private const SETTLED = "!document.querySelector('.htmx-request, .htmx-swapping, .htmx-settling')";
 
-    /** The shown rows whose Keep or Cut is not there to press with no hover: hidden, see-through, or outside the grid. */
+    /** The shown rows whose Cut is not there to press with no hover (hidden, see-through, or outside the grid), or that show Keep. */
     private const HIDDEN_MARKS = <<<'JS'
 (() => {
   const grid = document.querySelector('#wb-gridbox .grid').getBoundingClientRect();
   const bad = [];
   for (const tr of document.querySelectorAll('#wb-rows tr[data-row-id]:not([hidden])')) {
-    for (const label of ['Keep', 'Cut']) {
+    if (tr.querySelector('.ra button[aria-label="Keep"]')) bad.push(tr.getAttribute('data-row-id') + ' Keep shown');
+    for (const label of ['Cut']) {
       const b = tr.querySelector('.ra button[aria-label="' + label + '"]');
       const r = b ? b.getBoundingClientRect() : null;
       const ok = b && b.hasAttribute('aria-pressed') && getComputedStyle(b).visibility === 'visible' && +getComputedStyle(tr.querySelector('.ra')).opacity === 1
@@ -59,7 +61,7 @@ JS;
         TestDir::remove($this->tmp, 'sj_marks_');
     }
 
-    public function test_keep_and_cut_on_every_row_an_undo_for_each_mark_and_the_review_lists(): void
+    public function test_cut_on_every_row_restore_on_a_cut_one_an_undo_for_each_mark_and_the_review_lists(): void
     {
         $this->chromeOrSkip();
         $storage = $this->tmp . '/storage';
@@ -78,7 +80,7 @@ JS;
             $flows[] = ['name' => 'marks', 'path' => '/datasets/' . $id, 'widths' => [$wh], 'steps' => [
                 ['js' => 'window.sjSamePage = true; true'],
                 ...($phone ? [['click' => '[data-cc-table]'], ['wait' => "!!document.querySelector('.cc-table-view')"]] : []),
-                ['probe' => 'keep-cut-hidden', 'js' => self::HIDDEN_MARKS],
+                ['probe' => 'cut-hidden', 'js' => self::HIDDEN_MARKS],
                 ['probe' => 'line-at-rest', 'js' => self::LINE],
                 ['probe' => 'found-before', 'js' => self::FOUND],
                 // Two rows cut in Select mode.
@@ -107,17 +109,22 @@ JS;
                 ['click' => '#wb-marks .wb-marks__undo'],
                 ['wait' => self::LINE . " === 'Undone.' && " . self::SETTLED],
                 ['probe' => 'cell-after-undo', 'js' => "document.querySelectorAll('#wb-rows td.mk').length"],
-                // One row kept (the picker skipped), then the Kept by you view, its rows picked: Restore and Cut.
-                ['click' => '#wb-rows tr[data-row-id]:not([hidden]) .ra button[aria-label="Keep"]'],
+                // One row cut from its ✕ (the picker skipped), then the Cut view: its Restore asks nothing and puts it back kept.
+                ['click' => '#wb-rows tr[data-row-id]:not([hidden]) .ra button[aria-label="Cut"]'],
                 ['wait' => "!!document.querySelector('#wb-rows .why-box')"],
                 ['key' => 'Escape'],
-                ['wait' => self::LINE . " === '1 row kept · Undo' && " . self::SETTLED],
-                ['probe' => 'line-after-keep', 'js' => self::LINE],
-                ['probe' => 'keep-pressed', 'js' => "[...document.querySelectorAll('#wb-rows tr.kept .ra button[aria-label=\"Keep\"]')].map(b => b.getAttribute('aria-pressed'))"],
-                ['click' => '.wb-filters [data-view="kept"]'],
+                ['wait' => self::LINE . " === '1 row cut · Undo' && " . self::SETTLED],
+                ['click' => '.wb-filters [data-view="cut"]'],
+                ['probe' => 'cut-row-marks', 'js' => "[...document.querySelectorAll('#wb-rows tr.cut:not([hidden]) .ra button')].map(b => b.getAttribute('aria-label'))"],
+                ['click' => '#wb-rows tr.cut:not([hidden]) .ra button[aria-label="Restore"]'],
+                ['wait' => self::LINE . " === '1 row restored · Undo' && " . self::SETTLED],
+                ['pause' => 300],
+                ['probe' => 'line-after-restore', 'js' => self::LINE],
+                ['probe' => 'asked-on-restore', 'js' => "!!document.querySelector('#wb-rows .why-box')"],
+                ['probe' => 'found-after-restore', 'js' => self::FOUND],
+                ['probe' => 'restored-row-marks', 'js' => "[...document.querySelectorAll('#wb-rows tr.kept')].map(tr => [...tr.querySelectorAll('.ra button')].map(b => b.getAttribute('aria-label')).join(' '))"],
                 ['click' => '[data-select-mode]'],
-                ['js' => "(() => { const p = document.querySelector('#wb-rows tr[data-row-id]:not([hidden]) .pick'); if (p) p.click(); return !!p; })()"],
-                ['probe' => 'bulk-on-kept', 'js' => "[...document.querySelectorAll('#wb-bulk button[name=\"mark\"]')].filter(b => !b.hidden).map(b => b.textContent.trim())"],
+                ['probe' => 'bulk-on-cut', 'js' => "[...document.querySelectorAll('#wb-bulk button[name=\"mark\"]')].filter(b => !b.hidden).map(b => b.textContent.trim())"],
                 ['probe' => 'navigations', 'js' => 'window.sjSamePage ? 1 : 2'],
                 ['probe' => 'scroll', 'js' => self::SCROLL],
                 ['copy' => 'copy'],
@@ -132,7 +139,7 @@ JS;
 
         foreach (self::WIDTHS as [$w]) {
             $at = ' at ' . $w . ': ' . $o;
-            $this->assertSame([], $p["keep-cut-hidden-$w"], 'every row shows Keep and Cut with no hover' . $at);
+            $this->assertSame([], $p["cut-hidden-$w"], 'every row shows Cut with no hover, and none shows Keep' . $at);
             $this->assertSame('Your marks teach the next run.', $p["line-at-rest-$w"], $at);
             $this->assertSame(10, $p["found-before-$w"], $at);
             $this->assertSame('2 rows cut · Undo', $p["line-after-bulk-cut-$w"], $at);
@@ -141,12 +148,14 @@ JS;
             $this->assertSame(['Undone.', 10], [$p["line-after-undo-$w"], $p["found-after-undo-$w"]], $at);
             $this->assertSame('Wrong value', $p["cell-bar-button-$w"], $at);
             $this->assertSame(['Value marked wrong · Undo', 0], [$p["line-after-cell-$w"], $p["cell-after-undo-$w"]], 'the value is back' . $at);
-            $this->assertSame(['1 row kept · Undo', ['true']], [$p["line-after-keep-$w"], $p["keep-pressed-$w"]], $at);
-            $this->assertSame(['Restore selected', 'Cut selected'], $p["bulk-on-kept-$w"], $at);
+            $this->assertSame(['Note about this row', 'Restore'], $p["cut-row-marks-$w"], 'a cut row: its ✎, and Restore in place of Cut' . $at);
+            $this->assertSame(['1 row restored · Undo', false, 10], [$p["line-after-restore-$w"], $p["asked-on-restore-$w"], $p["found-after-restore-$w"]], 'no picker, back in Found' . $at);
+            $this->assertSame(['Note about this row Cut'], $p["restored-row-marks-$w"], 'the row back, kept, with Cut again' . $at);
+            $this->assertSame(['Restore selected'], $p["bulk-on-cut-$w"], 'a restore asks no reason' . $at);
             $this->assertSame(1, $p["navigations-$w"], 'one page, never loaded again' . $at);
             $this->assertSame([0, []], [$p["scroll-$w"], $p["copy-$w"]], $at);
             $kept = array_values(array_filter($svc->rows($ids[$w], ['includeCut' => true]), static fn($r): bool => $r->reviewState !== 'pending'));
-            $this->assertSame(['kept'], array_map(static fn($r): string => $r->reviewState, $kept), 'stored: the undone marks gone, the keep there' . $at);
+            $this->assertSame(['kept'], array_map(static fn($r): string => $r->reviewState, $kept), 'stored: the undone marks gone, the restored row kept' . $at);
         }
     }
 }

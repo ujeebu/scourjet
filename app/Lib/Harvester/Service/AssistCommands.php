@@ -67,7 +67,7 @@ final class AssistCommands
             'pause'      => $status === 'running' ? null : "This search isn't running, so there is nothing to pause.",
             'resume'     => $status === 'paused' ? null : "This search isn't paused, so there is nothing to resume.",
             'stop'       => in_array($status, ['planning', 'running', 'paused'], true) ? null : "This search isn't running, so there is nothing to stop.",
-            'cancel'     => $status === 'planning' || ($status === 'waiting' && (int) ($wb['passes'] ?? 0) === 0) ? null : 'Cancel is there before the first run. Use /stop to stop a search.',
+            'cancel'     => $status === 'planning' || ($status === 'waiting' && ((int) ($wb['passes'] ?? 0) === 0 || !empty($wb['looked']))) ? null : 'Cancel is there before the first run. Use /stop to stop a search.',
             'more'       => in_array($status, ['done', 'stopped'], true) ? null
                 : ($status === 'waiting' ? 'This search waits for your OK first.' : 'Find more starts once this search has finished.'),
             'restart'    => ($wb['startOver'] ?? null) !== null ? null : 'Start over is there once nothing runs and nothing is being planned.',

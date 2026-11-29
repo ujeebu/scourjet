@@ -5,6 +5,9 @@ AI and the page fetching are done by two providers you bring your own keys for. 
 upgrade, backups, the reverse proxy and the uninstall. The sign-in gate, the setup flow and the `scourjet` command are in
 [gate-and-setup.md](gate-and-setup.md).
 
+ScourJet is built on [Taphra](https://github.com/taphra/taphra), an open-source PHP framework ([taphra.dev](https://taphra.dev)).
+The source tree bundles it under `lib/taphra` and the image includes it, so there is nothing else to install.
+
 ## Requirements
 
 | | |
@@ -36,10 +39,10 @@ The convenience form trusts the release host with what runs on your machine:
 curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
 ```
 
-**The image is built on your machine.** No ScourJet image is published for the beta: the release's `install.sh` names
-its source tarball (`scourjet-1.0.0-beta.1.tar.gz`, on the same release page) and its SHA-256. The installer downloads
-it, refuses it if the checksum differs, unpacks it and builds the image with the `Dockerfile` in it, as
-`scourjet:1.0.0-beta.1`. The first build takes a few minutes. Running the same installer again reuses that image.
+**The image is built on your machine.** The release's `install.sh` names its source tarball
+(`scourjet-1.0.0-beta.1.tar.gz`, on the same release page) and its SHA-256. The installer downloads it, refuses it if the
+checksum differs, unpacks it and builds the image with the `Dockerfile` in it, as `scourjet:1.0.0-beta.1`. The first
+build takes a few minutes. Running the same installer again reuses that image.
 
 Other ways to get the image:
 
@@ -306,12 +309,9 @@ under one supervisor, in one process namespace (Stop finds a search's worker pro
 - **Logs**: requests (path only, never the query), the scheduler and PHP's errors go to `docker compose logs`, rotated
   at 5 x 10 MB. Each search's run log stays in the data volume.
 
-Coming in 1.1, as Compose profiles the installer wires up: the local models sidecar (embeddings and a reranker on CPU)
-and the Go transport. Neither is in the beta.
-
 ### Building the image
 
-The installer builds it (above). By hand, from the public source tree (it includes Taphra under `lib/taphra`):
+The installer builds it (above). By hand, from the public source tree (it includes [Taphra](https://github.com/taphra/taphra) under `lib/taphra`):
 
 ```sh
 docker build -t scourjet:local .
@@ -355,8 +355,8 @@ does not verify signatures in the beta: checking `SHA256SUMS` proves the downloa
 
 The 1.0 beta supports Linux with Docker Engine. Docker Desktop on macOS or Windows, WSL2, OrbStack, Colima, rootless
 Docker and Podman are **unverified**: the image may work there, but the installer refuses anything but Linux, and the
-manual install above is at your own risk. The image is built for linux/amd64; both base images also publish
-linux/arm64, but an arm64 image is not released yet.
+manual install above is at your own risk. The image is built for linux/amd64 (both base images also publish
+linux/arm64).
 
 Running from source without Docker (PHP 8.4 with intl, zip, pcntl, gd and mbstring, `composer install`, `php -S` with
 the router and the scheduler from cron) is for developers: it runs in development mode, without the sign-in gate unless

@@ -2,7 +2,8 @@
 namespace App\Lib\Harvester\Domain;
 
 /**
- * A run's time limit (operator 2026-11-24: "constrain search to a set time. default: 20 min (max 24hrs)"). A run is what the
+ * A run's time limit (operator 2026-11-24: "constrain search to a set time. default: 20 min (max 24hrs)"; 2026-11-28: "a free form
+ * field accepting a time between 1min and 72h", parse()). A run is what the
  * person starts with Proceed or Find more: one search session (SearchState), one or more passes; its limit counts the time
  * its passes ran (SearchState::$activeSeconds), so waiting for a decision never uses it. When the run reaches it, it ends
  * with max_time ("Reached the time limit") and Find more starts the next run.
@@ -14,13 +15,13 @@ namespace App\Lib\Harvester\Domain;
  *
  * Old records: every search used to be saved with the old default, 30 minutes, written on its budget when it was made, so a
  * budget holding exactly that and no mark (SET_KEY) set nothing and gets the default; any other value was set by a person
- * or an admin and is kept, at most 24 hours. Every value set from now on carries the mark (onBudget).
+ * or an admin and is kept, at most 72 hours. Every value set from now on carries the mark (onBudget).
  */
 final class TimeLimit
 {
     public const DEFAULT_SECONDS = 1200;
     public const MIN_SECONDS = 60;
-    public const MAX_SECONDS = 86400;
+    public const MAX_SECONDS = 259200;
     /** The default every search was saved with before 2026-11-24: on a budget with no mark it sets nothing. */
     public const OLD_DEFAULT_SECONDS = 1800;
     /** The budget's mark that its max_seconds was set (by a person, the API or a script), not written as a default. */
@@ -80,6 +81,38 @@ final class TimeLimit
         [$h, $m] = [intdiv($min, 60), $min % 60];
         if ($h === 0) { return $m . ' min'; }
         return $h . ' h' . ($m > 0 ? ' ' . $m . ' min' : '');
+    }
+
+    /** The units a typed time may name, as seconds: minutes, hours, days. */
+    private const UNITS = ['m' => 60, 'mn' => 60, 'min' => 60, 'mins' => 60, 'minute' => 60, 'minutes' => 60,
+        'h' => 3600, 'hr' => 3600, 'hrs' => 3600, 'hour' => 3600, 'hours' => 3600, 'd' => 86400, 'day' => 86400, 'days' => 86400];
+
+    /**
+     * A time typed in free form ("Stop after"), as seconds: a number alone is minutes ("45"); a number and its unit ("45 min",
+     * "2h", "3 days"), a decimal ("1.5 h", "1,5 h"), hours then minutes ("1h30", "1 h 30 min", "1:30"). Null for anything else.
+     * The bounds are the caller's: what() says them.
+     */
+    public static function parse(mixed $text): ?int
+    {
+        if (!is_scalar($text)) { return null; }
+        $t = mb_strtolower(trim((string) $text));
+        if ($t === '' || mb_strlen($t) > 24) { return null; }
+        if (preg_match('/^(\d{1,3}):([0-5]\d)$/', $t, $m)) { return (int) $m[1] * 3600 + (int) $m[2] * 60; }
+        if (preg_match('/^\d{1,6}$/', $t)) { return (int) $t * 60; }
+        $num = '(\d{1,6}(?:[.,]\d{1,2})?)';
+        $unit = '(' . implode('|', array_map('preg_quote', array_keys(self::UNITS))) . ')';
+        // Hours and minutes: "1h30", "1h 30", "1 h 30 min", "1h30m".
+        if (preg_match('/^(\d{1,3})\s*(?:h|hr|hrs|hour|hours)\s*(\d{1,2})\s*(?:m|mn|min|mins|minute|minutes)?$/', $t, $m)) {
+            return (int) $m[2] < 60 ? (int) $m[1] * 3600 + (int) $m[2] * 60 : null;
+        }
+        if (!preg_match('/^' . $num . '\s*' . $unit . '$/', $t, $m)) { return null; }
+        return (int) round((float) str_replace(',', '.', $m[1]) * self::UNITS[$m[2]]);
+    }
+
+    /** The rule a refused time is told, the bounds in words. */
+    public static function what(): string
+    {
+        return 'Give a time from 1 minute to ' . intdiv(self::MAX_SECONDS, 3600) . ' hours, like 45 min or 6 h.';
     }
 
     /** A whole number and its unit (min or h) from a form, as seconds; null when it is not a whole number of at least 1 in one of them. */

@@ -12,8 +12,8 @@ use Psr\Http\Server\RequestHandlerInterface;
  *
  * Self-hosted: the headers it always sent (Taphra's defaults and the app's CSP), unchanged; in
  * production over https, HSTS as well. Hosted, in every mode: a CSP of exactly what the app loads
- * (its own scripts, styles, fonts and images, data: images, its own connections: the htmx calls and
- * the workbook's live stream), no framing (frame-ancestors 'none', X-Frame-Options DENY), no
+ * (its own scripts, styles, fonts and images, data: images, the images of the origins the edition's
+ * look names (Pages::look images: the blog's), its own connections: the htmx calls and the workbook's live stream), no framing (frame-ancestors 'none', X-Frame-Options DENY), no
  * plugins, base-uri and form-action held (a form may only lead to this site or to an https page:
  * the top-up goes on to Ujeebu's checkout), nosniff, a referrer that never carries a path off
  * the site, no camera, microphone, location or payment API, and no-store unless the answer set its
@@ -64,6 +64,10 @@ final class HttpSecurity implements MiddlewareInterface
     {
         $hosted = Edition::isHosted();
         $h = $hosted ? self::HOSTED : self::SELF_HOSTED;
+        if ($hosted && ($images = (array) (\App\Lib\Edition\Extensions::pages()->look()['images'] ?? [])) !== []) {
+            // The edition's pages show images from these origins too (the hosted blog's, from its content API), and only images.
+            $h['Content-Security-Policy'] = str_replace("img-src 'self' data:;", "img-src 'self' data: " . implode(' ', $images) . ';', $h['Content-Security-Policy']);
+        }
         if ($hosted && !$answerSetsCaching) { $h['Cache-Control'] = 'no-store'; }
         if (AppMode::isProduction() && (($hosted && str_starts_with(Edition::publicUrl(), 'https://')) || ClientAddress::isHttps($server))) {
             $h['Strict-Transport-Security'] = 'max-age=' . (int) (self::config()['hsts_max_age'] ?? 31536000) . '; includeSubDomains';

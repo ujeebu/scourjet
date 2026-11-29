@@ -408,13 +408,13 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertSame(250, SearchState::fromArray($this->svc->getDataset($id)->search)->limits['max_rows']);
     }
 
-    public function test_setup_time_limit_is_the_runs_in_minutes_or_hours_at_most_a_day_and_untouched_sets_nothing(): void
+    public function test_setup_time_limit_is_the_runs_in_minutes_or_hours_at_most_72_hours_and_untouched_sets_nothing(): void
     {
         $id = $this->seed();
         // A search that set none: the default, 20 minutes, one field (the old Max time is gone).
         $pane = $this->tab($id, 'setup')->assertOk()->getBody();
         $this->assertStringContainsString('<label class="field"><span>Time limit</span>', $pane);
-        $this->assertStringContainsString('name="budget[time_limit]" min="1" max="1440" step="1" value="20"', $pane);
+        $this->assertStringContainsString('name="budget[time_limit]" min="1" max="4320" step="1" value="20"', $pane);
         $this->assertStringContainsString('<option value="min" selected>min</option><option value="h">h</option>', $pane);
         $this->assertStringNotContainsString('Max time', $pane);
         $this->assertStringNotContainsString('budget[max_minutes]', $pane);
@@ -425,15 +425,17 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertFalse(TimeLimit::isSet($this->budget($id)));
         $this->assertSame(300, $this->budget($id)['max_rows']);
 
-        // In hours, shown in hours; past a day, a day.
+        // In hours, shown in hours; past 72 hours, 72 hours.
         $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['time_limit' => '4', 'time_unit' => 'h']])->assertRedirect();
         $this->assertSame([14400, true], [$this->budget($id)['max_seconds'], $this->budget($id)[TimeLimit::SET_KEY]]);
         $pane = $this->tab($id, 'setup')->getBody();
-        $this->assertStringContainsString('name="budget[time_limit]" min="1" max="1440" step="1" value="4"', $pane);
+        $this->assertStringContainsString('name="budget[time_limit]" min="1" max="4320" step="1" value="4"', $pane);
         $this->assertStringContainsString('<option value="min">min</option><option value="h" selected>h</option>', $pane);
         $this->assertStringContainsString('stops after <span class="n">4 h</span>', $pane);
         $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['time_limit' => '30', 'time_unit' => 'h']])->assertRedirect();
-        $this->assertSame(86400, $this->budget($id)['max_seconds']);
+        $this->assertSame(108000, $this->budget($id)['max_seconds']);
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['time_limit' => '80', 'time_unit' => 'h']])->assertRedirect();
+        $this->assertSame(259200, $this->budget($id)['max_seconds']);
         // Thirty minutes chosen stays thirty minutes (the old default, marked set).
         $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['time_limit' => '30', 'time_unit' => 'min']])->assertRedirect();
         $this->assertSame(1800, TimeLimit::ofBudget($this->budget($id)));

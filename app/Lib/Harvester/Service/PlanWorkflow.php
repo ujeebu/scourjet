@@ -288,6 +288,16 @@ final class PlanWorkflow
 
             $draft = $this->draftPlan($datasetId);   // LLM call: outside the lock
             PlanningGuard::holds($guarded);
+            // Planned again after its first look (FirstLook): the look's rows are judged again under the new plan's checks, the ones
+            // it rejects cut, reversibly, saying the plan changed (LookJudge). Its AI is this planning step's, charged with it below.
+            if ($this->looks !== null && FirstLook::looked($this->records->searchState($datasetId))) {
+                try {
+                    $this->looks->judgeAgain($datasetId);
+                } catch (\Throwable $e) {
+                    error_log('SJ the first look\'s rows of ' . $datasetId . ' were not judged again: ' . $e::class . ': ' . $e->getMessage());
+                }
+                PlanningGuard::holds($guarded);
+            }
             // Planned: no step of the search spends under the planning's guard from here (its passes have their own).
             \App\Lib\Harvester\Money\ActiveSpendGuard::set($previousGuard, $previousPhase);
             // Drafted: the plan is delivered, its AI charged now (before begin(), whose first estimate counts it on the limits).
@@ -518,14 +528,24 @@ final class PlanWorkflow
     }
 
     /**
-     * True when $datasetId can be planned again with a change (replanWith): it waits on its plan-ready card and has never run
-     * (no pass, no run). The one condition replanWith and RunService::replanWith (which checks the change first) both ask.
+     * True when $datasetId can be planned again with a change (replanWith): it waits on its plan-ready card and has not run beyond
+     * its first looks (FirstLook: no pass of a run, no run but looks). The one condition replanWith and RunService::replanWith
+     * (which checks the change first) both ask.
      */
     public function canReplan(string $datasetId): bool
     {
         $state = $this->records->searchState($datasetId);
-        return $state !== null && $state->status === 'waiting' && !empty($state->pending['review']) && $state->passes === 0
-            && $this->runs->forDataset($datasetId) === [];
+        return $state !== null && $state->status === 'waiting' && !empty($state->pending['review']) && FirstLook::beforeTheRun($state)
+            && FirstLook::onlyLooks($this->runs->forDataset($datasetId));
+    }
+
+    /** What judges a first look's rows again once the search is planned again after it (null: nothing does). */
+    private ?LookJudge $looks = null;
+
+    /** The search's first look's rows are judged again under each plan made after it (LookJudge; RunServiceFactory sets it). */
+    public function useLookJudge(?LookJudge $judge): void
+    {
+        $this->looks = $judge;
     }
 
     /** What planning keeps when the synthesizer fails but the user defined the columns: those columns as strings. */

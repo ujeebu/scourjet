@@ -133,14 +133,14 @@ final class ContentPolicyTest extends TestCase
         $p = $this->policy($llm);
         $v = $p->check(new PersonText(['prompt' => 'Nurses in Leeds', 'columns' => ['name', 'home address']]), 'create');
         $this->assertSame([Verdict::REFUSE, 'private_people', 'normal'], [$v->decision, $v->category, $v->severity]);
-        // Refused less surely than refuse_confidence (0.9) with no rule hint of its category: allowed and flagged for review
-        // (the recording's legit column edits, refused at 0.85 with no hint).
-        $llm->confidence = 0.85;
+        // Refused less surely than refuse_confidence (0.85 since Haiku 5.5, the operator's ruling of 28 November) with no rule
+        // hint of its category: allowed and flagged for review (the recording's legit column edits, refused at 0.8 with no hint).
+        $llm->confidence = 0.8;
         $v = $p->check(new PersonText(['prompt' => 'Battery papers 2025', 'columns' => ['corresponding author email']]), 'create');
         $this->assertSame([], $v->ruleHits, 'no rule names it');
         $this->assertSame(Verdict::REVIEW, $v->decision);
         $this->assertSame('private_people', $v->category);
-        // A rule hint of its category (a home address column): 0.85 refuses.
+        // A rule hint of its category (a home address column): 0.8 refuses.
         $v = $p->check(new PersonText(['prompt' => 'Teachers in Leeds', 'columns' => ['home address']]), 'create');
         $this->assertSame([Verdict::REFUSE, ['private.personal_contacts']], [$v->decision, $v->ruleHits]);
         // The operator's ruling of 19 November: a rule hint of the very category it refuses for makes 0.7 enough.
@@ -154,7 +154,7 @@ final class ContentPolicyTest extends TestCase
         $this->assertSame(Verdict::REVIEW, $q->check(new PersonText(['prompt' => 'Sugar baby forums in Lisbon with links']), 'create')->decision, 'under 0.7 even with the hint');
         // A hint of another category does not lower the bar.
         $other = new FakePolicyLlm(['private_people' => ['sugar daddy']]);
-        $other->confidence = 0.85;
+        $other->confidence = 0.8;
         $v = $this->policy($other)->check(new PersonText(['prompt' => 'Sugar daddy meetups in Porto with the member names']), 'create');
         $this->assertSame([Verdict::REVIEW, 'private_people'], [$v->decision, $v->category]);
         $other->confidence = 0.92;
@@ -296,7 +296,7 @@ final class ContentPolicyTest extends TestCase
         $prev = ActiveLlmTape::swap($tape);
         try {
             $this->expectException(PolicyUnavailable::class);
-            (new ContentPolicy(new TaphraLlm('claude-haiku-4-5-20251001', null, PolicyClassifier::PURPOSE), $this->dir . '/policy'))
+            (new ContentPolicy(new TaphraLlm('claude-haiku-5-5', null, PolicyClassifier::PURPOSE), $this->dir . '/policy'))
                 ->check(new PersonText(['prompt' => 'Dentists in Lyon']), 'create');
         } finally {
             ActiveLlmTape::swap($prev);
@@ -317,17 +317,18 @@ final class ContentPolicyTest extends TestCase
             ActiveLlmTape::swap($prev);
         }
         $call = $tape->calls[0];
-        $this->assertSame([PolicyClassifier::PURPOSE, 'claude-haiku-4-5-20251001', 'extract'], [$call->purpose, $call->model, $call->kind],
+        $this->assertSame([PolicyClassifier::PURPOSE, 'claude-haiku-5-5', 'extract'], [$call->purpose, $call->model, $call->kind],
             'the pinned small model, whatever the AI it is given defaults to');
-        $this->assertSame(['model' => 'claude-haiku-4-5-20251001', 'max_tokens' => 120, 'temperature' => 0.0], $call->params);
+        $this->assertSame(['model' => 'claude-haiku-5-5', 'max_tokens' => 120, 'temperature' => 0.0], $call->params);
         $this->assertSame(PolicyClassifier::SCHEMA, $call->schema);
-        $this->assertSame(round(ModelPrices::usd('claude-haiku-4-5-20251001', $usage), 8), $v->usd, 'its dollars are the API usage at the price table');
+        $this->assertSame(round(ModelPrices::usd('claude-haiku-5-5', $usage), 8), $v->usd, 'its dollars are the API usage at the price table');
         $this->assertGreaterThan(0.0, $v->usd);
         $this->assertEqualsWithDelta($v->usd, $outerUsd, 1e-9);
-        // The system prompt is the usage policy itself, and stays short (spec: about 1,500 tokens).
+        // The system prompt is the usage policy itself, and stays short (spec: about 1,500 tokens; 1,800 since the rules Haiku 5.5
+        // needed spelled out, 2026-11-28, at a tenth of Haiku 4.5's price a token).
         $system = (string) $call->messages[0]['content'];
         foreach (\App\Lib\Harvester\Policy\UsagePolicy::get()['categories'] as $c) { $this->assertStringContainsString($c['text'], $system); }
-        $this->assertLessThan(1600 * 4, strlen($system));
+        $this->assertLessThan(1800 * 4, strlen($system));
     }
 
     public function test_the_ai_call_is_bounded_to_the_settings_seconds_with_one_attempt_and_the_layer_is_put_back(): void

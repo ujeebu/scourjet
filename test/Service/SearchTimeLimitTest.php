@@ -92,7 +92,7 @@ final class SearchTimeLimitTest extends TestCase
         $this->assertEqualsWithDelta([1200, 700, 200, 1200, 700, 200], $deadlines, 2);
     }
 
-    public function test_a_search_that_sets_nothing_runs_twenty_minutes_and_one_set_keeps_its_value_within_a_day(): void
+    public function test_a_search_that_sets_nothing_runs_twenty_minutes_and_one_set_keeps_its_value_within_72_hours(): void
     {
         // A new search sets nothing: its budget has no time limit, its run the default.
         $deadlines = [];
@@ -109,16 +109,16 @@ final class SearchTimeLimitTest extends TestCase
         $this->assertSame(1200, $svc->searchLoop()->begin($id, ['max_passes' => 5])->limits['max_seconds']);
         $this->assertEqualsWithDelta([1200], $deadlines, 2);
 
-        // One an admin or person set: kept (45 minutes), and a day at most (an old 48 hours is 24).
+        // One an admin or person set: kept (45 minutes), and 72 hours at most (96 hours is 72).
         $deadlines = [];
         [$svc, $id] = $this->ready($this->executor(1300, $deadlines), ['max_seconds' => 2700]);
         $s = $svc->searchLoop()->begin($id, ['max_passes' => 5]);
         $this->assertSame(2700, $s->limits['max_seconds']);
         $this->assertSame([2700, 1400], $deadlines);
         $deadlines = [];
-        [$svc, $id] = $this->ready($this->executor(90000, $deadlines), ['max_seconds' => 172800]);
-        $this->assertSame(86400, $svc->searchLoop()->begin($id, ['max_passes' => 5])->limits['max_seconds']);
-        $this->assertSame([86400], $deadlines);
+        [$svc, $id] = $this->ready($this->executor(300000, $deadlines), ['max_seconds' => 345600]);
+        $this->assertSame(259200, $svc->searchLoop()->begin($id, ['max_passes' => 5])->limits['max_seconds']);
+        $this->assertSame([259200], $deadlines);
         // Set from now on, 30 minutes is 30 minutes.
         $deadlines = [];
         [$svc, $id] = $this->ready($this->executor(1300, $deadlines), TimeLimit::onBudget([], 1800));
@@ -132,7 +132,8 @@ final class SearchTimeLimitTest extends TestCase
         $this->assertSame(500, SearchLoop::defaultBudget()['max_rows']);
         $b = SearchLoop::defaultBudget(['max_seconds' => 3600]);
         $this->assertSame([3600, true], [$b['max_seconds'], $b[TimeLimit::SET_KEY]]);
-        $this->assertSame(86400, SearchLoop::budgetFromLimits(['max_seconds' => 100000])['max_seconds'], 'clamped');
+        $this->assertSame(100000, SearchLoop::budgetFromLimits(['max_seconds' => 100000])['max_seconds'], 'within 72 hours');
+        $this->assertSame(259200, SearchLoop::budgetFromLimits(['max_seconds' => 300000])['max_seconds'], 'clamped');
     }
 
     public function test_find_more_takes_the_setting_not_the_last_runs_limit(): void

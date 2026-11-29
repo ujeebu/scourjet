@@ -361,7 +361,7 @@ final class KindNetTest extends TestCase
         $this->assertNotContains(KindCheck::UNCONFIRMED, $rows['NeurIPS Europe Workshop']->fieldSources['company'][0]['flags'] ?? []);
         $this->assertSame([$rows['Smart Manufacturing World Summit']->id], $out['kind']['unmet']);
         $this->assertSame(1, $out['kind']['unconfirmed']);
-        $this->assertSame("1 row was cut: their own values show they are not what the request asks for (another topic, specialty or role). 1 row needs a check: their own values do not show they are what the request asks for; not in the results until you keep it.",
+        $this->assertSame("1 row was cut: their own values show they are not what the request asks for (another topic, specialty or role). 1 row needs a check: their own values do not show they are what the request asks for; not in the results until you restore it.",
             RelevanceCuts::qualifierNotice($out['kind']));
         // Checked once with the qualifiers: nothing is asked again.
         $this->svc->applyRelevance($this->ds);

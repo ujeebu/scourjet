@@ -7,7 +7,9 @@ by running the search again on a schedule and showing what changed.
 
 ![The demo search: 40 research papers in a table; the selected value shows the page it came from](docs/images/demo-rows.png)
 
-ScourJet 1.0 is a **beta**. It runs on your own machine, on your own keys.
+ScourJet 1.0 is a **beta**. It runs on your own machine, on your own keys. It is built on
+[Taphra](https://github.com/taphra/taphra), an open-source PHP framework ([taphra.dev](https://taphra.dev)), bundled under
+`lib/taphra`.
 
 <!-- From docs/self-hosted/README-quickstart.md: keep the two the same. -->
 ## Run it on your own machine
@@ -35,7 +37,7 @@ curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/in
 ```
 
 The installer checks the machine, downloads the release's source (checked against the SHA-256 it carries) and builds
-the image on your machine (a few minutes the first time: no image is published for the beta), writes `~/scourjet`
+the image on your machine (a few minutes the first time), writes `~/scourjet`
 (`compose.yaml` and a private `.env` with new secrets), starts ScourJet on `127.0.0.1:8080` and prints a one-time
 setup link. Open it, choose the admin password, add your keys (or **Later**), and open the demo. From a clone,
 `sh deploy/selfhost/install.sh` builds the clone instead. `sh install.sh --dry-run` shows what it would do and changes
@@ -71,7 +73,7 @@ Composer ([CONTRIBUTING.md](CONTRIBUTING.md)).
   planner and the AI reader), each role trying its providers in your order: Ujeebu (every data role, the recommended
   default), Serper (web, maps and news search), the built-in fetcher (plain HTTP from your machine, robots.txt kept to,
   no JavaScript), Anthropic, OpenAI, and any OpenAI-compatible endpoint (Ollama, LM Studio, vLLM, OpenRouter, Groq,
-  Mistral, Together, Gemini's compatibility endpoint). What each does, costs and sends where, and what is not supported:
+  Mistral, Together, Gemini's compatibility endpoint). What each does, costs and sends where:
   [docs/self-hosted/providers.md](docs/self-hosted/providers.md).
 - **Data sources**: 18 public data APIs (TED, OpenAlex, arXiv, Wikidata, France's company registry, package registries and
   more), read as structured records when a search fits them, each turned on or off in Settings > Data sources:
@@ -83,8 +85,6 @@ Composer ([CONTRIBUTING.md](CONTRIBUTING.md)).
   show what changed, and exports to CSV and Excel.
 - **One install, one admin**: a local password, no user accounts, on `127.0.0.1` unless you put a TLS reverse proxy in
   front of it.
-- **Not in the beta**: an API or MCP server for self-hosted installs; the local models sidecar and the Go transport
-  (both in 1.1); a published image (the installer builds it on your machine).
 
 ![The demo search's plan: what one row is, its columns, its sources and how pages are read](docs/images/demo-plan.png)
 
@@ -114,7 +114,7 @@ A hosted edition of ScourJet, built on this same code, runs at [scourjet.com](ht
   version as a service for others asks you to offer them its source.
 - The data-API descriptions, the recipe format with the starter set of site recipes, and the SDKs: **Apache-2.0**
   ([LICENSE-APACHE](LICENSE-APACHE)), free to reuse in any program.
-- The bundled Taphra framework (`lib/taphra`): **MIT**.
+- The bundled [Taphra](https://github.com/taphra/taphra) framework (`lib/taphra`): **MIT**.
 
 Copyright (C) 2026 Prodacity LLC. [LICENSING.md](LICENSING.md) lists which licence covers which path, and the names
 and logos, which the licences do not cover.

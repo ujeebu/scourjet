@@ -452,10 +452,89 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $id = $this->seed(['status' => 'done']);
         $this->addRow($id, 'Dr Amal');
         $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
-        $this->assertMatchesRegularExpression('#<button[^>]*data-select-mode[^>]*>Select</button>#', $body);
+        // Select is a toggle in the sheet's corner, above the row numbers: an icon named "Select rows" (operator, 2026-11-29).
+        $this->assertMatchesRegularExpression('#<tr class="letters"[^>]*><th class="rh corner"><span class="sr-only">Row</span><button class="selmode" type="button" data-select-mode aria-pressed="false" aria-label="Select rows" title="Select rows"><svg [^>]*aria-hidden="true">#', $body);
+        $this->assertSame(1, substr_count($body, 'data-select-mode'), 'one toggle: none left in the toolbar');
         $this->assertMatchesRegularExpression('#<form[^>]*id="wb-bulk"[^>]*hx-post="/datasets/' . $id . '/rows/mark"#', $body);
-        $this->assertStringContainsString('Keep selected', $body);
-        $this->assertStringContainsString('Cut selected', $body);
+        // Found: Cut selected; Restore selected (mark=restore) waits for the Cut view. No Keep selected.
+        $this->assertSame(['restore' => true, 'cut' => false], $this->bulkHidden($body));
+        $this->assertStringNotContainsString('Keep selected', $body);
+        $this->assertStringNotContainsString('value="keep"', $body);
+        // The Cut view (the old ?sheet=cut link): Restore selected only (a restore asks no reason).
+        $this->assertSame(['restore' => false, 'cut' => true], $this->bulkHidden($this->get('/datasets/' . $id . '?sheet=cut')->assertOk()->getBody()));
+    }
+
+    /** The bulk bar's Restore selected and Cut selected, each hidden or not as the page opens. @return array<string, bool> */
+    private function bulkHidden(string $page): array
+    {
+        $this->assertSame(1, preg_match('#<form[^>]*id="wb-bulk".*?</form>#s', $page, $form), 'the bulk bar is on the page');
+        $this->assertSame(2, preg_match_all('#<button[^>]*name="mark"#', $form[0]), 'two bulk marks: ' . $form[0]);
+        $hidden = static fn(string $tag): bool => (bool) preg_match('#\shidden(\s|>|$)#', $tag);
+        $this->assertSame(1, preg_match('#<button[^>]*value="restore"[^>]*>Restore selected</button>#', $form[0], $restore));
+        $this->assertSame(1, preg_match('#<button[^>]*value="cut"[^>]*>Cut selected</button>#', $form[0], $cut));
+        return ['restore' => $hidden(strstr($restore[0], '>', true) . '>'), 'cut' => $hidden(strstr($cut[0], '>', true) . '>')];
+    }
+
+    public function test_a_row_shows_cut_a_cut_row_restore_and_no_row_shows_keep(): void
+    {
+        $id = $this->seed(['status' => 'done']);
+        $pending = $this->addRow($id, 'Dr Pending');
+        $cut = $this->addRow($id, 'Dr Cut', 'cut');
+        $kept = $this->addRow($id, 'Dr Kept', 'kept');
+        // A row a check left unconfirmed (RowChecks: its address names several places): Restore takes it into the results.
+        $check = $this->addRow($id, 'Dr Check');
+        (new FileRowRepository($this->tmpDir . '/rows'))->modify($id, $check, static fn(DatasetRow $r): DatasetRow => $r->with(['fieldSources' => ['name' => [
+            ['value' => 'Dr Check', 'host' => 'clinic.example', 'url' => 'https://clinic.example/', 'flags' => [\App\Lib\Harvester\Entity\PlaceList::FLAG]]]]]));
+
+        $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
+        $this->assertSame([['Cut', 'cut']], $this->rowMarks($page, $pending));
+        $this->assertSame([['Restore', 'restore']], $this->rowMarks($page, $cut), 'a cut row: Restore in place of Cut');
+        $this->assertSame([['Cut', 'cut']], $this->rowMarks($page, $kept), 'a row the person restored looks like any row');
+        $this->assertSame([['Restore', 'restore'], ['Cut', 'cut']], $this->rowMarks($page, $check));
+        $this->assertStringNotContainsString('aria-label="Keep"', $page);
+        $this->assertStringNotContainsString('"mark":"keep"', html_entity_decode($page, ENT_QUOTES));
+        $this->assertStringNotContainsString('"mark":"clear"', html_entity_decode($page, ENT_QUOTES));
+        // The row views: Found, Cut and Needs a check. Found has the rows the person restored.
+        $this->assertStringNotContainsString('data-view="kept"', $page);
+        $this->assertStringNotContainsString('Kept by you', $page);
+        $this->assertSame(1, preg_match('#data-view="found"[^>]*>Found · <span class="n" data-view-n="found">2</span>#', $page), 'the pending row and the kept one');
+
+        // A mark's answer has the row again, out of band, with the same buttons.
+        $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$pending], 'mark' => 'cut'])->assertOk()->getBody();
+        $this->assertSame([['Restore', 'restore']], $this->rowMarks($body, $pending));
+        $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$pending], 'mark' => 'restore'])->assertOk()->getBody();
+        $this->assertSame([['Cut', 'cut']], $this->rowMarks($body, $pending));
+        $this->assertMatchesRegularExpression('#<tr id="r-' . $pending . '"[^>]*class="kept"#', $body, 'kept, as a kept row looks');
+    }
+
+    /** The mark buttons in a row's actions, each as [its name, the mark it posts]. @return list<array{0: string, 1: string}> */
+    private function rowMarks(string $html, string $rowId): array
+    {
+        $this->assertSame(1, preg_match('#<tr id="r-' . $rowId . '".*?<td class="act"><span class="ra">(.*?)</span></td>#s', $html, $m), 'the row ' . $rowId);
+        preg_match_all('#<button[^>]*aria-label="([^"]+)"[^>]*hx-vals=\'([^\']*)\'#', $m[1], $b, PREG_SET_ORDER);
+        return array_map(static fn(array $x): array => [$x[1], (string) (json_decode(html_entity_decode($x[2], ENT_QUOTES), true)['mark'] ?? '')], $b);
+    }
+
+    public function test_restore_puts_cut_rows_back_kept_with_no_reason_and_says_how_many(): void
+    {
+        $id = $this->seed(['status' => 'done']);
+        $a = $this->addRow($id, 'Dr A');
+        $b = $this->addRow($id, 'Dr B');
+        $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$a, $b], 'mark' => 'cut', 'reasons' => [$a => 'A chain'], 'codes' => [$a => 'wrong_entity']])->assertOk();
+
+        // A reason or a code sent with it is not kept: a restore asks none, and the cut's goes with the cut.
+        $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$a], 'mark' => 'restore', 'reasons' => [$a => 'typed anyway'], 'codes' => [$a => 'verified']])->assertOk()->getBody();
+        $row = (new FileRowRepository($this->tmpDir . '/rows'))->find($a);
+        $this->assertSame(['kept', null, null], [$row->reviewState, $row->reviewReason, $row->reviewCode]);
+        $this->assertArrayNotHasKey('mark', $row->notes, 'no reason of the person\'s to check');
+        $this->assertMatchesRegularExpression('#<p id="wb-marks"[^>]*><span>1 row restored</span><span aria-hidden="true"> · </span><button[^>]*>Undo</button></p>#', $body);
+
+        $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$a, $b], 'mark' => 'restore'])->assertOk()->getBody();
+        $this->assertSame(['kept', 'kept'], [$this->reviewState($a), $this->reviewState($b)]);
+        $this->assertStringContainsString('<span>1 row restored</span>', $body, 'only the row it changed: the other was restored already');
+        $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$a, $b], 'mark' => 'cut'])->assertOk();
+        $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$a, $b], 'mark' => 'restore'])->assertOk()->getBody();
+        $this->assertStringContainsString('<span>2 rows restored</span>', $body);
     }
 
     // ── Keep / cut reasons ────────────────────────────────────────────────────
@@ -550,12 +629,13 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $this->assertSame('Closed', $this->reviewReason($b));
     }
 
-    public function test_workbook_offers_an_optional_reason_for_bulk_marks(): void
+    public function test_the_bulk_bar_has_no_reason_box_cut_selected_asks_in_the_picker(): void
     {
         $id = $this->seed(['status' => 'done']);
         $this->addRow($id, 'Dr Amal');
         $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
-        $this->assertMatchesRegularExpression('#<form[^>]*id="wb-bulk".*?<input[^>]*name="reason"[^>]*placeholder="Why\? \(optional\)"#s', $body);
+        $this->assertSame(1, preg_match('#<form[^>]*id="wb-bulk".*?</form>#s', $body, $form), 'the bulk bar is on the page');
+        $this->assertStringNotContainsString('<input', $form[0], "Cut selected asks why in the reason picker (workbook.js), as a row's Cut does");
         $this->assertStringContainsString('id="wb-why"', $body);
     }
 

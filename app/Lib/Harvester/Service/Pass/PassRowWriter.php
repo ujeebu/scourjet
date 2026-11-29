@@ -59,6 +59,15 @@ final class PassRowWriter
     /** @var array<string, true> the masked rows stored this pass, by dedup key */
     private array $maskedKeys = [];
 
+    /** The search's first look this pass is (Service\FirstLook), by its run id: each new row is marked as its own. Null: none. */
+    private ?string $firstLook = null;
+
+    /** The pass is the search's first look ($runId, its pass): the rows it stores say so in their notes (FirstLook::ROW_NOTE). */
+    public function fromFirstLook(string $runId): void
+    {
+        $this->firstLook = $runId !== '' ? $runId : null;
+    }
+
     /** Each listing's values checked on the pages and records they cite before they are stored (the parked evidence_gate). */
     public function useEvidence(?EvidenceGate $gate): void
     {
@@ -251,7 +260,9 @@ final class PassRowWriter
             notes: $match->notes() + ($locality !== [] ? ['locality' => $locality] : []) + ($evidence !== null ? ['evidence' => $evidence] : [])
                 // What its page says of it where it names it (kind_qualifier: the row-kind check reads it with the row's values).
                 + (is_string($source['entry_text'] ?? null) && $source['entry_text'] !== '' ? ['entry_text' => mb_substr($source['entry_text'], 0, \App\Lib\Harvester\Read\EntryText::MAX)] : [])
-                + ($masked ? ['relevance' => ['class' => 'out', 'cut' => true, 'code' => MaskedValue::CODE, 'reason' => $maskedReason]] : []),
+                + ($masked ? ['relevance' => ['class' => 'out', 'cut' => true, 'code' => MaskedValue::CODE, 'reason' => $maskedReason]] : [])
+                // A row of the search's first look (FirstLook): the plan card shows it under "A first look".
+                + ($this->firstLook !== null ? [\App\Lib\Harvester\Service\FirstLook::ROW_NOTE => $this->firstLook] : []),
         ));
         RefreshTape::seen($row->id, 'inserted', $fields, $seen, (array) ($perField['field_urls'] ?? []));
         // A cut masked row is no row a later sighting merges into (its name is only the start of one).

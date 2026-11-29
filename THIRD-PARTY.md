@@ -51,7 +51,7 @@ advice.
 | taphra/crypt | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
 | taphra/db | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
 | taphra/l10n | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/taphra | 3.0.0 | MIT | Bundled in `lib/taphra` (path package). |
+| taphra/taphra | 3.0.0 | MIT | Bundled in `lib/taphra` (path package); [github.com/taphra/taphra](https://github.com/taphra/taphra). |
 | taphra/validator | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
 
 ### Development only (not needed to run ScourJet)

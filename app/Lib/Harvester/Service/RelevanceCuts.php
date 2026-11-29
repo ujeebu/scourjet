@@ -53,13 +53,14 @@ final class RelevanceCuts
     ) {}
 
     /**
-     * The search's relevance cuts: the requested ranges first (applyRanges), then the location.
+     * The search's relevance cuts: the requested ranges first (applyRanges), then the location. $scope: the row-kind net asks each
+     * row as the request qualifies it too (as kind_qualifier does), for a first look's rows judged again after the plan changed.
      *
      * @return array{location?: string, rows?: int, in?: int, out?: int, unknown?: int, cut?: list<string>, restored?: list<string>,
      *     hosts?: array<string, array{rows: int, out: int}>, lowered?: list<string>, range?: array}|null null when the search
      *     names neither a location nor a range (`range`: what applyRanges did, when the request names one)
      */
-    public function apply(string $datasetId): ?array
+    public function apply(string $datasetId, bool $scope = false): ?array
     {
         // The search's languages read its numbers and dates (Language\ValueLocale), as its pass did.
         \App\Lib\Harvester\Language\ValueLocale::forSearch($this->records->get($datasetId)->sources);
@@ -73,7 +74,7 @@ final class RelevanceCuts
         $location = \App\Lib\Harvester\Strictness::on('location_cut') ? $this->applyLocation($datasetId) : null;
         // The row-kind net (parked: kind_net): rows of another kind than the search's, checked all together. Before the row limit,
         // so the rows it cuts leave their places to the next rows, which it checks too.
-        $kind = $this->kinds !== null && \App\Lib\Harvester\Parked::on('kind_net') && \App\Lib\Harvester\Strictness::on('entity_kind') ? $this->applyKind($datasetId) : null;
+        $kind = $this->kinds !== null && \App\Lib\Harvester\Parked::on('kind_net') && \App\Lib\Harvester\Strictness::on('entity_kind') ? $this->applyKind($datasetId, $scope) : null;
         // The rows are users or buyers of the request's subject (buyer_sources, parked): one no page names so is marked unconfirmed.
         $evidence = $this->applyEvidence($datasetId);
         // The request's conditions (parked: condition_columns), like its ranges: before the row limit, so the rows that wait
@@ -107,6 +108,22 @@ final class RelevanceCuts
     }
 
     /**
+     * What makes a row count with the reading's choices of what a category word covers (its `scope` assumptions, the person's or
+     * its guess: the planner plans with them, the other checks never see them) after it: "<criteria>; Scope: <choice>". For a
+     * first look's rows judged again after the person changed one (apply with $scope).
+     * @param array<string, mixed> $sources
+     */
+    private static function withScope(string $criteria, array $sources): string
+    {
+        $a = \App\Lib\Harvester\Understanding\Assignment::fromArray($sources['understanding'] ?? null);
+        $add = [];
+        foreach ($a?->assumptions ?? [] as $x) {
+            if (($x['about'] ?? '') === 'scope' && trim((string) ($x['chose'] ?? '')) !== '') { $add[] = trim((string) $x['label']) . ': ' . trim((string) $x['chose']); }
+        }
+        return implode('; ', array_filter([rtrim(trim($criteria), '.; '), ...$add], 'strlen'));
+    }
+
+    /**
      * The row-kind net (Judge\KindCheck, the parked change kind_net): the rows that are results or
      * wait over the row limit, not checked yet against the search's resolved kind, are checked all
      * together. A row whose own values show another kind is cut with the reason "another kind of
@@ -117,7 +134,7 @@ final class RelevanceCuts
      *
      * @return array{kind: string, checked: int, cut: list<string>, unsure: int, failed: int}|null null when the search says no kind
      */
-    private function applyKind(string $datasetId): ?array
+    private function applyKind(string $datasetId, bool $scope = false): ?array
     {
         $ds = $this->records->get($datasetId);
         $resolved = \App\Lib\Harvester\Judge\KindCheck::resolved($ds->sources);
@@ -128,7 +145,7 @@ final class RelevanceCuts
         // side question otherwise) is checked again, and one cut as the subject's own kind under it comes back first.
         $relation = $resolved['relation'] ?? null;
         // Checked as the request qualifies its rows too (kind_qualifier, parked): a row checked before without it is checked again.
-        $qualified = \App\Lib\Harvester\Parked::on(\App\Lib\Harvester\Judge\KindCheck::QUALIFIER_SWITCH) && trim((string) $ds->objective) !== '';
+        $qualified = ($scope || \App\Lib\Harvester\Parked::on(\App\Lib\Harvester\Judge\KindCheck::QUALIFIER_SWITCH)) && trim((string) $ds->objective) !== '';
         $identity = (string) \App\Lib\Harvester\Entity\Normalizer::identityFieldName($ds->schema);
         $subjectCode = \App\Lib\Harvester\Judge\KindCheck::SUBJECT_CODE;
         $restored = [];
@@ -145,8 +162,9 @@ final class RelevanceCuts
                 $row = $back;
             }
             if (($row->reviewState !== 'pending' && !self::heldOverLimit($row)) || $ours($row)) { continue; }
+            // Checked against this kind before (a verdict as the request qualifies it holds the kind's too).
             if (($row->notes['kind']['kind'] ?? null) === $kind && ($row->notes['kind']['relation'] ?? null) === $relation
-                && !empty($row->notes['kind']['qualified']) === $qualified) { continue; }   // checked against this kind before
+                && (!empty($row->notes['kind']['qualified']) || !$qualified)) { continue; }
             // The page's words naming it a user of the request's subject (buyer_sources), judged with its values; and, judged as
             // the request qualifies it (kind_qualifier), what its page says of it where it names it (a row that shows only an acronym).
             $todo[$row->id] = \App\Lib\Harvester\Discovery\BuyerSources::checkValues($row)
@@ -157,7 +175,8 @@ final class RelevanceCuts
             + ($relation !== null || $restored !== [] ? ['subject_cut' => [], 'restored' => $restored] : [])
             + ($qualified ? ['unmet' => [], 'unconfirmed' => 0] : []);
         if ($todo === []) { return $result; }
-        $verdicts = $this->kinds->check($todo, $kind, $resolved['criteria'], (string) $ds->objective, $resolved['facts'], $resolved['also'], $resolved['relation'] ?? null);
+        $criteria = $scope ? self::withScope($resolved['criteria'], $ds->sources) : $resolved['criteria'];
+        $verdicts = $this->kinds->check($todo, $kind, $criteria, (string) $ds->objective, $resolved['facts'], $resolved['also'], $resolved['relation'] ?? null, $scope);
         $result['failed'] = $this->kinds->failures();   // calls that got no answer: their rows are left unchecked
         // Rows the model was never asked about (the pass had spent its AI budget before its end): said at the pass end.
         if ($this->kinds->unanswered() > 0) { $result['unchecked'] = $this->kinds->unanswered(); }
@@ -280,7 +299,7 @@ final class RelevanceCuts
         $subject = mb_substr(trim((string) ($evidence['subject'] ?? '')), 0, 80);
         $line = $with . ' of ' . $rows . ' ' . ($rows === 1 ? 'row carries' : 'rows carry') . ' the page that names ' . ($rows === 1 ? 'it a user' : 'them users') . ' of ' . $subject . ', quoted.';
         if ($flagged > 0) {
-            $line .= ' ' . $flagged . ' ' . ($flagged === 1 ? 'needs' : 'need') . ' a check: no page read names ' . ($flagged === 1 ? 'it' : 'them') . ' so; not in the results until you keep ' . ($flagged === 1 ? 'it' : 'them') . '.';
+            $line .= ' ' . $flagged . ' ' . ($flagged === 1 ? 'needs' : 'need') . ' a check: no page read names ' . ($flagged === 1 ? 'it' : 'them') . ' so; not in the results until you restore ' . ($flagged === 1 ? 'it' : 'them') . '.';
         }
         return $line;
     }
@@ -367,7 +386,7 @@ final class RelevanceCuts
             $lines[] = $cut . ' ' . ($cut === 1 ? 'row was' : 'rows were') . " cut: their own values show they are not what the request asks for (another topic, specialty or role).";
         }
         if ($unsure > 0) {
-            $lines[] = $unsure . ' ' . ($unsure === 1 ? 'row needs' : 'rows need') . " a check: their own values do not show they are what the request asks for; not in the results until you keep " . ($unsure === 1 ? 'it' : 'them') . '.';
+            $lines[] = $unsure . ' ' . ($unsure === 1 ? 'row needs' : 'rows need') . " a check: their own values do not show they are what the request asks for; not in the results until you restore " . ($unsure === 1 ? 'it' : 'them') . '.';
         }
         return implode(' ', $lines);
     }

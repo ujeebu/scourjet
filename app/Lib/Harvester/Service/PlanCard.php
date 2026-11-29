@@ -20,6 +20,8 @@ use App\Lib\Harvester\Understanding\Assignment;
  *             expected with a row's cost, what finishing takes), refreshed after each edit (SearchLoop::repriceReview)
  *   time      the run's time limit (TimeLimit: "Stops after 20 min"), changed in place before the first run and between runs,
  *             never while a pass runs or the search plans; with the line that the run likely stops there before its row target
+ *   look      the search's first look (FirstLook), when its reading is not sure: running (the card read only, Proceed off until
+ *             it ends, Skip the look), its rows once it ended (each with Cut and its note, as in the table), or why there is none
  *
  * `sites` (the kinds of source, chips) and `searches` (its plain queries) stay for what reads them: a change's lines
  * (changes()) and the change reading's numbered searches (PlanChange::context).
@@ -87,8 +89,10 @@ final class PlanCard
         $keep = self::keep($kind, $criteria, $where, $columns, $steering);
 
         // The plan-ready card's estimate, one calculation (PlanEstimate, the workbook's): the one spend truth's next run in
-        // the edition's units, the rows expected with a row's cost beside them, what finishing takes.
-        $ready = is_array($wb['ready'] ?? null) ? $wb['ready'] : null;
+        // the edition's units, the rows expected with a row's cost beside them, what finishing takes. While the search's first
+        // look runs (FirstLook), the card's estimate for the run after it.
+        $look = is_array($wb['look'] ?? null) ? $wb['look'] : null;
+        $ready = is_array($wb['ready'] ?? null) ? $wb['ready'] : (is_array($look['ready'] ?? null) ? $look['ready'] : null);
         $cost = $ready !== null && (string) ($ready['price'] ?? '') !== '' && is_array($ready['estimate'] ?? null) ? $ready['estimate'] : null;
 
         $card = [
@@ -100,8 +104,11 @@ final class PlanCard
             // each changed in place before the first run, which plans again (PlanWorkflow::changeAssumption).
             'assumed'  => self::choices($a?->assumed() ?? []),
             'chosen'   => self::choices($a?->chosen() ?? []),
-            'replannable' => ($search['status'] ?? '') === 'waiting' && !empty($pending['review']) && (int) ($search['passes'] ?? 0) === 0
-                && (int) ($wb['nextRun'] ?? 1) <= 1,
+            // Before the run (nothing run, or only the first looks: FirstLook::beforeTheRun): its choices plan again.
+            'replannable' => ($search['status'] ?? '') === 'waiting' && !empty($pending['review'])
+                && (array_key_exists('beforeRun', $wb) ? !empty($wb['beforeRun']) : (int) ($search['passes'] ?? 0) === 0 && (int) ($wb['nextRun'] ?? 1) <= 1),
+            // Its first looks ran, and nothing else: the card is the run's, before it ("Before the run").
+            'looked'   => !empty($wb['looked']),
             'review'   => ($search['status'] ?? '') === 'waiting' && !empty($pending['review']),
             // Planning (again, with the prompt line's change): the card waits for the new plan, with the step it is on.
             'planning' => ($search['status'] ?? '') === 'planning' ? (string) ($wb['activity'] ?? '') : null,
@@ -122,6 +129,9 @@ final class PlanCard
             // What planning used, said under the cost while the card waits on Proceed ('' for none).
             'planningUsed' => $ready !== null ? (string) ($ready['planning'] ?? '') : '',
             'adjusted' => self::adjusted($wb['adjusted'] ?? null),
+            // The search's first look (FirstLook::view): running, its rows once it ended (`shown`), or why there is none; null
+            // for a search that takes none.
+            'look'     => $look !== null ? array_diff_key($look, ['ready' => true]) : null,
         ];
         $card['lines'] = self::lines($card);
         return $card;

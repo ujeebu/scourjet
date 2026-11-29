@@ -1,7 +1,7 @@
 # Providers
 
 A self-hosted ScourJet runs on providers of yours. This page is the support contract of ScourJet 1.0: what each provider
-does, what it needs, how ScourJet chooses between them, what a search costs on them, and what is not supported.
+does, what it needs, how ScourJet chooses between them and what a search costs on them.
 
 ## Six roles, each an ordered list
 
@@ -174,17 +174,6 @@ added together.
 - **Limits**: the plan card says what a run is expected to cost before you click Proceed. Each search has its credit, time
   and run limits, each run an AI cap, and Settings a monthly AI limit that blocks new runs once this month's AI spend
   reaches it. These are ScourJet's own checks: set a spending limit at each provider too.
-
-## Not supported in 1.0
-
-- **Providers coming in 1.1**: ScraperAPI, Firecrawl, Zyte API, Bright Data, Playwright and Chromium (a browser of your
-  own), Brave Search, SearXNG, and Gemini's native API (its OpenAI-compatible endpoint works now). They are not offered
-  anywhere until they ship.
-- **Logins, CAPTCHAs and browser actions** (clicking, scrolling, filling forms) on the sites a search reads, by any provider.
-- **Jobs and videos search without Ujeebu.**
-- **JavaScript pages and crawls without Ujeebu.**
-- **An endpoint's tool calls, streaming, images or reasoning settings**, and any AI API that is neither Anthropic's,
-  OpenAI's nor OpenAI-compatible Chat Completions.
 
 ## Privacy
 
