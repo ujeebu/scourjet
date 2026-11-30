@@ -136,7 +136,7 @@ final class ToolChoice
      * an empty web (EmptyWeb), no AI (RefusingAiProvider: with no page, the round asks none). The
      * round's steps are the calls the web was asked, in order, each named as the tool ledger names
      * its tool. The switches are the process's (app/Config/parked.json, SJ_PARKED_ON/OFF, and
-     * SJ_FEATURES_ON).
+     * SJ_FEATURES_ON/OFF).
      *
      * @param array<string, mixed> $draft what draft() gave
      * @return list<array{tool: string, input: string}>
@@ -304,6 +304,23 @@ final class ToolChoice
         return $out;
     }
 
+    /**
+     * The engine features a recorded draft was drafted with: the ones its draft names (`features`, kept since 2026-11-30, when
+     * understand_first went on as committed), else, for a draft of the gate's setting recorded before that, none (every
+     * feature was off as committed then); null for another setting's older draft (drafted with the environment's features,
+     * as the check's --round sets them). Names no longer in strictness.json are left out.
+     *
+     * @param array<string, mixed> $recorded the recorded draft
+     * @return ?list<string>
+     */
+    public static function recordedFeatures(array $recorded): ?array
+    {
+        if (is_array($recorded['features'] ?? null)) {
+            return array_values(array_intersect(array_map('strval', $recorded['features']), array_keys(\App\Lib\Harvester\Strictness::features())));
+        }
+        return ($recorded['setting'] ?? self::GATE_SETTING) === self::GATE_SETTING ? [] : null;
+    }
+
     /** A recorded draft's files: [recording, its draft]. @return array{0: string, 1: string} */
     public static function files(string $root, string $setting, string $id): array
     {
@@ -356,10 +373,15 @@ final class ToolChoice
             $keys = [];
             foreach (['ANTHROPIC_API_KEY', 'UJEEBU_PROD_KEY'] as $k) { $keys[$k] = getenv($k); putenv("$k="); }
             // Drafted again with the features it was recorded with, as a run's replay runs with the parked changes its run had
-            // (Parked::unrecorded): a draft recorded with the switches as committed is drafted with the environment's features
-            // off (understand_first on would read the request first, a call its recording does not hold).
-            $keys[\App\Lib\Harvester\Strictness::FEATURES_ENV] = getenv(\App\Lib\Harvester\Strictness::FEATURES_ENV);
-            if (($recorded['setting'] ?? self::GATE_SETTING) === self::GATE_SETTING) { putenv(\App\Lib\Harvester\Strictness::FEATURES_ENV); }
+            // (Parked::unrecorded): exactly those on and every other one off (recordedFeatures()), so a draft recorded without
+            // understand_first is never read first, a call its recording does not hold.
+            foreach ([\App\Lib\Harvester\Strictness::FEATURES_ENV, \App\Lib\Harvester\Strictness::FEATURES_OFF_ENV] as $k) { $keys[$k] = getenv($k); }
+            $features = self::recordedFeatures($recorded);
+            if ($features !== null) {
+                $off = array_values(array_diff(array_keys(\App\Lib\Harvester\Strictness::features()), $features));
+                putenv(\App\Lib\Harvester\Strictness::FEATURES_ENV . ($features !== [] ? '=' . implode(',', $features) : ''));
+                putenv(\App\Lib\Harvester\Strictness::FEATURES_OFF_ENV . ($off !== [] ? '=' . implode(',', $off) : ''));
+            }
             // Drafted on the engine it was recorded with (its sources.engine; none recorded: v1, as every draft was before new
             // searches recorded v2, harvester.yml engine.new_searches), so its calls are the recording's.
             \App\Lib\Engine\EngineChoice::useForNewSearches(\App\Lib\Engine\EngineChoice::valid($recorded['sources']['engine'] ?? null) ?? \App\Lib\Engine\EngineChoice::V1);

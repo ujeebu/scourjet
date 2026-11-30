@@ -526,6 +526,37 @@ final class RunService
     }
 
     /**
+     * A message typed after a run, read before anything is saved or changed (Steering\SteerReader through ChangeReader::readSteer):
+     * a question, a note, or a change and the questions it asks first. The words are checked first, as a change's are, unless
+     * $checked (they were, in this request).
+     *
+     * @param array{request: string, row: string, criteria: string, where: string, columns: list<string>, searches: list<string>} $context
+     * @return array{handling: string, touches: list<string>, questions: list<array{id: string, text: string, options: list<string>}>, language: string}
+     * @throws \App\Lib\Harvester\Policy\ContentRefused|\App\Lib\Harvester\Policy\PolicyUnavailable|AiActionRefused nothing is read
+     * @throws \RuntimeException when there is no AI, or it does not answer
+     */
+    public function readSteer(string $datasetId, array $context, string $words, bool $checked = false): array
+    {
+        $changes = $this->changes ?? throw new \RuntimeException('Reading a message needs an LLM: no change interpreter is configured.');
+        $words = trim((string) preg_replace('/\s+/u', ' ', $words));
+        if ($words === '') { throw new NoChangeWords(); }
+        if (!$checked) { $this->checkPersonText('edit', ['request' => $words], $this->records->get($datasetId)); }
+        return $changes->readSteer($datasetId, $context, $words);
+    }
+
+    /**
+     * After a change to what counts or the place was applied: the rows found so far judged again under the new plan's checks (LookJudge
+     * over every row the engine kept: the ones the person marked are theirs), its AI paid as the change's reading. A row the new plan
+     * rejects is cut, its reason "Cut when the plan changed: ...". [] when nothing can judge them (no AI, no checks).
+     * @return list<string> the rows it cut
+     */
+    public function judgeAgainAfterChange(string $datasetId): array
+    {
+        if ($this->relevance === null || $this->changes === null) { return []; }
+        return $this->changes->judgeAgain($datasetId, new LookJudge($this->records, $this->rows, $this->relevance));
+    }
+
+    /**
      * Keeps a command center message that used AI (AssistLog): on the search's own log its words (checked already, by the
      * path that took them) with its typed reply (AssistReply), its AI's cost ($usd) and its answer time ($ms); on the
      * server's log only the account, the cost and the time. Never fails the message.

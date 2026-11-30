@@ -52,6 +52,30 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
 {
     /** Set by buildOrchestrator() so execute() can price the run's LLM usage after. */
     private ?LlmMeter $lastLlm = null;
+
+    /** @var ?array{0: CostMeter, 1: \App\Lib\Harvester\Provider\ProviderCatalog} the last pass's provider meter and catalog (providerUsage) */
+    private ?array $passCosts = null;
+
+    /**
+     * The last pass's calls to each page and search provider billed in dollars (a provider of its own credits or of its calls:
+     * Serper, SerpApi, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl; the built-in fetcher at no cost), and their dollars
+     * at the plan's rates, by connection; Ujeebu's are its credits, said apart, and a data API's are its own.
+     *
+     * @return array<string, array{requests: int, usd: float}>
+     */
+    private function providerUsage(): array
+    {
+        if ($this->passCosts === null) { return []; }
+        [$meter, $catalog] = $this->passCosts;
+        $requests = $meter->requests();
+        $out = [];
+        foreach ($meter->byInstance() as $instance => $spent) {
+            $instance = (string) $instance;
+            if ((int) ($requests[$instance] ?? 0) === 0 || !$catalog->has($instance) || $catalog->instance($instance)->type === 'ujeebu') { continue; }
+            $out[$instance] = ['requests' => (int) $requests[$instance], 'usd' => round((float) $spent['usd'], 6)];
+        }
+        return $out;
+    }
     /** The pass's learned recipes (null: off), for what they did (execute()'s `recipes`). */
     private ?\App\Lib\Harvester\Read\LayoutRecipes $passRecipes = null;
 
@@ -551,6 +575,8 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
             'outOfTime'         => $summary->retrospective['out_of_time'] ?? null,
             // What became of the pass's rows past the gate, per cause (Campaign\RowFates; empty when none passed it).
             'rowFates'          => (array) ($summary->retrospective['row_fates'] ?? []),
+            // Each page and search provider's calls and dollars at the plan's rates, by connection (empty: none called).
+            'providers'         => $this->providerUsage(),
         ] + (is_array($summary->retrospective['v2'] ?? null) ? ['v2' => $summary->retrospective['v2']] : []) + ($recipes !== null ? ['recipes' => $recipes] : [])
           // Engine v2's judged samples (parked source_samples): their AI, within llmCredits, kept on a line of its own (BudgetLedger).
           + (($sampleUsd = (float) ($summary->retrospective['v2']['samples']['usd'] ?? 0.0)) > 0.0
@@ -982,6 +1008,7 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
         $models  = $config->models();
 
         $catalog   = ProviderCatalog::installed();
+        $this->passCosts = [$meter, $catalog];   // so execute() can say what each page and search provider was called and cost
         // One rate-limit wrapper per run: 429 back-off, per-host pacing, hosts paused for the rest of the pass.
         $http      = $this->passTransport($global);
         $this->passHttp = $http;   // so execute() can see a key that reached its monthly cap (hosted)

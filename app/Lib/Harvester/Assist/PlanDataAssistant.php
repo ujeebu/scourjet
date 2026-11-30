@@ -28,6 +28,8 @@ final class PlanDataAssistant implements QuestionAssistant
     public const UNREAD = 'I could not answer: this search could not be read just now. Nothing was charged. Try again.';
     /** The line an answer to words sent as a question adds while their note is still saved (the model's, in the person's language, first). */
     public const NOTE_KEPT = AnswerPrompt::NOTE_KEPT;
+    /** Marks an answer the model read as a change (its value 'change'): the caller may take the words down the change path instead. */
+    public const READ_AS = 'read_as';
 
     public function __construct(
         private readonly QuestionText $questions,
@@ -75,7 +77,9 @@ final class PlanDataAssistant implements QuestionAssistant
         }
         if ($a['kind'] === 'change') {
             $line = $a['text'] !== '' ? $a['text'] : ($sentAsQuestion ? self::CHANGE : self::CHANGE . ' ' . self::NOTHING_SAVED);
-            return self::answerOf($line) + ($sentAsQuestion ? [] : ['resend' => true]);
+            // READ_AS: the command center hands the words to the change path in the same message (one handling, one reply), and
+            // shows this line only where there is none.
+            return self::answerOf($line) + ($sentAsQuestion ? [] : ['resend' => true]) + [self::READ_AS => 'change'];
         }
         $kept = $note ? "\n" . ($a['note'] !== '' ? $a['note'] : self::NOTE_KEPT) : '';
         return self::answerOf($a['text'] . $kept, $a['facts'], array_map(self::link(...), $a['filters']));

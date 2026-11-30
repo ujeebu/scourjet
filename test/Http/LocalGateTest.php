@@ -149,7 +149,7 @@ class LocalGateTest extends ScourjetHttpTestCase
         $this->assertSame(401, $this->browse('GET', '/searches/palette.json')->getStatus());
         $this->browse('GET', '/health')->assertOk();
         $this->browse('GET', '/privacy')->assertOk()->assertSee('What leaves this machine')->assertSee('No telemetry');
-        $setup = $this->browse('GET', '/setup')->assertOk()->assertSee('ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or Serper for search with the built-in fetcher for pages. Each provider bills you directly; a model on your own machine and the built-in fetcher are free.');
+        $setup = $this->browse('GET', '/setup')->assertOk()->assertSee('ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or the page and search APIs you already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi), or the built-in fetcher for pages. Each provider bills you directly; a model on your own machine and the built-in fetcher are free.');
         $this->assertSame('no-store', $setup->getHeader('Cache-Control'));
         $this->assertStringContainsString('/js/setup.js', $setup->getBody());
         $this->assertNotSame('', self::csrf($setup), 'a pre-sign-in cookie carries the form\'s token');
@@ -232,7 +232,7 @@ class LocalGateTest extends ScourjetHttpTestCase
             ->assertSee('Anthropic')->assertSee('OpenAI')->assertSee('An OpenAI-compatible endpoint')->assertSee('Serper (web, maps and news)')
             ->assertSee('The built-in fetcher (free)')->assertSee('robots.txt')->assertSee('Check (uses one credit)')->assertSee('Check (free)')
             ->assertSee('<option value="http://localhost:11434/v1">Ollama</option>', false)
-            ->assertDontSee('ScraperAPI')->assertDontSee('Coming in 1.1');
+            ->assertSee('ScraperAPI')->assertSee('ScrapingBee')->assertDontSee('Coming in 1.1');
         // Each provider's key link reads right whatever the name's first letter ("a key from Anthropic", never "a Anthropic key").
         $keys->assertSee('Get a key from Anthropic')->assertSee('Get a key from OpenAI')->assertDontSee('Get a Anthropic')->assertDontSee('Get a OpenAI');
 
@@ -262,11 +262,14 @@ class LocalGateTest extends ScourjetHttpTestCase
             ->assertSee('OpenAI accepts this key.');
         $this->browse('POST', '/first-run/check/serper', ['_csrf' => $t, 'serper' => 'srp-12345678'], ['HX-Request' => 'true'])->assertOk()
             ->assertSee('Serper accepts this key (the check used one search credit).');
+        foreach (['serpapi' => 'SerpApi', 'scrapingbee' => 'ScrapingBee', 'zenrows' => 'ZenRows', 'scraperapi' => 'ScraperAPI', 'firecrawl' => 'Firecrawl'] as $id => $name) {
+            $this->browse('POST', '/first-run/check/' . $id, ['_csrf' => $t, $id => 'key-12345678'], ['HX-Request' => 'true'])->assertOk()->assertSee($name . ' accepts this key.');
+        }
         $this->browse('POST', '/first-run/check/compatible', ['_csrf' => $t, 'endpoint' => 'http://127.0.0.1:11434/v1', 'reader_model' => 'qwen3.5:9b'], ['HX-Request' => 'true'])
             ->assertOk()->assertSee('The endpoint answers and has qwen3.5:9b.');
         $this->browse('POST', '/first-run/check/compatible', ['_csrf' => $t, 'endpoint' => 'http://127.0.0.1:11434/v1', 'reader_model' => 'llama9'], ['HX-Request' => 'true'])
             ->assertOk()->assertSee('does not list llama9. Pull or enable it there (Ollama: ollama pull llama9)');
-        $this->assertSame(404, $this->browse('POST', '/first-run/check/scraperapi', ['_csrf' => $t])->getStatus(), 'ScraperAPI is not a 1.0 provider');
+        $this->assertSame(404, $this->browse('POST', '/first-run/check/brightdata', ['_csrf' => $t])->getStatus(), 'a provider ScourJet does not ship has no check');
 
         // Recommended, saved: mode 600, never shown back; new searches can start, every data role on Ujeebu, the AI on Anthropic.
         $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'recommended', 'anthropic' => $key, 'ujeebu' => 'ujb-key-12345678', 'ai_limit' => '25'])
@@ -293,16 +296,20 @@ class LocalGateTest extends ScourjetHttpTestCase
         $html = $this->browse('GET', '/first-run/keys')->assertOk()->getBody();
         $icon = static fn(string $a): string => \App\Lib\Settings\ProviderIcons::svg($a);
         // The choices: each provider's icon before its name, None without one.
-        foreach ([['search', 'ujeebu', 'Ujeebu'], ['search', 'serper', 'Serper (web, maps and news)'], ['pages', 'ujeebu', 'Ujeebu'], ['pages', 'builtin', 'The built-in fetcher (free)'],
+        foreach ([['search', 'ujeebu', 'Ujeebu'], ['search', 'serper', 'Serper (web, maps and news)'], ['search', 'serpapi', 'SerpApi'],
+                  ['search', 'scrapingbee', 'ScrapingBee'], ['search', 'firecrawl', 'Firecrawl'], ['pages', 'ujeebu', 'Ujeebu'], ['pages', 'scrapingbee', 'ScrapingBee'],
+                  ['pages', 'zenrows', 'ZenRows'], ['pages', 'zyte', 'Zyte API'], ['pages', 'scraperapi', 'ScraperAPI'], ['pages', 'firecrawl', 'Firecrawl'], ['pages', 'builtin', 'The built-in fetcher (free)'],
                   ['ai', 'anthropic', 'Anthropic'], ['ai', 'openai', 'OpenAI'], ['ai', 'compatible', 'An OpenAI-compatible endpoint']] as [$name, $value, $label]) {
             $this->assertMatchesRegularExpression('~name="' . $name . '" value="' . $value . '"( checked)?> <span class="pname">' . preg_quote($icon($value), '~') . preg_quote($label, '~') . '</span></label>~', $html, "$name: $label");
         }
         $this->assertMatchesRegularExpression('~name="search" value="none"( checked)?> None</label>~', $html);
         $this->assertMatchesRegularExpression('~name="mode" value="recommended"( checked)?> Recommended: Ujeebu and Anthropic</label>~', $html, 'no icon inside the words of a choice');
         // The key blocks, Recommended's (Ujeebu, Anthropic) and the chosen providers': the icon before the name.
-        foreach (['ujeebu' => 'Ujeebu', 'anthropic' => 'Anthropic', 'serper' => 'Serper', 'openai' => 'OpenAI'] as $a => $label) {
+        foreach (['ujeebu' => 'Ujeebu', 'anthropic' => 'Anthropic', 'serper' => 'Serper', 'openai' => 'OpenAI', 'serpapi' => 'SerpApi', 'scrapingbee' => 'ScrapingBee',
+                  'zenrows' => 'ZenRows', 'zyte' => 'Zyte API', 'scraperapi' => 'ScraperAPI', 'firecrawl' => 'Firecrawl'] as $a => $label) {
             $this->assertStringContainsString('<b class="pname">' . $icon($a) . $label . '</b>', $html, $label);
         }
+        $this->assertSame(1, substr_count($html, 'id="key-scrapingbee"'), 'one ScrapingBee key, for search and pages alike');
         $this->assertSame(2, substr_count($html, '<b class="pname">' . $icon('ujeebu') . 'Ujeebu</b>'), 'Recommended\'s block and Choose providers\' block');
         $this->assertStringContainsString('<b class="pname">' . $icon('compatible') . 'OpenAI-compatible endpoint</b>', $html);
     }
@@ -317,6 +324,19 @@ class LocalGateTest extends ScourjetHttpTestCase
         $this->assertSame([['serper'], ['fetcher'], [], [], 'openai', 'sk-proj-12345678'], [$r->role('serp'), $r->role('page'), $r->role('js_page'), $r->role('crawl'),
             $r->attempts('reader')[0][0]->id, $r->connection('openai')?->key]);
         $this->browse('GET', '/first-run/finish')->assertOk()->assertDontSee('New searches start once')->assertDontSee('Add a search provider');
+        // A page API the person already uses: ScrapingBee searches and reads pages, JavaScript pages included, on one key.
+        $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'choose', 'search' => 'scrapingbee', 'pages' => 'scrapingbee', 'scrapingbee' => 'sb-12345678',
+            'ai' => 'openai', 'ai_limit' => '5'])->assertRedirect('/first-run/finish');
+        $r = Routing::forInstall($this->tmpDir, []);
+        $this->assertSame([['scrapingbee'], ['scrapingbee'], ['scrapingbee'], [], 'sb-12345678', true], [$r->role('serp'), $r->role('page'), $r->role('js_page'),
+            $r->role('crawl'), $r->connection('scrapingbee')?->key, $r->pagesStartPlain()]);
+        // SerpApi searches and Zyte API reads pages; a provider chosen with no key asks for it.
+        $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'choose', 'search' => 'serpapi', 'serpapi' => 'serp-12345678', 'pages' => 'zyte',
+            'ai' => 'openai', 'ai_limit' => '5'])->assertStatus(422)->assertSee('Paste your Zyte API key, or choose another provider.');
+        $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'choose', 'search' => 'serpapi', 'serpapi' => 'serp-12345678', 'pages' => 'zyte',
+            'zyte' => 'zyte-12345678', 'ai' => 'openai', 'ai_limit' => '5'])->assertRedirect('/first-run/finish');
+        $r = Routing::forInstall($this->tmpDir, []);
+        $this->assertSame([['serpapi'], ['zyte'], ['zyte']], [$r->role('serp'), $r->role('page'), $r->role('js_page')]);
         // Anthropic chosen with none saved and none typed: it asks for Anthropic's key.
         $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'choose', 'search' => 'serper', 'pages' => 'builtin', 'ai' => 'anthropic', 'ai_limit' => '5'])
             ->assertStatus(422)->assertSee('Paste your Anthropic key, or choose another provider.');

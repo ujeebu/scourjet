@@ -43,7 +43,7 @@ class LocalSetupBrowserTest extends TestCase
             foreach ($out['steps'] as $s) { $this->assertFalse($s['sideways'], 'no sideways scroll on ' . $s['name'] . ' at ' . $tag); }
             $h1 = array_column($out['steps'], 'h1', 'name');
             $this->assertSame('Set up ScourJet', $h1['setup-code']);
-            $this->assertSame('ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or Serper for search with the built-in fetcher for pages. Each provider bills you directly; a model on your own machine and the built-in fetcher are free.', $out['lead']);
+            $this->assertSame('ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or the page and search APIs you already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi), or the built-in fetcher for pages. Each provider bills you directly; a model on your own machine and the built-in fetcher are free.', $out['lead']);
             $this->assertSame('Choose the admin password', $h1['password']);
             $this->assertStringNotContainsString('#', $out['addressAfterLink'], 'the code is cleared from the address bar');
             $this->assertStringNotContainsString('sjs_', $out['addressAfterLink']);
@@ -53,6 +53,7 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertSame('Anthropic accepts this key.', $out['checkAccepted']);
             $this->assertSame('Ujeebu accepts this key: 4,800 credits left.', $out['checkUjeebu']);
             $this->assertFalse($out['keyShown'], 'the key typed is never shown back');
+            $this->assertSame(['block-scrapingbee', 'block-c_anthropic'], $out['chooseKeys'], 'ScrapingBee for search and pages: one key; the AI\'s');
             $this->assertSame('ScourJet is ready', $h1['finish']);
             $this->assertSame(['demo' => true, 'examples' => 3, 'off' => 1, 'cost' => 'Planning spends a little AI before the plan card; passes spend nothing until Proceed.'], $out['finish']);
             $this->assertStringStartsWith('Demo: research papers on retrieval-augmented generation', $out['demoTitle']);

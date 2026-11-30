@@ -21,6 +21,12 @@ The files were reduced to their drawing: the title, role, sizes and colours were
 | `together.svg` | Together (an endpoint preset) | Lobe Icons, `@lobehub/icons-static-svg` 1.106.0, `icons/together.svg` | MIT, notice below |
 | `gemini.svg` | Gemini's compatibility endpoint (an endpoint preset) | Simple Icons 16.38.1, `icons/googlegemini.svg` | CC0 1.0 |
 | `search.svg` | Serper | Drawn for ScourJet: a neutral search glyph. Serper publishes no logo licence, so its own mark is not used | AGPL-3.0, with the app |
+| `listsearch.svg` | SerpApi | Drawn for ScourJet: a neutral glyph of a results list. The provider's own mark is not used | AGPL-3.0, with the app |
+| `hexagon.svg` | ScrapingBee | Drawn for ScourJet: a neutral hexagon. The provider's own mark is not used | AGPL-3.0, with the app |
+| `rows.svg` | ZenRows | Drawn for ScourJet: a neutral glyph of rows. The provider's own mark is not used | AGPL-3.0, with the app |
+| `braces.svg` | Zyte API | Drawn for ScourJet: a neutral glyph of braces. The provider's own mark is not used | AGPL-3.0, with the app |
+| `code.svg` | ScraperAPI | Drawn for ScourJet: a neutral glyph of angle brackets. The provider's own mark is not used | AGPL-3.0, with the app |
+| `flame.svg` | Firecrawl | Drawn for ScourJet: a neutral flame glyph. The provider's own mark is not used | AGPL-3.0, with the app |
 | `globe.svg` | The built-in fetcher | Drawn for ScourJet | AGPL-3.0, with the app |
 | `plug.svg` | An OpenAI-compatible endpoint, and any provider without an icon | Drawn for ScourJet | AGPL-3.0, with the app |
 

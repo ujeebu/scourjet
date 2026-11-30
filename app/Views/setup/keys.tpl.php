@@ -1,8 +1,10 @@
 <?php
 /**
  * Setup, step 2 of 3: the providers and the monthly AI limit, in one form. Recommended: Ujeebu (search, pages, JavaScript
- * pages, crawls) and Anthropic (the AI). Or Choose providers: search (Ujeebu, Serper, none), pages (Ujeebu, the built-in
- * fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). Each key has its check, on click
+ * pages, crawls) and Anthropic (the AI). Or Choose providers: search (SetupController::SEARCH: Ujeebu, Serper, SerpApi,
+ * ScrapingBee, Firecrawl, none), pages (SetupController::PAGES: Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI,
+ * Firecrawl, the built-in fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). A
+ * provider chosen for both shows one key. Each key has its check, on click
  * only, the button saying whether it is free or uses a credit (POST /first-run/check/<provider>). "Later" goes on without
  * them. A saved key is never shown back. Each provider's icon stands before its name in the choices and the key blocks
  * (ProviderIcons). Vars ($vv): errors, mode, search, pages, ai, have, endpoint, plannerModel,
@@ -60,15 +62,22 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
 
     <fieldset class="lkey" data-mode="choose">
       <legend>Search the web</legend>
-      <div class="lchoice"><?= $radio('search', 'ujeebu', $search, 'Ujeebu', 'ujeebu') ?><?= $radio('search', 'serper', $search, 'Serper (web, maps and news)', 'serper') ?><?= $radio('search', 'none', $search, 'None') ?></div>
-      <div data-pick="search" data-value="serper"><?= $key('serper', 'Google results: web, maps and news (no jobs search).') ?></div>
+      <div class="lchoice"><?php foreach (\App\Controllers\SetupController::SEARCH as $a): ?><?= $a === 'none' ? $radio('search', 'none', $search, 'None')
+        : $radio('search', $a, $search, $a === 'serper' ? 'Serper (web, maps and news)' : Adapters::label($a), $a) ?><?php endforeach ?></div>
+      <div data-pick="search" data-value="serper"><?= $key('serper', 'Google results: web, maps and news.') ?></div>
+      <div data-pick="search" data-value="serpapi"><?= $key('serpapi', 'Google results: web, news, maps, jobs and videos.') ?></div>
       <p class="lkey-note" data-pick="search" data-value="none"><?= $h(\App\Lib\Settings\Routing::NO_SEARCH) ?></p>
     </fieldset>
 
     <fieldset class="lkey" data-mode="choose">
       <legend>Read pages</legend>
-      <div class="lchoice"><?= $radio('pages', 'ujeebu', $pages, 'Ujeebu', 'ujeebu') ?><?= $radio('pages', 'builtin', $pages, 'The built-in fetcher (free)', 'builtin') ?></div>
+      <div class="lchoice"><?php foreach (\App\Controllers\SetupController::PAGES as $a): ?><?= $radio('pages', $a, $pages, $a === 'builtin' ? 'The built-in fetcher (free)' : Adapters::label($a), $a) ?><?php endforeach ?></div>
       <div data-pick="pages search" data-value="ujeebu"><?= $key('ujeebu', 'Searches and reads pages, JavaScript and crawls included.', 'c_ujeebu') ?></div>
+      <div data-pick="pages search" data-value="scrapingbee"><?= $key('scrapingbee', 'Reads pages, rendering JavaScript when a page needs it, and searches Google: web and news.') ?></div>
+      <div data-pick="pages search" data-value="firecrawl"><?= $key('firecrawl', 'Reads every page rendered, and searches the web and news.') ?></div>
+      <div data-pick="pages" data-value="zenrows"><?= $key('zenrows', 'Reads pages, rendering JavaScript when a page needs it.') ?></div>
+      <div data-pick="pages" data-value="zyte"><?= $key('zyte', 'Reads pages, in a browser when a page needs its JavaScript.') ?></div>
+      <div data-pick="pages" data-value="scraperapi"><?= $key('scraperapi', 'Reads pages, rendering JavaScript when a page needs it.') ?></div>
       <p class="lkey-note" data-pick="pages" data-value="builtin">Plain HTTP from this machine: it keeps to each site's robots.txt, asks a site at most once every <?= $fetchEvery ?> seconds and runs no JavaScript, so a site that blocks plain requests or draws its content with JavaScript reads empty; no site crawls.</p>
     </fieldset>
 

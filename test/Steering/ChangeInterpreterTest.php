@@ -66,7 +66,7 @@ final class ChangeInterpreterTest extends TestCase
 
         // The rules, in generic words.
         foreach (['never add a condition they did not ask for', 'rewrite the whole request in their terms', 'drop a search only when it contradicts the changed request',
-            'only to replace searches dropped', 'in the style and language of the plan\'s own', 'remove a column only when the person asks',
+            'new searches to replace searches dropped', 'the searches that find rows of the changed request', 'in the style and language of the plan\'s own', 'remove a column only when the person asks',
             'its only purpose is a condition the change drops', 'only about which rows to keep', 'only from the lists given'] as $rule) {
             $this->assertStringContainsString($rule, strtolower($m[0]['content']), $rule);
         }

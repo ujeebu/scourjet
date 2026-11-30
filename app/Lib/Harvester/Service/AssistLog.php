@@ -157,7 +157,7 @@ final class AssistLog
         foreach (array_reverse($events) as $e) {
             $m = (array) ($e['metrics'] ?? []);
             $r = AssistReply::clean($m['reply'] ?? null);
-            if ($r !== null && $r['kind'] === 'proposal' && $r['id'] === $proposalId && !isset($m['answers'])) {
+            if ($r !== null && in_array($r['kind'], ['proposal', 'ask'], true) && $r['id'] === $proposalId && !isset($m['answers'])) {
                 return ['words' => (string) ($m['words'] ?? ''), 'reply' => $r + ['cost' => self::costOf($m)]];
             }
         }
@@ -195,7 +195,9 @@ final class AssistLog
     /** The words a typed reply says first (AssistReply): an answer's text, a note's, a command's result, a refusal's message. */
     public static function saidOf(array $reply): string
     {
-        return trim((string) ($reply['text'] ?? $reply['result'] ?? $reply['message'] ?? $reply['summary'] ?? $reply['question'] ?? ''));
+        // An ask (SteerAsk) says its questions.
+        $asks = is_array($reply['questions'] ?? null) ? implode(' ', array_map(static fn($q): string => is_array($q) ? (string) ($q['text'] ?? '') : '', $reply['questions'])) : '';
+        return trim((string) ($reply['text'] ?? $reply['result'] ?? $reply['message'] ?? $reply['summary'] ?? $reply['question'] ?? $asks));
     }
 
     /**

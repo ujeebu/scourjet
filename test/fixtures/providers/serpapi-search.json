@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"search_metadata\":{\"status\":\"Success\"},\"organic_results\":[{\"position\":1,\"title\":\"Best Portland Coffee Roasters As Told By a Coffee Snob\",\"link\":\"https://www.emeraldpalate.com/best-portland-coffee-roasters/\",\"displayed_link\":\"https://www.emeraldpalate.com › best-portland-coffee-r...\",\"snippet\":\"Cathedral Coffee is one of the best Portland coffee roasters tucked in the quiet neighborhood of Cathedral Park north of downtown. Most tourists ...\",\"date\":\"Aug 15, 2025\"},{\"position\":2,\"title\":\"What are some truly locally owned and operated coffee ...\",\"link\":\"https://www.reddit.com/r/askportland/comments/1ieq4pe/what_are_some_truly_locally_owned_and_operated/\",\"displayed_link\":\"150+ comments\",\"snippet\":\"Thought it’d be worth asking, after reading another post discussing the quality of Portland-staple-turned-internationally-owned-conglomerate, Stumptown ...\",\"date\":\"1 year ago\"},{\"position\":3,\"title\":\"Exactly Where To Find Great Coffee In Portland, Oregon\",\"link\":\"https://wheatlesswanderlust.com/best-coffee-shops-in-portland/\",\"displayed_link\":\"https://wheatlesswanderlust.com › United States\",\"snippet\":\"In Portland, that place is undoubtedly Adapt Cafe, a relatively new shop on Milwaukie Avenue just south of Powell. Here's why I fell in love. As ...\",\"date\":\"Sep 17, 2026\"}]}"
+}

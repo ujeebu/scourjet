@@ -1,0 +1,8 @@
+{
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "spb-cost": "10"
+ },
+ "body": "{\"meta_data\":{\"number_of_results\":132,\"number_of_organic_results\":8,\"number_of_page\":10},\"organic_results\":[{\"url\":\"https://wheatlesswanderlust.com/best-coffee-shops-in-portland/\",\"displayed_url\":\"https://wheatlesswanderlust.com› United States\",\"description\":\"Sep 17, 2026 — Push x Pull, which is probably the most adventurous coffee roaster in Portland. Prince Coffee Best for: Rotating European roasters, housemade  ...\",\"page\":1,\"position\":1,\"title\":\"Exactly Where To Find Great Coffee In Portland, Oregon\",\"domain\":\"wheatlesswanderlust.com\",\"date\":\"Sep 17, 2026\"},{\"url\":\"https://www.reddit.com/r/askportland/comments/1ieq4pe/what_are_some_truly_locally_owned_and_operated/\",\"displayed_url\":\"150+ comments  ·  1 year ago\",\"description\":\"Thought it’d be worth asking, after reading another post discussing the quality of Portland-staple-turned-internationally-owned-conglomerate, Stumptown ...\",\"page\":1,\"position\":2,\"title\":\"What are some truly locally owned and operated coffee ...\",\"domain\":\"www.reddit.com\",\"date\":null},{\"url\":\"https://www.portlandcoffeeroasters.com/?srsltid=AY6E960r7xr_ltZU71_S67nMvORwS2uccYdTOh3v_xmM0Vis-a4mhY0A\",\"displayed_url\":\"https://www.portlandcoffeeroasters.com\",\"description\":\"Doing good and making great coffee since 1996! Explore our locally roasted coffee, fresh from Portland, OR.\",\"page\":1,\"position\":3,\"title\":\"Portland Coffee Roasters\",\"domain\":\"www.portlandcoffeeroasters.com\",\"date\":null}]}"
+}

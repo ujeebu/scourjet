@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"search_metadata\":{\"status\":\"Success\"},\"video_results\":[{\"position\":1,\"title\":\"A beginner's guide to POUR-OVER COFFEE\",\"link\":\"https://www.youtube.com/watch?v=FQWhY5mPGRg\",\"displayed_link\":\"www.youtube.com › watch\",\"snippet\":\"Our friend Alex Kaplan (once the youngest certified Q Coffee Grader...ever, and now Head of Coffee Product at Cometeer) stops by the studio ...\",\"duration\":\"6:07\"},{\"position\":2,\"title\":\"The Perfect Pourover: A Brew Guide\",\"link\":\"https://www.youtube.com/shorts/64LXKhxRaAc\",\"displayed_link\":\"www.youtube.com › shorts\",\"snippet\":\"Pourovers are one of the purest ways to experience coffee. In this episode of our brew guide series, we walk through our most consistent ...\",\"duration\":\"1:52\"},{\"position\":3,\"title\":\"How To Make a Pourover Coffee\",\"link\":\"https://www.google.com/goto?url=CAESZgHEIkXX7uS7ps-aE_nPTjQ4br2JD-ULAtez4GzLhxT877S8EF-4SWN-ziHXkzUj1I9iyrSPE9g9-ZB_xYiO1GyFQUysovZFciBZjEbBt-JGpJr7mscVrkOyX7dW0XDdoON4pFWYAQ&gsessionid=2349TN47A6_7GBH1FXPfEi-Wx1T187FCtGveZmRulRO29i-xNHr8cw\",\"displayed_link\":\"www.youtube.com › shorts\",\"snippet\":\"Share your videos with friends, family, and the world.\",\"duration\":\"1:44\"}]}"
+}

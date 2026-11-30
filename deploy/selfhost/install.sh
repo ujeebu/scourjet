@@ -482,8 +482,9 @@ print_link() {
     say "    $sj_url"
     say ""
     say "ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint such as a model on your own machine) and a"
-    say "way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or Serper for search with the built-in"
-    say "fetcher for pages. Each provider bills you directly."
+    say "way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or the page and search APIs you"
+    say "already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi), or the built-in fetcher for pages."
+    say "Each provider bills you directly."
     say "You choose them in the browser; you can also add them later."
     if [ -n "${SSH_CONNECTION:-}" ] && [ -z "$PUBLIC_URL" ]; then
         # shellcheck disable=SC2086

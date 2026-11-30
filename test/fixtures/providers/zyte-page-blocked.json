@@ -1,0 +1,8 @@
+{
+ "status": 520,
+ "headers": {
+  "Content-Type": "application/problem+json",
+  "Retry-After": "60"
+ },
+ "body": "{\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable time. See https://docs.zyte.com/zyte-api/usage/errors.html#ban-responses\"}"
+}

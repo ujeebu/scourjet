@@ -1,0 +1,9 @@
+{
+ "status": 400,
+ "headers": {
+  "Content-Type": "application/problem+json",
+  "X-Request-Cost": "0",
+  "X-Request-Credits": "0"
+ },
+ "body": "{\"code\":\"REQS004\",\"detail\":\"The provided URL is not valid. Make sure the URL is properly formatted and try again with a valid URL.\",\"instance\":\"/v1\",\"status\":400,\"title\":\"Invalid params provided (REQS004)\",\"type\":\"https://docs.zenrows.com/api-error-codes#REQS004\"}"
+}

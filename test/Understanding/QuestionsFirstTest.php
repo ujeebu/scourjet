@@ -6,7 +6,7 @@ use App\Lib\Harvester\Understanding\{Assignment, AssignmentReader, NameLookup, U
 use PHPUnit\Framework\TestCase;
 
 /**
- * Questions before anything is searched, looked up or spent (the operator, 2026-11-29, after a production search:
+ * Questions before anything is searched, looked up or spent (the operator, 2026-11-29, after a search:
  * "Get me the list of ScourJet/Exa/Parallel competitors. Commerical and open source" looked ScourJet up on the web first, found
  * a plumbing hydro-jet service, guessed and asked nothing). The reading, AI only, ends with one to three multiple-choice
  * questions, its highest stakes first, each with its best guess first; a name it does not know is one of them. It asks none
@@ -22,7 +22,7 @@ final class QuestionsFirstTest extends TestCase
     protected function setUp(): void { $this->clearSwitches(); }
     protected function tearDown(): void { $this->restoreSwitches(); }
 
-    /** A reading of the production request as the questions-first prompt has it answered: ScourJet unknown, its open choices listed. */
+    /** A reading of the request as the questions-first prompt has it answered: ScourJet unknown, its open choices listed. */
     private static function reading(array $patch = []): array
     {
         return $patch + [
@@ -61,7 +61,7 @@ final class QuestionsFirstTest extends TestCase
         };
     }
 
-    public function test_the_production_request_asks_three_questions_highest_stakes_first_before_any_lookup(): void
+    public function test_the_request_asks_three_questions_highest_stakes_first_before_any_lookup(): void
     {
         $lookup = self::lookup();
         $llm = (new FakeLlm())->pushExtract(self::reading());

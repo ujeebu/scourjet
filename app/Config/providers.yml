@@ -7,13 +7,27 @@
 # opt_in_env: the instance joins a chain only when that variable is 1, and after the others. An instance with no key_env needs
 # no key: the built-in fetcher (Provider\BuiltinFetchProvider), on when Settings turn it on (SCOURJET_BUILTIN_FETCHER=1).
 # usd_per_1000_credits, usd_per_1000_calls: your plan's rate, the price of a thousand credits or calls. A credit's price depends
-# on the plan: the figures here are placeholders, set yours.
+# on the plan: the figures here are placeholders, set yours. A provider that bills in credits of its own (ScrapingBee,
+# ZenRows, Firecrawl, ScraperAPI) says how many each call took, and that is metered at usd_per_1000_credits;
+# usd_per_1000_js_calls is the price of a thousand calls that render the page in a browser, for a provider that prices
+# them apart (Zyte API). The third-party figures are estimates from each provider's public prices, checked 2026-11-30: its
+# entry plan (ScrapingBee Hobby, $19 for 75,000 credits; ZenRows Build, $19 for 45,000; Firecrawl Hobby, $19 for 5,000;
+# ScraperAPI Hobby, $49 for 100,000; SerpApi Starter, $25 for 1,000 searches; Serper, $50 for 50,000), and Zyte API's pay
+# as you go for a tier 3 site ($0.44 for 1,000 HTTP requests, $4.02 for 1,000 browser requests; tiers 1 to 5 run from
+# $0.13 to $1.27 and $1.01 to $16.08).
 instances:
   ujeebu-prod: { type: ujeebu,     label: Ujeebu,     base_uri: "https://api.ujeebu.com",  key_env: UJEEBU_PROD_KEY, usd_per_1000_credits: 1.0, default_exit_country: US }
   serper:      { type: serper,     label: Serper,     base_uri: "https://google.serper.dev", key_env: SERPER_API_KEY, usd_per_1000_calls: 1.0 }
-  scraperapi:  { type: scraperapi, label: ScraperAPI, base_uri: "https://api.scraperapi.com", key_env: SCRAPERAPI_KEY, usd_per_1000_calls: 3.0 }
+  serpapi:     { type: serpapi,    label: SerpApi,    base_uri: "https://serpapi.com", key_env: SERPAPI_API_KEY, usd_per_1000_calls: 25.0 }
+  scraperapi:  { type: scraperapi, label: ScraperAPI, base_uri: "https://api.scraperapi.com", key_env: SCRAPERAPI_KEY, usd_per_1000_credits: 0.49 }
+  scrapingbee: { type: scrapingbee, label: ScrapingBee, base_uri: "https://app.scrapingbee.com/api/v1", key_env: SCRAPINGBEE_API_KEY, usd_per_1000_credits: 0.2533 }
+  zenrows:     { type: zenrows,    label: ZenRows,    base_uri: "https://api.zenrows.com/v1", key_env: ZENROWS_API_KEY, usd_per_1000_credits: 0.4222 }
+  zyte:        { type: zyte,       label: Zyte API,   base_uri: "https://api.zyte.com/v1", key_env: ZYTE_API_KEY, usd_per_1000_calls: 0.44, usd_per_1000_js_calls: 4.02 }
+  firecrawl:   { type: firecrawl,  label: Firecrawl,  base_uri: "https://api.firecrawl.dev/v2", key_env: FIRECRAWL_API_KEY, usd_per_1000_credits: 3.8 }
   builtin:     { type: builtin,    label: Built-in fetcher, opt_in_env: SCOURJET_BUILTIN_FETCHER, usd_per_1000_calls: 0.0 }
 
+# The page and search APIs a self-hosted install connects in Settings > Providers (SerpApi, ScrapingBee, ZenRows, Zyte API,
+# Firecrawl) are priced here by their type and put in the roles by Settings\Routing: they join none of the chains below.
 endpoints:                 # which instances are AVAILABLE per endpoint; list order = default priority
   serp:    [ujeebu-prod, serper]      # Ujeebu leads every chain
   scrape:  [ujeebu-prod, scraperapi, builtin]

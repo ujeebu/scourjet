@@ -1,6 +1,6 @@
 {
-  "about": "What each provider adapter of the self-hosted edition implements (Settings\\Adapters): the roles a connection of it can hold, the search types it serves, whether it renders JavaScript, how a request picks a country, what it meters, whether it needs a key or an address, and what its check in setup and Settings costs. Only what is implemented and tested is listed (docs/self-hosted/providers.md); a vendor's other products are not. Roles: serp (web search), page (page read), js_page (a page read with its JavaScript run), crawl (a site section), planner (the AI that plans a search and decides between its sources), reader (the AI that reads pages into rows and checks them).",
-  "version": "2026-11-26",
+  "about": "What each provider adapter of the self-hosted edition implements (Settings\\Adapters): the roles a connection of it can hold, the search types it serves, whether it renders JavaScript (js) and whether it reads a page as served first, rendering it only when it needs its JavaScript (plain_first), how a request picks a country, what it meters, whether it needs a key or an address, and what its check in setup and Settings costs. Only what is implemented and tested is listed (docs/self-hosted/providers.md); a vendor's other products are not. Roles: serp (web search), page (page read), js_page (a page read with its JavaScript run), crawl (a site section), planner (the AI that plans a search and decides between its sources), reader (the AI that reads pages into rows and checks them).",
+  "version": "2026-11-30",
   "roles": {
     "serp": "Web search",
     "page": "Page reading",
@@ -15,6 +15,7 @@
       "roles": ["serp", "page", "js_page", "crawl"],
       "serp_types": ["search", "news", "maps", "jobs", "videos"],
       "js": true,
+      "plain_first": false,
       "geo": "a country for each page and search (proxy_country, location)",
       "meter": "credits",
       "key": "required",
@@ -37,11 +38,95 @@
       "check": {"cost": "credits", "what": "Serper has no free check: the check runs one search, which uses one of your Serper credits"},
       "get_key": "https://serper.dev"
     },
+    "serpapi": {
+      "label": "SerpApi",
+      "roles": ["serp"],
+      "serp_types": ["search", "news", "maps", "jobs", "videos"],
+      "js": false,
+      "geo": "a country (gl) and a language (hl) for each search",
+      "meter": "requests",
+      "key": "required",
+      "base_url": "https://serpapi.com",
+      "catalog_type": "serpapi",
+      "check": {"cost": "free", "what": "reads your account and the searches left (GET /account)"},
+      "get_key": "https://serpapi.com/manage-api-key"
+    },
+    "scrapingbee": {
+      "label": "ScrapingBee",
+      "roles": ["serp", "page", "js_page"],
+      "serp_types": ["search", "news"],
+      "js": true,
+      "plain_first": true,
+      "geo": "a country for each search (country_code), and for a page read on its premium proxies",
+      "meter": "credits",
+      "key": "required",
+      "base_url": "https://app.scrapingbee.com/api/v1",
+      "catalog_type": "scrapingbee",
+      "check": {"cost": "free", "what": "reads your plan and the credits left (GET /api/v1/usage)"},
+      "get_key": "https://www.scrapingbee.com"
+    },
+    "zenrows": {
+      "label": "ZenRows",
+      "roles": ["page", "js_page"],
+      "serp_types": [],
+      "js": true,
+      "plain_first": true,
+      "geo": "a country for a page read on its premium proxies (proxy_country)",
+      "meter": "credits",
+      "key": "required",
+      "base_url": "https://api.zenrows.com/v1",
+      "catalog_type": "zenrows",
+      "check": {"cost": "free", "what": "reads your plan and the credits left (GET /v1/subscriptions/self/details)"},
+      "get_key": "https://www.zenrows.com"
+    },
+    "zyte": {
+      "label": "Zyte API",
+      "roles": ["page", "js_page"],
+      "serp_types": [],
+      "js": true,
+      "plain_first": true,
+      "geo": "a country for each page read (geolocation)",
+      "meter": "requests",
+      "key": "required",
+      "base_url": "https://api.zyte.com/v1",
+      "catalog_type": "zyte",
+      "check": {"cost": "free", "what": "sends a request Zyte refuses before it reads any page, which it does not bill: Zyte says whether it knows the key"},
+      "get_key": "https://www.zyte.com"
+    },
+    "scraperapi": {
+      "label": "ScraperAPI",
+      "roles": ["page", "js_page"],
+      "serp_types": [],
+      "js": true,
+      "plain_first": true,
+      "geo": "a country for each page read (country_code)",
+      "meter": "credits",
+      "key": "required",
+      "base_url": "https://api.scraperapi.com",
+      "catalog_type": "scraperapi",
+      "check": {"cost": "free", "what": "reads your account and the credits left (GET /account)"},
+      "get_key": "https://www.scraperapi.com"
+    },
+    "firecrawl": {
+      "label": "Firecrawl",
+      "roles": ["serp", "page", "js_page"],
+      "serp_types": ["search", "news"],
+      "js": true,
+      "plain_first": false,
+      "geo": "a country for each page read and search (location, country)",
+      "meter": "credits",
+      "key": "required",
+      "base_url": "https://api.firecrawl.dev/v2",
+      "catalog_type": "firecrawl",
+      "check": {"cost": "free", "what": "reads your credits left (GET /v2/team/credit-usage)"},
+      "get_key": "https://www.firecrawl.dev"
+    },
     "builtin": {
       "label": "Built-in fetcher",
       "roles": ["page"],
       "serp_types": [],
       "js": false,
+      "plain_first": true,
       "geo": "none: pages are read from this machine's own address",
       "meter": "requests",
       "key": "none",
@@ -90,5 +175,5 @@
       }
     }
   },
-  "later": ["ScraperAPI", "Firecrawl", "Zyte API", "Bright Data", "Playwright and Chromium", "Brave Search", "SearXNG", "Gemini (native)"]
+  "later": ["Bright Data", "Playwright and Chromium", "Brave Search", "SearXNG", "Gemini (native)"]
 }

@@ -5,7 +5,7 @@ final class ProviderInstance
 {
     public function __construct(
         public readonly string $name,
-        public readonly string $type,        // ujeebu | serper | scraperapi
+        public readonly string $type,        // an adapter's catalog type: ujeebu, serper, scraperapi, scrapingbee, zenrows, zyte, firecrawl, serpapi, builtin
         public readonly string $keyEnv,
         public readonly ?string $baseUri,    // ujeebu only
         public readonly string $costBasis,   // 'usd_per_1000_credits' | 'usd_per_1000_calls'
@@ -14,7 +14,15 @@ final class ProviderInstance
         public readonly string $label = '',  // its name in words (providers.yml `label`), '' for none
         /** Where its proxies read a page from when no country is asked (providers.yml `default_exit_country`, ISO2), null: not said. */
         public readonly ?string $defaultExitCountry = null,
+        /** The price of a thousand calls that render the page in a browser, when it differs (providers.yml `usd_per_1000_js_calls`). */
+        public readonly ?float $jsCostRate = null,
     ) {}
+
+    /** What one of its calls costs in dollars, by its plan's rates. */
+    public function price(): ProviderPrice
+    {
+        return new ProviderPrice($this->costBasis === 'usd_per_1000_credits' ? ProviderPrice::CREDITS : ProviderPrice::CALLS, $this->costRate, $this->jsCostRate);
+    }
 
     /** Its name in words: its label, else its type's. */
     public function display(): string

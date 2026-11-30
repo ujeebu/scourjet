@@ -15,9 +15,9 @@ use Taphra\Exceptions\NotFoundException;
  *    5 tries; 10 tries a quarter hour per address); POST /setup/password saves the password, ends setup for good and signs
  *    the admin in, and imports the demo search. Not found once setup is done (the gate), and in the hosted edition.
  *  - GET /first-run/keys, step 2: the providers and the monthly AI limit. Recommended: a Ujeebu key and an Anthropic key.
- *    Or Choose providers: search on Ujeebu, Serper or none, pages on Ujeebu or the built-in fetcher, the AI on Anthropic,
- *    OpenAI or an OpenAI-compatible endpoint (its address, its models). Each key has its check (POST /first-run/check/
- *    anthropic, /openai, /ujeebu, /compatible: free; /serper: one search credit, said on the button), on click only.
+ *    Or Choose providers: search on any search provider (SEARCH) or none, pages on any page provider or the built-in fetcher
+ *    (PAGES), the AI on Anthropic, OpenAI or an OpenAI-compatible endpoint (its address, its models). Each key has its check
+ *    (POST /first-run/check/<provider>: free, but Serper's, which uses one search credit, said on the button), on click only.
  *    "Later" goes on without them (new searches stay off until the AI and a way to read pages are set: LocalKeys).
  *  - GET /first-run/finish, step 3: open the demo, or run a first search (three requests that work today), with what
  *    planning spends said first.
@@ -115,6 +115,15 @@ class SetupController extends AppController
     /** The setup's AI choices: the connection each makes (its id and adapter). */
     private const AI = ['anthropic' => 'anthropic', 'openai' => 'openai', 'compatible' => 'compatible'];
 
+    /** The setup's web search choices, in the order it offers them (each a connection of its adapter's name), and none. */
+    public const SEARCH = ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl', 'none'];
+
+    /** The setup's page reading choices, in the order it offers them (each a connection of its adapter's name; the fetcher's is fetcher). */
+    public const PAGES = ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'builtin'];
+
+    /** The providers whose key the setup asks for (its search and page choices, and the AI's), by their names. */
+    private const KEYED = ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'anthropic', 'openai'];
+
     /** @return array<string,mixed> */
     private function keyVars(array $errors = [], array $values = []): array
     {
@@ -133,7 +142,7 @@ class SetupController extends AppController
             'search' => (string) ($values['search'] ?? ($firstSerp?->adapter ?? 'ujeebu')),
             'pages' => (string) ($values['pages'] ?? ($firstPage?->adapter ?? 'ujeebu')),
             'ai' => (string) ($values['ai'] ?? ($firstAi !== null ? $firstAi->adapter : 'anthropic')),
-            'have' => ['anthropic' => $has('anthropic'), 'openai' => $has('openai'), 'ujeebu' => $has('ujeebu'), 'serper' => $has('serper'), 'compatible' => $has('compatible')],
+            'have' => array_combine([...self::KEYED, 'compatible'], array_map($has, [...self::KEYED, 'compatible'])),
             'endpoint' => (string) ($values['endpoint'] ?? ($compat?->baseUrl ?? '')),
             'plannerModel' => (string) ($values['planner_model'] ?? ($compat?->options['planner_model'] ?? '')),
             'readerModel' => (string) ($values['reader_model'] ?? ($compat?->options['reader_model'] ?? '')),
@@ -144,8 +153,9 @@ class SetupController extends AppController
 
     /**
      * POST /first-run/keys: Recommended (a Ujeebu and an Anthropic key: search, pages, JavaScript pages and crawls on Ujeebu,
-     * the AI on Anthropic), or Choose providers (search on Ujeebu, Serper or none; pages on Ujeebu or the built-in fetcher;
-     * the AI on Anthropic, OpenAI or an OpenAI-compatible endpoint with its models). Each key typed makes its connection
+     * the AI on Anthropic), or Choose providers (search on a provider of SEARCH or none; pages on a provider of PAGES or the
+     * built-in fetcher, JavaScript pages on that provider when it renders them, then Ujeebu when there is a Ujeebu key; the AI
+     * on Anthropic, OpenAI or an OpenAI-compatible endpoint with its models). Each key typed makes its connection
      * (RoutingStore); the roles follow the choices. With nothing typed and nothing saved, it goes on without them ("Later").
      */
     public function saveKeys(): string
@@ -153,8 +163,8 @@ class SetupController extends AppController
         $this->only();
         $in = static fn(string $k): string => is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : '';
         $mode = $in('mode') === 'choose' ? 'choose' : 'recommended';
-        $search = in_array($in('search'), ['ujeebu', 'serper', 'none'], true) ? $in('search') : 'ujeebu';
-        $pages = in_array($in('pages'), ['ujeebu', 'builtin'], true) ? $in('pages') : 'ujeebu';
+        $search = in_array($in('search'), self::SEARCH, true) ? $in('search') : 'ujeebu';
+        $pages = in_array($in('pages'), self::PAGES, true) ? $in('pages') : 'ujeebu';
         $ai = isset(self::AI[$in('ai')]) ? $in('ai') : 'anthropic';
         if ($mode === 'recommended') { [$search, $pages, $ai] = ['ujeebu', 'ujeebu', 'anthropic']; }
         $limit = $in('ai_limit');
@@ -163,7 +173,8 @@ class SetupController extends AppController
         $bad = static fn(string $k): bool => strlen($k) < 8 || strlen($k) > 400 || preg_match('/\s/', $k) === 1;
         $wanted = array_unique(array_filter([$search === 'none' ? null : $search, $pages === 'builtin' ? null : $pages, $ai === 'compatible' ? null : $ai]));
         $keys = [];
-        foreach (['ujeebu' => 'Ujeebu', 'serper' => 'Serper', 'anthropic' => 'Anthropic', 'openai' => 'OpenAI'] as $id => $label) {
+        foreach (self::KEYED as $id) {
+            $label = \App\Lib\Settings\Adapters::label($id);
             // Choose providers names its Ujeebu and Anthropic fields c_<id>, so they never clash with Recommended's.
             $k = $mode === 'choose' && in_array($id, ['ujeebu', 'anthropic'], true) ? $in('c_' . $id) : $in($id);
             if ($k !== '' && $bad($k)) { $errors[$id] = 'That does not look like ' . (in_array($id[0], ['a', 'o'], true) ? 'an ' : 'a ') . $label . ' key. Copy it again from your ' . $label . ' dashboard.'; }
@@ -201,10 +212,12 @@ class SetupController extends AppController
             $have = $store->routing();
             $one = static fn(string $id): array => $have->connection($id) !== null ? [$id] : [];
             $ujeebu = $one('ujeebu');
+            // JavaScript pages: the page provider when it renders them, then Ujeebu when there is a Ujeebu key.
+            $jsPages = $pages !== 'builtin' && \App\Lib\Settings\Adapters::serves($pages, 'js_page') ? $one($pages) : [];
             $store->saveRoles([
                 'serp' => $search === 'none' ? [] : $one($search),
-                'page' => $pages === 'builtin' ? $one('fetcher') : $ujeebu,
-                'js_page' => $ujeebu, 'crawl' => $ujeebu,
+                'page' => $pages === 'builtin' ? $one('fetcher') : $one($pages),
+                'js_page' => array_values(array_unique([...$jsPages, ...$ujeebu])), 'crawl' => $ujeebu,
                 'planner' => array_map(static fn(string $id): array => ['connection' => $id, 'model' => ''], $one($ai)),
                 'reader' => array_map(static fn(string $id): array => ['connection' => $id, 'model' => ''], $one($ai)),
             ]);
@@ -228,6 +241,24 @@ class SetupController extends AppController
     /** POST /first-run/check/serper: one search of the person's credits (the button says so). */
     public function checkSerper(): string { return $this->check('serper'); }
 
+    /** POST /first-run/check/serpapi */
+    public function checkSerpapi(): string { return $this->check('serpapi'); }
+
+    /** POST /first-run/check/scrapingbee */
+    public function checkScrapingbee(): string { return $this->check('scrapingbee'); }
+
+    /** POST /first-run/check/zenrows */
+    public function checkZenrows(): string { return $this->check('zenrows'); }
+
+    /** POST /first-run/check/zyte */
+    public function checkZyte(): string { return $this->check('zyte'); }
+
+    /** POST /first-run/check/scraperapi */
+    public function checkScraperapi(): string { return $this->check('scraperapi'); }
+
+    /** POST /first-run/check/firecrawl */
+    public function checkFirecrawl(): string { return $this->check('firecrawl'); }
+
     /** One check, on click: the line shown under the key (HTMX swaps it in). */
     private function check(string $provider): string
     {
@@ -246,6 +277,12 @@ class SetupController extends AppController
                 'anthropic' => KeyChecks::anthropic($key),
                 'openai' => KeyChecks::openai($key),
                 'serper' => KeyChecks::serper($key),
+                'serpapi' => KeyChecks::serpapi($key),
+                'scrapingbee' => KeyChecks::scrapingbee($key),
+                'zenrows' => KeyChecks::zenrows($key),
+                'zyte' => KeyChecks::zyte($key),
+                'scraperapi' => KeyChecks::scraperapi($key),
+                'firecrawl' => KeyChecks::firecrawl($key),
                 'compatible' => KeyChecks::compatible($post('endpoint'), $key, $post('planner_model'), $post('reader_model')),
                 default => KeyChecks::ujeebu($key),
             };

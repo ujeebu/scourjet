@@ -240,7 +240,14 @@ final class GuardedSpendPointsTest extends TestCase
         $this->guard(100000);
         $http = $this->fakeTransport([], '{"organic":[]}');
         foreach ([fn() => (new \App\Lib\Harvester\Provider\ScraperApiProvider($http, new CostMeter(), 'scraperapi', 'k'))->fetch('https://a.example/'),
-                  fn() => (new \App\Lib\Harvester\Provider\SerperProvider($http, new CostMeter(), 'serper', 'k'))->search('x')] as $call) {
+                  fn() => (new \App\Lib\Harvester\Provider\SerperProvider($http, new CostMeter(), 'serper', 'k'))->search('x'),
+                  fn() => (new \App\Lib\Harvester\Provider\SerpApiProvider($http, new CostMeter(), 'serpapi', 'k'))->search('x'),
+                  fn() => (new \App\Lib\Harvester\Provider\ScrapingBeeProvider($http, new CostMeter(), 'scrapingbee', 'k'))->fetch('https://a.example/'),
+                  fn() => (new \App\Lib\Harvester\Provider\ScrapingBeeProvider($http, new CostMeter(), 'scrapingbee', 'k'))->search('x'),
+                  fn() => (new \App\Lib\Harvester\Provider\ZenRowsProvider($http, new CostMeter(), 'zenrows', 'k'))->fetch('https://a.example/'),
+                  fn() => (new \App\Lib\Harvester\Provider\ZyteProvider($http, new CostMeter(), 'zyte', 'k'))->fetch('https://a.example/'),
+                  fn() => (new \App\Lib\Harvester\Provider\FirecrawlProvider($http, new CostMeter(), 'firecrawl', 'k'))->fetch('https://a.example/'),
+                  fn() => (new \App\Lib\Harvester\Provider\FirecrawlProvider($http, new CostMeter(), 'firecrawl', 'k'))->search('x')] as $call) {
             try { $call(); $this->fail('no refusal'); } catch (SpendRefused) {}
         }
         $this->assertSame(0, $http->calls());

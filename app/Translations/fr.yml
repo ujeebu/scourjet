@@ -386,6 +386,9 @@
 # ── The same English word with another meaning: L10n context ────────────────────────────────────────
 _context:
   "question card":
+    "Before I change the search": "Avant de modifier la recherche"
+    "{count, plural, one {One question} =2 {Two questions} =3 {Three questions} other {# questions}} first. Nothing changes until you answer.": "{count, plural, one {Une question} =2 {Deux questions} =3 {Trois questions} other {# questions}} d’abord. Rien ne change avant votre réponse."
+    "Reading…": "Lecture…"
     "Before we start": "Avant de commencer"
     "{count, plural, one {One question} =2 {Two questions} =3 {Three questions} other {# questions}} first. Nothing is searched until you answer.": "{count, plural, one {Une question} =2 {Deux questions} =3 {Trois questions} other {# questions}} d’abord. Rien n’est cherché avant votre réponse."
     "Best guess": "Le plus probable"

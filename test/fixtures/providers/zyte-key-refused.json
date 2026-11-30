@@ -1,0 +1,7 @@
+{
+ "status": 401,
+ "headers": {
+  "Content-Type": "application/problem+json"
+ },
+ "body": "{\"type\":\"/auth/key-not-found\",\"title\":\"Authentication Key Not Found\",\"status\":401,\"detail\":\"The authentication key is not valid or can't be matched.\"}"
+}

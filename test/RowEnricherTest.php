@@ -49,6 +49,25 @@ class RowEnricherTest extends TestCase
         $this->assertSame(1, $meter->total(), 'no-JS scrape is cheap');
     }
 
+    public function test_a_page_role_that_renders_only_a_page_that_needs_it_is_asked_for_the_page_as_served_first(): void
+    {
+        $asked = [];
+        $scrape = new class($asked) implements \App\Lib\Harvester\Provider\ScrapeProvider {
+            public function __construct(private array &$asked) {}
+            public function fetch(string $url, array $opts = []): string { $this->asked[] = $opts; return '<a href="tel:+15125550142">(512) 555-0142</a>'; }
+        };
+        $row = static fn(): Row => new Row(data: ['name' => 'Austin Dental', 'url' => 'https://dir.test/a'], missingFields: ['phone']);
+        try {
+            \App\Lib\Settings\Routing::use(\App\Lib\Settings\Routing::fromSettings(['connections' => ['bee' => ['adapter' => 'scrapingbee', 'key' => 'sb-1234567']]], []));
+            (new RowEnricher($scrape))->enrich($row(), [$this->phoneField()]);
+            \App\Lib\Settings\Routing::use(null);
+            (new RowEnricher($scrape))->enrich($row(), [$this->phoneField()]);
+        } finally {
+            \App\Lib\Settings\Routing::use(null);
+        }
+        $this->assertSame([0, 1], array_column($asked, 'js'), 'ScrapingBee first: the page as served (its JavaScript role renders one that needs it); else rendered, as before');
+    }
+
     public function test_detail_page_link_labelled_website_fills_it_and_a_lone_unrelated_link_does_not(): void
     {
         $website = new Field(name: 'website', type: 'url', role: 'contact');

@@ -1747,6 +1747,16 @@ summary.cc-spend-row--run:focus-visible, .cc-spend-more__s:focus-visible { outli
 .cc-card .hint { margin: 0; }
 .cc-opts { display: flex; gap: 8px; flex-wrap: wrap; }
 .cc-plan .plancard { border: 1.5px solid var(--ink); border-radius: 14px; }
+/* The questions a change typed after a run asks first (SteerAsk), in the feed: the new search's question card, framed as the plan
+   card is there; once answered, each question with its answer. */
+.cc-askcard { padding: 13px 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--paper); }
+.cc-askcard .pc-qs { padding: 0; border: 0; }
+.cc-askcard .pc-head h3 { font-size: 16px; }
+.cc-askcard .pc-head .hint { color: var(--ink-2); }   /* the grey hint is under 4.5:1 on paper */
+.pc-qa { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pc-qa > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pc-qa dt { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.pc-qa dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .cc-feed #wb-strip:empty { display: none; }
 .cc-foot { flex: none; border-top: 1px solid var(--grey-3); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .cc-cmds { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }

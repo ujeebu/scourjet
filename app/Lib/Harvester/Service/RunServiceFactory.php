@@ -67,7 +67,10 @@ final class RunServiceFactory
         ?SearchStarter $searchStarter = null,
         ?\App\Lib\Harvester\Money\SearchMoney $money = null,
         ?PassEndDispatcher $passEnds = null,
+        /** The row-kind net's check (null: its own client on the fast model, where there is an AI); a test gives one on its own fake. */
+        ?\App\Lib\Harvester\Judge\KindCheck $kindCheck = null,
     ): RunService {
+        $kindCheckGiven = $kindCheck;
         // ── Template store ────────────────────────────────────────────────────
         $templates = new ConfigTemplateStore();
 
@@ -99,7 +102,7 @@ final class RunServiceFactory
         $cycleReviewer       = null;
         $selfCheck           = null;
         $understander        = null;
-        $kindCheck           = null;
+        $kindCheck           = $kindCheckGiven;
         if ($llm !== null) {
             // Site guides (synced copy, else the bundled snapshot) for the planner and synthesizer prompts.
             $knowledge           = \App\Lib\Harvester\Knowledge\UjeebuKnowledge::installed();
@@ -125,7 +128,7 @@ final class RunServiceFactory
             // Understand the assignment before drafting: only used while the understand_first feature is on (Strictness::feature).
             $understander        = \App\Lib\Harvester\Understanding\Wiring::understander($llm);
             // The row-kind net at a pass end, its calls recorded under their own purpose: only used while kind_net is on (Parked).
-            $kindCheck           = new \App\Lib\Harvester\Judge\KindCheck(new \App\Lib\Harvester\Llm\TaphraLlm(\App\Lib\Harvester\Llm\Models::fast(), null, \App\Lib\Harvester\Judge\KindCheck::PURPOSE));
+            $kindCheck         ??= new \App\Lib\Harvester\Judge\KindCheck(new \App\Lib\Harvester\Llm\TaphraLlm(\App\Lib\Harvester\Llm\Models::fast(), null, \App\Lib\Harvester\Judge\KindCheck::PURPOSE));
         }
 
         // ── Executor: use override or wire the real EngineRunExecutor ─────────

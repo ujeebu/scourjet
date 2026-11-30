@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"success\":true,\"data\":{\"web\":[{\"url\":\"https://www.emeraldpalate.com/best-portland-coffee-roasters/\",\"title\":\"Best Portland Coffee Roasters As Told By a Coffee Snob\",\"description\":\"Cathedral Coffee is one of the best Portland coffee roasters tucked in the quiet neighborhood of Cathedral Park north of downtown. Most tourists ...\",\"position\":1},{\"url\":\"https://www.reddit.com/r/askportland/comments/1ieq4pe/what_are_some_truly_locally_owned_and_operated/\",\"title\":\"What are some truly locally owned and operated coffee roasters in the Portland area?\",\"description\":\"Thought it’d be worth asking, after reading another post discussing the quality of Portland-staple-turned-internationally-owned-conglomerate, Stumptown ...\",\"position\":2},{\"url\":\"https://wheatlesswanderlust.com/best-coffee-shops-in-portland/\",\"title\":\"Exactly Where To Find Great Coffee In Portland, Oregon\",\"description\":\"Push x Pull, which is probably the most adventurous coffee roaster in Portland. Prince Coffee Best for: Rotating European roasters, housemade ...\",\"position\":3}]},\"id\":\"01a22c1b-710a-70a5-bdee-f38af49f4617\",\"creditsUsed\":2}"
+}

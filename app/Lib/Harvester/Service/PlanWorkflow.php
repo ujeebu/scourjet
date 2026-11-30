@@ -227,7 +227,7 @@ final class PlanWorkflow
             if ($this->synthesizer === null && $userColumns === []) {
                 throw new \RuntimeException('No LLM is configured, so a new search cannot be planned.');
             }
-            // Understand the assignment first (understand_first, off by default), while the search
+            // Understand the assignment first (understand_first, on by default), while the search
             // says it is reading the request: when the reading is unsure the search waits with its
             // one question and spends nothing more.
             $assignment = $this->understood($this->records->get($datasetId), $token);

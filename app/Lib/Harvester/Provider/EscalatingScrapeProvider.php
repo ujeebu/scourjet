@@ -97,11 +97,12 @@ final class EscalatingScrapeProvider implements ScrapeProvider
     /**
      * What the site answered the provider, as its error says ("Invalid status code from URL: 404", "the site answered
      * 403", its error_code): 'blocked' for a refusal a stronger proxy may pass (401, 403, 407, 451, a bot verification
-     * page), 'final' for any other 4xx (no proxy brings back a missing page), null when the error names no site answer.
+     * page, a page API's word that the site blocked the read: "the site blocked the read"), 'final' for any other 4xx (no
+     * proxy brings back a missing page), null when the error names no site answer.
      */
     public static function siteAnswer(string $message): ?string
     {
-        if (preg_match('/bot verification page/i', $message) === 1) { return 'blocked'; }
+        if (preg_match('/bot verification page|the site blocked the read/i', $message) === 1) { return 'blocked'; }
         if (preg_match('/(?:Invalid status code from URL|the site answered|"error_code"\s*:)\s*:?\s*(4\d\d)\b/i', $message, $m) !== 1) { return null; }
         return in_array((int) $m[1], [401, 403, 407, 451], true) ? 'blocked' : 'final';
     }

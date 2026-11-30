@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"success\":true,\"data\":{\"rawHtml\":\"<!DOCTYPE html><html lang=\\\"en\\\"><head><title>No such page - Wikipedia</title></head><body><h1>No such page</h1><p>Wikipedia does not have an article with this exact name.</p></body></html>\",\"metadata\":{\"language\":\"en\",\"title\":\"No such page zz 9a8b7c - Wikipedia\",\"generator\":\"MediaWiki 1.48.0-wmf.6\",\"format-detection\":\"telephone=no\",\"viewport\":\"width=1120\",\"og:title\":\"No such page zz 9a8b7c - Wikipedia\",\"ogTitle\":\"No such page zz 9a8b7c - Wikipedia\",\"og:type\":\"website\",\"ResourceLoaderDynamicStyles\":\"\",\"robots\":\"noindex,nofollow,max-image-preview:standard\",\"referrer\":[\"origin\",\"origin-when-cross-origin\"],\"favicon\":\"https://en.wikipedia.org/static/favicon/wikipedia.ico\",\"scrapeId\":\"01a22c1b-50a0-711a-b9dd-f11209e1b5eb\",\"sourceURL\":\"https://en.wikipedia.org/wiki/No_such_page_zz_9a8b7c\",\"url\":\"https://en.wikipedia.org/wiki/No_such_page_zz_9a8b7c\",\"statusCode\":404,\"error\":\"Not Found\",\"contentType\":\"text/html; charset=UTF-8\",\"timezone\":\"America/New_York\",\"proxyUsed\":\"basic\",\"cacheState\":\"miss\",\"indexId\":\"48cf39ba-faa6-4c7b-adab-f1dd4d10fae2\",\"creditsUsed\":1,\"concurrencyLimited\":false}}}"
+}

@@ -1,0 +1,10 @@
+{
+ "status": 404,
+ "headers": {
+  "spb-cost": "1",
+  "spb-initial-status-code": "404",
+  "spb-resolved-url": "https://httpbin.org/status/404",
+  "content-type": "text/html; charset=utf-8"
+ },
+ "body": ""
+}

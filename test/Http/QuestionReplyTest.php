@@ -208,37 +208,29 @@ final class QuestionReplyTest extends ScourjetHttpTestCase
     }
 
     /**
-     * With the assistant installed, words that do not ask go the change path as before, the assistant never asked; the note's reply
-     * offers "Ask it as a question" (routed to E7), which sends the same words to the assistant, answered whatever their grammar.
+     * One message, one handling: with the assistant installed, words that do not ask are read first (SteerAsk); read as a note they
+     * are saved as one, the assistant never asked, and the note's reply offers no second path ("Ask it as a question" is gone). Read
+     * as a question, the assistant answers them and nothing is saved.
      */
-    public function test_a_note_offers_to_ask_it_as_a_question_and_the_assistant_answers_it(): void
+    public function test_a_message_gets_one_handling_and_one_reply(): void
     {
         $this->withAssistant();
         try {
             $id = SearchStates::done($this->svc, $this->tmpDir);
-            $this->noteRead('Show the cost');
-            $html = $this->htmx($id, ['text' => 'Show the cost']);
+            $this->noteRead('Skip chains');
+            $html = $this->htmx($id, ['text' => 'Skip chains']);
             $this->assertStringContainsString('data-cc-kind="note"', $html);
-            $this->assertStringContainsString('<button class="textbtn" type="button" data-cc-ask="Show the cost">Ask it as a question</button>', $html);
-            $this->assertSame([], array_filter($this->ai->calls, static fn(array $c): bool => isset($c['schema']['properties']['answer_kind'])), 'a change: no answer asked');
-            $this->assertSame(['Show the cost'], array_column($this->svc->steeringNotes($id), 'text'));
-            $kept = $this->svc->assistEvents($id);
-            $this->assertTrue(end($kept)['metrics']['reply']['ask'] ?? false, 'kept with the offer, so the feed shows it again');
+            $this->assertStringNotContainsString('data-cc-ask', $html, 'no second path offered');
+            $this->assertSame(1, substr_count($html, 'class="cc-x"'), 'one reply');
+            $this->assertSame([], array_filter($this->ai->calls, static fn(array $c): bool => isset($c['schema']['properties']['answer_kind'])), 'a note: no answer asked');
+            $this->assertSame(['Skip chains'], array_column($this->svc->steeringNotes($id), 'text'));
 
-            // Answered, and the answer says the note is still saved (it steers the next run), on a line of its own.
+            // Read as a question, though its grammar does not ask: the assistant answers it, and no note is saved.
+            $this->ai->pushExtract(['handling' => 'question', 'touches' => [], 'questions' => [], 'language' => 'en']);
             $this->answerRead('Run 1 spent 300 credits.');
-            $out = $this->ask($id, 'Show the cost', ['as_question' => '1']);
-            $this->assertSame(['answer', "Run 1 spent 300 credits.\nYour note is still saved. Delete it if you only wanted the answer."], [$out['reply']['kind'], $out['reply']['text']]);
-            $this->assertSame(['Show the cost'], array_column($this->svc->steeringNotes($id), 'text'), 'no second note');
-            $this->answerRead('Run 1 spent 300 credits.');
-            $this->assertStringContainsString('Run 1 spent 300 credits.<br />' . "\n" . 'Your note is still saved. Delete it if you only wanted the answer.',
-                $this->htmx($id, ['text' => 'Show the cost', 'as_question' => '1']), 'its own line on the page');
-
-            // The model reads it as a change after all: one line, and no offer to send it again (it is a note already).
-            $this->answerRead('', 'change');
-            $again = $this->ask($id, 'Show the cost', ['as_question' => '1'])['reply'];
-            $this->assertSame([PlanDataAssistant::CHANGE, false], [$again['text'], isset($again['resend'])]);
-            $this->assertSame(['Show the cost'], array_column($this->svc->steeringNotes($id), 'text'));
+            $out = $this->ask($id, 'Show the cost');
+            $this->assertSame(['answer', 'Run 1 spent 300 credits.'], [$out['reply']['kind'], $out['reply']['text']]);
+            $this->assertSame(['Skip chains'], array_column($this->svc->steeringNotes($id), 'text'), 'no note for a question');
         } finally {
             AssistantProvider::set(null);
         }
@@ -254,20 +246,23 @@ final class QuestionReplyTest extends ScourjetHttpTestCase
         $this->assertSame(['Show the cost'], array_column($this->svc->steeringNotes($id), 'text'));
     }
 
-    /** A message the model reads as a change, in any language: one line and "Send it as a change", nothing saved. */
-    public function test_a_question_the_model_reads_as_a_change_offers_to_send_it_as_one(): void
+    /**
+     * A question the assistant's model reads as a change, after a run: no "not a question" line and no "Send it as a change", the
+     * change path takes it in the same message (read first, then, read as a note, saved as one): one reply.
+     */
+    public function test_a_question_the_model_reads_as_a_change_goes_the_change_path_in_the_same_message(): void
     {
         $this->withAssistant();
         try {
             $id = SearchStates::done($this->svc, $this->tmpDir);
             $words = 'Enlève les lignes sans téléphone ?';
             $this->answerRead('', 'change');
-            $html = $this->htmx($id, ['text' => $words]);
-            $this->assertStringContainsString(PlanDataAssistant::CHANGE . ' ' . PlanDataAssistant::NOTHING_SAVED, html_entity_decode($html, ENT_QUOTES));
-            $this->assertStringContainsString('data-cc-resend="' . htmlspecialchars($words, ENT_QUOTES) . '">Send it as a change</button>', $html);
-            $this->assertSame([], $this->svc->steeringNotes($id));
             $this->noteRead($words);
-            $this->assertSame('note', $this->ask($id, $words, ['as_change' => '1'])['reply']['kind'], 'sent as a change, it goes the change path');
+            $html = $this->htmx($id, ['text' => $words]);
+            $this->assertStringNotContainsString(PlanDataAssistant::CHANGE, html_entity_decode($html, ENT_QUOTES));
+            $this->assertStringNotContainsString('data-cc-resend', $html);
+            $this->assertStringContainsString('data-cc-kind="note"', $html);
+            $this->assertSame(1, substr_count($html, 'class="cc-x"'), 'one reply');
             $this->assertSame([$words], array_column($this->svc->steeringNotes($id), 'text'));
         } finally {
             AssistantProvider::set(null);

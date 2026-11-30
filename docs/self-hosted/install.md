@@ -16,7 +16,7 @@ The source tree bundles it under `lib/taphra` and the image includes it, so ther
 | Docker | Docker Engine with the Compose plugin **2.20 or later**, on this machine (not a remote Docker context). The installer never installs Docker and never uses sudo. |
 | Memory | 2 GB. The container is capped at 1.5 GB by default (one search pass at a time). |
 | Disk | 3 GB free where Docker keeps its images (the image is about 600 MB; building it takes about as much again in base images and build layers), plus room for your data. |
-| Accounts | An AI (**Anthropic**, **OpenAI**, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read pages (**Ujeebu**, which also searches and makes ScourJet; or the built-in fetcher, with Serper to search). Each bills you directly. You choose them in the browser after the install, or later: [providers.md](providers.md). |
+| Accounts | An AI (**Anthropic**, **OpenAI**, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read pages (**Ujeebu**, which also searches and makes ScourJet; or ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl or the built-in fetcher, with Serper, SerpApi, ScrapingBee or Firecrawl to search). Each bills you directly. You choose them in the browser after the install, or later: [providers.md](providers.md). |
 | Network | The install downloads the release's source and builds the image on this machine, which downloads the base images (Docker Hub), Debian's packages and the PHP packages (Packagist). After that ScourJet calls only your providers, Ujeebu's public site guides once a day once you have added a Ujeebu key, and the free data APIs a search uses (the full list is on the `/privacy` page of your install). No telemetry, no update check. |
 
 Members of the `docker` group are root-equivalent on the machine: give that group only to people you would give root.
@@ -138,6 +138,7 @@ searches are interrupted).
 | `SCOURJET_MAX_PASSES_PER_SERVER` | `1` | search passes at once. Each takes up to `SCOURJET_WORKER_MEMORY_LIMIT` (512M): raise `SCOURJET_MEMORY` with it |
 | `SCOURJET_MEMORY` | `1536m` | the container's memory cap (a Compose setting) |
 | `SCOURJET_SCHEDULER_INTERVAL` | `900` | seconds between scheduler ticks (scheduled searches, the daily site-guide refresh once a Ujeebu key is set, the daily model-list refresh); `0` turns the scheduler off |
+| `SJ_FEATURES_OFF` | empty | engine features to turn off, a comma list. Questions first (`understand_first`) is on by default: a new search reads your request with the AI planner and asks you up to three questions where it leaves something open (what one row is, a name it does not know, a choice with a large effect on the results), before it searches, reads or spends anything else; the plan card shows the choices it made. `SJ_FEATURES_OFF=understand_first` plans a new search straight from its request |
 | `SCOURJET_HASH_SALT`, `SCOURJET_APP_KEY` | made at install | the salt keys the rate-limit records; the app key signs the sign-in cookie. A new app key signs everyone out, nothing else. |
 | `SCOURJET_IMAGE`, `SCOURJET_IMAGE_PREVIOUS` | set by the installer | the image running now, and the one before the last upgrade |
 

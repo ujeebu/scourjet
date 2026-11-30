@@ -1,0 +1,7 @@
+{
+ "status": 401,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"success\":false,\"error\":\"Unauthorized: Invalid token\"}"
+}

@@ -85,6 +85,10 @@ try {
   out.checkAccepted = await check('anthropic', 'sk-ant-good-browser-test-key-0123456789');
   out.checkUjeebu = await check('ujeebu', 'ujb-browser-test-key-01234');
   await step('keys-checked');
+  // Choose providers: a page API chosen for search and for pages shows one key block, its own.
+  await js(`['input[name=mode][value=choose]', 'input[name=search][value=scrapingbee]', 'input[name=pages][value=scrapingbee]'].forEach(q => document.querySelector(q).click()), true`);
+  out.chooseKeys = await js(`[...document.querySelectorAll('#keys-form .lkey-one')].filter(e => e.offsetParent !== null).map(e => e.id)`);
+  await step('keys-choose');
   // Later: nothing typed is saved.
   await js(fill('#key-anthropic', '') + ' && ' + fill('#key-ujeebu', ''));
 

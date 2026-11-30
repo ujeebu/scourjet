@@ -103,7 +103,12 @@ final class ProviderResolver
         return match ($inst->type) {
             'ujeebu' => new UjeebuProvider($this->http, $this->meter, $inst->name, (string) $inst->baseUri, 'ApiKey', $key, $inst->costRate, $this->knowledge, $this->routerMode),
             'serper' => new SerperProvider($this->http, $this->meter, $inst->name, $key, $inst->costRate, $inst->baseUri),
-            'scraperapi' => new ScraperApiProvider($this->http, $this->meter, $inst->name, $key, $inst->costRate, $inst->baseUri),
+            'serpapi' => new SerpApiProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
+            'scraperapi' => new ScraperApiProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
+            'scrapingbee' => new ScrapingBeeProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
+            'zenrows' => new ZenRowsProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
+            'zyte' => new ZyteProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
+            'firecrawl' => new FirecrawlProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
             // Its own transport (plain HTTP to the sites, pinned and paced per site), never the pass's provider transport.
             'builtin' => BuiltinFetchProvider::forPass($this->env, $this->meter, $inst->name),
             default => throw new \InvalidArgumentException("Unknown provider type: {$inst->type}"),

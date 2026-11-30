@@ -24,7 +24,7 @@ final class SelfHostedSearch
 
     /** Every variable a combination sets, cleared before and after. */
     public const ENV = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'ANTHROPIC_BASE_URL', 'OPENAI_BASE_URL', 'UJEEBU_PROD_KEY',
-        'SERPER_API_KEY', 'SCRAPERAPI_KEY', 'SCOURJET_BUILTIN_FETCHER', 'SCOURJET_FETCH_PRIVATE', 'SJ_SETTINGS_ENV', 'SCOURJET_STORAGE'];
+        'SERPER_API_KEY', 'SCRAPERAPI_KEY', 'SERPAPI_API_KEY', 'SCRAPINGBEE_API_KEY', 'ZENROWS_API_KEY', 'ZYTE_API_KEY', 'FIRECRAWL_API_KEY', 'SCOURJET_BUILTIN_FETCHER', 'SCOURJET_FETCH_PRIVATE', 'SJ_SETTINGS_ENV', 'SCOURJET_STORAGE'];
 
     /** The last service's pass executor (its last pass's AI meter: passMeter()). */
     public static ?EngineRunExecutor $executor = null;
@@ -46,6 +46,12 @@ final class SelfHostedSearch
             'ujeebu' => ['adapter' => 'ujeebu', 'key' => 'ujb-fake-key-0123456789'],
             'serper' => ['adapter' => 'serper', 'key' => 'serper-fake-key-0123'],
             'fetcher' => ['adapter' => 'builtin'],
+            'serpapi' => ['adapter' => 'serpapi', 'key' => 'serpapi-fake-key-0123'],
+            'scrapingbee' => ['adapter' => 'scrapingbee', 'key' => 'scrapingbee-fake-key-0123'],
+            'zenrows' => ['adapter' => 'zenrows', 'key' => 'zenrows-fake-key-0123'],
+            'zyte' => ['adapter' => 'zyte', 'key' => 'zyte-fake-key-0123'],
+            'scraperapi' => ['adapter' => 'scraperapi', 'key' => 'scraperapi-fake-key-0123'],
+            'firecrawl' => ['adapter' => 'firecrawl', 'key' => 'firecrawl-fake-key-0123'],
             'anthropic' => ['adapter' => 'anthropic', 'key' => 'sk-ant-fake-key', 'base_url' => $fake->anthropicBase()],
             'openai' => ['adapter' => 'openai', 'key' => 'sk-oa-fake-key', 'base_url' => $fake->openaiBase()],
             // A model on the person's own machine (Ollama's OpenAI-compatible API): no key, its calls free by its rates.
@@ -75,6 +81,17 @@ final class SelfHostedSearch
                 'roles' => ['serp' => ['ujeebu'], 'page' => ['ujeebu'], 'js_page' => ['ujeebu'], 'crawl' => ['ujeebu'], 'planner' => $ai('local'), 'reader' => $ai('local')]],
             'Serper, the built-in fetcher, Anthropic' => ['connections' => $pick(['serper', 'fetcher', 'anthropic']),
                 'roles' => ['serp' => ['serper'], 'page' => ['fetcher'], 'js_page' => [], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
+            // The page and search APIs a person may already pay for, each on its own key.
+            'ScrapingBee for search and pages, Anthropic' => ['connections' => $pick(['scrapingbee', 'anthropic']),
+                'roles' => ['serp' => ['scrapingbee'], 'page' => ['scrapingbee'], 'js_page' => ['scrapingbee'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
+            'SerpApi, ZenRows, OpenAI' => ['connections' => $pick(['serpapi', 'zenrows', 'openai']),
+                'roles' => ['serp' => ['serpapi'], 'page' => ['zenrows'], 'js_page' => ['zenrows'], 'crawl' => [], 'planner' => $ai('openai'), 'reader' => $ai('openai')]],
+            'Serper, Zyte API, Anthropic' => ['connections' => $pick(['serper', 'zyte', 'anthropic']),
+                'roles' => ['serp' => ['serper'], 'page' => ['zyte'], 'js_page' => ['zyte'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
+            'Serper, ScraperAPI, Anthropic' => ['connections' => $pick(['serper', 'scraperapi', 'anthropic']),
+                'roles' => ['serp' => ['serper'], 'page' => ['scraperapi'], 'js_page' => ['scraperapi'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
+            'Firecrawl for search and pages, Anthropic' => ['connections' => $pick(['firecrawl', 'anthropic']),
+                'roles' => ['serp' => ['firecrawl'], 'page' => ['firecrawl'], 'js_page' => ['firecrawl'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
         ];
     }
 

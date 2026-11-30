@@ -12,8 +12,10 @@ use App\Lib\Harvester\Llm\{Effort, ModelPrices, Models};
  *
  * selfhosted (the default, as before): the install's own settings. The deciding model is the self-hosted edition's
  * (Engine\DecidingModel: the strong model, claude-sonnet-5-5), request clarity (understand_first) as the environment
- * sets it (off as committed), and each case's own caps from battery.json (rows, page credits, one pass, its time, its pass's
- * AI). The caller's environment is left as it is.
+ * sets it (on as committed since 2026-11-30, as a self-hosted install asks; SJ_FEATURES_OFF=understand_first in the caller's
+ * environment runs the battery as it ran before that day), and each case's own caps from battery.json (rows, page credits,
+ * one pass, its time, its pass's AI). The caller's environment is left as it is; its questions are answered from each case
+ * in either mode.
  *
  * production: as scourjet.com runs a new search, on this install. Every model is the hosted edition's: the deciding model
  * harvester.yml engine.deciding_model (claude-fable-5-2), the other roles the same models in both editions (roles());
@@ -93,6 +95,15 @@ final class Mode
     }
 
     /**
+     * Whether the run's searches read the request before they are planned (understand_first): production when its features
+     * name it, self-hosted as this process's environment and the config make it (the workers inherit both).
+     */
+    public function readsRequest(): bool
+    {
+        return $this->production() ? in_array('understand_first', $this->featuresOn(), true) : Strictness::feature('understand_first');
+    }
+
+    /**
      * The environment the run's process and the searches' workers it spawns get, by variable: a value to set, null to unset.
      * Self-hosted: nothing but the planner's deciding model. Production: the hosted deciding model (or the planner), its
      * features on and no other switch, effort or engine forced (as production's environment file).
@@ -107,7 +118,7 @@ final class Mode
         }
         return [
             DecidingModel::ENV => $this->decidingModel(),
-            Strictness::FEATURES_ENV => implode(',', $this->featuresOn()),
+            Strictness::FEATURES_ENV => implode(',', $this->featuresOn()), Strictness::FEATURES_OFF_ENV => null,
             Parked::ENV => $on, Parked::OFF_ENV => null, Strictness::ENV => null, Effort::ENV => null, EngineChoice::ENV => null,
         ];
     }
@@ -212,7 +223,7 @@ final class Mode
     {
         $what = $this->production()
             ? "production: the hosted models, " . implode(', ', $this->featuresOn()) . " on, production's default limits"
-            : 'selfhosted: the self-hosted models, each case\'s own caps';
+            : 'selfhosted: the self-hosted models, understand_first ' . ($this->readsRequest() ? 'on' : 'off') . ', each case\'s own caps';
         return "$what; deciding model " . $this->decidingModel() . ($this->planner !== null ? ' (--planner)' : '')
             . ($this->parkedOn !== [] ? '; switches on: ' . implode(', ', $this->parkedOn) . ' (--parked-on)' : '');
     }

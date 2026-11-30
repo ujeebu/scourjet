@@ -59,7 +59,8 @@ class PlanCardController extends AppController
             && \App\Lib\Harvester\Service\FirstLook::onlyLooks($svc->runs($id)) && ($card['wb']['replanFailed'] ?? null) === null;
         $changed = $replanned ? PlanCard::changed((array) $before['lines'], $card['lines']) : [];
         $said = $replanned ? ($changed !== [] ? 'Planned again with your change.' : 'Planned again, and nothing on the plan changed.') : '';
-        $since = \App\Lib\Harvester\Service\ChangeCards::on() ? self::since($ds, $card) : [];
+        // The changes applied for the next run (a change typed after a run, SteerAsk and PlanChange; change_cards' proposals too).
+        $since = self::since($ds, $card);
         // The answer to the question the content check refused (DatasetController::searchAction): why, and the words kept.
         $refused = \App\Lib\Harvester\Policy\PolicyFlash::app()->read(\App\Lib\Harvester\Policy\PolicyFlash::forPlanCard($id), $ds->workspaceId);
         return self::view('_plan_card', ['card' => $card, 'datasetId' => $id, 'changed' => array_values(array_unique([...$changed, ...array_column($since, 'key')])),

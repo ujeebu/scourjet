@@ -21,6 +21,11 @@ final class FakeLlm implements Llm
     {
         $this->calls[] = ['kind' => 'extract', 'schema' => $schema, 'messages' => $messages, 'opts' => $opts];
         $this->lastMessages = $messages;
+        // The reading of a message after a run (Steering\SteerReader) takes only an answer queued for it (one with a handling):
+        // with none, it reads a note, the path such a message took before, and the queue is left to the calls after it.
+        if (isset($schema['properties']['handling']) && !isset(($this->extractQueue[0] ?? [])['handling'])) {
+            return ['handling' => 'note', 'touches' => [], 'questions' => [], 'language' => 'en'];
+        }
         return array_shift($this->extractQueue) ?? [];
     }
 

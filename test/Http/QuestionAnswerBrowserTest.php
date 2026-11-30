@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * The plan-and-data assistant (spec item 17) in a real headless Chrome against the steering router with plan-assistant.json
  * (the real Assist\PlanDataAssistant over the router's AI, which answers its call with that file), at 1440 and 390 px, on a done
  * search: a question gets the answer, its facts and its link, and the link shows the rows it names in the table; a change goes
- * the note path with no answer call and offers "Ask it as a question", which gets the answer and says the note is still saved. The prompt says it takes
+ * the note path with no answer call, one reply and no second path offered (SteerAsk: one message, one handling). The prompt says it takes
  * questions. No sideways scroll, no dash or exclamation mark.
  */
 #[Group('browser')]
@@ -119,11 +119,6 @@ JS;
                 ...self::send(self::CHANGE),
                 ['probe' => 'change', 'js' => self::REPLY],
                 ['shot' => 'question-answer-note'],
-                ['js' => "window.sjSent = document.querySelectorAll('#cc-feed .cc-x').length; true"],
-                ['click' => '[data-newest] [data-cc-ask]'],
-                ['wait' => "document.querySelectorAll('#cc-feed .cc-x').length > window.sjSent && !document.querySelector('.htmx-request')"],
-                ['pause' => 300],
-                ['probe' => 'asked', 'js' => self::REPLY],
                 ['probe' => 'fields', 'js' => "[document.getElementById('cmp-as-question').value, document.getElementById('cmp-as-change').value]"],
                 ['probe' => 'scroll', 'js' => self::SCROLL],
                 ['copy' => 'copy'],
@@ -146,14 +141,12 @@ JS;
             $this->assertSame('Showing 6 of 12 rows, as the answer asked. Show all rows', $p["filtered-line-$w"], $at);
             $this->assertSame(12, $p["shown-after-all-$w"], $at);
             $this->assertSame(['note', SearchCopy::noteSaved()], [$p["change-$w"]['kind'], $p["change-$w"]['text']], 'a change: the note path' . $at);
-            $this->assertContains(AssistReply::ASK_LABEL, $p["change-$w"]['buttons'], $at);
-            $this->assertSame(['answer', 'Run 1 read 3 sites and kept 12 rows. ' . PlanDataAssistant::NOTE_KEPT], [$p["asked-$w"]['kind'], $p["asked-$w"]['text']],
-                'asked as a question, it is answered, and says the note is still saved' . $at);
-            $this->assertSame(['', ''], $p["fields-$w"], 'the hidden fields are reset after the send' . $at);
+            $this->assertNotContains(AssistReply::ASK_LABEL, $p["change-$w"]['buttons'], 'one handling: no second path offered' . $at);
+            $this->assertSame(['', ''], $p["fields-$w"], 'the hidden fields stay empty' . $at);
             $this->assertSame([0, []], [$p["scroll-$w"], $p["copy-$w"]], $at);
             $this->assertSame([self::CHANGE], array_column($svc->steeringNotes($ids[$w]), 'text'), 'only the change was saved' . $at);
             $kept = array_map(static fn(array $e): string => (string) ($e['metrics']['words'] ?? ''), $svc->assistEvents($ids[$w]));
-            $this->assertSame([self::QUESTION, self::CHANGE, self::CHANGE], $kept, 'each message kept on the search\'s log' . $at);
+            $this->assertSame([self::QUESTION, self::CHANGE], $kept, 'each message kept on the search\'s log, once' . $at);
         }
         $this->assertSame(SearchCopy::noteSaved(), $p['change-1440']['text']);
     }

@@ -98,7 +98,7 @@ final class ArsenalTest extends TestCase
             '- news_search: Google News results through Serper: title, link, snippet, date (its results are pages to read, $0.001)',
             '- maps_search: Google Maps places through Serper as rows: name, address, phone, website, category, rating, reviews, coordinates (no opening hours) (its results are rows, $0.001)',
             '- site_web_search: a web search limited to one site (site: and the words)',
-            '- read_listing: one page that lists many rows, read and paged (a page read costs about $0.003 through ScraperAPI, plus its reading AI)',
+            '- read_listing: one page that lists many rows, read and paged (a page read costs about $0.0049 through ScraperAPI, plus its reading AI)',
         ]), $text);
         // Serper's own search types (the capability matrix: web, maps, news), and no other.
         foreach (['jobs_search', 'videos_search', 'site_search:', 'SITES WITH THEIR OWN SEARCH', 'credits'] as $absent) {
@@ -106,6 +106,32 @@ final class ArsenalTest extends TestCase
         }
         $this->assertSame(['search', 'news', 'maps'], $a->searchTypes());
         $this->assertNull($a->siteSearch('amazon.com'), 'a site search reads with a Ujeebu recipe');
+    }
+
+    public function test_self_hosted_with_serpapi_and_scrapingbee_the_planner_is_told_their_tools_and_prices(): void
+    {
+        // As Settings connect them (Settings\Routing): each connection an instance of the catalog, priced as providers.yml prices its type.
+        $arsenal = static function (array $connections, array $roles): \App\Lib\Engine\Plan\Arsenal {
+            $r = \App\Lib\Settings\Routing::fromSettings(['connections' => $connections, 'roles' => $roles], []);
+            $k = UjeebuKnowledge::fromDir(UjeebuKnowledge::defaultBundleDir());
+            return (new \App\Lib\Engine\Plan\Arsenal($k, ToolCatalog::fromParts($k, ToolCatalog::curatedFile()), null, null, $r->catalog()))
+                ->forSearch(self::search(providers: $r->selection()), $r->env());
+        };
+        $a = $arsenal(['sapi' => ['adapter' => 'serpapi', 'key' => 'sa-1234567'], 'bee' => ['adapter' => 'scrapingbee', 'key' => 'sb-1234567']],
+            ['serp' => ['sapi', 'bee'], 'page' => ['bee'], 'js_page' => ['bee'], 'crawl' => []]);
+
+        $text = $a->promptText();
+
+        $this->assertSame(['search', 'news', 'maps', 'jobs', 'videos'], $a->searchTypes(), 'SerpApi\'s search types');
+        $this->assertStringStartsWith("SEARCH TOOLS (cost a call):\n- web_search: Google web results through SerpApi, with the user's own key (its results are pages to read, \$0.025)", $text);
+        $this->assertStringContainsString("\n- jobs_search: Google Jobs postings through SerpApi as rows", $text);
+        $this->assertStringContainsString('(a page read costs about $0.0013 through ScrapingBee, plus its reading AI)', $text, 'a rendered read at the plan\'s price a credit');
+        $this->assertStringNotContainsString('site_search:', $text);
+
+        $bee = $arsenal(['bee' => ['adapter' => 'scrapingbee', 'key' => 'sb-1234567'], 'fc' => ['adapter' => 'firecrawl', 'key' => 'fc-1234567']],
+            ['serp' => ['bee'], 'page' => ['fc'], 'js_page' => ['fc'], 'crawl' => []]);
+        $this->assertSame(['search', 'news'], $bee->searchTypes(), 'ScrapingBee\'s Google Search API: web and news');
+        $this->assertStringContainsString('(a page read costs about $0.0038 through Firecrawl, plus its reading AI)', $bee->promptText());
     }
 
     public function test_serper_searches_and_ujeebu_pages_have_the_site_searches(): void

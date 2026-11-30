@@ -1,0 +1,8 @@
+{
+ "status": 401,
+ "headers": {
+  "content-type": "application/json",
+  "spb-cost": "0"
+ },
+ "body": "{\"message\":\"Invalid api key: sb-fake-key-0123456789\"}"
+}

@@ -53,6 +53,7 @@ final class MeteringProof
         'FeedbackInterpreter::*' => 'asks the AI; every call is an action (AiActions)',
         'NoteSearches::*' => 'asks the AI; every call is an action (AiActions, kind notes: ReviewWorkflow::noteToSearches)',
         'ChangeInterpreter::*' => 'asks the AI; every call is handed by ChangeReader::read to a wrapper (PlanWorkflow::counted before the first pass, AiActions::run after it)',
+        'SteerReader::*' => 'asks the AI; every call is handed by ChangeReader::readSteer to a wrapper (PlanWorkflow::counted before the first pass, AiActions::run after it)',
         'AnswerPrompt::*' => 'asks the AI; every call is handed by QuestionAnswers::answer to a wrapper (AiActions::run, kind answer)',
         'FeedbackProposer::*' => 'asks the AI; every call is an action',
         'CycleReviewer::*' => 'asks the AI; every call is an action',

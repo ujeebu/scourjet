@@ -1,0 +1,10 @@
+{
+ "status": 500,
+ "headers": {
+  "spb-cost": "0",
+  "spb-initial-status-code": "403",
+  "spb-resolved-url": "https://httpbin.org/status/403",
+  "content-type": "application/json; charset=utf-8"
+ },
+ "body": "{\"error\": \"Error with your request, please try again (you will not be charged for this request).You should: 1) check that your URL is correctly encoded 2) try with render_js=True (5 credits per request) 3) try with premium_proxy=True see documentation: https://www.scrapingbee.com/documentation#premium_proxy (10-25 credits per request) 4) try with stealth_proxy=True see documentation: https://www.scrapingbee.com/documentation#stealth_proxy (75 credits per request)Do not hesitate to check our troubleshooting guide:https://www.scrapingbee.com/help\", \"reason\": \"Server responded with 403\", \"help\": \"\"}"
+}

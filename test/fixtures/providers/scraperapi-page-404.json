@@ -1,0 +1,9 @@
+{
+ "status": 404,
+ "headers": {
+  "Content-Type": "text/html; charset=utf-8",
+  "sa-final-url": "https://en.wikipedia.org/wiki/No_such_page_zz_9a8b7c",
+  "sa-credit-cost": "1"
+ },
+ "body": "<!DOCTYPE html><html lang=\"en\"><head><title>No such page - Wikipedia</title></head><body><h1>No such page</h1><p>Wikipedia does not have an article with this exact name.</p></body></html>"
+}

@@ -110,7 +110,10 @@ class SettingsPageTest extends ScourjetHttpTestCase
              ->assertSee('runs no JavaScript')
              ->assertDontSee('Coming in 1.1')
              ->getBody();
-        $this->assertStringNotContainsString('<option value="scraperapi"', $html);
+        foreach (['serpapi' => 'SerpApi', 'scrapingbee' => 'ScrapingBee', 'zenrows' => 'ZenRows', 'zyte' => 'Zyte API', 'scraperapi' => 'ScraperAPI', 'firecrawl' => 'Firecrawl'] as $a => $label) {
+            $this->assertStringContainsString('<option value="' . $a . '">' . $label . ' · ', $html, $label);
+        }
+        $this->assertStringNotContainsString('<option value="brightdata"', $html);
         $this->assertStringContainsString('<option value="http://localhost:11434/v1">Ollama</option>', $html, 'the endpoint presets');
     }
 
@@ -149,7 +152,9 @@ class SettingsPageTest extends ScourjetHttpTestCase
 
         // No connection can search the web: the providers that can, each with its icon before its name.
         $serp = substr($html, $at = (int) strpos($html, 'id="role-serp"'), (int) strpos($html, '</fieldset>', $at) - $at);
-        $this->assertStringContainsString('Served by <span class="pname">' . ProviderIcons::svg('ujeebu') . 'Ujeebu</span>, <span class="pname">' . ProviderIcons::svg('serper') . 'Serper</span>: add a connection', $serp);
+        $served = implode(', ', array_map(static fn(string $a, string $label): string => '<span class="pname">' . ProviderIcons::svg($a) . $label . '</span>',
+            ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl'], ['Ujeebu', 'Serper', 'SerpApi', 'ScrapingBee', 'Firecrawl']));
+        $this->assertStringContainsString('Served by ' . $served . ': add a connection', $serp);
     }
 
     public function test_what_is_missing_and_the_gap_badges_in_plain_words(): void

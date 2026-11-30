@@ -1536,10 +1536,11 @@
       "editions": [
         "self_hosted"
       ],
-      "what": "a page's HTML through ScraperAPI, with the user's own key",
+      "what": "a page's HTML through ScraperAPI, with the user's own key: read as served first (1 credit for most sites), rendered with JavaScript when it needs it (10 credits), premium proxies after a block",
       "credits": {
-        "usd_per_1000_calls": 3.0,
-        "source": "providers.yml (the install's own rate)"
+        "provider_credits_per_call": 10,
+        "usd_per_1000_calls": 4.9,
+        "source": "ScraperAPI's sa-credit-cost header (a rendered read, its dearest usual one), at providers.yml (the install's own rate)"
       },
       "seconds": {
         "typical": 6,
@@ -1547,7 +1548,300 @@
       },
       "engine_use": {
         "status": "used",
-        "how": "a fallback of the scrape chain after Ujeebu, when SCRAPERAPI_KEY is set",
+        "how": "the page reading and JavaScript pages roles, when a ScraperAPI connection holds them",
+        "when": "self-hosted only"
+      }
+    },
+    "serpapi:search": {
+      "endpoint": "serpapi",
+      "label": "SerpApi web searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google web results through SerpApi, with the user's own key",
+      "credits": {
+        "usd_per_1000_calls": 25.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the web search of the web search role, when a SerpApi connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "serpapi:news": {
+      "endpoint": "serpapi",
+      "label": "SerpApi news searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google News results through SerpApi: title, link, snippet, date",
+      "credits": {
+        "usd_per_1000_calls": 25.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the news search of the web search role, when a SerpApi connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "serpapi:maps": {
+      "endpoint": "serpapi",
+      "label": "SerpApi maps searches",
+      "returns": "rows",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google Maps places through SerpApi as rows: name, address, phone, website, category, rating, reviews, weekly hours, coordinates",
+      "credits": {
+        "usd_per_1000_calls": 25.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the maps search of the web search role, when a SerpApi connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "serpapi:jobs": {
+      "endpoint": "serpapi",
+      "label": "SerpApi jobs searches",
+      "returns": "rows",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google Jobs postings through SerpApi as rows: title, company, location, posted, salary, schedule, apply links (the first page of each search)",
+      "credits": {
+        "usd_per_1000_calls": 25.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the jobs search of the web search role, when a SerpApi connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "serpapi:videos": {
+      "endpoint": "serpapi",
+      "label": "SerpApi videos searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google video results through SerpApi: title, link, snippet",
+      "credits": {
+        "usd_per_1000_calls": 25.0,
+        "source": "providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the videos search of the web search role, when a SerpApi connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "scrapingbee:search": {
+      "endpoint": "scrapingbee",
+      "label": "ScrapingBee web searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google web results through ScrapingBee's Google Search API, with the user's own key",
+      "credits": {
+        "provider_credits_per_call": 10,
+        "usd_per_1000_calls": 2.53,
+        "source": "ScrapingBee's Spb-Cost header: 10 credits a search (measured 2026-11-30), at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 55,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the web search of the web search role, when a ScrapingBee connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "scrapingbee:news": {
+      "endpoint": "scrapingbee",
+      "label": "ScrapingBee news searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google News results through ScrapingBee's Google Search API: title, link, source, date",
+      "credits": {
+        "provider_credits_per_call": 10,
+        "usd_per_1000_calls": 2.53,
+        "source": "ScrapingBee's Spb-Cost header: 10 credits a search (measured 2026-11-30), at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 55,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the news search of the web search role, when a ScrapingBee connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "scrapingbee:scrape": {
+      "endpoint": "scrapingbee",
+      "label": "ScrapingBee page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML through ScrapingBee, with the user's own key: read as served first (1 credit), rendered with JavaScript when it needs it (5 credits), premium proxies after a block (10, or 25 rendered)",
+      "credits": {
+        "provider_credits_per_call": 5,
+        "usd_per_1000_calls": 1.27,
+        "source": "ScrapingBee's prices (a rendered read, its dearest usual one), at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the page reading and JavaScript pages roles, when a ScrapingBee connection holds them",
+        "when": "self-hosted only"
+      }
+    },
+    "zenrows:scrape": {
+      "endpoint": "zenrows",
+      "label": "ZenRows page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML through ZenRows, with the user's own key: read as served first (1 credit), rendered with JavaScript when it needs it (5 credits), premium proxies with the page rendered after a block (25)",
+      "credits": {
+        "provider_credits_per_call": 5,
+        "usd_per_1000_calls": 2.11,
+        "source": "ZenRows' prices (a rendered read, its dearest usual one), at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 6,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the page reading and JavaScript pages roles, when a ZenRows connection holds them",
+        "when": "self-hosted only"
+      }
+    },
+    "zyte:extract": {
+      "endpoint": "zyte",
+      "label": "Zyte API page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML through Zyte API, with the user's own key: its HTTP response first, its browser when the page needs its JavaScript or the site blocks the plain read",
+      "credits": {
+        "usd_per_1000_calls": 0.44,
+        "source": "providers.yml (the install's own rate): Zyte prices each site by its tier and does not say what a request cost"
+      },
+      "seconds": {
+        "typical": 4,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the page reading and JavaScript pages roles, when a Zyte API connection holds them",
+        "when": "self-hosted only"
+      }
+    },
+    "firecrawl:scrape": {
+      "endpoint": "firecrawl",
+      "label": "Firecrawl page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML through Firecrawl, rendered, with the user's own key",
+      "credits": {
+        "provider_credits_per_call": 1,
+        "usd_per_1000_calls": 3.8,
+        "source": "Firecrawl's creditsUsed: 1 credit a page, at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 4,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the page reading and JavaScript pages roles, when a Firecrawl connection holds them",
+        "when": "self-hosted only"
+      }
+    },
+    "firecrawl:search": {
+      "endpoint": "firecrawl",
+      "label": "Firecrawl web searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "web results through Firecrawl's search, with the user's own key",
+      "credits": {
+        "provider_credits_per_call": 2,
+        "usd_per_1000_calls": 7.6,
+        "source": "Firecrawl's creditsUsed: 2 credits a search of 10 results (measured 2026-11-30), at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the web search of the web search role, when a Firecrawl connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "firecrawl:news": {
+      "endpoint": "firecrawl",
+      "label": "Firecrawl news searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "news results through Firecrawl's search: title, link, date",
+      "credits": {
+        "provider_credits_per_call": 2,
+        "usd_per_1000_calls": 7.6,
+        "source": "Firecrawl's creditsUsed: 2 credits a search of 10 results (measured 2026-11-30), at providers.yml (the install's own rate)"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the news search of the web search role, when a Firecrawl connection holds it",
         "when": "self-hosted only"
       }
     },

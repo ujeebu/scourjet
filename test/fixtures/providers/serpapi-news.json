@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"search_metadata\":{\"status\":\"Success\"},\"news_results\":[{\"position\":1,\"link\":\"https://www.cbsnews.com/boston/video/former-massachusetts-teacher-starts-mobile-coffee-roasting-business/\",\"title\":\"Former Massachusetts teacher starts mobile coffee roasting business\",\"source\":\"CBS News\",\"date\":\"21 hours ago\",\"snippet\":\"Former Massachusetts teacher starts mobile coffee roasting business. Tyler Ring is the founder of Factorial Coffee Roasters.\"},{\"position\":2,\"link\":\"https://chroniclet.com/news/480710/new-coffee-shop-opens-on-small-business-saturday/\",\"title\":\"New coffee shop opens on Small Business Saturday\",\"source\":\"Chronicle Telegram\",\"date\":\"2 days ago\",\"snippet\":\"After a year of planning and nearly a year of working, Wafflehalla opened as a weekend pop-up this fall, and now has become a permanent part...\"},{\"position\":3,\"link\":\"https://www.ctinsider.com/food/article/junkyard-coffee-wallingford-22546485.php\",\"title\":\"Wallingford’s Junkyard Coffee serves bold brews in a garage-inspired space\",\"source\":\"CT Insider\",\"date\":\"5 days ago\",\"snippet\":\"Junkyard Coffee has opened in Wallingford, serving “working class coffee” in a new cafe filled with vintage auto and motorcycle decor.\"}]}"
+}

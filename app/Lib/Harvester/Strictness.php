@@ -8,8 +8,10 @@ namespace App\Lib\Harvester;
  * off with SJ_STRICTNESS_OFF=name,name (bin/replay-run.php --off, bin/effect.php), to see what that
  * rule removed: a lost row or value that comes back with a rule off was removed by that rule.
  *
- * Beside them, the parked engine features (feature()): a change to a prompt or the plan that stays
- * off in the committed config until its own live canary passes; SJ_FEATURES_ON=name turns one on.
+ * Beside them, the engine features (feature()): a change to a prompt or the plan that stays off in
+ * the committed config until its own live canary passes; SJ_FEATURES_ON=name turns one on in a
+ * process and its children, SJ_FEATURES_OFF=name turns one off (it wins: understand_first, on as
+ * committed, is turned off this way by an install that plans without asking first).
  */
 final class Strictness
 {
@@ -45,26 +47,35 @@ final class Strictness
     /** The environment variable that turns parked features on: a comma list of names. */
     public const FEATURES_ENV = 'SJ_FEATURES_ON';
 
+    /** The environment variable that turns features off (one on in the config, or in SJ_FEATURES_ON): a comma list of names; it wins. */
+    public const FEATURES_OFF_ENV = 'SJ_FEATURES_OFF';
+
     /** @var array<string, array{on: bool, what: string}>|null */
     private static ?array $features = null;
 
     /**
      * True when the engine feature is on (the environment, then the config): a feature that
-     * changes a prompt or the plan, parked off until its own live canary passes. An unknown
-     * name is a mistake.
+     * changes a prompt or the plan, parked off until its own live canary passes. SJ_FEATURES_OFF
+     * turns one off and wins over SJ_FEATURES_ON and the config. An unknown name is a mistake.
      */
     public static function feature(string $name): bool
     {
         $features = self::features();
         if (!isset($features[$name])) { throw new \InvalidArgumentException("no feature $name (app/Config/strictness.json)"); }
-        $env = getenv(self::FEATURES_ENV);
-        if (is_string($env) && trim($env) !== '') {
-            $names = array_values(array_filter(array_map('trim', explode(',', $env))));
-            $unknown = array_diff($names, array_keys($features));
-            if ($unknown !== []) { throw new \InvalidArgumentException('no feature ' . implode(', ', $unknown) . ' (app/Config/strictness.json)'); }
-            if (in_array($name, $names, true)) { return true; }
-        }
+        if (in_array($name, self::featuresInEnv(self::FEATURES_OFF_ENV), true)) { return false; }
+        if (in_array($name, self::featuresInEnv(self::FEATURES_ENV), true)) { return true; }
         return $features[$name]['on'];
+    }
+
+    /** The features an environment variable (FEATURES_ENV, FEATURES_OFF_ENV) names. An unknown name is a mistake. @return list<string> */
+    private static function featuresInEnv(string $var): array
+    {
+        $env = getenv($var);
+        if (!is_string($env) || trim($env) === '') { return []; }
+        $names = array_values(array_filter(array_map('trim', explode(',', $env))));
+        $unknown = array_diff($names, array_keys(self::features()));
+        if ($unknown !== []) { throw new \InvalidArgumentException('no feature ' . implode(', ', $unknown) . " ($var, app/Config/strictness.json)"); }
+        return $names;
     }
 
     /** @return array<string, array{on: bool, what: string}> every feature, by name (off unless the config says on) */

@@ -22,9 +22,16 @@ use PHPUnit\Framework\TestCase;
  */
 final class UnderstandFirstTest extends TestCase
 {
+    use \App\Test\Support\CommittedSwitches;
+
+    protected function setUp(): void
+    {
+        $this->clearSwitches();
+    }
+
     protected function tearDown(): void
     {
-        putenv(Strictness::FEATURES_ENV);
+        $this->restoreSwitches();
     }
 
     // ── The real case: "Ujeebu competitors" ─────────────────────────────────
@@ -632,19 +639,31 @@ final class UnderstandFirstTest extends TestCase
 
     // ── The switch ─────────────────────────────────────────────────────────
 
-    public function test_understand_first_is_off_in_the_committed_config_and_on_only_by_the_environment(): void
+    public function test_understand_first_is_on_in_the_committed_config_and_off_only_by_the_environment(): void
     {
-        $this->assertFalse(Strictness::feature('understand_first'));
-        $this->assertArrayHasKey('understand_first', Strictness::features());
+        $this->assertTrue(Strictness::feature('understand_first'), 'every new search asks before it spends (2026-11-30)');
+        $this->assertTrue(Strictness::features()['understand_first']['on']);
         $this->assertArrayNotHasKey('understand_first', Strictness::rules(), 'a feature is no strictness rule: the bisecting replays never see it');
+        putenv(Strictness::FEATURES_OFF_ENV . '=understand_first');
+        $this->assertFalse(Strictness::feature('understand_first'), 'an install that plans without asking first');
         putenv(Strictness::FEATURES_ENV . '=understand_first');
-        $this->assertTrue(Strictness::feature('understand_first'));
+        $this->assertFalse(Strictness::feature('understand_first'), 'off wins over on');
+        putenv(Strictness::FEATURES_OFF_ENV . '= ');
+        $this->assertTrue(Strictness::feature('understand_first'), 'an empty list turns nothing off');
     }
 
     public function test_an_unknown_feature_is_a_mistake(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         Strictness::feature('understand_later');
+    }
+
+    public function test_an_unknown_feature_turned_off_is_a_mistake(): void
+    {
+        putenv(Strictness::FEATURES_OFF_ENV . '=understand_later');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('no feature understand_later (SJ_FEATURES_OFF');
+        Strictness::feature('understand_first');
     }
 
     public function test_without_an_assignment_the_drafters_prompt_is_the_one_it_always_had(): void

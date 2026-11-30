@@ -24,6 +24,9 @@ final class PlanningModelsTest extends TestCase
     protected function setUp(): void
     {
         $this->clearSwitches();
+        // The planning path without the request's reading (understand_first, on as committed): these are the synthesizer's
+        // and the source plan's calls; the reading asks its own model by name whatever named_model says (RoleModels::forReading).
+        $this->features([], ['understand_first']);
         Models::use('claude-haiku-5-5', 'claude-sonnet-5-5');
         $this->dir = TestDir::make('sj_models_');
         putenv('SCOURJET_STORAGE=' . $this->dir);

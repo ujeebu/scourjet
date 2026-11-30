@@ -13,7 +13,7 @@ $pricingUrl = $pricingUrl ?? 'https://ujeebu.com/#pricing';
 $he = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <div id="sj-onboard-banner" class="onboard-bar" hidden>
-  <span>Add a way to read pages to start collecting (a Ujeebu key, or the built-in fetcher), or get a free Ujeebu key.</span>
+  <span>Add a way to read pages to start collecting (a Ujeebu key, another page provider's key, or the built-in fetcher), or get a free Ujeebu key.</span>
   <a href="<?= $he($signupUrl) ?>" target="_blank" rel="noopener">Get a free Ujeebu key</a>
   <button type="button" class="btn ghost sm" id="sj-onboard-reopen">Connect</button>
 </div>
@@ -24,7 +24,7 @@ $he = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     <p>ScourJet runs on providers of yours: an AI that plans each search and reads the pages into rows (<b>Anthropic</b>, <b>OpenAI</b>, or an OpenAI-compatible endpoint such as a model on your own machine), and a provider that searches the web and reads the pages: a <b>Ujeebu</b> key covers both, and a free one takes a minute. Your keys, your budget: costs are metered at provider rates with no markup.</p>
     <div class="onboard-note">
       <b>A run needs a mix of endpoints</b>
-      <span><b>Search</b> to find sources, <b>Scrape</b> to fetch pages and read them into rows (site recipes and page markdown). One Ujeebu key covers both, or mix Serper for search with the built-in fetcher for the pages.</span>
+      <span><b>Search</b> to find sources, <b>Scrape</b> to fetch pages and read them into rows (site recipes and page markdown). One Ujeebu key covers both, or use the search and page APIs you already have (Serper, SerpApi, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl) or the built-in fetcher for the pages.</span>
     </div>
     <a class="btn onboard-cta" href="<?= $he($signupUrl) ?>" target="_blank" rel="noopener"><?= \App\Lib\Settings\ProviderIcons::svg('ujeebu') ?>Get a free Ujeebu key</a>
     <p class="onboard-or"><span>Already have one?</span></p>

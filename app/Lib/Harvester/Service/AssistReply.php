@@ -22,7 +22,7 @@ namespace App\Lib\Harvester\Service;
  */
 final class AssistReply
 {
-    public const KINDS = ['answer', 'note', 'proposal', 'plan_changed', 'command', 'clarify', 'refused'];
+    public const KINDS = ['answer', 'note', 'proposal', 'plan_changed', 'command', 'clarify', 'refused', 'ask'];
     public const REFUSALS = ['out_of_scope', 'policy', 'injection', 'funds', 'limit'];
     /**
      * A proposal's answers, in the order its card offers them: Read it again (again: the same words read against the plan as it
@@ -61,6 +61,16 @@ final class AssistReply
     public static function askable(array $reply): array
     {
         return ($reply['kind'] ?? null) === 'note' ? $reply + ['ask' => true] : $reply;
+    }
+
+    /**
+     * The questions a change asks before anything is saved or changed (SteerAsk), on the card a new search asks on: its id ("ask_"
+     * and 12 hex), each question with its options (the best guess first), the language they are in, and, once answered, the answers
+     * by question id. @param list<array{id: string, text: string, options: list<string>}> $questions @param array<string, string> $answers
+     */
+    public static function ask(string $id, array $questions, string $lang, array $answers = []): array
+    {
+        return ['kind' => 'ask', 'id' => $id, 'questions' => array_values($questions), 'lang' => $lang] + ($answers !== [] ? ['answers' => $answers] : []);
     }
 
     public static function planChanged(array $lines, string $text): array
@@ -145,6 +155,28 @@ final class AssistReply
                 'options' => array_slice(array_values(array_filter(array_map(static fn($o): string => $s($o, 120), is_array($r['options'] ?? null) ? $r['options'] : []), static fn(string $o): bool => $o !== '')), 0, 4)],
             'refused' => ['kind' => 'refused', 'reason' => in_array($r['reason'] ?? '', self::REFUSALS, true) ? $r['reason'] : 'policy',
                 'message' => $s($r['message'] ?? ''), 'review' => $s($r['review'] ?? '', 500)],
+            'ask' => self::askOf($r, $s, $list),
         };
+    }
+
+    /** An ask's fields (ask()), each of its type: questions with an id, a text and 2 to 4 options; answers to those questions only. */
+    private static function askOf(array $r, \Closure $s, \Closure $list): array
+    {
+        $questions = [];
+        foreach (array_slice($list($r['questions'] ?? []), 0, 3) as $q) {
+            $options = array_slice(array_values(array_filter(array_map(static fn($o): string => $s($o, 160), is_array($q['options'] ?? null) ? $q['options'] : []),
+                static fn(string $o): bool => $o !== '')), 0, 4);
+            $qid = $s($q['id'] ?? '', 16);
+            if ($qid === '' || $s($q['text'] ?? '') === '' || count($options) < 2) { continue; }
+            $questions[] = ['id' => $qid, 'text' => $s($q['text'] ?? '', 200), 'options' => $options];
+        }
+        $answers = [];
+        foreach ($questions as $q) {
+            $a = $s(is_array($r['answers'] ?? null) ? ($r['answers'][$q['id']] ?? '') : '', 200);
+            if ($a !== '') { $answers[$q['id']] = $a; }
+        }
+        $lang = $s($r['lang'] ?? '', 8);
+        return ['kind' => 'ask', 'id' => $s($r['id'] ?? '', 64), 'questions' => $questions, 'lang' => preg_match('/^[a-z]{2}$/', $lang) === 1 ? $lang : '']
+            + ($answers !== [] ? ['answers' => $answers] : []);
     }
 }

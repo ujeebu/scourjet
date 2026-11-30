@@ -27,13 +27,18 @@ final class Routing
     public const UJEEBU_ENV = 'UJEEBU_PROD_KEY';
 
     public const NEEDS_AI = 'Choose the AI: an Anthropic or OpenAI key, or an OpenAI-compatible endpoint (a local model on Ollama, OpenRouter, Groq...) with its models.';
-    public const NEEDS_PAGES = 'Add a way to read pages: a Ujeebu key, or turn on the built-in fetcher.';
-    public const NO_SEARCH = 'Web search unavailable (no Ujeebu or Serper key): a search reads only the pages its request names.';
+    public const NEEDS_PAGES = 'Add a way to read pages: a Ujeebu key or another page provider\'s, or turn on the built-in fetcher.';
+    public const NO_SEARCH = 'Web search unavailable (no search provider): a search reads only the pages its request names.';
     public const NO_JS = 'No JavaScript rendering: pages that draw their content with JavaScript may come back empty.';
     public const NO_CRAWL = 'Crawl unavailable: a site is read page by page.';
 
-    /** The default order of each role, by adapter. */
-    private const ORDER = ['serp' => ['ujeebu', 'serper'], 'page' => ['ujeebu', 'builtin'], 'js_page' => ['ujeebu'], 'crawl' => ['ujeebu'],
+    /**
+     * The default order of each role, by adapter: Ujeebu first; then the search APIs (Serper, SerpApi), then the page APIs
+     * that also search (ScrapingBee, Firecrawl); the page APIs, the built-in fetcher last.
+     */
+    private const ORDER = ['serp' => ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl'],
+        'page' => ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'builtin'],
+        'js_page' => ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl'], 'crawl' => ['ujeebu'],
         'planner' => ['anthropic', 'openai', 'compatible'], 'reader' => ['anthropic', 'openai', 'compatible']];
 
     /** The search types a search provider may serve, in the words Settings use for a missing one. */
@@ -332,7 +337,7 @@ final class Routing
             $type = (string) (Adapters::of($c->adapter)['catalog_type'] ?? '');
             if ($type === '') { continue; }   // an AI connection
             $base = $byType[$type] ?? [];
-            $row = array_intersect_key($base, array_flip(['usd_per_1000_credits', 'usd_per_1000_calls', 'default_exit_country']))
+            $row = array_intersect_key($base, array_flip(['usd_per_1000_credits', 'usd_per_1000_calls', 'usd_per_1000_js_calls', 'default_exit_country']))
                 + ['type' => $type, 'label' => $c->label];
             if ($type === 'builtin') {
                 // Its "key" is its switch (1 while a role names it: env()), so it keeps its place in each role's order.
@@ -346,11 +351,16 @@ final class Routing
         return ProviderCatalog::fromArray(['instances' => $instances, 'endpoints' => $this->selection()]);
     }
 
-    /** Whether the page reading role starts on a provider that runs no JavaScript (the built-in fetcher): pages read plainly first. */
+    /**
+     * Whether the page reading role starts on a provider that reads a page as served first (Adapters::plainFirst: the built-in
+     * fetcher, which runs no JavaScript; a page API that renders on demand): pages read plainly first, and a page that needs
+     * its JavaScript goes on to the JavaScript pages role.
+     */
     public function pagesStartPlain(): bool
     {
         $first = $this->role('page')[0] ?? null;
-        return $first !== null && ($this->connections[$first] ?? null)?->adapter === 'builtin';
+        $c = $first !== null ? ($this->connections[$first] ?? null) : null;
+        return $c !== null && Adapters::plainFirst($c->adapter);
     }
 
     /** @return array<string, list<string>> the pass's provider selection: endpoint => connection ids (serp, scrape, js, crawl) */

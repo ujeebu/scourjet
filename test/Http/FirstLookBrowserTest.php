@@ -348,7 +348,7 @@ JS;
                 ['probe' => 'replanned', 'js' => self::REPLANNED],
             ]];
         }
-        $this->server = $this->serveApp($storage, ['SJ_PARKED_ON' => 'sample_rows', 'SJ_FEATURES_ON' => 'understand_first'], dirname(__DIR__) . '/Support/look-replan-router.php');
+        $this->server = $this->serveApp($storage, ['SJ_PARKED_ON' => 'sample_rows'], dirname(__DIR__) . '/Support/look-replan-router.php');   // understand_first as committed: on
         $out = $this->runFlows($this->server, $flows);
         $p = $out['probes'];
         $o = json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

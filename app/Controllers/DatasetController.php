@@ -139,10 +139,14 @@ class DatasetController extends AppController
     {
         $svc = RunServiceProvider::resolve();
         $this->requireDataset($svc, $id);
-        $change = \App\Lib\Harvester\Service\ChangeCards::on() && str_starts_with($pid, \App\Lib\Harvester\Service\PlanChange::ID_PREFIX);
-        if (!in_array($action, $change ? ChangeCardController::ACTIONS : ['apply', 'skip'], true) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $pid)) { throw new NotFoundException('Unknown answer'); }
+        // A change card (PlanChange): read from a change typed after a run whatever change_cards says (SteerAsk), or with it on.
+        $change = str_starts_with($pid, \App\Lib\Harvester\Service\PlanChange::ID_PREFIX);
+        $asked = str_starts_with($pid, \App\Lib\Harvester\Service\SteerAsk::ID_PREFIX);
+        $actions = $asked ? ['answer'] : ($change ? ChangeCardController::ACTIONS : ['apply', 'skip']);
+        if (!in_array($action, $actions, true) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $pid)) { throw new NotFoundException('Unknown answer'); }
         if (!$this->isHtmx()) { return $this->redirectTo('/datasets/' . rawurlencode($id)); }
         http_response_code(200);
+        if ($asked) { return $this->askAnswer($svc, $id, $pid); }
         if ($change) {
             $note = fn(string $words): array => ($t = $this->steerTake($svc, $id, $words))['ask'] !== null ? [[], $t['ask']] : [$this->steerReply($svc, $id, $words, $t), null];
             return ChangeCardController::of($svc)->answer($id, $pid, $action, $note);
@@ -156,6 +160,61 @@ class DatasetController extends AppController
         if ($asked !== null) { $svc->noteAssist($id, '', $reply, 0.0, 0, $pid); }
         $out = $asked !== null ? $this->replyHtml($id, $asked['words'], $asked['reply'] + ['answered' => \App\Lib\Harvester\Service\AssistLog::saidOf($reply)], $wb, false) : $this->replyHtml($id, '', $reply, $wb, false);
         foreach (['toolbar', 'strip', 'chips', 'ccpill', 'leave'] as $region) {
+            $out .= (string) $this->renderPartial('_state', ['wb' => $wb, 'region' => $region, 'forceOob' => true], false);
+        }
+        return $out;
+    }
+
+    /**
+     * The answers to the questions a change asked first (SteerAsk), from their card in the feed: answers[id] an option, other[id] the
+     * person's own words (which win), or best_guesses. The change is read with them (a message: counted, and one of the server's
+     * places while it is read) into "How I read your change". The answer is the card closed with the answers, then the change's card
+     * as an exchange of its own; a refusal or an AI that did not answer leaves the questions open, the reason after them (not kept).
+     */
+    private function askAnswer(\App\Lib\Harvester\Service\RunService $svc, string $id, string $askId): string
+    {
+        $R = \App\Lib\Harvester\Service\AssistReply::class;
+        $picked = is_array($_POST['answers'] ?? null) ? $_POST['answers'] : [];
+        $typed = is_array($_POST['other'] ?? null) ? $_POST['other'] : [];
+        $answers = [];
+        foreach (array_unique([...array_keys($picked), ...array_keys($typed)]) as $qid) {
+            $o = is_scalar($typed[$qid] ?? null) ? trim((string) $typed[$qid]) : '';
+            $answers[(string) $qid] = $o !== '' ? $o : (is_scalar($picked[$qid] ?? null) ? trim((string) $picked[$qid]) : '');
+        }
+        $guesses = !empty($_POST['best_guesses']);
+        $since = gmdate('Y-m-d\TH:i:s\Z', \App\Lib\Clock::now());
+        $t0 = microtime(true);
+        $asks = new \App\Lib\Harvester\Service\SteerAsk($svc);
+        $open = $asks->open($id, $askId) !== null;
+        $limits = \App\Lib\Harvester\Service\AssistLimits::under(dirname(\App\Lib\Account\Edition::storageDir()));
+        if ($open && ($why = $limits->take($id, $svc->getDataset($id)->workspaceId)) !== null) {
+            [$closed, $reply] = [null, $R::refused('limit', $why)];
+        } elseif ($open && ($lease = $limits->lease()) === null) {
+            [$closed, $reply] = [null, $R::refused('limit', \App\Lib\Harvester\Service\AssistLimits::BUSY)];
+        } else {
+            try {
+                [$closed, $reply] = $asks->answer($id, $askId, $answers, $guesses);
+            } finally {
+                if (isset($lease)) { $limits->release($lease); }
+            }
+        }
+        $wb = (new Workbook($svc))->snapshot($id)['state'];
+        $asked = \App\Lib\Harvester\Service\AssistLog::asked($svc->assistEvents($id), $askId);
+        $card = $asked !== null ? $asked['reply'] : null;
+        if ($closed !== null) {
+            $svc->noteAssist($id, '', $closed, 0.0, 0, $askId);   // the card closed with its answers, after a reload too
+            $usd = 0.0;
+            try { $usd = \App\Lib\Harvester\Service\AssistLog::aiUsdSince($svc->cost('dataset', $id)->entries, $since); } catch (\Throwable) {}
+            $svc->noteAssist($id, '', $reply, $usd, (int) round((microtime(true) - $t0) * 1000));
+            $reply += ['cost' => \App\Lib\Harvester\Service\AssistLog::said($usd)];
+            $out = ($card !== null ? $this->replyHtml($id, $asked['words'], array_replace($card, ['answers' => $closed['answers'] ?? []]), $wb, false) : '')
+                . $this->replyHtml($id, '', $reply, $wb, false);
+        } else {
+            // Not taken: the card as it stands (still open after a refusal, closed when it is not open any more), the reason after it.
+            $now = $card !== null ? \App\Lib\Harvester\Service\SteerAsk::current($svc->getDataset($id), $card) : null;
+            $out = ($now !== null ? $this->replyHtml($id, $asked['words'], $now, $wb, false) : '') . $this->replyHtml($id, '', $reply, $wb, false);
+        }
+        foreach (['toolbar', 'strip', 'ready', 'chips', 'ccpill', 'spend', 'notes', 'steern', 'leave'] as $region) {
             $out .= (string) $this->renderPartial('_state', ['wb' => $wb, 'region' => $region, 'forceOob' => true], false);
         }
         return $out;
@@ -775,29 +834,58 @@ class DatasetController extends AppController
         $lease = $limits->lease();
         if ($lease === null) { return [$R::refused('limit', \App\Lib\Harvester\Service\AssistLimits::BUSY), false, null]; }
         try {
+            $checked = false;   // the words passed the funds and the content check in this request
             if ($viaAssistant) {
-                // Every free text is checked: the funds first once the search has run, then the content check.
-                $funds = null;
-                if (!$replan && ($funds = self::aiActionRefusal($svc, $id, $text)) !== null) { return [$R::funds($funds), false, null]; }
-                $down = false;
-                if (($policy = self::checkedNote($svc, $id, $text, $down, $funds)) !== null) { return [$R::policy($policy), false, null]; }
-                if ($down) { return [$R::refused('policy', \App\Lib\Harvester\Policy\RefusalCopy::unavailable()), false, null]; }
-                if ($funds !== null) { return [$R::funds($funds), false, null]; }
-                $r = $R::clean($asks && $asQuestion ? $assistant->ask($svc->getDataset($id), $text, $wb, true) : $assistant->reply($svc->getDataset($id), $text, $wb));
+                if (($refused = $this->messageRefusal($svc, $id, $text, !$replan)) !== null) { return [$refused, false, null]; }
+                $checked = true;
+                $raw = $asks && $asQuestion ? $assistant->ask($svc->getDataset($id), $text, $wb, true) : $assistant->reply($svc->getDataset($id), $text, $wb);
+                // Read as a change by the assistant, after the first run: the change path below takes it, one message one reply.
+                $toChange = !$replan && !$asQuestion && ($raw[\App\Lib\Harvester\Assist\PlanDataAssistant::READ_AS] ?? null) === 'change'
+                    && $svc->approvedPlan($id) !== null;
+                $r = $toChange ? null : $R::clean($raw);
                 if ($r !== null) { return [$r, true, null]; }
             }
-            // change_cards: a card of how it read the change, once searches can run (ChangeCardController; the words were checked above when the assistant's branch ran).
-            if (\App\Lib\Harvester\Service\ChangeCards::on()) { return [ChangeCardController::of($svc)->propose($id, $text, $viaAssistant), true, null]; }
             if ($replan) {
+                // change_cards: a card of how it read the change, once searches can run (ChangeCardController; the words were checked above when the assistant's branch ran).
+                if (\App\Lib\Harvester\Service\ChangeCards::on()) { return [ChangeCardController::of($svc)->propose($id, $text, $viaAssistant), true, null]; }
                 if (mb_strlen($text) > 300) { return [$R::refused('limit', 'Before the first run a change can be 300 characters at most. Your words are still in the box.'), false, null]; }
                 return [$this->replanReply($svc, $id, $text), true, null];
             }
+            // After the first run: one reading decides the message's one handling (SteerAsk), unless it comes back with the choice
+            // "Apply this change" asked for its note (the reading made it a note then).
+            if (ApplyChange::posted($_POST) === '') {
+                if (\App\Lib\Edition\Extensions::operations()->readinessRefuse('change ' . $id)) { return [$R::command('steer', self::aiUnavailableMessage('Steering')), false, null]; }
+                if (!$checked && ($refused = $this->messageRefusal($svc, $id, $text, true)) !== null) { return [$refused, false, null]; }
+                $to = (new \App\Lib\Harvester\Service\SteerAsk($svc))->take($id, $text, true);
+                if ($to['to'] === 'reply') { return [$to['reply'], ($to['reply']['kind'] ?? '') !== 'refused', null]; }
+                if ($to['to'] === \App\Lib\Harvester\Steering\SteerReader::QUESTION && !$asChange) {
+                    if ($assistant === null) { return [$R::question(), true, null]; }
+                    $answer = $assistant instanceof \App\Lib\Harvester\Assist\QuestionAssistant
+                        ? $assistant->ask($svc->getDataset($id), $text, $wb, true) : $assistant->reply($svc->getDataset($id), $text, $wb);
+                    if (($r = $R::clean($answer)) !== null) { return [$r, true, null]; }
+                }
+            }
             $take = $this->steerTake($svc, $id, $text);
             if ($take['ask'] !== null) { return [[], false, $take['ask']]; }
-            return [$asks ? $R::askable($this->steerReply($svc, $id, $text, $take)) : $this->steerReply($svc, $id, $text, $take), true, null];
+            return [$this->steerReply($svc, $id, $text, $take), true, null];
         } finally {
             $limits->release($lease);
         }
+    }
+
+    /**
+     * Why a message that uses AI is refused before anything reads it, as its reply ($funds: the AI's funds first, once the search has
+     * run), else null: the content check, or the AI's funds or budgets.
+     */
+    private function messageRefusal(\App\Lib\Harvester\Service\RunService $svc, string $id, string $text, bool $funds): ?array
+    {
+        $R = \App\Lib\Harvester\Service\AssistReply::class;
+        $refused = null;
+        if ($funds && ($refused = self::aiActionRefusal($svc, $id, $text)) !== null) { return $R::funds($refused); }
+        $down = false;
+        if (($policy = self::checkedNote($svc, $id, $text, $down, $refused)) !== null) { return $R::policy($policy); }
+        if ($down) { return $R::refused('policy', \App\Lib\Harvester\Policy\RefusalCopy::unavailable()); }
+        return $refused !== null ? $R::funds($refused) : null;
     }
 
     /** The plan made again with the change (replanWith, its content check first), as a typed reply. */

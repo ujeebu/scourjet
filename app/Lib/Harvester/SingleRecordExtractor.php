@@ -132,7 +132,8 @@ final class SingleRecordExtractor
             $html = $text;
         } else {
             try {
-                $opts = array_merge($settings, ['js' => 1]);
+                // Rendered, or read as served first when the page role renders only a page that needs it (Settings\Routing).
+                $opts = array_merge($settings, ['js' => \App\Lib\Settings\Routing::current()?->pagesStartPlain() ? 0 : 1]);
                 $html = $this->scraper->fetch($url, $this->country?->apply($url, $opts) ?? $opts);
             } catch (\Throwable $e) {
                 return null;   // a slow/failed page must never abort the run

@@ -54,6 +54,12 @@ POST:
   /first-run/check/compatible: setup/checkCompatible
   /first-run/check/ujeebu: setup/checkUjeebu
   /first-run/check/serper: setup/checkSerper
+  /first-run/check/serpapi: setup/checkSerpapi
+  /first-run/check/scrapingbee: setup/checkScrapingbee
+  /first-run/check/zenrows: setup/checkZenrows
+  /first-run/check/zyte: setup/checkZyte
+  /first-run/check/scraperapi: setup/checkScraperapi
+  /first-run/check/firecrawl: setup/checkFirecrawl
   /login: localAccess/login
   /logout: localAccess/logout
   /settings/password: localAccess/changePassword

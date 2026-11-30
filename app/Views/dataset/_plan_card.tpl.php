@@ -145,24 +145,8 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
     // An answer sent the one-question way (an old form, the API's words): its words go back in the first question's box.
     if (is_string($answerRefused['typed'] ?? null) && $answerRefused['typed'] !== '' && $qs !== []) { $typedMap += [$qs[0]['id'] => $answerRefused['typed']]; }
   ?>
-  <form class="pc-qs" method="post" action="<?= $h($answerUrl) ?>" hx-post="<?= $h($answerUrl) ?>" hx-target="#wb-state" hx-swap="outerHTML" data-pc-questions>
-    <?php foreach ($qs as $i => $qq): $qn = 'pc-qq-' . $i; $typedHere = is_string($typedMap[$qq['id']] ?? null) ? $typedMap[$qq['id']] : ''; ?>
-    <fieldset class="pc-qq" data-pc-q>
-      <legend id="<?= $qn ?>-t"><span class="pc-qmark" aria-hidden="true"><?= $i + 1 ?></span><b dir="auto"><?= $h($qq['text']) ?></b></legend>
-      <div class="pc-q-opts">
-        <?php foreach ($qq['options'] as $j => $opt): ?>
-        <label class="pc-opt"><input type="radio" name="answers[<?= $h($qq['id']) ?>]" value="<?= $h($opt) ?>"><span dir="auto"><?= $h($opt) ?></span><?php if ($j === 0): ?><span class="pc-best"><?= $h($ask['best']) ?></span><?php endif ?></label>
-        <?php endforeach ?>
-        <label class="pc-opt pc-own"><span class="pc-own-k"><?= $h($ask['other']) ?></span><input type="text" name="other[<?= $h($qq['id']) ?>]" maxlength="200" dir="auto" placeholder="<?= $h($ask['own']) ?>" autocomplete="off" value="<?= $h($typedHere) ?>"<?= $typedHere !== '' && $answerRefused !== null ? ' aria-invalid="true"' : '' ?>></label>
-      </div>
-    </fieldset>
-    <?php endforeach ?>
-    <?= $answerRefused !== null ? (string) ($answerRefused['html'] ?? '') /* why the answers were not taken: RefusalCopy */ : '' ?>
-    <div class="pc-qs-go">
-      <button class="btn ghost" type="submit" name="best_guesses" value="1" data-busy="<?= $h($ask['busy']) ?>" data-pc-guesses><?= $h($ask['guesses']) ?></button>
-      <button class="btn primary" type="submit" data-busy="<?= $h($ask['busy']) ?>" data-pc-continue><?= $h($ask['send']) ?></button>
-    </div>
-  </form>
+  <?php (static function (array $qs, array $ask, string $answerUrl, string $target, array $typedMap, string $refusedHtml, \Closure $h): void { include __DIR__ . '/_question_card.tpl.php'; })(
+      $qs, $ask, $answerUrl, '#wb-state', $typedMap, $answerRefused !== null ? (string) ($answerRefused['html'] ?? '') : '', $h); ?>
   <?php endif ?>
 
   <?php if (($card['planning'] ?? null) !== null): ?>

@@ -12,6 +12,8 @@
  *                 Read it again, Edit, Skip: posted back); once answered (`answered`), that line in their place
  *   plan_changed  what happened; the plan card's lines it names are marked "Changed" (cc.js)
  *   command       a one-line system message, marked with its name (data-cc-reply: a note's deletion, cc-note-delete.js)
+ *   ask           the questions a change typed after a run asks first (SteerAsk), on the question card a new search asks on
+ *                 (_question_card): open, answered (each question and its answer), or not open any more
  *   clarify       a question with its options as buttons (each sends that answer), like the question card
  *   refused       why, with the usage policy's link (and, hosted, the review's); the words stay in the prompt
  * A reply that answered the prompt carries data-cmp-ok, so the prompt clears; a refusal does not.
@@ -61,6 +63,25 @@ $cost = (string) ($reply['cost'] ?? '');
       <?php if ($cost !== ''): ?><span class="cc-cost">AI: <?= $h($cost) ?></span><?php endif ?>
     <?php elseif ($kind === 'proposal'): ?>
       <?php if (is_array($card ?? null)) { (static function (array $card, \Closure $h): void { $oob = ''; include __DIR__ . '/_proposal_card.tpl.php'; })($card, $h); } ?>
+      <?php if ($cost !== ''): ?><span class="cc-cost">AI: <?= $h($cost) ?></span><?php endif ?>
+    <?php elseif ($kind === 'ask'):
+      // A change typed after a run asks first (SteerAsk), on the card a new search asks on (_question_card), in the message's
+      // language: open, its answers post back here; answered, each question with what was answered; replaced, that line.
+      $qs = (array) ($reply['questions'] ?? []);
+      $aw = \App\Lib\Harvester\Service\QuestionCard::words((string) ($reply['lang'] ?? ''), count($qs), true);
+      $given = (array) ($reply['answers'] ?? []);
+      $gone = (string) ($reply['answered'] ?? '');
+      $tid = 'cc-ask-' . $h($reply['id'] ?? '') . '-t';
+    ?>
+      <section class="plancard cc-askcard" aria-labelledby="<?= $tid ?>"<?= $aw['lang'] !== 'en' ? ' lang="' . $h($aw['lang']) . '"' : '' ?> data-cc-ask-card="<?= $h($reply['id'] ?? '') ?>">
+        <div class="pc-head"><h3 id="<?= $tid ?>"><?= $h($aw['title']) ?></h3><?php if ($given === [] && $gone === ''): ?><p class="hint"><?= $h($aw['hint']) ?></p><?php endif ?></div>
+        <?php if ($given !== []): ?>
+        <dl class="pc-qa"><?php foreach ($qs as $qq): ?><div><dt dir="auto"><?= $h($qq['text']) ?></dt><dd dir="auto"><?= $h($given[$qq['id']] ?? $qq['options'][0]) ?></dd></div><?php endforeach ?></dl>
+        <?php elseif ($gone !== ''): ?>
+        <p class="cc-sys cc-answered" role="status"><span class="dot" aria-hidden="true"></span><span dir="auto"><?= $h($gone) ?></span></p>
+        <?php else: (static function (array $qs, array $ask, string $answerUrl, string $target, array $typedMap, string $refusedHtml, \Closure $h): void { include __DIR__ . '/_question_card.tpl.php'; })(
+            $qs, $aw, '/datasets/' . $id . '/assist/' . rawurlencode((string) ($reply['id'] ?? '')) . '/answer', 'closest .cc-x', [], '', $h); endif ?>
+      </section>
       <?php if ($cost !== ''): ?><span class="cc-cost">AI: <?= $h($cost) ?></span><?php endif ?>
     <?php elseif ($kind === 'clarify'): ?>
       <div class="cc-card cc-ask" role="group" aria-label="<?= $h('A question: ' . ($reply['question'] ?? '')) ?>">

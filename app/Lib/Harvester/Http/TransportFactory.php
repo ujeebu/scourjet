@@ -9,6 +9,12 @@ final class TransportFactory
     /** Seconds a scrape that runs a page reveal may take (the API's own timeout the reveal drivers send is 90 s, at most 95: Reveal\RevealDrivers). */
     public const REVEAL_TIMEOUT = 100;
 
+    /**
+     * The search providers' paths, which get the search timeout (http.serp_timeout): Ujeebu's /serp, Serper's and SerpApi's
+     * /search, ScrapingBee's Google Search API (about a minute a search, measured 2026-11-30) and Firecrawl's search.
+     */
+    public const SEARCH_PATHS = ['/serp', '/search', '/api/v1/store/google', '/v2/search'];
+
     /** The parked change that sends a pass's Ujeebu calls through the Go transport (go/cmd/sjtransport). */
     public const GO_SWITCH = 'go_transport';
 
@@ -29,7 +35,7 @@ final class TransportFactory
         $storage = getenv('SCOURJET_STORAGE') ?: dirname(__DIR__, 4) . '/storage/scourjet';
         return new RetryingTransport(
             // A POST /scrape is a page reveal: the page's load, the reveal's 20 s and a margin.
-            new CurlHttpTransport($h['timeout'], 12, ['/serp' => $h['serp_timeout']], ['/scrape' => max($h['timeout'], self::REVEAL_TIMEOUT)]),
+            new CurlHttpTransport($h['timeout'], 12, array_fill_keys(self::SEARCH_PATHS, $h['serp_timeout']), ['/scrape' => max($h['timeout'], self::REVEAL_TIMEOUT)]),
             null,
             3,
             0.25,

@@ -10,7 +10,6 @@ use App\Lib\Harvester\Parked;
 use App\Lib\Harvester\Port\Default\{CoverageScorer, HeuristicFeasibilityEstimator, PricingCostEstimator, RuleSourceClassifier};
 use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FilePlanVersionRepository, FileRowRepository, FileRunEventRepository, FileRunRepository};
 use App\Lib\Harvester\Service\{FirstLook, InlineSearchStarter, PlanDrafter, RunExecutor, RunService, RunServiceFactory, RunServiceProvider, SearchStarter, TemplateStore, UnderstoodSynthesizer, Workbook};
-use App\Lib\Harvester\Strictness;
 use App\Lib\Harvester\Understanding\{Assignment, AssignmentReader, Understander};
 use App\Test\Support\CommittedSwitches;
 
@@ -42,8 +41,7 @@ final class LookReplanTest extends ScourjetHttpTestCase
     {
         parent::setUp();
         $this->clearSwitches();
-        putenv(Parked::ENV . '=' . FirstLook::SWITCH);
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
+        putenv(Parked::ENV . '=' . FirstLook::SWITCH);   // understand_first as committed: on
         $this->passes = new \ArrayObject([[['Apify', 'Web scraping and automation platform'], ['Zyte', 'Web scraping API'],
             ['Exa', 'AI search API whose Websets build tables of companies'], ['Kadoa', 'Turns websites into structured tables'],
             ['Parseur', 'Extracts data from emails and PDFs']]]);

@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"success\":true,\"data\":{\"rawHtml\":\"<!DOCTYPE html><html><head><meta http-equiv=\\\"Content-Type\\\" content=\\\"text/html; charset=UTF-8\\\"></head><body></body></html>\",\"metadata\":{\"scrapeId\":\"01a22c1b-5959-7410-86e9-382cc61b366d\",\"sourceURL\":\"https://httpbin.org/status/403\",\"url\":\"https://httpbin.org/status/403\",\"statusCode\":403,\"error\":\"Forbidden\",\"contentType\":\"text/html; charset=utf-8\",\"proxyUsed\":\"stealth\",\"cacheState\":\"hit\",\"cachedAt\":\"2026-11-30T08:44:46.912Z\",\"creditsUsed\":1,\"concurrencyLimited\":false}}}"
+}

@@ -61,7 +61,8 @@ final class ProviderMatrixTest extends TestCase
         $names = ['recommended: Ujeebu and Anthropic', 'independent: Serper, the built-in fetcher, OpenAI',
             'independent: Serper, the built-in fetcher, a local endpoint', 'URL only: the built-in fetcher and a local endpoint, no key at all',
             'mixed: Serper then Ujeebu, the fetcher then Ujeebu, Anthropic plans, a gateway reads', 'Ujeebu with OpenAI', 'Ujeebu with a local endpoint',
-            'Serper, the built-in fetcher, Anthropic'];
+            'Serper, the built-in fetcher, Anthropic', 'ScrapingBee for search and pages, Anthropic', 'SerpApi, ZenRows, OpenAI', 'Serper, Zyte API, Anthropic',
+            'Serper, ScraperAPI, Anthropic', 'Firecrawl for search and pages, Anthropic'];
         return array_combine($names, array_map(static fn(string $n): array => [$n], $names));
     }
 
@@ -113,6 +114,12 @@ final class ProviderMatrixTest extends TestCase
         $firstPage = $adapters($roles['page'])[0];
         $this->assertContains($firstPage === 'builtin' ? 'site' : $firstPage, $web->providersUsed(), 'pages read with the first page connection');
         if ($roles['serp'] !== []) { $this->assertContains($adapters($roles['serp'])[0], $web->providersUsed(), 'searched with the first search connection'); }
+        // A page API's calls and dollars are kept with the pass (at the plan's rates), apart from Ujeebu's credits.
+        if (!in_array($firstPage, ['ujeebu', 'builtin'], true)) {
+            $providers = (array) (($this->summaries()[0] ?? [])['providers'] ?? []);
+            $this->assertGreaterThan(0, (int) ($providers[$roles['page'][0]]['requests'] ?? 0), 'its pages read counted: ' . json_encode($providers));
+            $this->assertGreaterThan(0.0, (float) ($providers[$roles['page'][0]]['usd'] ?? 0), 'and priced at providers.yml\'s rate');
+        }
 
         // The AI priced: the table's rates, a connection's own (0 for a model of the person's own machine), or unknown.
         $meter = SelfHostedSearch::$executor?->passMeter();
@@ -148,6 +155,17 @@ final class ProviderMatrixTest extends TestCase
             if (array_diff($keys, (array) $c['keys']) === []) { return $c; }
         }
         $this->fail('no call with ' . implode(', ', $keys));
+    }
+
+    /** The passes' summaries, as the runs kept them. @return list<array<string, mixed>> */
+    private function summaries(): array
+    {
+        $out = [];
+        foreach (glob($this->dir . '/runs/*.json') ?: [] as $f) {
+            $r = json_decode((string) file_get_contents($f), true);
+            if (is_array($r['summary'] ?? null)) { $out[] = $r['summary']; }
+        }
+        return $out;
     }
 
     /** What the passes said, one message a line, for failure messages. */

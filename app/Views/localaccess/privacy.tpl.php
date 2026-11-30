@@ -19,8 +19,8 @@ extract((array) ($vv ?? []));
   <h2>When a search plans or runs</h2>
   <ul>
     <li><b>Your AI provider</b>, with your key: the request, your notes and messages, the text of the pages a search reads and the rows it checks. Anthropic and OpenAI are in the United States. With an OpenAI-compatible endpoint, all of it goes to that endpoint: on this machine or your network (Ollama, LM Studio, vLLM) to no AI company, or to the gateway you named (OpenRouter, Groq...). An AI role that starts on a model of your own network never moves on to a cloud one. With an Anthropic key, the content check before a search starts sends the request to Anthropic too.</li>
-    <li><b>Your search provider</b> (Ujeebu or Serper), with your key: the search queries.</li>
-    <li><b>Your page provider</b> (Ujeebu), with your key: the addresses of the pages to fetch. It fetches the pages and sends their text back. Ujeebu makes ScourJet.</li>
+    <li><b>Your search provider</b> (Ujeebu, Serper, SerpApi, ScrapingBee or Firecrawl), with your key: the search queries.</li>
+    <li><b>Your page provider</b> (Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI or Firecrawl), with your key: the addresses of the pages to fetch. It fetches the pages and sends them back. Ujeebu makes ScourJet.</li>
     <li><b>The sites a search reads</b>, when the built-in fetcher is on: it asks them for their pages from this machine, so they see its address and ScourJet's user agent.</li>
     <li><b>Data sources</b>, the ones on in <a href="/settings?tab=sources">Settings, Data sources</a> (OpenAlex, arXiv, TED and the others): a search that uses one sends its filters straight to it, with its key when it takes one.</li>
   </ul>

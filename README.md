@@ -17,7 +17,9 @@ ScourJet 1.0 is a **beta**. It runs on your own machine, on your own keys. It is
 ScourJet 1.0 beta runs as one Docker container on Linux. You need Docker Engine with Compose 2.20 or later, 2 GB of
 memory, 3 GB of free disk for Docker, and providers of your own: an AI (**Anthropic**, **OpenAI**, or an
 OpenAI-compatible endpoint such as a model on your own machine, OpenRouter or Groq) and a way to read the web (one
-**Ujeebu** key for search and pages; Ujeebu makes ScourJet. Or Serper for search with the built-in fetcher for pages).
+**Ujeebu** key for search and pages; Ujeebu makes ScourJet. Or the page and search APIs you already use: ScrapingBee,
+ZenRows, Zyte API, ScraperAPI or Firecrawl for pages, Serper, SerpApi, ScrapingBee or Firecrawl for search, and the
+built-in fetcher for pages at no cost).
 The keys go in the browser, not the terminal, and you can add them
 after a first look at the demo search.
 
@@ -71,18 +73,22 @@ Composer ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 - **Providers**, each with your own key, chosen per role (web search, page reading, JavaScript pages, crawl, the AI
   planner and the AI reader), each role trying its providers in your order: Ujeebu (every data role, the recommended
-  default), Serper (web, maps and news search), the built-in fetcher (plain HTTP from your machine, robots.txt kept to,
-  no JavaScript), Anthropic, OpenAI, and any OpenAI-compatible endpoint (Ollama, LM Studio, vLLM, OpenRouter, Groq,
-  Mistral, Together, Gemini's compatibility endpoint). What each does, costs and sends where:
+  default), Serper (web, maps and news search), SerpApi (web, news, maps, jobs and videos search), ScrapingBee (pages,
+  JavaScript pages, web and news search), ZenRows, Zyte API and ScraperAPI (pages and JavaScript pages), Firecrawl (pages,
+  JavaScript pages, web and news search), the built-in fetcher (plain HTTP from your machine, robots.txt kept to),
+  Anthropic, OpenAI, and any OpenAI-compatible endpoint (Ollama, LM Studio, vLLM, OpenRouter, Groq, Mistral, Together,
+  Gemini's compatibility endpoint). What each does, costs and sends where:
   [docs/self-hosted/providers.md](docs/self-hosted/providers.md).
 - **Data sources**: 18 public data APIs (TED, OpenAlex, arXiv, Wikidata, France's company registry, package registries and
   more), read as structured records when a search fits them, each turned on or off in Settings > Data sources:
   [docs/self-hosted/data-sources.md](docs/self-hosted/data-sources.md).
 - **Site guides** (how to read a given site well): 20 ship with ScourJet; with a Ujeebu key, Ujeebu's full public list
   syncs every day.
-- **Searches** described in plain words, planned before they run (you see the plan, its columns and its sources, and
-  click Proceed), with a source for every value, a check before a row is kept, scheduled repeats that find more and
-  show what changed, and exports to CSV and Excel.
+- **Searches** described in plain words. A new search first asks you up to three questions where the request leaves
+  something open, before it searches or plans (on by default; `SJ_FEATURES_OFF=understand_first` in `.env` turns it
+  off: [docs/self-hosted/install.md](docs/self-hosted/install.md#settings)). It is planned before it runs (you see the
+  plan, its columns and its sources, and click Proceed), with a source for every value, a check before a row is kept,
+  scheduled repeats that find more and show what changed, and exports to CSV and Excel.
 - **One install, one admin**: a local password, no user accounts, on `127.0.0.1` unless you put a TLS reverse proxy in
   front of it.
 

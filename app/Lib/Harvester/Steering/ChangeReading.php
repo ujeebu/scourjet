@@ -26,6 +26,9 @@ final class ChangeReading
     /** The longest of any other text kept, in characters. */
     public const TEXT_MAX = 200;
 
+    /** The longest what makes a row count kept, in characters: a reading's own words with the person's choices (Assignment::MAX_CRITERIA). */
+    public const CRITERIA_MAX = \App\Lib\Harvester\Understanding\Assignment::MAX_CRITERIA;
+
     /**
      * @param list<string> $columnsAdd
      * @param list<string> $columnsRemove
@@ -72,7 +75,7 @@ final class ChangeReading
             return $after === '' && !$mayBeEmpty ? null : $after;
         };
         $parts = ['request' => $part('request', self::REQUEST_MAX, false), 'row' => $part('row_kind', self::TEXT_MAX, false),
-            'criteria' => $part('row_criteria', self::TEXT_MAX, true), 'where' => $part('where', self::TEXT_MAX, true)];
+            'criteria' => $part('row_criteria', self::CRITERIA_MAX, true), 'where' => $part('where', self::TEXT_MAX, true)];
         $texts = static fn(string $key): array => array_values(array_filter(array_map(static fn($s): string => self::text($s, self::TEXT_MAX), self::list($a[$key] ?? [])),
             static fn(string $s): bool => $s !== ''));
         $numbers = static fn(string $key): array => array_values(array_unique(array_map('intval', array_filter(self::list($a[$key] ?? []),
@@ -166,7 +169,13 @@ final class ChangeReading
     /** $v as one line of text: trimmed, its spaces as one, at most $max characters ('' for what is not text). */
     private static function text(mixed $v, int $max): string
     {
-        return is_string($v) ? mb_substr(trim((string) preg_replace('/\s+/u', ' ', $v)), 0, $max) : '';
+        if (!is_string($v)) { return ''; }
+        $t = trim((string) preg_replace('/\s+/u', ' ', $v));
+        if (mb_strlen($t) <= $max) { return $t; }
+        // Cut where a word ends, never inside one ("... into m"): the last space within the room, when there is one past its middle.
+        $cut = mb_substr($t, 0, $max);
+        $at = mb_strrpos($cut, ' ');
+        return rtrim($at !== false && $at > $max / 2 ? mb_substr($cut, 0, $at) : $cut, ' ,;:');
     }
 
     /** $v's entries in order, as the interpreter numbers them (none when it is not a list). @return list<mixed> */

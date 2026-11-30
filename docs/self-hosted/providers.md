@@ -1,6 +1,6 @@
 # Providers
 
-A self-hosted ScourJet runs on providers of yours. This page is the support contract of ScourJet 1.0: what each provider
+A self-hosted ScourJet runs on providers of yours. This page is the support contract of ScourJet: what each provider
 does, what it needs, how ScourJet chooses between them and what a search costs on them.
 
 ## Six roles, each an ordered list
@@ -8,11 +8,11 @@ does, what it needs, how ScourJet chooses between them and what a search costs o
 A search uses up to six roles. Each role holds an ordered list of your **connections**: the first one is asked, and the
 next one only when it fails.
 
-| Role | What for | 1.0 providers | Without it |
+| Role | What for | Providers | Without it |
 |---|---|---|---|
-| **Web search** | finds sources on the web | Ujeebu, Serper | a search reads only the pages its request names |
-| **Page reading** | fetches the pages a search reads | Ujeebu, the built-in fetcher | a search cannot run |
-| **JavaScript pages** | pages that draw their content with JavaScript | Ujeebu | those pages may read empty |
+| **Web search** | finds sources on the web | Ujeebu, Serper, SerpApi, ScrapingBee, Firecrawl | a search reads only the pages its request names |
+| **Page reading** | fetches the pages a search reads | Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, the built-in fetcher | a search cannot run |
+| **JavaScript pages** | pages that draw their content with JavaScript | Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl | those pages may read empty |
 | **Site crawls** | reads a whole site, link by link | Ujeebu | a site is read page by page |
 | **AI planner** | plans each search and decides between its sources | Anthropic, OpenAI, an OpenAI-compatible endpoint | a search cannot run |
 | **AI reader** | reads the pages into rows and checks them | Anthropic, OpenAI, an OpenAI-compatible endpoint | a search cannot run |
@@ -26,7 +26,10 @@ while a cheaper endpoint reads.
 You set them in the browser. Setup's key step (`/first-run/keys`) offers **Recommended: Ujeebu and Anthropic** (two keys
 cover all six roles) or **Choose providers**. Later, Settings has **Providers** (add, check, change or remove a
 connection) and **Routing** (each role's order, the AI roles' models). A role never set by hand uses the default order:
-Ujeebu first for the data roles, then Serper or the built-in fetcher; Anthropic, then OpenAI, then an endpoint for the AI.
+Ujeebu first for the data roles; then, for web search, Serper, SerpApi, ScrapingBee and Firecrawl; for pages and
+JavaScript pages, ScrapingBee, ZenRows, Zyte API, ScraperAPI and Firecrawl, with the built-in fetcher last; Anthropic,
+then OpenAI, then an endpoint for the AI. Setup's **Choose providers** offers each of them for search and for pages, and
+a provider chosen for both takes one key.
 Keys are kept in `<storage>/settings/default.json`, mode 600, and never shown back.
 
 Settings says plainly what the install cannot do, as badges: "Web search unavailable", "Jobs search unavailable" (Serper
@@ -43,6 +46,12 @@ run starts, so a plan never reaches a provider for something it does not serve.
 |---|---|---|---|---|
 | Ujeebu | web search, page reading, JavaScript pages, site crawls | web, news, maps, jobs, videos | a Ujeebu key | free: your account and credits left (`GET /account`) |
 | Serper | web search | web, maps, news | a Serper key | **uses one credit**: Serper has no free check, so the check runs one search, and its button says so |
+| SerpApi | web search | web, news, maps, jobs, videos | a SerpApi key | free: your account and the searches left (`GET /account`) |
+| ScrapingBee | web search, page reading, JavaScript pages | web, news | a ScrapingBee key | free: your plan and the credits left (`GET /api/v1/usage`) |
+| ZenRows | page reading, JavaScript pages | | a ZenRows key | free: your plan and the credits left (`GET /v1/subscriptions/self/details`) |
+| Zyte API | page reading, JavaScript pages | | a Zyte API key | free: a request Zyte refuses before it reads any page, which it does not bill; Zyte answers a key it does not know first |
+| ScraperAPI | page reading, JavaScript pages | | a ScraperAPI key | free: your account and the credits left (`GET /account`) |
+| Firecrawl | web search, page reading, JavaScript pages | web, news | a Firecrawl key | free: your credits left (`GET /v2/team/credit-usage`) |
 | The built-in fetcher | page reading | | none | none needed |
 | Anthropic | AI planner, AI reader | | an Anthropic key | free: lists your models (`GET /v1/models`), runs none |
 | OpenAI | AI planner, AI reader | | an OpenAI key | free: lists your models (`GET /v1/models`), runs none |
@@ -66,10 +75,17 @@ against stand-ins of each API in its own wire format, and a made-up site):
 | Mixed roles | Serper, then Ujeebu | the built-in fetcher, then Ujeebu | Anthropic | a gateway (rates unknown) | Serper, Ujeebu, Anthropic, the gateway's |
 | Ujeebu with OpenAI, or with a local endpoint | Ujeebu | Ujeebu | OpenAI / local | OpenAI / local | Ujeebu, the AI's |
 | Serper, the fetcher, Anthropic | Serper | the built-in fetcher | Anthropic | Anthropic | Serper, Anthropic |
+| ScrapingBee alone | ScrapingBee | ScrapingBee | Anthropic | Anthropic | ScrapingBee, Anthropic |
+| Firecrawl alone | Firecrawl | Firecrawl | Anthropic | Anthropic | Firecrawl, Anthropic |
+| SerpApi, ZenRows | SerpApi | ZenRows | OpenAI | OpenAI | SerpApi, ZenRows, OpenAI |
+| Serper, Zyte API | Serper | Zyte API | Anthropic | Anthropic | Serper, Zyte API, Anthropic |
+| Serper, ScraperAPI | Serper | ScraperAPI | Anthropic | Anthropic | Serper, ScraperAPI, Anthropic |
 
 Each adapter also has contract tests (`test/SelfHosted/Contract/`) on recorded answers in its API's shape, with the
 network blocked: success, an empty answer, a malformed one, a refused key, a rate limit, server errors, time-outs,
-pagination, a stopped run, usage, and the fallback order. The tapes check ScourJet's side of each API; they cannot say
+pagination, a stopped run, usage, and the fallback order. The page and search APIs' answers in
+`test/fixtures/providers/` were recorded from each API on 2026-11-30, their keys taken out; the tests add a site's block,
+a page that needs its JavaScript, and each provider's cost. The tapes check ScourJet's side of each API; they cannot say
 whether a provider is up today or has changed its API since.
 
 ## The AI
@@ -113,9 +129,46 @@ not kept). Small local models may manage the reader and not the planner: plan wi
 
 ### Serper
 
-Google results through Serper: web, maps (places with their address, phone, website and rating) and news. It has no
+Google results through Serper: web, maps (places with their address, phone, website and rating) and news. A search in a
+place finer than a country is sent with Serper's `location` set to that place and `gl` to its country; a further Maps
+page is asked at the map position Serper gave with the first. It has no
 jobs or videos search: the planner is not offered them, and a request for one goes to the next web search connection
 (Ujeebu), or, with none, fails saying no search provider of this install serves it.
+
+### SerpApi
+
+Google results through SerpApi: web, news, maps (places with their address, phone, website, rating, reviews and weekly
+hours), jobs (postings with their company, location, salary, schedule and apply links) and videos. A country (`gl`), a
+place finer than a country (`location`; a Maps search reads it at a city's zoom) and a language (`hl`) go with each
+search, and a next results page is asked by its first result (`start`). Each search is one of your plan's searches;
+SerpApi does not bill a cached search or one with no results.
+
+### The page APIs: ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl
+
+Each reads the pages of a search with your key, and each can hold the page reading and the JavaScript pages roles, so one
+key covers both. How a page is read:
+
+- **As served first, rendered only when it needs it.** ScrapingBee (`render_js`), ZenRows (`js_render`), ScraperAPI
+  (`render`) and Zyte API (`httpResponseBody`, then `browserHtml`) read a page as the site serves it, the cheapest
+  request. A page with no text without its JavaScript goes to the JavaScript pages role, which renders it: by default the
+  same provider. Firecrawl renders every page (`rawHtml`), at one credit a page.
+- **A stronger request after a block.** A read the site refuses (its 403, the provider's own word for a block, or a bot
+  verification page served in place of the content) is tried once more on the provider's stronger setting: premium proxies
+  for ScrapingBee and ScraperAPI, ZenRows' premium proxies with the page rendered (as ZenRows advises for a refused read),
+  Zyte's browser, Firecrawl's enhanced proxies. A missing page (404) is final.
+- **A country** goes with the read where the provider takes it: ScrapingBee and ZenRows pick one on their premium
+  proxies, so a country is sent with the stronger request; Zyte API (`geolocation`), ScraperAPI (`country_code`) and
+  Firecrawl (`location`) take one with any read.
+- **What it cost** is what the provider says it billed: ScrapingBee's `Spb-Cost`, ZenRows' `X-Request-Credits`,
+  ScraperAPI's `sa-credit-cost`, Firecrawl's `creditsUsed`, each at your plan's price a credit. Zyte API does not say a
+  request's cost: each billed request is priced at your plan's rate, a browser request at its own (see Costs). A block the
+  provider does not bill costs nothing.
+
+ScrapingBee and Firecrawl search too: ScrapingBee through its Google Search API (web and news, about a minute a search,
+10 credits), Firecrawl through its search (web and news, 2 credits for 10 results).
+
+Your key goes in a header where the API takes one (ScrapingBee, Zyte API, Firecrawl), else in the request's address
+(ZenRows, ScraperAPI, SerpApi); either way it is never shown in the run log or kept with a run's recording.
 
 ### The built-in fetcher
 
@@ -171,6 +224,17 @@ added together.
 - **Pages and search**: Ujeebu in credits and Serper in searches, each at your plan's rate: a credit's price depends on
   the plan, so set yours in `app/Config/providers.yml` (`usd_per_1000_*`, the price of a thousand credits or searches; the
   shipped figures are placeholders until you do); the built-in fetcher is free.
+- **The page and search APIs** are metered by what each says it billed, in its own credits (ScrapingBee, ZenRows,
+  ScraperAPI, Firecrawl) or a price a call (SerpApi, Zyte API), at the rates in `app/Config/providers.yml`. The shipped
+  rates are estimates from each provider's public prices on 2026-11-30, its entry plan: ScrapingBee $19 for 75,000
+  credits, ZenRows $19 for 45,000, Firecrawl $19 for 5,000, ScraperAPI $49 for 100,000, SerpApi $25 for 1,000 searches;
+  Zyte API pay as you go for a mid-tier site, $0.44 for 1,000 requests and $4.02 for 1,000 browser requests
+  (`usd_per_1000_js_calls`). Set your plan's own. Their credits are never added to Ujeebu's.
+- **Before the plan**: a new search first reads your request with the AI planner (one call) and asks you up to three
+  questions where it leaves something open; nothing else is spent until you answer them or choose **Use your best
+  guesses**. A name it still cannot place is then looked up with your search and page connections (one web search and at
+  most one page read a name, two names at most). This is on by default; `SJ_FEATURES_OFF=understand_first` in `.env`
+  turns it off ([install.md](install.md#settings)).
 - **Limits**: the plan card says what a run is expected to cost before you click Proceed. Each search has its credit, time
   and run limits, each run an AI cap, and Settings a monthly AI limit that blocks new runs once this month's AI spend
   reaches it. These are ScourJet's own checks: set a spending limit at each provider too.

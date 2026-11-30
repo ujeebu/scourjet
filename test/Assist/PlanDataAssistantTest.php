@@ -118,9 +118,11 @@ final class PlanDataAssistantTest extends TestCase
         $this->assertTrue($assistant->takes($words), 'the grammar rule reads it as a question');
         $r = $assistant->reply($ds, $words, $state);
         $this->assertSame(['kind' => 'answer', 'text' => PlanDataAssistant::CHANGE . ' ' . PlanDataAssistant::NOTHING_SAVED, 'facts' => [], 'links' => [], 'sources' => [],
-            'credits' => 0.0, 'resend' => true], $r);
+            'credits' => 0.0, 'resend' => true, PlanDataAssistant::READ_AS => 'change'], $r);
         $this->assertSame("That reads as a change to the search, not a question, so I did not answer it. Nothing was saved.", $r['text']);
-        $this->assertSame($r, AssistReply::clean($r), 'the contract keeps its resend');
+        // Marked read as a change: after a run the command center hands the words to the change path in the same message (SteerAsk),
+        // and shows this line only where there is none; the contract keeps its resend, never the mark.
+        $this->assertSame(array_diff_key($r, [PlanDataAssistant::READ_AS => 1]), AssistReply::clean($r), 'the contract keeps its resend');
         $this->assertSame([1, 1], [$this->fake->calls, count($this->answerLines($ds->id))], 'the call was made and is metered');
         $this->assertSame([], $this->svc->steeringNotes($ds->id), 'nothing saved');
 

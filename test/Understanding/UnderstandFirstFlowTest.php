@@ -11,9 +11,10 @@ use App\Lib\Harvester\Understanding\{Assignment, AssignmentReader, NameLookup, U
 use PHPUnit\Framework\TestCase;
 
 /**
- * A prompt-created search with understand_first: off, planning is what it always was (no reading,
- * no lookup, the plain synthesizer call); on, the request is read first, a confident reading is
- * drafted from, and an unsure one waits with its question, spending nothing, until the answer.
+ * A prompt-created search with understand_first: on (as committed), the request is read first, a
+ * confident reading is drafted from, and an unsure one waits with its question, spending nothing,
+ * until the answer; turned off (SJ_FEATURES_OFF), planning is what it always was (no reading, no
+ * lookup, the plain synthesizer call).
  * Every AI answer and lookup is stubbed. Searches that must run their pass are started without the
  * plan-ready card (review false, as the canary and the probe start theirs); a person's search waits
  * on it, before and after its question.
@@ -31,7 +32,7 @@ final class UnderstandFirstFlowTest extends TestCase
     {
         $this->dir = sys_get_temp_dir() . '/sj_understand_flow_' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0777, true);
-        // The switch is off unless a test turns it on, whatever the suite's environment says.
+        // The switch is as committed (on) unless a test turns it off, whatever the suite's environment says.
         $this->clearSwitches();
     }
 
@@ -135,6 +136,7 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_with_the_switch_off_planning_reads_nothing_first_and_drafts_as_before(): void
     {
+        putenv(Strictness::FEATURES_OFF_ENV . '=understand_first');
         $svc = $this->service();
         $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Ujeebu competitors', null, [], [], false);
         $this->assertSame([], $this->llm->calls, 'no reading call');
@@ -148,7 +150,6 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_switched_on_the_ujeebu_search_is_drafted_from_web_scraping_apis_and_counts_its_lookup(): void
     {
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
         $this->llm->pushExtract(['lookups' => ['Ujeebu'], 'kind' => 'competitor', 'confidence' => 'low', 'reason' => 'unknown name', 'named' => [], 'criteria' => ''])
             ->pushExtract(self::CONFIDENT);
@@ -169,7 +170,6 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_an_unsure_reading_waits_with_its_question_spends_nothing_and_plans_from_the_answer(): void
     {
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
         $unsure = ['lookups' => ['Ujeebu'], 'kind' => 'competitor', 'confidence' => 'low', 'reason' => 'unknown name', 'named' => [['name' => 'Ujeebu', 'known' => false]],
             'criteria' => '', 'relation' => 'competitors', 'subject' => 'Ujeebu',
@@ -217,7 +217,6 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_a_persons_search_answered_after_its_question_waits_on_its_plan_ready_card(): void
     {
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
         $unsure = self::CONFIDENT;
         $unsure['confidence'] = 'low';
@@ -239,7 +238,6 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_a_plain_request_switched_on_takes_one_reading_and_no_lookup(): void
     {
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
         $this->llm->pushExtract(['named' => [], 'lookups' => [], 'kind' => 'tech conference', 'kind_plural' => 'tech conferences',
             'criteria' => 'held in Europe in 2027', 'confidence' => 'high', 'reason' => 'One kind of row.']);
@@ -252,7 +250,6 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_a_reading_that_fails_drafts_from_the_request_alone(): void
     {
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
         $this->llm->pushExtract([]);   // no kind, no question: nothing to use
         $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Ujeebu competitors', null, [], [], false);
@@ -262,7 +259,6 @@ final class UnderstandFirstFlowTest extends TestCase
 
     public function test_the_plan_reviews_correction_sets_what_one_row_is_on_the_plan_and_the_search(): void
     {
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
         $this->llm->pushExtract(self::CONFIDENT);
         $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Ujeebu competitors');

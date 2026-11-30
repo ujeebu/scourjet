@@ -16,7 +16,7 @@ final class RoleModels
      * The client the request's reading asks through (Understanding\AssignmentReader): one that names its model, on an Anthropic
      * client only, whatever named_model says. A client that sends no model is answered by its configured one (Claude Haiku 5.5
      * answered the reading that names Claude Sonnet 5.5, live, 2026-11-24), so the impact of its choices moved from run to run.
-     * The reading runs only while understand_first is on (off in both editions), so no call made today changes.
+     * The reading runs only while understand_first is on (on as committed, in both editions; SJ_FEATURES_OFF turns it off).
      */
     public static function forReading(Llm $llm): Llm
     {

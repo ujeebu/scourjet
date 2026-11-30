@@ -98,6 +98,8 @@ final class MeteredAiCallsTest extends TestCase
         'NoteSearches' => ['app/Lib/Harvester/Service/RunServiceFactory.php'],
         // A change to the plan read (change_cards): with the planning before the first pass (PlanWorkflow::counted), an action after it (kind change).
         'ChangeInterpreter' => ['app/Lib/Harvester/Service/RunServiceFactory.php'],
+        // A message typed after a run read first (SteerAsk), on the change interpreter's own client: each call an action (kind change).
+        'SteerReader' => ['app/Lib/Harvester/Steering/ChangeInterpreter.php'],
         // A question about a search answered (the plan-and-data assistant): each call an action (QuestionAnswers, kind answer).
         'AnswerPrompt' => ['app/Lib/Harvester/Service/RunServiceFactory.php'],
         // SelfCheck builds one with no AI client when the LLM budget is spent.

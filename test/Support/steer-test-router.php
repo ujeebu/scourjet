@@ -7,6 +7,8 @@
  * from it (ScriptedAssistant); else, with a plan-assistant.json, the plan-and-data assistant (Assist\PlanDataAssistant) over
  * this AI, which answers its call (the schema has answer_kind) with that file. Everything else is the app as it runs.
  *
+ * A message after a run (the steer reading's call: its schema has handling) is answered with the storage's steer-reading.json
+ * (SteerAsk; none: a change read as it is when change-reading.json is there, else a note).
  * A change in words (the change interpreter's call: its schema has searches_drop) is answered with the storage's
  * change-reading.json: the reading itself, or, when it holds by_change, the reading kept there under the change's words
  * (none kept: no answer). With a change-down file in the storage the AI does not answer it (RuntimeException). A request
@@ -40,12 +42,30 @@ $llm = new class($storage) implements \App\Lib\Harvester\Llm\Llm {
     {
         $user = (string) (end($messages)['content'] ?? '');
         if (isset($schema['properties']['searches_drop'])) { return $this->reading($user); }
+        if (isset($schema['properties']['handling'])) { return $this->steerReading($user); }
         if (isset($schema['properties']['answer_kind'])) {
             $answer = json_decode((string) @file_get_contents($this->storage . '/plan-assistant.json'), true);
             return is_array($answer) ? $answer : throw new \RuntimeException('no answer');
         }
         $note = preg_match('/BLANKET GUIDANCE: (.*)/', $user, $m) ? trim($m[1]) : '';
         return ['guidance' => $note, 'exclude_rules' => [], 'positives' => [], 'negatives' => [], 'reextract_rules' => []];
+    }
+
+    /**
+     * The test's reading of a message after a run (Steering\SteerReader, its MESSAGE line): the storage's steer-reading.json (the
+     * reading, or by_words: the reading kept under the message's words); else a change read as it is (no question) when the test
+     * scripted a change's reading (change-reading.json), else a note, the path a message after a run took before.
+     */
+    private function steerReading(string $user): array
+    {
+        $file = json_decode((string) @file_get_contents($this->storage . '/steer-reading.json'), true);
+        $words = preg_match('/^MESSAGE: (.*)$/m', $user, $m) === 1 ? trim($m[1]) : '';
+        if (is_array($file)) {
+            $r = isset($file['by_words']) ? ($file['by_words'][$words] ?? null) : $file;
+            if (is_array($r)) { return $r; }
+        }
+        $change = is_file($this->storage . '/change-reading.json');
+        return ['handling' => $change ? 'change' : 'note', 'touches' => $change ? ['what_counts'] : [], 'questions' => [], 'language' => 'en'];
     }
 
     /** The test's reading of the change the interpreter's message ends with (its CHANGE line). */
@@ -63,7 +83,9 @@ $dispatcher = new class implements RunDispatcher { public function dispatch(stri
 $exec = new class implements RunExecutor {
     public function execute(Dataset $d, PlanVersion $p, callable $onEvent, callable $onRow): array { return ['credits' => 0.0]; }
 };
-RunServiceProvider::set(RunServiceFactory::fileBacked($storage, $llm, $exec, $dispatcher, new FileCancellationStore($storage . '/cancel')));
+// The row-kind net on this AI too (it answers it with no verdict): a change applied after a run judges the rows found so far again.
+RunServiceProvider::set(RunServiceFactory::fileBacked($storage, $llm, $exec, $dispatcher, new FileCancellationStore($storage . '/cancel'),
+    kindCheck: new \App\Lib\Harvester\Judge\KindCheck($llm, 'test-model')));
 // The engine's assistant, scripted, where the test wrote its replies (test/Support/ScriptedAssistant.php); else none.
 if (is_file($storage . '/assistant.json')) {
     \App\Lib\Harvester\Service\AssistantProvider::set(new \App\Test\Support\ScriptedAssistant($storage . '/assistant.json'));

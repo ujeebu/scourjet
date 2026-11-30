@@ -65,6 +65,7 @@ final class ProviderCatalog
                 label: isset($cfg['label']) ? trim((string) $cfg['label']) : '',
                 defaultExitCountry: is_string($cfg['default_exit_country'] ?? null) && preg_match('/^[A-Za-z]{2}$/', trim($cfg['default_exit_country'])) === 1
                     ? strtoupper(trim($cfg['default_exit_country'])) : null,
+                jsCostRate: is_numeric($cfg['usd_per_1000_js_calls'] ?? null) ? max(0.0, (float) $cfg['usd_per_1000_js_calls']) : null,
             );
         }
         $endpoints = [];

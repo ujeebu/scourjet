@@ -18,14 +18,21 @@ use App\Lib\Harvester\Domain\DatasetRow;
  */
 final class LookJudge
 {
+    /** Which rows judgeAgain() takes: the first look's (a plan made again before the run), or every row (a change applied after a run). */
+    public const LOOK_ROWS = 'look';
+    public const ALL_ROWS = 'all';
+
     public function __construct(private readonly DatasetRecords $records, private readonly Rows $rows, private readonly RelevanceCuts $relevance) {}
 
-    /** @return list<string> the looks' rows the new plan cut */
-    public function judgeAgain(string $datasetId): array
+    /**
+     * @param string $which LOOK_ROWS (the look's rows) or ALL_ROWS (every row the engine judged: a change applied after a run, Service\PlanChange)
+     * @return list<string> the rows the new plan cut
+     */
+    public function judgeAgain(string $datasetId, string $which = self::LOOK_ROWS): array
     {
         $again = [];
         foreach ($this->rows->rows($datasetId, ['includeCut' => true]) as $r) {
-            if (FirstLook::runOf($r) === null || !self::engines($r)) { continue; }
+            if (($which === self::LOOK_ROWS && FirstLook::runOf($r) === null) || !self::engines($r)) { continue; }
             $fresh = $this->rows->updateRow($datasetId, $r->id, static fn(DatasetRow $x): ?DatasetRow => self::engines($x)
                 ? $x->with(['reviewState' => 'pending', 'reviewReason' => null,
                     'notes' => array_diff_key($x->notes, ['relevance' => 1, 'kind' => 1, RelevanceCuts::HELD_NOTE => 1])])

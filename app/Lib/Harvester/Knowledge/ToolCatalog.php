@@ -545,6 +545,10 @@ final class ToolCatalog
             'page_type' => isset($t['page_type']) ? (string) $t['page_type'] : null,
             'credits' => is_numeric($per) ? (float) $per : null,
             'credits_source' => (string) ($credits['source'] ?? ''),
+            // Another provider's tool (self-hosted): the credits of its own a call takes, and its price a thousand calls by the
+            // catalog's estimate; the install's own rate (providers.yml) prices it first (Engine\Plan\Arsenal).
+            'provider_credits_per_call' => is_numeric($credits['provider_credits_per_call'] ?? null) ? (float) $credits['provider_credits_per_call'] : null,
+            'usd_per_1000_calls' => is_numeric($credits['usd_per_1000_calls'] ?? null) ? (float) $credits['usd_per_1000_calls'] : null,
             // A tool billed by the page it reads (a crawl: the quote's credits a page), apart from a call's credits.
             'credits_per_page' => is_numeric($credits['per_page'] ?? null) ? (float) $credits['per_page'] : null,
             'seconds' => is_numeric($seconds['typical'] ?? null) ? (float) $seconds['typical'] : null,

@@ -1,0 +1,7 @@
+{
+ "status": 400,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"success\":false,\"code\":\"BAD_REQUEST\",\"error\":\"URL must have a valid top-level domain or be an IP address\",\"details\":[{\"code\":\"custom\",\"path\":[\"url\"],\"message\":\"URL must have a valid top-level domain or be an IP address\"}]}"
+}

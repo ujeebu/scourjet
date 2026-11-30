@@ -67,6 +67,16 @@ final class Adapters
         return array_values(array_map('strval', (array) (self::of($adapter)['serp_types'] ?? [])));
     }
 
+    /**
+     * Whether $adapter reads a page as served first and renders it only when it needs its JavaScript (the built-in fetcher,
+     * which renders none; ScrapingBee, ZenRows, Zyte API, ScraperAPI, which render on demand): a page role that starts on it
+     * asks a plain read, and a page with no text without its JavaScript goes on to the JavaScript pages role.
+     */
+    public static function plainFirst(string $adapter): bool
+    {
+        return (bool) (self::of($adapter)['plain_first'] ?? false);
+    }
+
     /** 'required', 'optional' or 'none'. */
     public static function key(string $adapter): string
     {

@@ -7,7 +7,7 @@ use App\Lib\Harvester\Service\RunServiceFactory;
 use App\Lib\Harvester\Understanding\{Assignment, AssignmentReader, Understander};
 
 /**
- * A production search's request ("Get me the list of ScourJet/Exa/Parallel competitors. Commerical and open
+ * A request ("Get me the list of ScourJet/Exa/Parallel competitors. Commerical and open
  * source") read as the questions-first prompt reads it, and a search seeded waiting on its questions as PlanWorkflow leaves it,
  * for the question card's tests and screenshots. Fakes only: no AI, no network.
  */

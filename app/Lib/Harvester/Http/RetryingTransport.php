@@ -285,7 +285,7 @@ final class RetryingTransport implements HttpTransport
     /** The kind of a provider request, for its host's in-flight cap: a search, or a page read (anything else). */
     private static function kindOf(string $url): string
     {
-        return preg_match('#/(serp|search)\b#i', (string) parse_url($url, PHP_URL_PATH)) ? 'search' : 'pages';
+        return preg_match('#/(serp|search|store/google)\b#i', (string) parse_url($url, PHP_URL_PATH)) ? 'search' : 'pages';
     }
 
     private function coolDown(string $host, ?float $retryAfter): void

@@ -43,7 +43,8 @@ final class CommandFeed
      */
     public static function items(RunService $svc, Dataset $ds, array $wb, ?PlanChange $changes = null): array
     {
-        $changes ??= ChangeCards::on() ? new PlanChange($svc) : null;
+        // A change card is shown as it stands (a change typed after a run is read into one whatever change_cards says: SteerAsk).
+        $changes ??= new PlanChange($svc);
         $request = trim((string) ($ds->request ?? '')) !== '' ? trim((string) $ds->request) : trim($ds->objective !== '' ? $ds->objective : $ds->name);
         $items = [['type' => 'you', 'ts' => '', 'text' => $request]];
 
@@ -92,12 +93,18 @@ final class CommandFeed
         // The messages sent from the prompt (Start over deletes them with the runs), and the notes saved some other way.
         $said = [];
         $answered = [];   // a proposal's id => what its Apply or Skip said: its card shows that, closed
+        $asks = [];       // an ask's id => its answers (SteerAsk): its card shows them, closed
         $deleted = [];    // the notes deleted from the feed, as they were: their words stay, marked deleted
         foreach ($svc->assistEvents($ds->id) as $e) {
             $m = (array) ($e['metrics'] ?? []);
             $reply = AssistReply::clean($m['reply'] ?? null);
             if ($reply === null) { continue; }
-            if (isset($m['answers'])) { $answered[(string) $m['answers']] = AssistLog::saidOf($reply); continue; }
+            if (isset($m['answers'])) {
+                // An ask's answers close its card with them (SteerAsk); a proposal's answer says what it did.
+                if ($reply['kind'] === 'ask' && isset($reply['answers'])) { $asks[(string) $m['answers']] = $reply['answers']; continue; }
+                $answered[(string) $m['answers']] = AssistLog::saidOf($reply);
+                continue;
+            }
             if (($gone = AssistLog::deleted($m)) !== null) {   // what the deletion said, a line of its own where it happened
                 $deleted[$gone['id']] = $gone;
                 $items[] = ['type' => 'exchange', 'ts' => (string) $e['ts'], 'words' => '', 'reply' => $reply];
@@ -108,6 +115,11 @@ final class CommandFeed
             $items[] = ['type' => 'exchange', 'ts' => (string) $e['ts'], 'words' => $words, 'reply' => $reply + ['cost' => AssistLog::costOf($m)]];
         }
         foreach ($items as $k => $it) {
+            if ($it['type'] === 'exchange' && $it['reply']['kind'] === 'ask') {
+                $aid = (string) $it['reply']['id'];
+                $items[$k]['reply'] = isset($asks[$aid]) ? array_replace($it['reply'], ['answers' => $asks[$aid]]) : SteerAsk::current($ds, $it['reply']);
+                continue;
+            }
             if ($it['type'] !== 'exchange' || $it['reply']['kind'] !== 'proposal') { continue; }
             $pid = (string) $it['reply']['id'];
             if (isset($answered[$pid])) {

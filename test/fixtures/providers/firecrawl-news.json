@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"success\":true,\"data\":{\"news\":[{\"title\":\"Former Massachusetts teacher starts mobile coffee roasting business\",\"url\":\"https://www.cbsnews.com/boston/video/former-massachusetts-teacher-starts-mobile-coffee-roasting-business/\",\"date\":\"21 hours ago\",\"imageUrl\":\"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZXzzHtTPuXm2IMLRNVNNf8_W1peURbSoDdmyEXw50-vSRop6Cwlkxr0_BYw_K-zXbBc62o6iDg6Eo8kDQRKTm49dCRGKpnWT7DpaF7LWiMSQT&s\",\"position\":1},{\"title\":\"New coffee shop opens on Small Business Saturday\",\"url\":\"https://chroniclet.com/news/480710/new-coffee-shop-opens-on-small-business-saturday/\",\"date\":\"2 days ago\",\"imageUrl\":\"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThV-lY1E0tAWr6bNnVGkoybAnFx_UMJS1gUHDjXq0ZKeHXWLt1N0K4xeBaLomwPtIfha5re0CFaulCfawj-u4vl1343is&s\",\"position\":2},{\"title\":\"Wallingford’s Junkyard Coffee serves bold brews in a garage-inspired space\",\"url\":\"https://www.ctinsider.com/food/article/junkyard-coffee-wallingford-22546485.php\",\"date\":\"5 days ago\",\"imageUrl\":\"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCJrkXxgOu6j44P_Q17jlRTqDMrA470kTfVLlVDY57dZYVeu4Qo3oqWE56fhmthdrb_qpk6tAfajM7T-HUySx9P0TJ7KynXoP_3D1Gc7CkQPc&s\",\"position\":3}]},\"id\":\"01a22c1e-1edd-77db-9bcb-6e7eeba83990\",\"creditsUsed\":2}"
+}

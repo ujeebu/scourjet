@@ -56,8 +56,9 @@ final class ChangeInterpreter
         . 'when the person asks, or when its only purpose is a condition the change drops. '
         . 'searches_drop: drop a search only when it contradicts the changed request: it is built on a condition the change drops or changes (it '
         . 'names that condition), or it looks for what the change rules out. Give their numbers; keep every other search. '
-        . 'searches_add: new searches only to replace searches dropped (the same searches without the condition dropped, or with the condition '
-        . 'changed), in the style and language of the plan\'s own, never one the plan has. '
+        . 'searches_add: new searches to replace searches dropped (the same searches without the condition dropped, or with the condition '
+        . 'changed), and, when the change narrows, widens or moves what counts or the place, the searches that find rows of the changed request '
+        . 'the plan\'s own searches would miss, in the style and language of the plan\'s own, never one the plan has. '
         . 'site_searches_drop: the numbers of the site searches that contradict the changed request, by the same rule. '
         . 'Name searches, columns and site searches only from the lists given; searches and site searches by their number. '
         . 'The row cap is not changed here: a change only about how many rows changes nothing in the plan. '
@@ -66,6 +67,12 @@ final class ChangeInterpreter
         . 'unclear); else empty. ';
 
     public function __construct(private readonly Llm $llm, private readonly string $model) {}
+
+    /** The reading of a message after a run (SteerReader: a question, a note or a change, and what to ask first), on this AI and model. */
+    public function steerReader(): SteerReader
+    {
+        return new SteerReader($this->llm, $this->model);
+    }
 
     /**
      * The change $words read against the plan $context: what it does to the plan, held to that plan. $maxTokens: the answer's

@@ -60,10 +60,14 @@ final class RowEnricher
         return self::CACHE_MODE . \App\Lib\Harvester\Read\PageCountry::modeSuffix($this->country?->of($url));
     }
 
-    /** The options $url is read with: its site's access settings, rendered, from the country it needs. @return array<string, mixed> */
+    /**
+     * The options $url is read with: its site's access settings, rendered (read as served first when the page role starts on
+     * a provider that renders only a page that needs it: Settings\Routing::pagesStartPlain), from the country it needs.
+     * @return array<string, mixed>
+     */
     private function readOpts(string $url, ?\App\Lib\Harvester\Knowledge\SiteGuide $site): array
     {
-        $opts = array_merge($site?->accessSettings() ?? [], ['js' => 1]);
+        $opts = array_merge($site?->accessSettings() ?? [], ['js' => \App\Lib\Settings\Routing::current()?->pagesStartPlain() ? 0 : 1]);
         return $this->country?->apply($url, $opts) ?? $opts;
     }
 

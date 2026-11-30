@@ -70,6 +70,10 @@ final class SearchCall
     {
         if (!$r->ok()) { return true; }
         $json = json_decode($r->body, true);
+        // A page API that answers the page in JSON with the site's own status (Zyte API's statusCode, Firecrawl's
+        // data.metadata.statusCode): a site that answered an error is a failed read too.
+        $site = is_array($json) ? ($json['statusCode'] ?? $json['data']['metadata']['statusCode'] ?? null) : null;
+        if (is_numeric($site) && (int) $site >= 400) { return true; }
         if (is_array($json) && (array_key_exists('markdown', $json) || array_key_exists('fit_markdown', $json))) {
             foreach (['markdown', 'fit_markdown'] as $k) {
                 if (array_key_exists($k, $json) && \App\Lib\Harvester\Read\PageCache::looksBlocked(is_string($json[$k]) ? $json[$k] : '')) { return true; }
@@ -112,7 +116,9 @@ final class SearchCall
     {
         $parsed = json_decode($r->body, true);
         $headers = [];
-        foreach (['Content-Type', 'Ujb-credits', 'Retry-After'] as $h) {
+        // The credits a page API billed and the site's own status, where it says them in headers (ScrapingBee, ZenRows,
+        // ScraperAPI): a replay meters and reads the answer as the run did.
+        foreach (['Content-Type', 'Ujb-credits', 'Retry-After', 'Spb-Cost', 'Spb-Initial-Status-Code', 'X-Request-Credits', 'sa-credit-cost', 'sa-statusCode'] as $h) {
             $v = $r->header($h);
             if ($v !== null) { $headers[$h] = $v; }
         }

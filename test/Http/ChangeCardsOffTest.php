@@ -70,14 +70,23 @@ final class ChangeCardsOffTest extends ScourjetHttpTestCase
         $this->assertFalse(StrategyProposals::on(), 'kept apart from strategy_approval (preflight C15): turning one on never turns on the other');
     }
 
+    /**
+     * Release 63's calls, byte for byte, and one more: a message typed in the prompt after a run is read first (SteerAsk, the
+     * reading's schema has handling), once, before its note is read. The steer box, the plan card's line and a message sent back
+     * with the "Apply this change" choice are not read again.
+     */
     public function test_with_the_switch_off_a_change_in_words_asks_the_ai_what_release_63_asked(): void
     {
         $this->changes();
         $recorded = json_decode((string) file_get_contents(self::RELEASE_63), true);
         $this->assertSame('c3f6c360', $recorded['release'] ?? null);
-        $this->assertSame(count($recorded['calls']), count($this->calls), 'the same calls, no more: ' . json_encode(array_column($this->calls, 'llm')));
+        $read = array_keys(array_filter($this->calls, static fn(array $c): bool => isset($c['schema']['properties']['handling'])));
+        $this->assertCount(1, $read, 'the prompt\'s message after the run is read once');
+        $this->assertStringContainsString('MESSAGE: Only include rows with a website', (string) end($this->calls[$read[0]]['messages'])['content']);
+        $calls = array_values(array_diff_key($this->calls, array_flip($read)));
+        $this->assertSame(count($recorded['calls']), count($calls), 'the same calls, no more: ' . json_encode(array_column($calls, 'llm')));
         foreach ($recorded['calls'] as $i => $call) {
-            $this->assertSame($call, $this->calls[$i], "call $i, byte for byte");
+            $this->assertSame($call, $calls[$i], "call $i, byte for byte");
         }
     }
 

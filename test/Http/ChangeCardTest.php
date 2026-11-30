@@ -39,6 +39,10 @@ final class ChangeCardTest extends ScourjetHttpTestCase
             public function complete(array $messages, array $opts = []): string { return ''; }
             public function extract(array $schema, array $messages, array $opts = []): array
             {
+                // A message after a run is read first (SteerAsk): with change_cards on, a change read as it is, no question.
+                if (isset($schema['properties']['handling'])) {
+                    return $this->ai['steer'] ?? ['handling' => 'change', 'touches' => ['what_counts'], 'questions' => [], 'language' => 'en'];
+                }
                 if (!isset($schema['properties']['searches_drop'])) {
                     if (!empty($this->ai['steerDown'])) { throw new \RuntimeException('the steering read failed'); }
                     $note = preg_match('/BLANKET GUIDANCE: (.*)/', (string) (end($messages)['content'] ?? ''), $m) === 1 ? trim($m[1]) : '';
@@ -122,11 +126,11 @@ final class ChangeCardTest extends ScourjetHttpTestCase
         // C20: the record is for another run (a later Find more on the same plan): no "Changed since".
         $this->svc->patchDataset($id, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, [AppliedChange::KEY => ['run' => 3] + $d->stats[AppliedChange::KEY]])]);
         $this->assertStringNotContainsString('Changed since the last plan', $this->feed($id));
-        // Nor with the switch off.
+        // With the switch off too: a change typed after a run is read into the plan either way (SteerAsk).
         $this->svc->patchDataset($id, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, [AppliedChange::KEY => ['run' => 2] + $d->stats[AppliedChange::KEY]])]);
         $this->assertStringContainsString('Changed since the last plan', $this->feed($id));
         putenv(Parked::ENV);
-        $this->assertStringNotContainsString('Changed since the last plan', $this->feed($id));
+        $this->assertStringContainsString('Changed since the last plan', $this->feed($id));
     }
 
     public function test_a_stored_card_shows_as_it_stands_apply_back_once_the_run_ends(): void
@@ -395,20 +399,20 @@ final class ChangeCardTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('<p class="msg ok" role="status">Planned again with your change.</p>', \App\Controllers\PlanCardController::inline($this->svc, $id));
     }
 
-    public function test_with_the_switch_off_a_change_cards_answer_never_reaches_it(): void
+    /** A change typed after a run is read into a card whatever the switch says (SteerAsk): its answers reach it with the switch off too. */
+    public function test_with_the_switch_off_a_change_cards_answer_still_reaches_it(): void
     {
         $id = SearchStates::done($this->svc, $this->tmpDir);
+        $columns = count($this->svc->getDataset($id)->schema);
         $this->reads(['columns_add' => ['Opening hours']]);
         $pid = self::pid($this->say($id, 'add opening hours'));
         putenv(Parked::ENV);
-        $calls = $this->ai['calls'];
 
-        $this->post('/datasets/' . $id . '/assist/' . $pid . '/again', [])->assertStatus(404);
         $applied = $this->answer($id, $pid, 'apply');
 
-        $this->assertStringContainsString('This change is not open any more.', $applied, 'the assistant\'s route, which has none');
-        $this->assertSame([$calls, 'open', 1], [$this->ai['calls'], $this->svc->getDataset($id)->stats['plan_change']['state'], $this->svc->approvedPlan($id)->version]);
-        $this->assertNotContains('Opening hours', array_column($this->svc->getDataset($id)->schema, 'name'));
+        $this->assertStringContainsString('Applied. The plan for run 2 is below.', $applied);
+        $this->assertSame(['applied', 2], [$this->svc->getDataset($id)->stats['plan_change']['state'], $this->svc->approvedPlan($id)->version]);
+        $this->assertCount($columns + 1, $this->svc->getDataset($id)->schema, 'the column added');
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────

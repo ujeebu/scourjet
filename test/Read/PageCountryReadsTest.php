@@ -99,7 +99,7 @@ final class PageCountryReadsTest extends TestCase
     public function test_scraperapi_gets_the_country_as_its_own_option(): void
     {
         $http = (new ArrayHttpTransport())->on('api.scraperapi.com', new HttpResponse(200, '<html>ok</html>'));
-        (new ScraperApiProvider($http, new CostMeter(), 'scraperapi', 'KEY'))->fetch('https://shop.example.de/', self::morocco()->apply('https://shop.example.de/', ['js' => 1]));
+        (new ScraperApiProvider($http, new CostMeter(), 'scraperapi', 'KEY', \App\Lib\Harvester\Provider\ProviderPrice::credits(0.49)))->fetch('https://shop.example.de/', self::morocco()->apply('https://shop.example.de/', ['js' => 1]));
         parse_str((string) parse_url($http->requested[0], PHP_URL_QUERY), $q);
         $this->assertSame('de', $q['country_code'] ?? null, 'ScraperAPI takes lowercase codes (ScraperApiProvider: uk for GB)');
     }

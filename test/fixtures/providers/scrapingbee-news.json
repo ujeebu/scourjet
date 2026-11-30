@@ -1,0 +1,8 @@
+{
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "spb-cost": "10"
+ },
+ "body": "{\"meta_data\":{\"number_of_organic_results\":10},\"organic_results\":[],\"news_results\":[{\"title\":\"Former Massachusetts teacher starts mobile coffee roasting business\",\"link\":\"https://www.cbsnews.com/boston/video/former-massachusetts-teacher-starts-mobile-coffee-roasting-business/\",\"source\":\"CBS News\",\"date\":\"2026-11-29T14:02:41.984Z\",\"relative_date\":\"21 hours ago\",\"position\":1,\"domain\":\"www.cbsnews.com\",\"snippet\":null},{\"title\":\"New coffee shop opens on Small Business Saturday\",\"link\":\"https://chroniclet.com/news/480710/new-coffee-shop-opens-on-small-business-saturday/\",\"source\":\"Chronicle Telegram\",\"date\":\"2026-11-28T11:02:41.984Z\",\"relative_date\":\"2 days ago\",\"position\":2,\"domain\":\"chroniclet.com\",\"snippet\":null},{\"title\":\"Wallingford’s Junkyard Coffee serves bold brews in a garage-inspired space\",\"link\":\"https://www.ctinsider.com/food/article/junkyard-coffee-wallingford-22546485.php\",\"source\":\"CT Insider\",\"date\":\"2026-11-25T11:02:41.984Z\",\"relative_date\":\"5 days ago\",\"position\":3,\"domain\":\"www.ctinsider.com\",\"snippet\":null}]}"
+}

@@ -1,0 +1,7 @@
+{
+ "status": 401,
+ "headers": {
+  "Content-Type": "text/html; charset=utf-8"
+ },
+ "body": "Unauthorized request, please make sure your API key is valid."
+}

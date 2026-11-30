@@ -7,7 +7,6 @@ use App\Lib\Harvester\Money\Decision;
 use App\Lib\Harvester\Port\Default\{CoverageScorer, HeuristicFeasibilityEstimator, PricingCostEstimator, RuleSourceClassifier};
 use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FilePlanVersionRepository, FileRowRepository, FileRunEventRepository, FileRunRepository};
 use App\Lib\Harvester\Service\{InlineSearchStarter, PlanDrafter, RunExecutor, RunService, RunServiceFactory, SearchStarter, TemplateStore, UnderstoodSynthesizer};
-use App\Lib\Harvester\Strictness;
 use App\Lib\Harvester\Understanding\{Assignment, AssignmentReader, NameLookup, Understander};
 use App\Test\Production\TempDir;
 use PHPUnit\Framework\TestCase;
@@ -29,8 +28,7 @@ final class QuestionDecisionTest extends TestCase
     protected function setUp(): void
     {
         $this->dir = TempDir::make('sj_question_');
-        $this->clearSwitches();
-        putenv(Strictness::FEATURES_ENV . '=understand_first');
+        $this->clearSwitches();   // understand_first as committed: on
     }
 
     protected function tearDown(): void

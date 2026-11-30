@@ -321,7 +321,34 @@ final class PlanChange
         }
         $skip = array_column(self::skippedSuggestions($ds, $plan, $reading), 'id');
         if ($skip !== []) { $this->svc->answerProposals($datasetId, [], $skip); }
-        return [AssistReply::command('proposal', $this->goOn($datasetId)), PlanChangeRecords::APPLIED];
+        $cut = $this->judgedAgain($datasetId, $reading);
+        return [AssistReply::command('proposal', trim($this->goOn($datasetId) . ' ' . self::cutSaidOf(count($cut)))), PlanChangeRecords::APPLIED];
+    }
+
+    /**
+     * After a change to what counts or the place was applied once a run had found rows, those rows judged again under the new
+     * plan's checks (RunService::judgeAgainAfterChange): a row it rejects is cut with the reason. A judging that fails (the AI, the
+     * funds) leaves the rows as they were, the change applied. @return list<string> the rows it cut
+     */
+    private function judgedAgain(string $datasetId, ChangeReading $r): array
+    {
+        if (($r->criteria === null && $r->where === null && $r->request === null) || $this->svc->runs($datasetId) === []) { return []; }
+        try {
+            return $this->svc->judgeAgainAfterChange($datasetId);
+        } catch (\Throwable $e) {
+            error_log('SJ change of ' . $datasetId . ': the rows found so far were not judged again: ' . $e::class . ': ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /** What a change applied says of the rows found so far it cut ('' for none). */
+    public static function cutSaidOf(int $n): string
+    {
+        return match (true) {
+            $n <= 0 => '',
+            $n === 1 => '1 row found so far no longer fits and was cut, with the reason. You can put it back from Cut rows.',
+            default => number_format($n) . ' rows found so far no longer fit and were cut, each with the reason. You can put them back from Cut rows.',
+        };
     }
 
     /** Whether $reply is the answer of one that moved nothing (the change answered already, or not the search's any more). */

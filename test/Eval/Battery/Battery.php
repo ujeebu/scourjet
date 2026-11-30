@@ -172,7 +172,7 @@ final class Battery
     /**
      * What a case's planning costs in $mode (battery.json planning): the deciding model's measured planning and its reserve
      * (a model the table does not name: Sonnet's scaled to its output price, its reserve at least the battery's
-     * plan_reserve_usd), and in production the request's reading (understand_first) besides.
+     * plan_reserve_usd), and the request's reading (understand_first) besides when the mode's searches read it (Mode::readsRequest).
      *
      * @return array{model: string, usd: float, reserve_usd: float, from: string}
      */
@@ -193,7 +193,7 @@ final class Battery
         } else {
             [$usd, $reserve, $from] = [$floor, $floor, 'the plan reserve'];
         }
-        if ($mode->production() && in_array('understand_first', $mode->featuresOn(), true)) {
+        if ($mode->readsRequest()) {
             $usd += (float) ($this->data['planning']['request_reading']['usd'] ?? 0);
             $reserve += (float) ($this->data['planning']['request_reading']['reserve_usd'] ?? 0);
         }

@@ -437,10 +437,18 @@ final class Arsenal
         return 'a few';
     }
 
-    /** A call's price in dollars: the instance's own rate (providers.yml), else the catalog's figure. @param ?array<string, mixed> $tool */
+    /**
+     * A call's price in dollars: the instance's own rate (providers.yml), a price a call, or a price a credit of the provider's
+     * own times the credits the catalog says such a call takes; else the catalog's figure. @param ?array<string, mixed> $tool
+     */
     private static function usd(ProviderInstance $i, ?array $tool): string
     {
-        $per1000 = $i->costBasis === 'usd_per_1000_calls' && $i->costRate > 0 ? $i->costRate : (float) ($tool['credits']['usd_per_1000_calls'] ?? 0.0);
+        $credits = $tool['provider_credits_per_call'] ?? null;
+        $per1000 = match (true) {
+            $i->costBasis === 'usd_per_1000_calls' && $i->costRate > 0 => $i->costRate,
+            $i->costBasis === 'usd_per_1000_credits' && $i->costRate > 0 && is_numeric($credits) => $i->costRate * (float) $credits,
+            default => (float) ($tool['usd_per_1000_calls'] ?? 0.0),
+        };
         if ($per1000 <= 0) { return 'a few cents'; }
         return '$' . rtrim(rtrim(sprintf('%.4f', $per1000 / 1000), '0'), '.');
     }

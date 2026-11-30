@@ -116,7 +116,9 @@ final class CityNames
 
     /**
      * The names of the city a qualifier value names, folded, its value first; null when the value is no city this list or the
-     * search's location ($serpLocation) vouches for: a value with a digit, more than four words, or named by neither.
+     * search's location ($serpLocation) vouches for: a value with a digit, more than four words, or named by neither. A value
+     * that names its region after the city ("Denver, Colorado") names the city before the comma too: an address that says
+     * "Denver, CO" is in it.
      *
      * @return ?list<string>
      */
@@ -124,10 +126,11 @@ final class CityNames
     {
         $v = self::fold($value);
         if ($v === '' || preg_match('/\d/', $v) === 1 || count(explode(' ', $v)) > 4) { return null; }
-        $listed = $this->namesOf($v);
-        if ($listed !== null) { return array_values(array_unique([$v, ...$listed])); }
+        $head = str_contains($value, ',') ? self::fold(explode(',', $value, 2)[0]) : $v;
+        $listed = $this->namesOf($v) ?? ($head !== $v && $head !== '' ? $this->namesOf($head) : null);
+        if ($listed !== null) { return array_values(array_unique([$v, $head, ...$listed])); }
         foreach ((array) $serpLocation as $loc) {
-            if (is_scalar($loc) && self::names(self::fold((string) $loc), $v)) { return [$v]; }
+            if (is_scalar($loc) && self::names(self::fold((string) $loc), $v)) { return array_values(array_unique([$v, $head])); }
         }
         return null;
     }

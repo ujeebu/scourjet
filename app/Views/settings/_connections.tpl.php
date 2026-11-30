@@ -92,7 +92,7 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
         <input name="id" value="<?= $h($v('id')) ?>" placeholder="the provider's name, like openrouter" autocomplete="off" pattern="[a-z0-9][a-z0-9-]{0,31}">
       </label>
     </div>
-    <div class="fgrid" data-for="ujeebu serper anthropic openai compatible">
+    <div class="fgrid" data-for="ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl anthropic openai compatible">
       <label class="field"><span>API key</span>
         <input type="password" name="key" autocomplete="off" placeholder="Paste the key (optional for an endpoint on your own machine)"<?= $inv('key') ?>>
         <?= $err('key') ?>
@@ -102,7 +102,7 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
         <?= $err('key_env') ?>
       </label>
     </div>
-    <label class="field" data-for="compatible ujeebu serper anthropic openai"><span>Address (an OpenAI-compatible endpoint's; for the others, empty: the provider's own)</span>
+    <label class="field" data-for="compatible ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl anthropic openai"><span>Address (an OpenAI-compatible endpoint's; for the others, empty: the provider's own)</span>
       <input name="base_url" value="<?= $h($v('base_url')) ?>" placeholder="http://localhost:11434/v1" autocomplete="off" list="sj-conn-presets"<?= $inv('base_url') ?>>
       <datalist id="sj-conn-presets">
         <?php foreach ((array) (Adapters::of('compatible')['presets'] ?? []) as $name => $url): ?><option value="<?= $h($url) ?>"><?= $h($name) ?></option><?php endforeach ?>
@@ -133,7 +133,13 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
     </div>
     <p class="hint" data-for="compatible">An OpenAI-compatible endpoint covers a model on your own machine (Ollama, LM Studio, vLLM) and OpenRouter, Groq, Mistral, Together or Gemini's compatibility endpoint. Without rates, its calls' dollars stay unknown and each run is capped by tokens instead; 0 and 0 for a model on your own machine.</p>
     <p class="hint" data-for="builtin">The built-in fetcher needs no key: it reads pages with plain HTTP from this machine, keeps to robots.txt, asks a site at most once every <?= $h((string) (int) \App\Lib\Harvester\Provider\BuiltinFetchProvider::MIN_INTERVAL) ?> seconds and runs no JavaScript.</p>
-    <p class="hint" data-for="serper">Serper searches Google: web, maps and news (no jobs or videos). Its check runs one search, which uses one of your Serper credits.</p>
+    <p class="hint" data-for="serper">Serper searches Google: web, maps and news. Its check runs one search, which uses one of your Serper credits.</p>
+    <p class="hint" data-for="serpapi">SerpApi searches Google: web, news, maps, jobs and videos. Each search is one of your plan's searches.</p>
+    <p class="hint" data-for="scrapingbee">ScrapingBee reads pages and searches Google (web and news). A page is read as served first and rendered with JavaScript only when it needs it; a read the site blocks is tried once more on its premium proxies, which cost more credits.</p>
+    <p class="hint" data-for="zenrows">ZenRows reads pages. A page is read as served first and rendered with JavaScript only when it needs it; a read the site blocks is tried once more on its premium proxies, rendered, which cost more credits.</p>
+    <p class="hint" data-for="zyte">Zyte API reads pages. A page is read as served first and in Zyte's browser when it needs its JavaScript or the site blocks the plain read; a browser request is priced higher.</p>
+    <p class="hint" data-for="scraperapi">ScraperAPI reads pages. A page is read as served first and rendered with JavaScript only when it needs it; a read the site blocks is tried once more on its premium proxies, which cost more credits.</p>
+    <p class="hint" data-for="firecrawl">Firecrawl reads every page rendered and searches the web and news. A read the site blocks is tried once more on its enhanced proxies.</p>
     <div><button type="submit" class="btn" data-busy="Saving…">Save connection</button></div>
     <script>
     // Only the fields of the provider chosen (without JavaScript, all of them).

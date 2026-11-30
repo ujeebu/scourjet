@@ -35,4 +35,31 @@ final class ChangeReader
             ? $this->plans->counted($datasetId, $read)
             : $this->actions->run($datasetId, 'change', $read);
     }
+
+    /**
+     * A message after a run read before anything is saved or changed (Steering\SteerReader: a question, a note or a change, and
+     * the questions a change asks first), paid as a change's reading is.
+     *
+     * @param array{request: string, row: string, criteria: string, where: string, columns: list<string>, searches: list<string>} $context
+     * @return array{handling: string, touches: list<string>, questions: list<array{id: string, text: string, options: list<string>}>, language: string}
+     * @throws AiActionRefused when the account or the budgets cannot fund it; nothing is asked then
+     * @throws \RuntimeException when the AI fails
+     */
+    public function readSteer(string $datasetId, array $context, string $words): array
+    {
+        $reader = $this->interpreter->steerReader();
+        $steer = static fn(): array => $reader->read($context, $words, AiActions::maxTokens('change'));
+        if (PolicySpend::beforeFirstPass($this->records->get($datasetId))) { return $this->plans->counted($datasetId, $steer); }
+        return $this->actions->run($datasetId, 'change', $steer);
+    }
+
+    /**
+     * Once a change to what counts or the place is applied after a run: the rows found so far judged again under the new plan's
+     * checks (LookJudge over every row the engine kept), its AI paid as the change's reading is. @return list<string> the rows it cut
+     */
+    public function judgeAgain(string $datasetId, LookJudge $judge): array
+    {
+        $judging = static fn(): array => $judge->judgeAgain($datasetId, LookJudge::ALL_ROWS);
+        return $this->actions->run($datasetId, 'change', $judging);
+    }
 }

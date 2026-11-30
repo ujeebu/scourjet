@@ -96,6 +96,10 @@ final class PassFinalizer
         if (!empty($result['keyCapReached'])) {
             $summary['keyCapReached'] = true;   // hosted: the gateway said the account's key reached its monthly cap (SearchLoop stops the search)
         }
+        if (!empty($result['providers'])) {
+            // Each page and search provider's calls and dollars at the plan's rates, by connection (apart from Ujeebu's credits).
+            $summary['providers'] = (array) $result['providers'];
+        }
         if ((int) ($result['dataApiCredits'] ?? 0) > 0) {
             // The credits of its data API calls, within its credits (the edition's price; hosted, debited apart: Edition\BillingLedger).
             $summary['dataApiCredits'] = (int) $result['dataApiCredits'];

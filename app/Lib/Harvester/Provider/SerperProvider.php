@@ -8,9 +8,12 @@ use App\Lib\Harvester\Llm\SearchCall;
 /**
  * Serper.dev's Google results (web search only): POST JSON to <base>/search, /maps or /news (base: https://google.serper.dev,
  * or the catalog's base_uri). The search types it serves are web, maps and news (SearchTypes; the capability matrix,
- * app/Config/provider_adapters.json): a jobs or videos search is refused before anything is sent. A country (location: gl)
- * and a language (lang: hl) go with each search. Maps results come back as the places Ujeebu's maps search gives (title,
+ * app/Config/provider_adapters.json): a jobs or videos search is refused before anything is sent. A country (gl), a place
+ * finer than a country (location: SearchPlace) and a language (lang: hl) go with each search. Maps results come back as the places Ujeebu's maps search gives (title,
  * address, phone, website, category, rating, reviews, coordinates, the place's maps page by its cid), news as links.
+ *
+ * A maps results page past the first is asked at the place Serper read the first page at (its answer's ll), as Serper
+ * requires; one whose first page this provider has not read is none.
  *
  * Each search is one request, metered at the catalog's dollars per 1,000 searches. Its API's refusals are ProviderErrors
  * by kind (a refused key, an invalid request, a rate limit, a server error), which the search chain reads.
@@ -50,10 +53,22 @@ final class SerperProvider implements SerpProvider, SearchTypes
         }
         $endpoint = $this->base . self::TYPES[$type];
         $payload = ['q' => $query];
-        if (!empty($opts['location'])) { $payload['gl'] = strtolower((string) $opts['location']); }
+        // Its country (gl) and, for a place finer than a country ("Denver, Colorado"), the place itself (location).
+        $at = SearchPlace::of($opts);
+        if ($at->country !== null) { $payload['gl'] = $at->country; }
+        if ($at->place !== null) { $payload['location'] = $at->place; }
         if (!empty($opts['lang'])) { $payload['hl'] = strtolower((string) $opts['lang']); }
-        // A results page past the first (the engine's `page`), as Serper takes it.
-        if ((int) ($opts['page'] ?? 1) > 1) { $payload['page'] = (int) $opts['page']; }
+        // A results page past the first (the engine's `page`), as Serper takes it. A maps page past the first needs the map's
+        // place (ll), which Serper gives with the first page: one this provider has not seen the first page of is none.
+        $page = (int) ($opts['page'] ?? 1);
+        $mapsAt = $type === 'maps' ? self::mapsKey($payload) : null;
+        if ($page > 1) {
+            if ($mapsAt !== null) {
+                if (!isset($this->mapsLl[$mapsAt])) { return []; }
+                $payload['ll'] = $this->mapsLl[$mapsAt];
+            }
+            $payload['page'] = $page;
+        }
         $body = (string) json_encode($payload);
         // The answer is kept with the run's recording, and a replay answers it from there.
         $resp = SearchCall::through(new SearchCall($this->instance, 'POST', $endpoint, [], $body),
@@ -66,7 +81,20 @@ final class SerperProvider implements SerpProvider, SearchTypes
         if (!is_array($json)) {
             throw new ProviderError(ProviderError::SERVER, 'Serper ' . self::TYPES[$type] . ' answered with no JSON: ' . substr($resp->body, 0, 120));
         }
+        if ($mapsAt !== null && is_string($json['ll'] ?? null) && $json['ll'] !== '' && count($this->mapsLl) < self::MAPS_LL_KEPT) { $this->mapsLl[$mapsAt] ??= $json['ll']; }
         return $type === 'maps' ? self::places($json) : self::links($json[$type === 'news' ? 'news' : 'organic'] ?? []);
+    }
+
+    /** The most maps searches whose place (ll) a pass keeps for their next pages. */
+    private const MAPS_LL_KEPT = 500;
+
+    /** @var array<string, string> a maps search (its words, country and language) => the place Serper read its first page at (ll) */
+    private array $mapsLl = [];
+
+    /** A maps search's key for its place: its words, country and language. @param array<string, mixed> $payload */
+    private static function mapsKey(array $payload): string
+    {
+        return mb_strtolower(trim((string) ($payload['q'] ?? ''))) . '|' . ($payload['gl'] ?? '') . '|' . ($payload['hl'] ?? '');
     }
 
     /** @return list<array{title:?string,link:?string,description:?string,position:?int}> */

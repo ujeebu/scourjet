@@ -1,0 +1,9 @@
+{
+ "status": 401,
+ "headers": {
+  "Content-Type": "application/problem+json",
+  "X-Request-Cost": "0",
+  "X-Request-Credits": "0"
+ },
+ "body": "{\"code\":\"AUTH002\",\"detail\":\"Invalid API key.\",\"instance\":\"/v1\",\"status\":401,\"title\":\"Invalid apikey provided (AUTH002)\",\"type\":\"https://docs.zenrows.com/api-error-codes#AUTH002\"}"
+}

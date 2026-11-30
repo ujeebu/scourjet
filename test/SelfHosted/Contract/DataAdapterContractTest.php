@@ -85,6 +85,26 @@ final class DataAdapterContractTest extends TestCase
         $this->assertSame(['search', 'maps', 'news'], $s->searchTypes());
     }
 
+    public function test_serper_searches_a_place_finer_than_a_country_at_that_place(): void
+    {
+        $http = self::serperApi(['/maps' => [200, '{"places":[]}']]);
+        self::serper($http)->search('dog grooming salon', ['search_type' => 'maps', 'location' => 'Denver, Colorado, United States', 'lang' => 'en']);
+        $this->assertSame(['q' => 'dog grooming salon', 'gl' => 'us', 'location' => 'Denver, Colorado, United States', 'hl' => 'en'], json_decode($http->sent[0]['body'], true),
+            'its country and the place itself: a full place is never sent as a country code');
+    }
+
+    public function test_a_maps_page_past_the_first_is_asked_at_the_place_serper_read_the_first_page_at(): void
+    {
+        $http = self::serperApi(['/maps' => [[200, (string) json_encode(['ll' => '@39.7071291,-104.9079415,12z', 'places' => [['title' => 'Pampered Paws', 'cid' => '1']]])],
+            [200, (string) json_encode(['places' => [['title' => 'Grateful Dogg', 'cid' => '2']]])]]]);
+        $s = self::serper($http);
+        $this->assertSame([], $s->search('dog groomer', ['search_type' => 'maps', 'page' => 2]), 'no first page read: Serper cannot page it');
+        $this->assertSame([], $http->sent, 'nothing sent');
+        $s->search('dog groomer', ['search_type' => 'maps']);
+        $this->assertSame('Grateful Dogg', $s->search('dog groomer', ['search_type' => 'maps', 'page' => 2])[0]['title']);
+        $this->assertSame(['q' => 'dog groomer', 'll' => '@39.7071291,-104.9079415,12z', 'page' => 2], json_decode($http->sent[1]['body'], true));
+    }
+
     public function test_serper_empty_malformed_and_refused_answers(): void
     {
         $this->assertSame([], self::serper(self::serperApi(['/search' => [200, '{"organic":[]}']]))->search('nothing'));
