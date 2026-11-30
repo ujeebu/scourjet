@@ -124,17 +124,17 @@ final class RequestClarityFlowTest extends TestCase
         $this->assertSame('waiting', $s->status);
         $this->assertSame(['step', 'question', 'review_plan', 'questions'], array_keys($s->pending));
         $this->assertSame('Which condition should count?', $s->pending['question']['text'], 'the first, where a search with one question kept it');
-        $this->assertSame(['counts-1', 'counts-2', 'sources-1'], array_column($s->pending['questions'], 'id'));
+        $this->assertSame(['counts-1', 'counts-2', 'scope-1'], array_column($s->pending['questions'], 'id'));
         $this->assertSame([], $this->synth->read, 'nothing drafted, nothing spent on the search\'s runs');
         $this->assertCount(1, $this->llm->calls, 'one reading');
 
-        $this->assertTrue($svc->answerQuestions($ds->id, ['counts-1' => 'New', 'counts-2' => 'Unlocked', 'sources-1' => 'Apple, Best Buy, Amazon, Currys, Argos']));
+        $this->assertTrue($svc->answerQuestions($ds->id, ['counts-1' => 'New', 'counts-2' => 'Unlocked', 'scope-1' => 'Apple, Best Buy, Amazon, Currys, Argos']));
         $this->assertCount(1, $this->llm->calls, 'answers about its assumptions: no reading again');
         $this->assertSame('waiting', $this->state($svc, $ds->id)->status);
         $this->assertNotEmpty($this->state($svc, $ds->id)->pending['review'] ?? null, 'planned: on its plan-ready card');
         $a = $this->synth->read[0];
         $this->assertSame(['New', 'Unlocked', 'Apple, Best Buy, Amazon, Currys, Argos'], array_column($a->chosen(), 'chose'));
-        $this->assertSame('the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price', $a->criteria);
+        $this->assertSame('the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price, Apple, Best Buy, Amazon, Currys, Argos', $a->criteria);
         $plan = $svc->getPlan($ds->id);
         $u = Assignment::fromArray($plan->body['understanding']);
         $this->assertFalse($u->settled, 'planned: no longer settled');
@@ -156,7 +156,7 @@ final class RequestClarityFlowTest extends TestCase
         $this->assertCount(2, $this->synth->read, 'planned again: the setup and the plan drafted again (a change uses AI)');
         $a = $this->synth->read[1];
         $this->assertSame('Monthly plan price', $a->chosen()[2]['chose']);
-        $this->assertStringEndsWith('; New, Unlocked, Monthly plan price', $a->criteria);
+        $this->assertStringEndsWith('; New, Unlocked, Monthly plan price, Any retailer', $a->criteria);
         $this->assertNotSame($first, $svc->getPlan($ds->id)->id);
         $this->assertNotEmpty($this->state($svc, $ds->id)->pending['review'] ?? null, 'back on its plan-ready card');
         $this->assertFalse($svc->changeAssumption($ds->id, 'counts-9', 'x'), 'no such choice: nothing changes');
@@ -171,9 +171,12 @@ final class RequestClarityFlowTest extends TestCase
                 'chose' => 'one row per dental practice, with the practice name', 'alternatives' => ['one row per individual dentist'],
                 'question' => 'Should each row be a dental practice or an individual dentist?']]]);
         $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Collect dentists operating in Morocco, including their name, phone number, and website');
-        $this->assertNotEmpty($this->state($svc, $ds->id)->pending['review'] ?? null, 'what one row is is never asked: planned, on its plan-ready card');
-        $this->assertSame('dentist practice', $this->synth->read[0]->kind);
-        $this->assertSame(['Row unit'], array_column($this->synth->read[0]->assumed(), 'label'), 'its guess shown on the plan card');
+        $this->assertSame(['unit-1'], array_column(Assignment::pendingQuestions($this->state($svc, $ds->id)->pending), 'id'), 'what one row is is asked first');
+        // Answered with its best guess: planned on its plan-ready card.
+        $this->assertTrue($svc->answerQuestions($ds->id, ['unit-1' => 'one row per dental practice, with the practice name']));
+        $this->assertNotEmpty($this->state($svc, $ds->id)->pending['review'] ?? null, 'planned, on its plan-ready card');
+        $this->assertSame('dental practice', $this->synth->read[0]->kind, 'the answer is what one row is');
+        $this->assertSame(['Row unit'], array_column($this->synth->read[0]->chosen(), 'label'), 'the person\'s choice, shown on the plan card');
         $this->assertContains('retailer', array_column((array) $svc->getDataset($ds->id)->schema, 'name'), 'the identity drafted for it');
 
         $this->assertTrue($svc->changeAssumption($ds->id, 'unit-1', 'one row per individual dentist'));

@@ -39,7 +39,7 @@ use Taphra\TaphraException;
  *   document.querySelectorAll('[data-component]').forEach(el => {
  *       const load = el.dataset.bundle
  *           ? import(`/js/bundles/${el.dataset.bundle}.js`)
- *           : Promise.resolve(window.__WA_COMPONENTS__);
+ *           : Promise.resolve(window.__TAPHRA_COMPONENTS__);
  *       load.then(m => {
  *           const Component = m[el.dataset.component];
  *           if (Component) ReactDOM.createRoot(el).render(
@@ -248,8 +248,12 @@ abstract class Widget extends TaphraObject
         if (defined('APP_PATH')) {
             $locations[] = APP_PATH . SEP . 'Widgets' . SEP . $this->name . SEP . 'View' . SEP . $tplName;
         }
-        if (defined('WA_WIDGET_PATH')) {
-            $locations[] = WA_WIDGET_PATH . SEP . $this->name . SEP . 'View' . SEP . $tplName;
+        // TPHR_WIDGET_PATH: an extra folder of shared widgets. WA_WIDGET_PATH is
+        // its deprecated old name, still read until 2.0.
+        $widgetPath = defined('TPHR_WIDGET_PATH') ? TPHR_WIDGET_PATH
+            : (defined('WA_WIDGET_PATH') ? WA_WIDGET_PATH : null);
+        if (is_string($widgetPath) && $widgetPath !== '') {
+            $locations[] = $widgetPath . SEP . $this->name . SEP . 'View' . SEP . $tplName;
         }
 
         $tpl = '';

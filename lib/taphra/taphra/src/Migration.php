@@ -7,35 +7,9 @@ use Taphra\Migration\StateBackend\DatabaseStateBackend;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
-
-// ── Exception classes ─────────────────────────────────────────────────────────
-
-/** Thrown when the requested migration sub-command does not exist. */
-class MigrationMethodNotFoundException extends TaphraException {}
-
-/** Thrown when a migration file declares a connection type we cannot load. */
-class MigrationMissingConnectionTypeException extends TaphraException {}
-
-/** Thrown when the state storage path/table is not writable. */
-class MigrationStateFileOrDirectoryisNotWritableException extends TaphraException {}
-
-/** Thrown when the state file cannot be read. */
-class MigrationStateFileisNotReadableException extends TaphraException {}
-
-/** Thrown when `up <id>` or `down <id>` receives a non-numeric identifier. */
-class MigrationBadMigrationIdentifierException extends TaphraException {}
-
-/** Thrown when no migration files are found in the migrations directory. */
-class MigrationNoFilesFoundForConnectionException extends TaphraException {}
-
-/** Thrown when a migration file referenced by ID cannot be found on disk. */
-class MigrationMissingMigrationFileException extends TaphraException {}
-
-/** Thrown when a migration class name does not match the expected convention. */
-class MigrationClassMustBeNamedAsFollowsException extends TaphraException {}
 
 // ── Migration engine ──────────────────────────────────────────────────────────
 
@@ -206,7 +180,7 @@ class Migration
     {
         return implode("\n", [
             '',
-            'Taphra Migration — available commands:',
+            'Taphra Migration, available commands:',
             '',
             '  php taphra migrate                   Run all pending up-migrations',
             '  php taphra migrate:up [id]            Migrate up to a specific ID',
@@ -256,22 +230,22 @@ class Migration
 
             $obj = $this->loadMigrationObject($files, $id);
             echo ($this->dryRun
-                ? "[DRY RUN] Would run UP migration {$id} — {$files[$id]['description']}\n"
-                : "Running UP migration {$id} — {$files[$id]['description']}\n"
+                ? "[DRY RUN] Would run UP migration {$id}: {$files[$id]['description']}\n"
+                : "Running UP migration {$id}: {$files[$id]['description']}\n"
             );
 
             if ($this->performUpMigration($obj, $id, $files[$id]['description'], $batch)) {
                 $this->migrationsPerformed[] = $id;
             } else {
                 $this->afterMigrate();
-                return "Migration {$id} failed — stopping.";
+                return "Migration {$id} failed, stopping.";
             }
         }
 
         $this->afterMigrate();
 
         $count = count($this->migrationsPerformed);
-        $dryTag = $this->dryRun ? ' (dry run — nothing changed)' : '';
+        $dryTag = $this->dryRun ? ' (dry run, nothing changed)' : '';
 
         return $count > 0
             ? "{$count} up migration(s) performed{$dryTag}.\n" . $this->buildStateDisplay()
@@ -292,7 +266,7 @@ class Migration
         $ranIds  = $this->stateBackend->getRanIds();
 
         if (empty($ranIds)) {
-            return "No migrations have been run — nothing to roll back.\n" . $this->buildStateDisplay();
+            return "No migrations have been run, nothing to roll back.\n" . $this->buildStateDisplay();
         }
 
         $rawTarget = $this->args[1] ?? '';
@@ -322,27 +296,27 @@ class Migration
 
         foreach ($toRollback as $id) {
             if (!isset($files[$id])) {
-                echo "Warning: migration file for ID {$id} not found — skipping.\n";
+                echo "Warning: migration file for ID {$id} not found, skipping.\n";
                 continue;
             }
             $obj = $this->loadMigrationObject($files, $id);
             echo ($this->dryRun
-                ? "[DRY RUN] Would run DOWN migration {$id} — {$files[$id]['description']}\n"
-                : "Running DOWN migration {$id} — {$files[$id]['description']}\n"
+                ? "[DRY RUN] Would run DOWN migration {$id}: {$files[$id]['description']}\n"
+                : "Running DOWN migration {$id}: {$files[$id]['description']}\n"
             );
 
             if ($this->performDownMigration($obj, $id)) {
                 $this->migrationsPerformed[] = $id;
             } else {
                 $this->afterMigrate();
-                return "Rollback of migration {$id} failed — stopping.";
+                return "Rollback of migration {$id} failed, stopping.";
             }
         }
 
         $this->afterMigrate();
 
         $count  = count($this->migrationsPerformed);
-        $dryTag = $this->dryRun ? ' (dry run — nothing changed)' : '';
+        $dryTag = $this->dryRun ? ' (dry run, nothing changed)' : '';
 
         return $count > 0
             ? "{$count} down migration(s) performed{$dryTag}.\n" . $this->buildStateDisplay()
@@ -360,7 +334,7 @@ class Migration
         // We figure out the highest ID that belongs to the previous batch.
         $ranIds = $this->stateBackend->getRanIds();
         if (empty($ranIds)) {
-            return "No migrations have been run — nothing to roll back.\n";
+            return "No migrations have been run, nothing to roll back.\n";
         }
 
         // Delegate to migrateDown with no args (rolls back the last step).
@@ -708,8 +682,10 @@ class Migration
         if (empty($words)) {
             return 'NoDescription';
         }
-        $joined = trim(implode(' ', $words), '" :,.');
-        return Inflector::getInstance()->studlyCaps($joined);
+        // Letters and digits only: the description becomes part of a file
+        // name and a class name, so separators, dots and slashes are dropped.
+        $studly = \Taphra\Console\GeneratorInput::studlyFromText(implode(' ', array_map('strval', $words)));
+        return $studly !== '' ? $studly : 'NoDescription';
     }
 
     /**

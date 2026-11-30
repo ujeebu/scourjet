@@ -8,7 +8,7 @@ namespace Taphra\Auth;
  * Zero external dependencies — suitable for traditional server-rendered apps.
  *
  * Configuration (passed to the constructor or read from app.yml):
- *   new SessionAuth(['session_key' => '_wa_user'])
+ *   new SessionAuth(['session_key' => '_tphr_user'])
  *
  * Session fixation is mitigated by regenerating the session ID on login.
  */
@@ -33,13 +33,17 @@ class SessionAuth implements AuthInterface
     /**
      * {@inheritdoc}
      *
-     * Removes the user data from the session. Does not destroy the session
-     * so that other session data (flash messages, CSRF tokens) are preserved.
+     * Removes the user data from the session and gives the session a new ID,
+     * so a session ID seen while logged in is useless afterwards. Other session
+     * data (flash messages, CSRF tokens) is kept.
      */
     public function logout(): void
     {
         $this->startSession();
         unset($_SESSION[$this->sessionKey]);
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_regenerate_id(true);
+        }
     }
 
     /**
@@ -201,14 +205,14 @@ class SessionAuth implements AuthInterface
 
     /**
      * @param array $config Supported keys:
-     *                        'session_key'       (default '_wa_user')
-     *                        'remember_cookie'   (default '_wa_remember')
+     *                        'session_key'       (default '_tphr_user')
+     *                        'remember_cookie'   (default '_tphr_remember')
      *                        'secure'            (default null — auto-detects HTTPS)
      */
     public function __construct(array $config = [])
     {
-        $this->sessionKey         = $config['session_key']     ?? '_wa_user';
-        $this->rememberCookieName = $config['remember_cookie'] ?? '_wa_remember';
+        $this->sessionKey         = $config['session_key']     ?? '_tphr_user';
+        $this->rememberCookieName = $config['remember_cookie'] ?? '_tphr_remember';
         $this->secure             = isset($config['secure']) ? (bool) $config['secure'] : null;
     }
 
@@ -216,8 +220,9 @@ class SessionAuth implements AuthInterface
      * Build the setcookie() options array with the secure flag resolved.
      *
      * When 'secure' was not set explicitly in the constructor, it is derived
-     * from the current request: true when the connection is HTTPS, false over
-     * plain HTTP. This means remember-me cookies are automatically marked
+     * from the current request: true when the connection is HTTPS (directly,
+     * or X-Forwarded-Proto: https from a proxy in app.trusted_proxies), false
+     * over plain HTTP. This means remember-me cookies are automatically marked
      * secure in production and still work during local HTTP development.
      */
     private function cookieOptions(int $expiry): array
@@ -227,8 +232,10 @@ class SessionAuth implements AuthInterface
             'path'     => '/',
             'httponly' => true,
             'samesite' => 'Lax',
+            // The same HTTPS detection as the session cookie: X-Forwarded-Proto
+            // counts only from app.trusted_proxies.
             'secure'   => $this->secure
-                ?? (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                ?? \Taphra\Http\SecurityHeadersMiddleware::isHttps($_SERVER),
         ];
     }
 
@@ -237,8 +244,10 @@ class SessionAuth implements AuthInterface
      */
     private function startSession(): void
     {
+        // Through Session::start(), so the configured save handler (database
+        // sessions) and the safe cookie settings apply here too.
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
+            \Taphra\Session::start();
         }
     }
 }

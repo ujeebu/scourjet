@@ -7,6 +7,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:test <Name> [--unit|--integration]`
@@ -16,6 +17,10 @@ class MakeTestCommand extends Command
 {
     protected static $defaultName = 'make:test';
 
+    /**
+     * Declare the name argument (without the Test suffix) and the --unit (default)
+     * and --integration flags.
+     */
     protected function configure(): void
     {
         $this
@@ -25,6 +30,11 @@ class MakeTestCommand extends Command
             ->addOption('integration', 'i', InputOption::VALUE_NONE, 'Generate an integration test');
     }
 
+    /**
+     * Write test/unit/<Name>Test.php (test/integration/ with --integration) under
+     * ROOT_PATH: a PHPUnit test with one passing example. Fails when the file
+     * exists; an invalid name returns INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('ROOT_PATH')) {
@@ -32,7 +42,11 @@ class MakeTestCommand extends Command
             return Command::FAILURE;
         }
 
-        $name        = ucfirst($input->getArgument('name'));
+        $name        = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $integration = $input->getOption('integration');
         $subDir      = $integration ? 'integration' : 'unit';
         $testPath    = ROOT_PATH . DIRECTORY_SEPARATOR . 'test' . DIRECTORY_SEPARATOR . $subDir;

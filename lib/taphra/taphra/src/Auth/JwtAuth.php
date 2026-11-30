@@ -20,6 +20,9 @@ use Taphra\TaphraException;
  *       'header'  => 'Authorization',          // HTTP header name
  *   ])
  *
+ * Only access tokens authenticate: a token whose token_use claim is not
+ * "access" (a refresh token) is refused, as in JwtMiddleware.
+ *
  * Issuing a token after credential verification:
  *   $driver = new JwtAuth(['secret' => $secret]);
  *   Auth::setDriver($driver);
@@ -57,7 +60,8 @@ class JwtAuth implements AuthInterface
     {
         if (!class_exists('\\Firebase\\JWT\\JWT')) {
             throw new TaphraException(
-                'JwtAuth requires firebase/php-jwt. Run: composer require firebase/php-jwt'
+                'JwtAuth requires firebase/php-jwt, which is not installed. Run: composer require firebase/php-jwt'
+                . ' (or use Taphra\\Auth\\JwtMiddleware, which needs no extra package).'
             );
         }
         if (empty($config['secret'])) {
@@ -65,6 +69,12 @@ class JwtAuth implements AuthInterface
         }
         $this->secret = $config['secret'];
         $this->algo   = $config['algo']   ?? 'HS256';
+        if (is_string($this->secret) && str_starts_with(strtoupper((string) $this->algo), 'HS')
+            && strlen($this->secret) < Jwt::MIN_SECRET_BYTES) {
+            throw new TaphraException(
+                'JwtAuth: the ' . $this->algo . ' secret must be at least ' . Jwt::MIN_SECRET_BYTES . ' bytes long.'
+            );
+        }
         $this->ttl    = $config['ttl']    ?? 3600;
         $this->header = $config['header'] ?? 'Authorization';
     }
@@ -106,6 +116,17 @@ class JwtAuth implements AuthInterface
     }
 
     /**
+     * Forget the token decoded for the previous request. A long-running worker
+     * keeps this driver between requests; without this, a request with no
+     * token would still see the last request's user.
+     */
+    public function resetRequestState(): void
+    {
+        $this->currentUser = null;
+        $this->resolved    = false;
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function check(): bool
@@ -126,7 +147,10 @@ class JwtAuth implements AuthInterface
     }
 
     /**
-     * Issue a signed JWT for $user and return the token string.
+     * Issue a signed access token for $user and return the token string.
+     *
+     * The token carries token_use "access" unless $user sets token_use; only
+     * access tokens authenticate (see Jwt::isAccessToken()).
      *
      * @param  array $user User payload to encode.
      * @return string      Signed JWT.
@@ -134,7 +158,7 @@ class JwtAuth implements AuthInterface
     public function issue(array $user): string
     {
         $now     = time();
-        $payload = array_merge($user, [
+        $payload = array_merge([Jwt::USE_CLAIM => Jwt::ACCESS], $user, [
             'jti' => bin2hex(random_bytes(16)), // unique token ID — use for revocation blacklists
             'iat' => $now,
             'exp' => $now + $this->ttl,
@@ -167,6 +191,12 @@ class JwtAuth implements AuthInterface
                 new \Firebase\JWT\Key($this->secret, $this->algo)
             );
             $payload = (array) $decoded;
+
+            // A refresh token is only good at the refresh endpoint.
+            if (!Jwt::isAccessToken($payload)) {
+                $this->currentUser = null;
+                return null;
+            }
 
             // Reject revoked tokens (jti in revocation list)
             if (!empty($payload['jti']) && JwtRevocation::isRevoked($payload['jti'])) {

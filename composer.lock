@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c6534a966219f5bd77250d4f0e65db78",
+    "content-hash": "11c95ca04d5894e3e0db008d038045f0",
     "packages": [
         {
             "name": "doctrine/inflector",
@@ -1723,6 +1723,78 @@
             "time": "2026-05-27T06:59:30+00:00"
         },
         {
+            "name": "symfony/process",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/process.git",
+                "reference": "2c176461fd9614ffa1bb292ca7c95205d0e928c9"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/process/zipball/2c176461fd9614ffa1bb292ca7c95205d0e928c9",
+                "reference": "2c176461fd9614ffa1bb292ca7c95205d0e928c9",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1"
+            },
+            "conflict": {
+                "symfony/dependency-injection": "<8.1"
+            },
+            "require-dev": {
+                "symfony/config": "^7.4|^8.0",
+                "symfony/dependency-injection": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Process\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Executes commands in sub-processes",
+            "homepage": "https://symfony.com",
+            "support": {
+                "source": "https://github.com/symfony/process/tree/v8.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-23T09:50:06+00:00"
+        },
+        {
             "name": "symfony/service-contracts",
             "version": "v3.7.0",
             "source": {
@@ -1973,246 +2045,28 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:32:16+00:00",
-            "published-time": "2026-11-25T09:24:23+00:00"
-        },
-        {
-            "name": "taphra/ai",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/ai",
-                "reference": "4bbed84412a4a534fdaa76416be155d91cc1272f"
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-json": "*",
-                "php": ">=8.2"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\Ai\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "AI layer for Taphra — providers (Anthropic, OpenAI, Ollama), AgentLoop, MCP, tool use, structured output, conversations.",
-            "keywords": [
-                "agent",
-                "ai",
-                "anthropic",
-                "llm",
-                "mcp",
-                "ollama",
-                "openai"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "taphra/billing",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/billing",
-                "reference": "076514a2b9c41e6aa75cfcda8404df65d849264d"
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-json": "*",
-                "php": ">=8.2",
-                "taphra/container": "@dev",
-                "taphra/db": "@dev"
-            },
-            "suggest": {
-                "stripe/stripe-php": "Required when using the Stripe provider (^12.0)"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\Billing\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Billing layer for Taphra — provider abstraction, Stripe v1, subscriptions, webhooks.",
-            "keywords": [
-                "billing",
-                "payments",
-                "stripe",
-                "subscriptions",
-                "webhooks"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "taphra/container",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/container",
-                "reference": "c2708a5e00d41c2a333c0f2e1d4ac7b252de3568"
-            },
-            "require": {
-                "php": ">=8.2",
-                "psr/container": "^2.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "PSR-11 service container and ServiceProvider base class for Taphra.",
-            "keywords": [
-                "container",
-                "dependency-injection",
-                "ioc",
-                "psr-11",
-                "service-provider"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "taphra/crypt",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/crypt",
-                "reference": "04577fa7d9e5e35e3c4ddb4fb6b7b7e7fe4a737f"
-            },
-            "require": {
-                "ext-sodium": "*",
-                "php": ">=8.2"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Authenticated encryption for PHP — XSalsa20-Poly1305 via libsodium. Zero dependencies.",
-            "keywords": [
-                "cryptography",
-                "encryption",
-                "libsodium",
-                "secretbox"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "taphra/db",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/db",
-                "reference": "fa8f2e351d8a3172db20092a4ef05aa2fe29d937"
-            },
-            "require": {
-                "ext-pdo": "*",
-                "php": ">=8.2",
-                "psr/log": "^3.0"
-            },
-            "suggest": {
-                "ext-mongodb": "Required for MongodbConnection (PECL extension)",
-                "mongodb/mongodb": "Required for MongodbConnection (official PHP library)",
-                "predis/predis": "Required for RedisConnection"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Database abstraction layer for PHP — PDO/SQL, document, key-value drivers, query builder, SQL adapters. Zero framework dependencies.",
-            "keywords": [
-                "database",
-                "orm",
-                "pdo",
-                "query-builder",
-                "sql"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "taphra/l10n",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/l10n",
-                "reference": "4d8be5d106c62335abdbb554be16f12e610b5ffd"
-            },
-            "require": {
-                "php": ">=8.2",
-                "symfony/yaml": "^7.0"
-            },
-            "suggest": {
-                "ext-intl": "CLDR plural rules, digits and number formats (MessageFormatter, NumberFormatter); without it a built-in subset is used"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Localisation engine for PHP — dot-notation keys or source text as the key, ICU MessageFormat through intl (built-in plural subset without it), PHP-array cache.",
-            "keywords": [
-                "i18n",
-                "l10n",
-                "localisation",
-                "localization",
-                "plural",
-                "translation"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
+            "time": "2026-11-16T12:32:16+00:00"
         },
         {
             "name": "taphra/taphra",
-            "version": "3.0.0",
+            "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "lib/taphra",
-                "reference": "1b9edd6f5a34f35b9cc33f9fa4147dfdc54e6854"
+                "reference": "516e2e60ecf05f78f9362d647d0543c46a864a52"
             },
             "require": {
                 "doctrine/inflector": "^2.1",
+                "ext-curl": "*",
+                "ext-json": "*",
+                "ext-mbstring": "*",
+                "ext-pdo": "*",
+                "ext-sodium": "*",
                 "filp/whoops": "^2.15",
                 "nyholm/psr7": "^1.8",
                 "nyholm/psr7-server": "^1.1",
                 "pda/pheanstalk": "^4.0",
-                "php": ">=8.2",
+                "php": "^8.2",
                 "phpmailer/phpmailer": "^6.9",
                 "predis/predis": "^2.2",
                 "psr/container": "^2.0",
@@ -2223,70 +2077,93 @@
                 "psr/simple-cache": "^3.0",
                 "relay/relay": "^3.0",
                 "symfony/console": "^7.0",
-                "symfony/yaml": "^7.0",
-                "taphra/ai": "@dev",
-                "taphra/billing": "@dev",
-                "taphra/container": "@dev",
-                "taphra/crypt": "@dev",
-                "taphra/db": "@dev",
-                "taphra/l10n": "@dev",
-                "taphra/validator": "@dev"
+                "symfony/process": "^7.0 || ^8.0",
+                "symfony/yaml": "^7.0"
+            },
+            "replace": {
+                "taphra/ai": "self.version",
+                "taphra/billing": "self.version",
+                "taphra/container": "self.version",
+                "taphra/crypt": "self.version",
+                "taphra/db": "self.version",
+                "taphra/l10n": "self.version",
+                "taphra/validator": "self.version"
+            },
+            "require-dev": {
+                "code-lts/doctum": "^5.5",
+                "doctrine/instantiator": "^2.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^11.0",
+                "psy/psysh": "^0.12",
+                "taphra/dev": "^1.0"
+            },
+            "suggest": {
+                "ext-dom": "Required by Taphra\\HtmlSanitizer",
+                "ext-intl": "CLDR plural rules, digits and number formats (MessageFormatter, NumberFormatter); without it a built-in subset is used",
+                "ext-mongodb": "Required for MongodbConnection (PECL extension)",
+                "ext-pcntl": "Lets queue:work run several workers (--concurrency) and stop cleanly on SIGTERM",
+                "firebase/php-jwt": "Required by Taphra\\Auth\\JwtAuth (the jwt auth driver); JwtMiddleware and Jwt need nothing extra (^7.2; 6.10+ has the same API, but Composer's audit blocks 6.x)",
+                "itsgoingd/clockwork": "Request profiling in development (^5.0)",
+                "mongodb/mongodb": "Required for MongodbConnection (official PHP library)",
+                "predis/predis": "Required for RedisConnection",
+                "stripe/stripe-php": "Required when using the Stripe provider (^12.0)"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Taphra\\": "taphra/src/",
-                    "App\\": "app/"
+                    "Taphra\\Ai\\": "packages/ai/src/",
+                    "Taphra\\Billing\\": "packages/billing/src/",
+                    "Taphra\\": [
+                        "taphra/src/",
+                        "packages/container/src/",
+                        "packages/crypt/src/",
+                        "packages/db/src/",
+                        "packages/l10n/src/",
+                        "packages/validator/src/"
+                    ]
                 },
                 "files": [
                     "taphra/src/helpers.php"
                 ]
             },
+            "autoload-dev": {
+                "classmap": [
+                    "test/fixtures/app/Config/",
+                    "test/fixtures/app/Controllers/",
+                    "test/fixtures/app/DataStores/",
+                    "test/fixtures/app/Helpers/",
+                    "test/fixtures/app/Lib/",
+                    "test/fixtures/app/Models/"
+                ]
+            },
             "license": [
                 "MIT"
             ],
-            "description": "The core files for the Taphra framework (copy bundled with ScourJet)",
-            "keywords": [
-                "PHP",
-                "application",
-                "development",
-                "framework",
-                "taphra",
-                "website"
-            ],
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "taphra/validator",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "lib/taphra/packages/validator",
-                "reference": "3d2a2726894b864cf4e55e8265d157ca1bb1ba7c"
-            },
-            "require": {
-                "ext-mbstring": "*",
-                "php": ">=8.2"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Taphra\\": "src/"
+            "authors": [
+                {
+                    "name": "Prodacity LLC",
+                    "homepage": "https://taphra.dev"
                 }
-            },
-            "license": [
-                "MIT"
             ],
-            "description": "Fluent input validator for PHP — 20+ built-in rules, custom rules, zero dependencies.",
+            "description": "A full-stack PHP framework: MVC, database layer, auth, queues, AI providers, tool-use agents and an MCP server.",
+            "homepage": "https://taphra.dev",
             "keywords": [
-                "form",
-                "input",
-                "validation",
-                "validator"
+                "ai",
+                "framework",
+                "mcp",
+                "mvc",
+                "orm",
+                "php",
+                "psr-15",
+                "psr-7"
             ],
+            "support": {
+                "issues": "https://github.com/taphra/taphra/issues",
+                "source": "https://github.com/taphra/taphra",
+                "docs": "https://taphra.dev/docs/",
+                "security": "https://github.com/taphra/taphra/security/policy"
+            },
             "transport-options": {
                 "symlink": false,
                 "relative": true
@@ -4078,14 +3955,12 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "taphra/taphra": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

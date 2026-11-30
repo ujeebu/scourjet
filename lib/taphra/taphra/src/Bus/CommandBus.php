@@ -13,8 +13,9 @@ use Psr\Container\ContainerInterface;
  * ## Handler resolution (in order)
  *
  * 1. Explicit registration via register()
- * 2. Convention: strip "Command" suffix → append "Handler",
- *    look in APP_NAMESPACE\Handlers\ (or the command's own namespace)
+ * 2. Convention, only after setHandlerNamespace(): strip the "Command" suffix,
+ *    append "Handler" and look in that namespace ('' = the command's own
+ *    namespace), so RegisterUserCommand gives App\Handlers\RegisterUserHandler
  *
  * ## Handler signature
  *
@@ -58,6 +59,11 @@ class CommandBus
     /** @var string|null  Namespace to search for handlers; null = convention disabled (require explicit register()) */
     protected $handlerNamespace = null;
 
+    /**
+     * Create a bus. Handler classes the container has are taken from it; others
+     * are created with new and no arguments. Without a container, all handlers
+     * are created with new.
+     */
     public function __construct(?ContainerInterface $container = null)
     {
         $this->container = $container;
@@ -84,12 +90,6 @@ class CommandBus
         $this->middleware[] = $middleware;
     }
 
-    /**
-     * Set the namespace to search for handler classes.
-     * Defaults to APP_NAMESPACE\Handlers.
-     *
-     * @param string $ns  e.g. 'App\CommandHandlers'
-     */
     /**
      * Opt into convention-based handler resolution.
      *
@@ -234,6 +234,10 @@ class CommandBus
         return new $class();
     }
 
+    /**
+     * Remove $suffix from the end of $name when it is there (RegisterUserCommand
+     * gives RegisterUser); otherwise return $name unchanged.
+     */
     protected function stripSuffix(string $name, string $suffix): string
     {
         $len = strlen($suffix);
@@ -243,12 +247,18 @@ class CommandBus
         return $name;
     }
 
+    /**
+     * Namespace part of a class name, or '' for a class in the global namespace.
+     */
     protected function classNamespace(string $class): string
     {
         $pos = strrpos($class, '\\');
         return $pos !== false ? substr($class, 0, $pos) : '';
     }
 
+    /**
+     * Class name without its namespace.
+     */
     protected function classBasename(string $class): string
     {
         $pos = strrpos($class, '\\');

@@ -1,6 +1,7 @@
 <?php
 namespace Taphra\Auth;
 
+use Taphra\Cache\AddIfAbsentInterface;
 
 /**
  * TOTP (Time-based One-Time Password) — RFC 6238.
@@ -37,6 +38,25 @@ class Totp
     // Base32 alphabet (RFC 4648)
     private const BASE32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
+    /** @var \Taphra\AttemptLimiterInterface|null Optional limit on failed codes per secret. */
+    private static ?\Taphra\AttemptLimiterInterface $limiter = null;
+
+    /**
+     * Limit failed verifications per secret (per account), for example
+     * 5 wrong codes per 5 minutes:
+     *
+     *   Totp::setAttemptLimiter(RateLimiter::make('totp', 5, 300));
+     *
+     * While the limit is reached verify() returns false without checking the
+     * code. Each wrong code counts as one attempt; a correct code clears the
+     * count. Pass null to remove the limiter. Also limit login attempts per
+     * IP and account in the app: this hook only covers the code check.
+     */
+    public static function setAttemptLimiter(?\Taphra\AttemptLimiterInterface $limiter): void
+    {
+        self::$limiter = $limiter;
+    }
+
     // -------------------------------------------------------------------------
     // Public API
     // -------------------------------------------------------------------------
@@ -62,9 +82,15 @@ class Totp
      * $window controls clock-skew tolerance: 1 means accept the previous and
      * next 30-second window in addition to the current one. Keep it at 1.
      *
-     * Replay protection: once a counter step is accepted it is recorded in the
-     * cache. Any attempt to reuse the same code within the window is rejected,
-     * even if presented before the 30-second step expires.
+     * Replay protection: an accepted code is claimed in the cache, so it is
+     * accepted once, even when two requests send it at the same moment, and
+     * no older code is accepted after a newer one. The claim is one atomic
+     * step when the cache implements Taphra\Cache\AddIfAbsentInterface (the
+     * framework's cachers and the adapter Auth uses by default do). With a
+     * PSR-16 cache given to Auth::setCacheDriver() that does not, it falls
+     * back to get() then set(), and two requests with the same code at the
+     * same moment can both pass. The check fails closed: when the cache
+     * cannot be read or written, verify() returns false.
      *
      * @param  string $secret  Base32-encoded secret from generateSecret()
      * @param  string $code    6-digit string from the authenticator app
@@ -77,8 +103,16 @@ class Totp
             return false;
         }
 
+        $limitKey = 'totp_' . hash('sha256', $secret);
+        if (self::$limiter !== null && self::$limiter->tooManyAttempts($limitKey)) {
+            return false;
+        }
+
         $t        = (int) floor(time() / self::PERIOD);
         $lastUsed = self::getLastUsedCounter($secret);
+        if ($lastUsed === null) {
+            return false; // cache unavailable: cannot rule out a replay
+        }
 
         for ($i = -$window; $i <= $window; $i++) {
             $counter = $t + $i;
@@ -86,11 +120,16 @@ class Totp
                 continue; // already consumed — replay attempt
             }
             if (hash_equals(self::generate($secret, $counter), $code)) {
-                self::markCounterUsed($secret, $counter);
+                // Claimed already (a parallel replay), or not recorded: fail closed.
+                if (!self::claimCounter($secret, $counter, $window) || !self::markCounterUsed($secret, $counter, $window)) {
+                    return false;
+                }
+                self::$limiter?->clear($limitKey);
                 return true;
             }
         }
 
+        self::$limiter?->hit($limitKey);
         return false;
     }
 
@@ -146,42 +185,69 @@ class Totp
     // -------------------------------------------------------------------------
 
     /**
-     * Return the last accepted time counter for this secret, or -1 if none.
-     * Falls back gracefully if the cache is unavailable.
+     * Return the last accepted time counter for this secret, -1 if none, or
+     * null when the cache is unavailable (the caller then rejects the code).
      */
-    private static function getLastUsedCounter(string $secret): int
+    private static function getLastUsedCounter(string $secret): ?int
     {
         try {
             $stored = Services::cache()->get(self::replayCacheKey($secret));
             return $stored === null ? -1 : (int) $stored;
         } catch (\Throwable) {
-            return -1;
+            return null;
         }
     }
 
     /**
-     * Record the accepted counter in the cache so replays are rejected.
-     * TTL covers the full window so the entry expires naturally.
+     * Claim an accepted counter, so two requests with the same code cannot
+     * both pass: add() on a cache that implements AddIfAbsentInterface (one
+     * atomic step), otherwise get() then set(), which is not atomic. False
+     * when the code was claimed already or the cache failed.
      */
-    private static function markCounterUsed(string $secret, int $counter): void
+    private static function claimCounter(string $secret, int $counter, int $window): bool
     {
+        $key = self::replayCacheKey($secret) . '_' . $counter;
         try {
-            // Keep for (window + 1) full periods — enough to outlive any valid window.
-            Services::cache()->set(
-                self::replayCacheKey($secret),
-                $counter,
-                self::PERIOD * 4   // 2 minutes at the default 30-second step
-            );
+            $cache = Services::cache();
+            if ($cache instanceof AddIfAbsentInterface) {
+                return $cache->add($key, $counter, self::replayTtl($window));
+            }
+            return $cache->get($key) === null && $cache->set($key, $counter, self::replayTtl($window)) !== false;
         } catch (\Throwable) {
-            // Cache unavailable — code was still accepted; skip silently.
+            return false; // cache unavailable: fail closed
         }
     }
 
-    private static function replayCacheKey(string $secret): string
+    /**
+     * Record the last accepted counter, so no older code of the window is
+     * accepted after it.
+     */
+    private static function markCounterUsed(string $secret, int $counter, int $window): bool
     {
-        return '_wa_totp_used_' . hash('sha256', $secret);
+        try {
+            return Services::cache()->set(self::replayCacheKey($secret), $counter, self::replayTtl($window)) !== false;
+        } catch (\Throwable) {
+            return false; // cache unavailable: fail closed
+        }
     }
 
+    /**
+     * Seconds a claim must last: a code is accepted during the 2 * $window + 1
+     * steps around its own, so one step more outlives them all (two minutes
+     * at the default window of 1).
+     */
+    private static function replayTtl(int $window): int
+    {
+        return self::PERIOD * (2 * max(0, $window) + 2);
+    }
+
+    /** Cache key of the last accepted counter for a secret (hashed, so the secret never reaches the cache). */
+    private static function replayCacheKey(string $secret): string
+    {
+        return 'tphr_totp_used_' . hash('sha256', $secret);
+    }
+
+    /** RFC 4648 base32 encoding without '=' padding, as authenticator apps expect. */
     private static function base32Encode(string $bytes): string
     {
         $chars  = self::BASE32_CHARS;
@@ -205,10 +271,15 @@ class Totp
         return $result;
     }
 
+    /**
+     * Decode a base32 secret to raw bytes, in any letter case. Only the
+     * RFC 4648 alphabet (A-Z, 2-7) is read; anything else, padding and spaces
+     * included, is skipped.
+     */
     private static function base32Decode(string $input): string
     {
         $chars  = self::BASE32_CHARS;
-        $input  = strtoupper(preg_replace('/[^A-Z2-7]/', '', $input));
+        $input  = (string) preg_replace('/[^A-Z2-7]/', '', strtoupper($input));
         $result = '';
         $bits   = 0;
         $buf    = 0;

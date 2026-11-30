@@ -25,6 +25,7 @@ namespace Taphra\Billing\Results;
  */
 readonly class WebhookEvent
 {
+    /** Build a webhook event; see each property for what it holds. */
     public function __construct(
         /** Provider-assigned event ID (e.g. "evt_xxx" for Stripe). */
         public string $id,
@@ -54,6 +55,12 @@ readonly class WebhookEvent
         public int $createdAt,
     ) {}
 
+    /**
+     * The event as an array, with the related object as its own toArray() (or
+     * null). The raw payload is left out.
+     *
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [

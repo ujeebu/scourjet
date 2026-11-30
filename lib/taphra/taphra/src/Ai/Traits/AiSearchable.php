@@ -42,14 +42,19 @@ use Taphra\Cache\Cache;
  */
 trait AiSearchable
 {
-    /** Columns whose text is concatenated for embedding generation. */
-    protected $embeddableColumns = [];
+    // Configuration: declare these on the DataStore (a trait cannot declare
+    // them too, PHP rejects a class that redeclares a trait property with a
+    // different default):
+    //   protected $embeddableColumns = ['title', 'body'];  // text to embed
+    //   protected $embeddingColumn   = 'embedding_json';   // default shown
+    //   protected $embeddingProvider = null;               // null = config default
 
-    /** DB column that stores the embedding (native vector on PG, JSON TEXT elsewhere). */
-    protected $embeddingColumn = 'embedding_json';
-
-    /** AI provider name to use for embeddings (null = config default). */
-    protected $embeddingProvider = null;
+    /** The columns whose text is embedded: $embeddableColumns. */
+    private function aiEmbeddableColumns(): array { return (array) ($this->embeddableColumns ?? []); }
+    /** The column holding the embedding: $embeddingColumn, default embedding_json. */
+    private function aiEmbeddingColumn(): string { return (string) ($this->embeddingColumn ?? 'embedding_json'); }
+    /** The provider used for embeddings: $embeddingProvider, or null for the default provider. */
+    private function aiEmbeddingProvider(): ?string { return $this->embeddingProvider ?? null; }
 
     /**
      * Generate and store an embedding for the current active record after save.
@@ -59,33 +64,37 @@ trait AiSearchable
      */
     public function afterSave(mixed $data, mixed $result): void
     {
-        if (empty($this->embeddableColumns) || empty($this->activeRecord)) {
+        if (empty($this->aiEmbeddableColumns()) || empty($this->activeRecord)) {
             return;
         }
 
-        try {
-            $text   = $this->buildEmbeddableText();
-            $vector = AI::provider($this->embeddingProvider)->embed($text);
-
-            $pk = $this->activeRecord[$this->getPrimaryKey()] ?? null;
-            if ($pk === null) {
-                return;
-            }
-
-            // pgvector expects '[x,y,z,…]'; other DBs store as JSON
-            if ($this->isPostgresConnection()) {
-                $encoded = '[' . implode(',', array_map('floatval', $vector)) . ']';
-            } else {
-                $encoded = json_encode($vector);
-            }
-
-            $this->update(
-                [$this->getPrimaryKey() => $pk],
-                [$this->embeddingColumn => $encoded]
-            );
-        } catch (\Throwable $e) {
-            // silently skip — embedding is best-effort
+        $pkColumn = $this->aiSearchPrimaryKeyColumn();
+        $pk       = $this->activeRecord[$pkColumn] ?? null;
+        if ($pk === null || $pk === '') {
+            return;
         }
+
+        // Errors (provider down, missing column) propagate: a failed
+        // embedding must not pass silently.
+        $text   = $this->buildEmbeddableText();
+        $vector = AI::provider($this->aiEmbeddingProvider())->embed($text);
+
+        // pgvector expects '[x,y,z,…]'; other DBs store as JSON
+        if ($this->isPostgresConnection()) {
+            $encoded = '[' . implode(',', array_map('floatval', $vector)) . ']';
+        } else {
+            $encoded = json_encode($vector);
+        }
+
+        // Written by the framework, not mass-assigned: straight to the
+        // connection (bound key), so $fillable / $guarded do not drop it.
+        $this->connectionManager->update(
+            new \Taphra\Criteria($pkColumn, '=', $pk),
+            [$this->aiEmbeddingColumn() => $encoded],
+            $this->objectName,
+            []
+        );
+        $this->activeRecord[$this->aiEmbeddingColumn()] = $encoded;
     }
 
     /**
@@ -99,17 +108,17 @@ trait AiSearchable
      * back to loading all records into PHP and scoring them with cosine
      * similarity — accurate but O(n).
      *
+     * When the query cannot be embedded the provider's exception is thrown:
+     * records that were not ranked are never returned as results.
+     *
      * @param  string $query  Natural-language query string
      * @param  int    $limit  Maximum number of results to return
      * @return array  Records sorted by similarity (most similar first)
+     * @throws \Taphra\Ai\AiException When the provider cannot embed the query
      */
     public function semanticSearch(string $query, int $limit = 10): array
     {
-        try {
-            $queryVector = AI::provider($this->embeddingProvider)->embed($query);
-        } catch (\Throwable $e) {
-            return $this->find([], $limit)->toArray();
-        }
+        $queryVector = AI::provider($this->aiEmbeddingProvider())->embed($query);
 
         if ($this->isPostgresConnection()) {
             return $this->semanticSearchPgvector($queryVector, $limit);
@@ -131,21 +140,19 @@ trait AiSearchable
     private function semanticSearchPgvector(array $queryVector, int $limit): array
     {
         $table  = $this->objectName;
-        $col    = $this->embeddingColumn;
+        $col    = $this->aiEmbeddingColumn();
         $vecLit = '[' . implode(',', array_map('floatval', $queryVector)) . ']';
 
         try {
-            $pdo  = $this->connectionManager->getConnection();
-            $stmt = $pdo->prepare(
-                'SELECT * FROM "' . addslashes($table) . '"' .
-                ' WHERE "' . addslashes($col) . '" IS NOT NULL' .
-                ' ORDER BY "' . addslashes($col) . '" <=> :vec::vector' .
-                ' LIMIT :lim'
-            );
-            $stmt->bindValue(':vec', $vecLit, \PDO::PARAM_STR);
-            $stmt->bindValue(':lim', $limit,  \PDO::PARAM_INT);
-            $stmt->execute();
-            return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $conn = $this->connectionManager->getConnection();
+            $qt   = $conn->quoteIdentifier(\Taphra\DatabaseConnection::assertIdentifier($table, 'table'));
+            $qc   = $conn->quoteIdentifier(\Taphra\DatabaseConnection::assertIdentifier($col));
+            return $conn->query(
+                "SELECT * FROM {$qt} WHERE {$qc} IS NOT NULL ORDER BY {$qc} <=> CAST(? AS vector) LIMIT ?",
+                true,
+                false,
+                [$vecLit, max(1, $limit)]
+            ) ?: [];
         } catch (\Throwable $e) {
             // pgvector extension not installed, or column is still TEXT —
             // fall through to the PHP cosine loop
@@ -163,14 +170,14 @@ trait AiSearchable
      */
     private function semanticSearchPhp(array $queryVector, int $limit): array
     {
-        $records = $this->find(["$this->embeddingColumn !=" => ''])->toArray();
+        $records = $this->find([$this->aiEmbeddingColumn() . " !=" => ''])->toArray();
         if (empty($records)) {
             return [];
         }
 
         $scored = [];
         foreach ($records as $record) {
-            $raw = $record[$this->embeddingColumn] ?? '';
+            $raw = $record[$this->aiEmbeddingColumn()] ?? '';
             // Accepts both pgvector '[x,y]' literals and JSON-encoded arrays
             $stored = json_decode($raw, true);
             if (!is_array($stored) || empty($stored)) {
@@ -189,10 +196,14 @@ trait AiSearchable
         return array_column(array_slice($scored, 0, $limit), 'record');
     }
 
+    /**
+     * The text to embed: the non-empty $embeddableColumns values of the active record, joined
+     * with spaces.
+     */
     private function buildEmbeddableText(): string
     {
         $parts = [];
-        foreach ($this->embeddableColumns as $col) {
+        foreach ($this->aiEmbeddableColumns() as $col) {
             $val = $this->activeRecord[$col] ?? '';
             if ($val !== '' && $val !== null) {
                 $parts[] = $val;
@@ -201,9 +212,15 @@ trait AiSearchable
         return implode(' ', $parts);
     }
 
-    private function getPrimaryKey(): string
+    /**
+     * First primary-key column. (A private getPrimaryKey() here used to clash
+     * with DataStore::getPrimaryKey(), and it returned the key definition
+     * array, which then became an array key.)
+     */
+    private function aiSearchPrimaryKeyColumn(): string
     {
-        return $this->primaryKey ?? 'id';
+        $pk = $this->getPrimaryKey();
+        return is_array($pk) && $pk !== [] ? (string) array_key_first($pk) : 'id';
     }
 
     /** True when the DataStore is connected to a PostgreSQL database. */
@@ -213,6 +230,10 @@ trait AiSearchable
             && $this->getType() === \Taphra\DatabaseConnection::CONNTYPE_POSTGRES;
     }
 
+    /**
+     * Cosine similarity of two vectors, from -1 to 1. Only the components both vectors have are
+     * compared, and a zero vector gives 0.
+     */
     private function cosineSimilarity(array $a, array $b): float
     {
         $dot  = 0.0;

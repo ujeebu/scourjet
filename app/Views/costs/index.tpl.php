@@ -90,6 +90,12 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
     <?php endif ?>
   </div>
 
+  <div class="tabrow usage-tabs" role="tablist" aria-label="<?= ta('Usage') ?>">
+    <a href="#credits" role="tab" id="usage-tab-credits" aria-controls="usage-credits" aria-selected="true"><?= $h(t('Credits')) ?></a>
+    <a href="#storage" role="tab" id="usage-tab-storage" aria-controls="usage-storage" aria-selected="false" tabindex="-1"><?= $h(t('Storage')) ?></a>
+  </div>
+
+  <div id="usage-credits" role="tabpanel" aria-labelledby="usage-tab-credits">
   <div class="card panel flush">
 
     <!-- Stat cards -->
@@ -149,7 +155,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
           <div class="cbars<?= $pcCount <= 12 ? ' vals' : '' ?>" role="img" aria-label="<?= $h('New rows per run, ' . $pcCount . ' ' . ($pcCount === 1 ? 'run' : 'runs') . '. Latest: ' . $pcRows((int) $pcLast['newRows'])) ?>">
             <?php foreach ($perCycleRows as $i => $pc): $v = (int) $pc['newRows']; $hp = $pcMax > 0 ? max(2, (int) round($v / $pcMax * 100)) : 2;
               $label = ($i === 0 || $i === $pcCount - 1 || $i % $pcEvery === 0) ? (string) $pc['n'] : ''; ?>
-              <div class="cb" title="<?= $h('Run ' . $pc['n'] . ($pc['date'] !== '' ? ', ' . $pc['date'] : '') . ': ' . $pcRows($v)) ?>">
+              <div class="cb" title="<?= $h(\App\Lib\Harvester\Service\FirstLook::runName((int) $pc['n']) . ($pc['date'] !== '' ? ', ' . $pc['date'] : '') . ': ' . $pcRows($v)) ?>">
                 <span class="ca"><i style="height:<?= $hp ?>%"><b class="cv n"><?= $h($n0($v)) ?></b></i></span>
                 <span class="cl n"><?= $h($label) ?></span>
               </div>
@@ -179,7 +185,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
               <div class="sj-cost-ds dsrow<?= $isHosted ? ' one' : '' ?>" data-name="<?= $h(mb_strtolower((string) ($p['fullName'] ?? $p['name']))) ?>"<?= $idx >= $costCap ? ' data-cost-extra="1" hidden' : '' ?>>
                 <div class="top">
                   <div class="mn">
-                    <a href="/datasets/<?= $h($p['id']) ?>" title="<?= $h($p['fullName'] ?? $p['name']) ?>"><?= $h($p['name']) ?></a>
+                    <?php if (!empty($p['deleted'])): ?><span class="dsgone"><?= $h($p['name']) ?></span><?php else: ?><a href="/datasets/<?= $h($p['id']) ?>" title="<?= $h($p['fullName'] ?? $p['name']) ?>"><?= $h($p['name']) ?></a><?php endif ?>
                     <small class="n"><?= $h($n0($p['monthly'])) ?> credits this month<?= (string) ($p['perRow'] ?? '') !== '' ? ' · ' . $h($p['perRow']) : '' ?></small>
                   </div>
                   <span class="num n credits"><?= $h($n0($p['shown'] ?? $p['used'])) ?> credits</span>
@@ -271,9 +277,94 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
       </div>
     </div>
   </div>
+  </div>
+
+  <div id="usage-storage" role="tabpanel" aria-labelledby="usage-tab-storage" hidden>
+    <?php include __DIR__ . '/_storage.tpl.php'; ?>
+  </div>
 </div>
 
 <script>
+// The tabs, Credits and Storage: the address's #storage opens Storage (a link, the back button), arrow keys move between
+// them. The search picker scopes the credits only, so it shows on Credits only.
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('.usage-tabs [role="tab"]'));
+  if (!tabs.length) return;
+  var picker = document.getElementById('sj-cost-filter');
+  function show(panel) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === panel;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (picker) picker.hidden = panel !== 'usage-credits';
+  }
+  function fromAddress() { show(location.hash === '#storage' ? 'usage-storage' : 'usage-credits'); }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('keydown', function (e) {
+      var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      var next = tabs[(to + tabs.length) % tabs.length];
+      location.hash = next.getAttribute('href');
+      next.focus();
+    });
+  });
+  window.addEventListener('hashchange', fromAddress);
+  fromAddress();
+}());
+// Storage's list: the first rows by size, Show all for the rest, a search box over the whole list, and the sort.
+(function () {
+  var table = document.getElementById('sj-store-list');
+  if (!table) return;
+  var body = table.tBodies[0];
+  var rows = [].slice.call(body.rows);
+  var cap = parseInt(table.getAttribute('data-cap'), 10) || 20;
+  var q = document.getElementById('sj-store-q');
+  var none = document.getElementById('sj-store-none');
+  var all = document.getElementById('sj-store-all');
+  var sorts = [].slice.call(document.querySelectorAll('.store-tools [data-sort]'));
+  var expanded = false, by = 'size';
+  function num(r, k) { var v = r.getAttribute(k); return v === '' || v === null ? Infinity : +v; }
+  function order() {
+    rows.sort(function (a, b) {
+      if (by === 'next') { var x = num(a, 'data-next'), y = num(b, 'data-next'); if (x !== y) return x < y ? -1 : 1; }
+      return (num(b, 'data-size') - num(a, 'data-size')) || (a.getAttribute('data-name') < b.getAttribute('data-name') ? -1 : 1);
+    });
+    rows.forEach(function (r) { body.appendChild(r); });
+  }
+  function render() {
+    var term = (q.value || '').trim().toLowerCase(), shown = 0;
+    rows.forEach(function (r, i) {
+      var on = term === '' ? (expanded || i < cap) : (r.getAttribute('data-name') || '').indexOf(term) !== -1;
+      r.hidden = !on; if (on) shown++;
+    });
+    none.hidden = shown > 0;
+    if (all) {
+      all.parentNode.hidden = term !== '';
+      all.setAttribute('aria-expanded', String(expanded));
+      all.textContent = all.getAttribute(expanded ? 'data-less' : 'data-more');
+    }
+  }
+  function sortBy(b, focus) {
+    by = b.getAttribute('data-sort');
+    sorts.forEach(function (s) { var on = s === b; s.setAttribute('aria-checked', String(on)); s.tabIndex = on ? 0 : -1; });
+    if (focus) b.focus();
+    order(); render();
+  }
+  sorts.forEach(function (b, i) {
+    b.addEventListener('click', function () { sortBy(b, false); });
+    b.addEventListener('keydown', function (e) {
+      var to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      sortBy(sorts[(to + sorts.length) % sorts.length], true);
+    });
+  });
+  if (all) all.addEventListener('click', function () { expanded = !expanded; render(); });
+  q.addEventListener('input', render);
+}());
 // "Where your credits went": top rows first, a toggle for the rest, and a name filter that
 // searches the full list (matches show even when the list is collapsed).
 (function () {

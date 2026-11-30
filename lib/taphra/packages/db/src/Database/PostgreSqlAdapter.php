@@ -1,7 +1,7 @@
 <?php
 namespace Taphra\Database;
 
-use Taphra\TaphraException;
+use Taphra\Db\DbException;
 use Taphra\Criteria;
 
 /**
@@ -15,6 +15,9 @@ use Taphra\Criteria;
  */
 class PostgreSqlAdapter extends SqlAdapter
 {
+    /** PostgreSQL (and SQLite 3.35+, which inherits this adapter) support RETURNING. */
+    public function supportsReturning(): bool { return true; }
+
     /**
      * @param string $table
      * @param array  $data
@@ -28,7 +31,7 @@ class PostgreSqlAdapter extends SqlAdapter
         $valueList    = false;
         $valueSqlPart = '';
 
-        $sql = 'INSERT INTO "' . $table . '" ';
+        $sql = 'INSERT INTO ' . $this->quoteTable($table) . ' ';
 
         if (isset($data[0][0])) {
             // Multiple rows, no field list
@@ -37,7 +40,7 @@ class PostgreSqlAdapter extends SqlAdapter
             $formattedValueList = [];
             foreach ($data as $row) {
                 $formattedValueList[] = '(' . implode(',', array_fill(0, $numFields, '?')) . ')';
-                $valueList = array_merge($valueList, array_values($row));
+                $valueList = array_merge($valueList, $this->normaliseRow($row));
             }
             $valueSqlPart = implode(',', $formattedValueList);
 
@@ -49,20 +52,20 @@ class PostgreSqlAdapter extends SqlAdapter
             $formattedValueList = [];
             foreach ($data as $row) {
                 $formattedValueList[] = '(' . implode(',', array_fill(0, $numFields, '?')) . ')';
-                $valueList = array_merge($valueList, array_values($row));
+                $valueList = array_merge($valueList, $this->normaliseRow($row));
             }
-            $fields       = '("' . implode('","', $fieldList) . '")';
+            $fields       = '(' . implode(',', array_map([$this, 'quoteDataColumn'], $fieldList)) . ')';
             $valueSqlPart = implode(',', $formattedValueList);
 
         } elseif (!isset($data[0])) {
             // Single row, field list
-            $valueList    = array_values($data);
-            $fields       = '("' . implode('","', array_keys($data)) . '")';
+            $valueList    = $this->normaliseRow($data);
+            $fields       = '(' . implode(',', array_map([$this, 'quoteDataColumn'], array_keys($data))) . ')';
             $valueSqlPart = '(' . implode(',', array_fill(0, count($data), '?')) . ')';
 
         } else {
             // Single row, no field list
-            $valueList    = $data;
+            $valueList    = array_map([$this, 'normaliseValue'], $data);
             $valueSqlPart = '(' . implode(',', array_fill(0, count($data), '?')) . ')';
         }
 
@@ -72,7 +75,7 @@ class PostgreSqlAdapter extends SqlAdapter
             $ret['sqlWithParams'] = $sql . ' VALUES ' . $valueSqlPart . ($addendum ? ' ' . $addendum : '');
             $ret['values']        = $valueList;
         } else {
-            throw new TaphraException('database Error', 'No values to insert');
+            throw new DbException('Database Error', 'No values to insert');
         }
 
         return $ret;
@@ -88,18 +91,21 @@ class PostgreSqlAdapter extends SqlAdapter
      * @param array    $data
      * @param string[] $conflictColumns
      * @param string[] $updateColumns
+     * @param string|null $conflictWhere  Partial-index predicate for the conflict target
      * @return array{sqlWithParams: string, values: array}
      */
-    public function getUpsertStatement($table, array $data, array $conflictColumns, array $updateColumns) {
+    public function getUpsertStatement($table, array $data, array $conflictColumns, array $updateColumns, ?string $conflictWhere = null) {
         $insert = $this->getInsertStatement($table, $data, '');
 
-        $conflict = implode(', ', array_map(function ($c) { return '"' . $c . '"'; }, $conflictColumns));
+        $conflict = implode(', ', array_map([$this, 'quoteDataColumn'], $conflictColumns));
         $sets     = [];
         foreach ($updateColumns as $col) {
-            $sets[] = '"' . $col . '" = EXCLUDED."' . $col . '"';
+            $qc     = $this->quoteDataColumn($col);
+            $sets[] = $qc . ' = EXCLUDED.' . $qc;
         }
-        $addendum = 'ON CONFLICT (' . $conflict . ') DO UPDATE SET ' . implode(', ', $sets);
-        $insert['sqlWithParams'] .= ' ' . $addendum;
+        // A WHERE on the conflict target selects a partial unique index.
+        $target   = 'ON CONFLICT (' . $conflict . ')' . ($conflictWhere !== null ? ' WHERE ' . $conflictWhere : '');
+        $insert['sqlWithParams'] .= ' ' . $target . ' DO UPDATE SET ' . implode(', ', $sets);
         return $insert;
     }
 
@@ -113,25 +119,26 @@ class PostgreSqlAdapter extends SqlAdapter
     {
         $ret = ['sql' => '', 'fields' => '', 'values' => ''];
         $sr  = $this->selector2Params($selector);
-        $sql = 'UPDATE "' . $table . '" SET ';
+        $sql = 'UPDATE ' . $this->quoteTable($table) . ' SET ';
 
         if (isset($data[0])) {
             if (isset($data[0][0])) {
-                throw new \Taphra\TaphraException('Could not find fields to update in supplied data');
+                throw new DbException('Database Error', 'Could not find fields to update in supplied data');
             }
             // Multiple statements
             $valueList  = [];
             $lastRow    = null;
             foreach ($data as $row) {
-                $valueList[] = array_values($row);
+                $valueList[] = $this->normaliseRow($row);
                 $lastRow = $row;
             }
             $updateLine = [];
             foreach ($lastRow as $k => $v) {
-                $updateLine[] = '"' . $k . '"=?';
+                $updateLine[] = $this->quoteDataColumn($k) . '=?';
             }
             $ret['sqlWithParams'] = $sql . implode(',', $updateLine) . ' WHERE ' . $sr['sql'];
             $ret['values']        = $valueList;  // multi-row: where values appended per-execution
+            $ret['multi']         = true;        // one value-list per row
             return $ret;
         }
 
@@ -139,8 +146,8 @@ class PostgreSqlAdapter extends SqlAdapter
         $updateLine = [];
         $valueList  = [];
         foreach ($data as $k => $v) {
-            $updateLine[] = '"' . $k . '"=?';
-            $valueList[]  = $v;
+            $updateLine[] = $this->quoteDataColumn($k) . '=?';
+            $valueList[]  = $this->normaliseValue($v);
         }
         $ret['sqlWithParams'] = $sql . implode(',', $updateLine) . ' WHERE ' . $sr['sql'];
         $ret['values']        = array_merge($valueList, $sr['values']);
@@ -156,213 +163,7 @@ class PostgreSqlAdapter extends SqlAdapter
     public function getDeleteStatement($table, $selector)
     {
         $sr = $this->selector2Params($selector);
-        return ['sqlWithParams' => 'DELETE FROM "' . $table . '" WHERE ' . $sr['sql'], 'values' => $sr['values']];
-    }
-
-    /**
-     * Build a SELECT statement with embedded values (used for subquery/CTE/union embedding).
-     * Returns a plain SQL string — values from Criteria conditions are escaped and inlined.
-     *
-     * @param mixed $queryObj
-     * @return string
-     */
-    public function getSelectStatementEmbedded(&$queryObj): string
-    {
-        $distinctSql = $queryObj->getDistinct() ? 'DISTINCT ' : '';
-
-        $fields = [];
-        foreach ($queryObj->getSelectFields() as $field) {
-            $fields[] = $this->renderSelectField($field);
-        }
-        foreach ($queryObj->getRawSelectFragments() as $frag) {
-            $fields[] = $frag->sql;
-        }
-        foreach ($queryObj->getWindowSelects() as $w) {
-            $fields[] = $w['expr'] . ' ' . $w['over']->toSql() . ' AS ' . $this->quoteIdentifier($w['alias']);
-        }
-        $fieldsSql = empty($fields) ? '*' : implode(',', $fields);
-
-        $tables = [];
-        foreach ($queryObj->getFromTables() as $table) {
-            $tables[] = $this->_formTableStatement($table->name, $table->alias);
-        }
-        $joins = $queryObj->getJoins();
-        if (count($joins)) {
-            $tableJoins = [];
-            $firstJoin  = null;
-            foreach ($joins as $join) {
-                if ($firstJoin === null) { $firstJoin = $join; }
-                $tableJoins[] = $this->_formJoinStatement($join->table2, $join->alias, $join->condition, $join->joinType);
-            }
-            if (empty($tables) && $firstJoin !== null) {
-                $tables[] = $this->_formTableStatement($firstJoin->table1->name, $firstJoin->table1->alias);
-            }
-            $last = count($tables) - 1;
-            $tables[$last] .= ' ' . implode("\n", $tableJoins);
-        }
-        $tableSql = implode(',', $tables);
-
-        $whereSql = '';
-        if (count($queryObj->getWhereConditions()) > 0) {
-            $whereSql = $this->connection->criteriaToString($queryObj->getWhereConditions());
-        }
-        foreach ($queryObj->getRawWhereFragments() as $frag) {
-            $whereSql = $whereSql !== '' ? $whereSql . ' AND ' . $frag->sql : $frag->sql;
-        }
-
-        $groupBySql = '';
-        if (count($queryObj->getGroupByFields()) > 0) {
-            $groupBySql = $this->_formGroupByStatement($queryObj->getGroupByFields());
-        }
-
-        $havingSql = '';
-        if (count($queryObj->getHavingExpressions()) > 0) {
-            $havingSql = $this->connection->criteriaToString($queryObj->getHavingExpressions());
-        }
-        foreach ($queryObj->getRawHavingFragments() as $frag) {
-            $havingSql = $havingSql !== '' ? $havingSql . ' AND ' . $frag->sql : $frag->sql;
-        }
-
-        $orderSql = '';
-        if (count($queryObj->getOrderBy()) > 0) {
-            $orderSql = $this->_formOrderStatement($queryObj->getOrderBy());
-        }
-
-        $limitSql = '';
-        if ($queryObj->getLimit()) {
-            $limitSql = $this->_formLimitStatement($queryObj->getLimit(), $queryObj->getOffset());
-        }
-
-        $statement = 'SELECT ' . $distinctSql . $fieldsSql . ' FROM ' . $tableSql;
-        if ($whereSql !== '')   $statement .= ' WHERE '    . $whereSql;
-        if ($groupBySql !== '') $statement .= ' GROUP BY ' . $groupBySql;
-        if ($havingSql !== '')  $statement .= ' HAVING '   . $havingSql;
-        if ($orderSql !== '')   $statement .= ' ORDER BY ' . $orderSql;
-        if ($limitSql !== '')   $statement .= ' LIMIT '    . $limitSql;
-
-        foreach ($queryObj->getUnions() as $u) {
-            $keyword    = isset($u['type']) ? $u['type'] : ($u['all'] ? 'UNION ALL' : 'UNION');
-            $statement .= ' ' . $keyword . ' (' . $u['query']->toSqlString() . ')';
-        }
-
-        $lockSql = $this->getLockSql($queryObj->getLockMode());
-        if ($lockSql !== '') $statement .= ' ' . $lockSql;
-
-        $cteSql = $this->buildCteClause($queryObj);
-        if ($cteSql !== '') $statement = $cteSql . ' ' . $statement;
-
-        return $statement;
-    }
-
-    /**
-     * Build a parameterized SELECT statement.
-     * Returns ['sqlWithParams' => string, 'values' => array].
-     *
-     * @param mixed $queryObj
-     * @return array{sqlWithParams: string, values: array}
-     */
-    public function getSelectStatement(&$queryObj)
-    {
-        $distinctSql = $queryObj->getDistinct() ? 'DISTINCT ' : '';
-
-        // FIELDS — regular, raw, and window selects
-        $fields       = [];
-        $selectValues = [];
-        foreach ($queryObj->getSelectFields() as $field) {
-            $fields[] = $this->renderSelectField($field);
-        }
-        foreach ($queryObj->getRawSelectFragments() as $frag) {
-            $fields[]     = $frag->sql;
-            $selectValues = array_merge($selectValues, $frag->bindings);
-        }
-        foreach ($queryObj->getWindowSelects() as $w) {
-            $fields[] = $w['expr'] . ' ' . $w['over']->toSql() . ' AS ' . $this->quoteIdentifier($w['alias']);
-        }
-        $fieldsSql = empty($fields) ? '*' : implode(',', $fields);
-
-        $tables = [];
-        foreach ($queryObj->getFromTables() as $table) {
-            $tables[] = $this->_formTableStatement($table->name, $table->alias);
-        }
-        $joins = $queryObj->getJoins();
-        if (count($joins)) {
-            $tableJoins = [];
-            $firstJoin  = null;
-            foreach ($joins as $join) {
-                if ($firstJoin === null) { $firstJoin = $join; }
-                $tableJoins[] = $this->_formJoinStatement($join->table2, $join->alias, $join->condition, $join->joinType);
-            }
-            if (empty($tables) && $firstJoin !== null) {
-                $tables[] = $this->_formTableStatement($firstJoin->table1->name, $firstJoin->table1->alias);
-            }
-            $last = count($tables) - 1;
-            $tables[$last] .= ' ' . implode("\n", $tableJoins);
-        }
-        $tableSql = implode(',', $tables);
-
-        // WHERE — Criteria params + raw fragments
-        $whereSql    = '';
-        $whereValues = [];
-        if (count($queryObj->getWhereConditions()) > 0) {
-            $wr          = $this->connection->criteriaToParams($queryObj->getWhereConditions());
-            $whereSql    = $wr['sql'];
-            $whereValues = $wr['values'];
-        }
-        foreach ($queryObj->getRawWhereFragments() as $frag) {
-            $whereSql    = $whereSql !== '' ? $whereSql . ' AND ' . $frag->sql : $frag->sql;
-            $whereValues = array_merge($whereValues, $frag->bindings);
-        }
-
-        $groupBySql = '';
-        if (count($queryObj->getGroupByFields()) > 0) {
-            $groupBySql = $this->_formGroupByStatement($queryObj->getGroupByFields());
-        }
-
-        // HAVING — Criteria params + raw fragments
-        $havingSql    = '';
-        $havingValues = [];
-        if (count($queryObj->getHavingExpressions()) > 0) {
-            $hr           = $this->connection->criteriaToParams($queryObj->getHavingExpressions());
-            $havingSql    = $hr['sql'];
-            $havingValues = $hr['values'];
-        }
-        foreach ($queryObj->getRawHavingFragments() as $frag) {
-            $havingSql    = $havingSql !== '' ? $havingSql . ' AND ' . $frag->sql : $frag->sql;
-            $havingValues = array_merge($havingValues, $frag->bindings);
-        }
-
-        $orderSql = '';
-        if (count($queryObj->getOrderBy()) > 0) {
-            $orderSql = $this->_formOrderStatement($queryObj->getOrderBy());
-        }
-
-        // Use strict check: 0 means "no limit" (the SqlQuery default).
-        $limitSql = '';
-        if ($queryObj->getLimit()) {
-            $limitSql = $this->_formLimitStatement($queryObj->getLimit(), $queryObj->getOffset());
-        }
-
-        $statement = 'SELECT ' . $distinctSql . $fieldsSql . ' FROM ' . $tableSql;
-        if ($whereSql !== '')   $statement .= ' WHERE '    . $whereSql;
-        if ($groupBySql !== '') $statement .= ' GROUP BY ' . $groupBySql;
-        if ($havingSql !== '')  $statement .= ' HAVING '   . $havingSql;
-        if ($orderSql !== '')   $statement .= ' ORDER BY ' . $orderSql;
-        if ($limitSql !== '')   $statement .= ' LIMIT '    . $limitSql;
-
-        // Set operations — subqueries embedded as strings
-        foreach ($queryObj->getUnions() as $u) {
-            $keyword    = isset($u['type']) ? $u['type'] : ($u['all'] ? 'UNION ALL' : 'UNION');
-            $statement .= ' ' . $keyword . ' (' . $u['query']->toSqlString() . ')';
-        }
-
-        $lockSql = $this->getLockSql($queryObj->getLockMode());
-        if ($lockSql !== '') $statement .= ' ' . $lockSql;
-
-        $cteSql = $this->buildCteClause($queryObj);
-        if ($cteSql !== '') $statement = $cteSql . ' ' . $statement;
-
-        $allValues = array_merge($selectValues, $whereValues, $havingValues);
-        return ['sqlWithParams' => $statement, 'values' => $allValues];
+        return ['sqlWithParams' => 'DELETE FROM ' . $this->quoteTable($table) . ' WHERE ' . $sr['sql'], 'values' => $sr['values']];
     }
 
     /**
@@ -398,24 +199,9 @@ class PostgreSqlAdapter extends SqlAdapter
      */
     protected function _formLimitStatement($limit, $offset)
     {
+        $limit  = max(0, (int) $limit);
+        $offset = max(0, (int) $offset);
         return $limit . ($offset ? ' OFFSET ' . $offset : '');
-    }
-
-    /**
-     * Quote field parts with double-quotes instead of backticks.
-     *
-     * @param string $field
-     * @param string $operator
-     * @param mixed  $value
-     * @return string
-     */
-    public function conditionToString($field, $operator, $value)
-    {
-        $fieldParts = explode('.', $field);
-        foreach ($fieldParts as &$fp) {
-            $fp = '"' . $fp . '"';
-        }
-        return implode('.', $fieldParts) . ' ' . $operator . ' ' . $value;
     }
 
     // -------------------------------------------------------------------------
@@ -437,12 +223,15 @@ class PostgreSqlAdapter extends SqlAdapter
         return '';
     }
 
+    /**
+     * Render an array selector (see criteriaFromArray()) as SQL with the values
+     * inlined and quoted for this driver. Statements that run use
+     * selector2Params(), which binds the values instead.
+     */
     protected function criteriaArray2String($arr)
     {
-        $text = '';
-        foreach ($arr as $k => $a) {
-            $text .= "{$k}{$a}";
-        }
-        return $text;
+        // Rendered from a bound Criteria (values inlined with driver quoting);
+        // execution paths use selector2Params() and bind the values instead.
+        return $this->connection->criteriaToString($this->criteriaFromArray($arr));
     }
 }

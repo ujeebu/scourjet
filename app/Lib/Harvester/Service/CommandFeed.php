@@ -72,10 +72,9 @@ final class CommandFeed
                 foreach (array_slice($events, -self::LIVE_LINES) as $e) { $lines[] = ['seq' => $e->seq, 'msg' => trim($redactor->line($e->message)), 'err' => $e->type === 'error']; }
             }
             $state = self::runState($r, $live, $r->id === $stoppedIn);
-            // The search's first look (FirstLook) says so, running or done; one that stopped says how, as any run does.
-            if (FirstLook::isPass($r) && in_array($state, ['running', 'done'], true)) { $state = 'first look'; }
+            // The search's first look (FirstLook) is named so, never as a run of its own; it says how it ended as any run does.
             $items[] = ['type' => 'run', 'ts' => (string) $r->startedAt, 'id' => $r->id, 'n' => $r->cycle, 'status' => $r->status->value, 'live' => $live,
-                'state' => $state,
+                'state' => $state, 'name' => FirstLook::isPass($r) ? FirstLook::runName(FirstLook::CYCLE) : FirstLook::runName($r->cycle),
                 'rows' => (int) ($byCycle[$r->cycle]['rows'] ?? 0), 'complete' => (int) ($byCycle[$r->cycle]['complete'] ?? 0),
                 // What the run spent, in the words of the one spend truth (the state's SpendSummary::view): '' when the state has none.
                 'spend' => (string) ($wb['spend']['runs'][$r->id] ?? ''),

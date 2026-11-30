@@ -15,26 +15,26 @@ use Composer\Script\Event;
  */
 class PostInstall
 {
+    /**
+     * Write a new APP_SECRET_KEY to .env (replacing any existing one, creating the
+     * file if needed), create app/tmp/Log and app/tmp/Filecache with mode 0777,
+     * and print the next steps. Paths are relative to the current directory,
+     * which Composer sets to the new project's root.
+     */
     public static function run(Event $event): void
     {
         $io   = $event->getIO();
         $root = getcwd();
 
         $io->write('');
-        $io->write('<info>Taphra</info> — post-install setup');
+        $io->write('<info>Taphra</info> post-install setup');
         $io->write(str_repeat('─', 40));
 
         // ── Secret key ────────────────────────────────────────────────────────
         $envPath = $root . '/.env';
         $key     = bin2hex(random_bytes(32));
-        $content = file_exists($envPath) ? file_get_contents($envPath) : '';
-
-        if (str_contains($content, 'APP_SECRET_KEY')) {
-            $content = preg_replace('/^APP_SECRET_KEY=.*/m', "APP_SECRET_KEY=$key", $content);
-        } else {
-            $content .= "APP_SECRET_KEY=$key\n";
-        }
-        file_put_contents($envPath, $content);
+        $content = file_exists($envPath) ? (string) file_get_contents($envPath) : '';
+        file_put_contents($envPath, self::withSecretKey($content, $key));
         $io->write('  <info>✓</info> Secret key written to .env');
 
         // ── Tmp directories ───────────────────────────────────────────────────
@@ -53,9 +53,24 @@ class PostInstall
         $io->write('');
         $io->write('<info>Done!</info> Next steps:');
         $io->write('');
-        $io->write('  Configure your database in <comment>app/Config/databases.yml</comment>');
-        $io->write('  Run <comment>php taphra setup</comment>    — first-run wizard (DB, cache, migrations)');
-        $io->write('  Run <comment>php taphra serve</comment>    — development server on :8080');
+        $io->write('  Run <comment>php taphra serve</comment>    development server on http://127.0.0.1:8000');
+        $io->write('  Run <comment>php taphra setup</comment>    optional wizard: database, cache, migrations');
+        $io->write('  Databases and Redis are opt-in: see <comment>app/Config/databases.yml</comment> and <comment>app/Config/app.yml</comment>');
         $io->write('');
+    }
+
+    /**
+     * $envContent with APP_SECRET_KEY set to $key. Every APP_SECRET_KEY= line
+     * gets the new value; when there is no such line (a comment that only
+     * mentions the name does not count), one is added at the end.
+     */
+    public static function withSecretKey(string $envContent, string $key): string
+    {
+        $line = 'APP_SECRET_KEY=' . $key;
+        if (preg_match('/^APP_SECRET_KEY=/m', $envContent) === 1) {
+            return (string) preg_replace_callback('/^APP_SECRET_KEY=.*/m', static fn (): string => $line, $envContent);
+        }
+        $separator = $envContent === '' || str_ends_with($envContent, "\n") ? '' : "\n";
+        return $envContent . $separator . $line . "\n";
     }
 }

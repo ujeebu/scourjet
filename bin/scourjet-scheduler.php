@@ -84,6 +84,27 @@ if (is_dir(dirname($policyStamp)) && \App\Lib\Clock::now() - (int) @file_get_con
     }
 }
 
+// Daily: what the privacy notice says goes by itself is deleted, in every search, whether or not it runs again (RetentionSweep:
+// saved pages cache.delete_after_days after they were read, AI recordings past llm.retention_days, share links once expired or
+// revoked, and every file a deleted search left). Its own stamp, the last attempt; before the meter, so it measures what is left.
+try {
+    $retained = \App\Lib\Harvester\Service\Retention\RetentionSweep::inStorage($storageDir,
+        \App\Lib\Harvester\HarvesterConfig::fromFile(__DIR__ . '/../app/Config/harvester.yml'))->daily();
+    if ($retained !== null) { fwrite(STDOUT, \App\Lib\Harvester\Service\Retention\RetentionSweep::said($retained) . "\n"); }
+} catch (\Throwable $e) {
+    fwrite(STDERR, 'retention sweep failed: ' . $e::class . ': ' . $e->getMessage() . "\n");
+}
+
+// Daily: every search's storage measured again for Usage, Storage (StorageMeter::daily, its own stamp, the last attempt), since
+// saved pages and recordings expire with no run (a run's end measures its own search).
+try {
+    $measured = \App\Lib\Harvester\Service\Usage\StorageMeter::inStorage($storageDir,
+        \App\Lib\Harvester\HarvesterConfig::fromFile(__DIR__ . '/../app/Config/harvester.yml'))->daily(\App\Lib\Clock::now());
+    if ($measured !== null) { fwrite(STDOUT, "storage measured: {$measured} search(es)\n"); }
+} catch (\Throwable $e) {
+    fwrite(STDERR, 'storage meter refresh failed: ' . $e::class . ': ' . $e->getMessage() . "\n");
+}
+
 $global = \App\Lib\Harvester\HarvesterConfig::fromFile(__DIR__ . '/../app/Config/harvester.yml');
 // Self-hosted: the install's Settings and its AI in force for the passes it starts and its own calls (Settings\SelfHostedBoot).
 if (!\App\Lib\Account\Edition::isHosted()) { \App\Lib\Settings\SelfHostedBoot::apply($storageDir); }

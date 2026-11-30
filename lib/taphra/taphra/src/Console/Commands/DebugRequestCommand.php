@@ -23,6 +23,9 @@ class DebugRequestCommand extends Command
 {
     protected static $defaultName = 'debug:request';
 
+    /**
+     * Declare the --tail (default 1), --log-file and --watch options.
+     */
     protected function configure(): void
     {
         $this
@@ -32,6 +35,11 @@ class DebugRequestCommand extends Command
             ->addOption('watch',    'w', InputOption::VALUE_NONE,      'Watch for new requests (like tail -f)');
     }
 
+    /**
+     * Print the last --tail entries of the request log (APP_TMP_PATH/Log/requests.log
+     * unless --log-file is given), or with --watch print new entries as they
+     * arrive. A missing or empty log is reported and still a success.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $logFile = $input->getOption('log-file');
@@ -71,6 +79,10 @@ class DebugRequestCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * Decode the last $n lines of the log as JSON. Lines that are not valid JSON
+     * are dropped, so fewer than $n entries can come back.
+     */
     private function readLastN(string $file, int $n): array
     {
         $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -81,6 +93,11 @@ class DebugRequestCommand extends Command
         return array_filter(array_map(fn($l) => json_decode($l, true), $last));
     }
 
+    /**
+     * Print each entry appended to the log after the start, checking once a
+     * second, until the process is stopped. A log that is truncated or rotated is
+     * not detected.
+     */
     private function watchLog(string $file, OutputInterface $output): void
     {
         $output->writeln("<info>Watching $file for new requests… (Ctrl+C to stop)</info>");
@@ -109,6 +126,11 @@ class DebugRequestCommand extends Command
         }
     }
 
+    /**
+     * Print one log entry: method, URI and time, then the route, controller,
+     * headers, body and queries when present. $n and $total number the entry when
+     * several are shown.
+     */
     private function renderEntry(array $entry, int $n, int $total, OutputInterface $output): void
     {
         $sep = str_repeat('─', 60);

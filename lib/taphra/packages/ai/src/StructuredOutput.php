@@ -1,6 +1,8 @@
 <?php
 namespace Taphra\Ai;
 
+use Taphra\Ai\Schema\StructuredAnswer;
+
 /**
  * Structured output helper.
  *
@@ -25,16 +27,25 @@ class StructuredOutput
     /** @var array */
     private $schema = [];
 
+    /**
+     * Private: start with StructuredOutput::from().
+     */
     private function __construct(ProviderInterface $provider)
     {
         $this->provider = $provider;
     }
 
+    /**
+     * Start a structured extraction on $provider.
+     */
     public static function from(ProviderInterface $provider): self
     {
         return new self($provider);
     }
 
+    /**
+     * Set the JSON Schema the answer must match.
+     */
     public function schema(array $schema): self
     {
         $this->schema = $schema;
@@ -45,7 +56,7 @@ class StructuredOutput
      * Run the completion and decode the structured JSON response.
      *
      * @return array  Decoded JSON matching the schema
-     * @throws AiException  If response cannot be decoded or doesn't match schema
+     * @throws AiStructuredOutputException  If the answer is declined, cut, not JSON, or does not match the schema
      */
     public function extract(array $messages, array $options = []): array
     {
@@ -53,27 +64,10 @@ class StructuredOutput
             ->withOutputSchema($this->schema)
             ->complete($messages, $options);
 
-        $content = trim($response['content']);
-
-        // Strip markdown code fences if present
-        if (strpos($content, '```') !== false) {
-            $content = preg_replace('/^```(?:json)?\s*/m', '', $content);
-            $content = preg_replace('/```\s*$/m', '', $content);
-            $content = trim($content);
+        // Taphra's providers decode and check the answer already; check it here for any other.
+        if (isset($response['parsed']) && is_array($response['parsed'])) {
+            return $response['parsed'];
         }
-
-        $decoded = json_decode($content, true);
-        if ($decoded === null) {
-            throw new AiException("Structured output response is not valid JSON: $content");
-        }
-
-        // Basic required-field validation
-        foreach ($this->schema['required'] ?? [] as $field) {
-            if (!array_key_exists($field, $decoded)) {
-                throw new AiException("Structured output missing required field: $field");
-            }
-        }
-
-        return $decoded;
+        return StructuredAnswer::fromResponse($response, $this->schema);
     }
 }

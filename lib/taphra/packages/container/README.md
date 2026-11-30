@@ -2,7 +2,7 @@
 
 PSR-11 service container and `ServiceProvider` base class for Taphra.
 
-This is a standalone, framework-agnostic package. It has no dependency on `taphra/taphra` core and can be used in any PHP 8.2+ project.
+It is a standalone package: it does not depend on the `taphra/taphra` framework and works in any PHP 8.2+ project.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ composer require taphra/container
 
 ## Container
 
-`Taphra\Container\Container` implements `Psr\Container\ContainerInterface`. All bindings are **singletons by default** — the factory is invoked once and the result is cached for subsequent calls.
+`Taphra\Container\Container` implements `Psr\Container\ContainerInterface`. Every binding is a singleton: the factory runs on the first `get()` and the result is reused after that, even when it is `null`.
 
 ```php
 use Taphra\Container\Container;
@@ -35,48 +35,63 @@ $c->instance('db', $existingConnection);
 $mailer = $c->get('mailer');   // factory called once; result cached
 $c->has('mailer');             // true
 
-// Re-binding invalidates the cached instance
+// Re-binding replaces the cached instance
 $c->bind('mailer', fn($c) => new MockMailer());
+
+// bind() and instance() return the container, so calls can be chained
+$c->instance('config', ['dsn' => 'smtp://localhost'])
+  ->bind('clock', fn() => new DateTimeImmutable());
 ```
 
 **Exceptions:**
-- `Taphra\Container\NotFoundException` (implements `Psr\Container\NotFoundExceptionInterface`) — thrown when no binding exists for an ID.
-- `Taphra\Container\ContainerException` (implements `Psr\Container\ContainerExceptionInterface`) — wraps any `\Throwable` thrown by a factory.
+- `Taphra\Container\NotFoundException` (implements `Psr\Container\NotFoundExceptionInterface`): no binding or instance exists for the ID.
+- `Taphra\Container\ContainerException` (implements `Psr\Container\ContainerExceptionInterface`): a factory threw; the original exception is available from `getPrevious()`.
 
 ## ServiceProvider
 
-`Taphra\ServiceProvider` is the standard hook for wiring services into the container at boot time.
+`Taphra\ServiceProvider` is an abstract base class for grouping the bindings of one feature.
 
 ```php
+use Taphra\Container\Container;
 use Taphra\ServiceProvider;
 
 class MailerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Bind only here — never call $this->app->get()
-        $this->app->bind(Mailer::class, fn() => new Mailer(config('mail.dsn')));
+        // Bind only here; do not call $this->app->get()
+        $this->app->bind(Mailer::class, fn($c) => new Mailer($c->get('config')['dsn']));
     }
 
     public function boot(): void
     {
-        // Safe to resolve here — all providers have completed register()
-        $this->app->get(Mailer::class)->setDefaultFrom(config('mail.from'));
+        // Safe to resolve here: every provider has run register()
+        $this->app->get(Mailer::class)->setDefaultFrom('noreply@example.com');
     }
 }
 ```
 
-**Two-phase boot:**
-1. `register()` — called on every provider first. Bind services; never resolve.
-2. `boot()` — called after all `register()` calls complete. Safe to call `$this->app->get()`.
+Providers run in two phases:
 
-`$this->app` is the `Container` instance passed to the constructor.
+1. `register()` on every provider: bind services, never resolve them.
+2. `boot()` on every provider, after all `register()` calls: resolving is safe. The default `boot()` does nothing.
+
+`$this->app` is the `Container` passed to the constructor. Without the framework, run the phases yourself:
+
+```php
+$c = new Container();
+$c->instance('config', ['dsn' => 'smtp://localhost']);
+
+$providers = [new MailerServiceProvider($c) /* , ... */];
+foreach ($providers as $p) { $p->register(); }
+foreach ($providers as $p) { $p->boot(); }
+```
 
 ## Used by Taphra Core
 
-`taphra/taphra` depends on this package. The framework wires its own services via `Taphra\Container\TaphraContainerFactory` (which lives in core because it references framework-specific classes like the logger, router, and HTTP layer).
+`taphra/taphra` depends on this package. The framework wires its own services in `Taphra\Container\TaphraContainerFactory`, which lives in the framework because it refers to framework classes (logger, router, HTTP layer).
 
-`Taphra\ProviderLoader` orchestrates auto-discovery and the two-phase boot of all `ServiceProvider` subclasses found in `app/Providers/` or declared in `app/Config/app.yml`.
+In a Taphra app, `Taphra\ProviderLoader` finds the providers in `app/Providers/` and those listed under `app.providers` in `app/Config/app.yml`, and runs both phases for you.
 
 ## Package Layout
 

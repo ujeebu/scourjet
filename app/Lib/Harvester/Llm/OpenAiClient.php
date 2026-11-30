@@ -13,7 +13,7 @@ use Taphra\Ai\OpenAiProvider;
  * GPT-4.5, ChatGPT-4o, each dated or fine-tuned id of them) is sent its sampling settings and no effort, as before. A
  * structured answer's schema is sent in strict mode only when strict mode takes it (strictFits); Taphra's own client
  * always asks strict mode, which OpenAI refuses for a schema with an optional property or an open object. Without
- * strict mode the schema still shapes the answer, and the answer is checked where it is read (StructuredOutput). An
+ * strict mode the schema still shapes the answer, and the answer is checked where it is read (StructuredAnswers). An
  * answer cut at the output limit, its thinking included, ends on finish reason length, which Taphra's client reports as
  * its stop reason: the engine tells it from an unreadable one (AnswerCut). An answer the model declined comes with its
  * refusal in the message and no content: it ends on stop reason refusal, which the engine reads as a declined answer
@@ -23,6 +23,18 @@ use Taphra\Ai\OpenAiProvider;
  */
 class OpenAiClient extends OpenAiProvider implements TakesEffort
 {
+    use ReadsStructuredAnswers;
+
+    /**
+     * Taphra's client on the Chat Completions API, the requests this client shapes (Taphra 1.0 sends a reasoning model of
+     * OpenAI's own API to the Responses API instead), unless the configuration names one (api).
+     * @param array<string, mixed> $config
+     */
+    public function __construct(array $config = [])
+    {
+        parent::__construct($config + ['api' => 'chat']);
+    }
+
     /** The output room, in tokens, at or under which a request asks no reasoning: its answer needs the whole room. */
     public const SMALL_ROOM = 512;
 

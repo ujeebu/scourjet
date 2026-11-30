@@ -8,6 +8,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Taphra\Inflector;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:crud <Name> [--table=name]`
@@ -28,6 +29,10 @@ class MakeCrudCommand extends Command
 {
     protected static $defaultName = 'make:crud';
 
+    /**
+     * Declare the name argument and the --table option (default: the snake_case
+     * plural of the name).
+     */
     protected function configure(): void
     {
         $this
@@ -36,20 +41,35 @@ class MakeCrudCommand extends Command
             ->addOption('table',  null, InputOption::VALUE_OPTIONAL, 'Database table name (default: snake_case plural of Name)');
     }
 
+    /**
+     * Write the DataStore, FormRequest, ApiResource and CrudController for <Name>
+     * (and AppCrudController when the app has none), skipping files that already
+     * exist, then print the routes.yml lines to add. The route paths come from the
+     * name (BlogPost gives /blog-posts), not from --table. Returns INVALID for a bad
+     * name or table.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
-            $output->writeln('<error>APP_PATH is not defined — run this command from inside a Taphra app.</error>');
+            $output->writeln('<error>APP_PATH is not defined: run this command from inside a Taphra app.</error>');
             return Command::FAILURE;
         }
 
-        $name = ucfirst($input->getArgument('name'));
+        $name = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $ns   = defined('APP_NAMESPACE') ? APP_NAMESPACE : '';
         $inflector = Inflector::getInstance();
 
         // Derive table name: BlogPost → blog_posts
         $snake = $inflector->tableize($name);            // blog_posts
         $table = $input->getOption('table') ?: $snake;
+        if (!GeneratorInput::isTable((string) $table)) {
+            $output->writeln(GeneratorInput::valueError('table name', (string) $table, '--table=blog_posts'));
+            return Command::INVALID;
+        }
         $lower = strtolower($name);                      // used in route paths
 
         // Route prefix: BlogPost → /blog-posts
@@ -57,7 +77,7 @@ class MakeCrudCommand extends Command
 
         // Derive URL variable name: User → user_id, BlogPost → blog_post_id
         $idParam = $snake . '_id';    // overly verbose; use :id by convention
-        // Actually just use :id — simpler and conventional
+        // Routes use {id}, the usual name.
         $idParam = 'id';
 
         $files = [
@@ -79,6 +99,17 @@ class MakeCrudCommand extends Command
             ],
         ];
 
+        // The generated controller extends the app's AppCrudController: make
+        // it too when the app has none (older skeletons ship without it).
+        $baseExists = is_file(APP_PATH . '/Controllers/AppCrudController.php')
+            || is_file(APP_PATH . '/Controllers/AppCrudController.class.php');
+        if (!$baseExists) {
+            $files = ['AppCrudController' => [
+                'path' => APP_PATH . '/Controllers/AppCrudController.php',
+                'stub' => $this->appCrudControllerStub($ns),
+            ]] + $files;
+        }
+
         $created = 0;
         foreach ($files as $type => $info) {
             $path = $info['path'];
@@ -90,7 +121,7 @@ class MakeCrudCommand extends Command
             }
 
             if (file_exists($path)) {
-                $output->writeln("<comment>Already exists — skipped: $path</comment>");
+                $output->writeln("<comment>Already exists, skipped: $path</comment>");
                 continue;
             }
 
@@ -101,16 +132,24 @@ class MakeCrudCommand extends Command
 
         // Print routes.yml snippet
         $output->writeln('');
-        $output->writeln('<comment>Add these routes to app/Config/routes.yml:</comment>');
+        // One section per HTTP method: the writes get POST, PUT, PATCH and
+        // DELETE routes, so a GET (a link, an <img>) cannot reach them.
+        $output->writeln('<comment>Add these routes to app/Config/routes.yml (merge them into the sections it already has):</comment>');
         $output->writeln('');
         $output->writeln(<<<ROUTES
-  {$routePrefix}:            {$name}Crud/index
-  {$routePrefix}/store:      {$name}Crud/store
-  {$routePrefix}/:{$idParam}:       {$name}Crud/show
-  {$routePrefix}/:{$idParam}/update:  {$name}Crud/update
-  {$routePrefix}/:{$idParam}/destroy: {$name}Crud/destroy
+GET:
+  {$routePrefix}: {$name}Crud/index
+  {$routePrefix}/{{$idParam}:\d+}: {$name}Crud/show
+POST:
+  {$routePrefix}: {$name}Crud/store
+PUT:
+  {$routePrefix}/{{$idParam}:\d+}: {$name}Crud/update
+PATCH:
+  {$routePrefix}/{{$idParam}:\d+}: {$name}Crud/update
+DELETE:
+  {$routePrefix}/{{$idParam}:\d+}: {$name}Crud/destroy
 ROUTES
-        );
+        , \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
 
         $output->writeln('');
         $output->writeln('<info>Done.</info> ' . ($created > 0 ? "{$created} file(s) generated." : 'No new files created.'));
@@ -139,6 +178,10 @@ ROUTES
 PHP;
     }
 
+    /**
+     * Source of <Name>FormRequest: empty rules() and an authorize() that allows
+     * every request until it is replaced.
+     */
     private function formRequestStub(string $name, string $ns = ''): string
     {
         $nsDecl = $ns ? "namespace {$ns}\\Requests;\n\n" : '';
@@ -164,6 +207,9 @@ class {$name}FormRequest extends FormRequest
 PHP;
     }
 
+    /**
+     * Source of <Name>Resource: a transform() that maps only the id.
+     */
     private function resourceStub(string $name, string $ns = ''): string
     {
         $nsDecl = $ns ? "namespace {$ns}\\Resources;\n\n" : '';
@@ -186,6 +232,31 @@ class {$name}Resource extends ApiResource
 PHP;
     }
 
+    /**
+     * Source of the app's AppCrudController, the abstract base class of the
+     * generated CRUD controllers (it extends Taphra\CrudController).
+     */
+    private function appCrudControllerStub(string $ns = ''): string
+    {
+        $nsDecl = $ns ? "namespace {$ns}\\Controllers;\n\n" : '';
+
+        return <<<PHP
+<?php
+{$nsDecl}/**
+ * Base class for the app's JSON CRUD controllers (php taphra make:crud).
+ * Put behaviour shared by every resource here (access checks, paging).
+ */
+abstract class AppCrudController extends \\Taphra\\CrudController
+{
+}
+
+PHP;
+    }
+
+    /**
+     * Source of <Name>CrudController, wired to the generated DataStore,
+     * FormRequest and Resource, with the optional overrides as comments.
+     */
     private function controllerStub(string $name, string $ns = ''): string
     {
         $nsDecl  = $ns ? "namespace {$ns}\\Controllers;\n\n" : '';

@@ -5,7 +5,7 @@ use Taphra\Session\DatabaseSession;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -76,16 +76,9 @@ class Session extends TaphraObject
 
             $handler = new DatabaseSession($dbConnection, $timeout);
 
-            session_set_save_handler(
-                [$handler, 'open'],
-                [$handler, 'close'],
-                [$handler, 'read'],
-                [$handler, 'write'],
-                [$handler, 'destroy'],
-                [$handler, 'gc']
-            );
-
-            register_shutdown_function('session_write_close');
+            // The handler object (not separate callbacks) so PHP also calls
+            // validateId(): strict mode then refuses IDs the store never issued.
+            session_set_save_handler($handler, true);
         }
     }
 
@@ -133,7 +126,73 @@ class Session extends TaphraObject
             return true;
         }
 
-        return @session_start();
+        self::applyCookieSettings();
+        if (!@session_start()) {
+            return false;
+        }
+        Http\FormFlash::age();
+        return true;
+    }
+
+    /**
+     * Resume the visitor's session when the request carries a session cookie;
+     * start nothing otherwise (a visitor without one has no session data).
+     *
+     * Readers (get(), CSRF checks, flashed form errors) call this, so pages
+     * that only read never create a session for anonymous visitors.
+     *
+     * @return bool  True when a session is active afterwards.
+     */
+    public static function resume(): bool
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            return true;
+        }
+        $name = session_name();
+        if (!is_string($name) || !isset($_COOKIE[$name])) {
+            return false;
+        }
+        return self::start();
+    }
+
+    /**
+     * Safe session settings, applied before every session_start():
+     *
+     *   - session.use_strict_mode: an ID the server never issued is refused,
+     *     so an attacker cannot plant a known session ID (fixation);
+     *   - cookies only (no session IDs in URLs);
+     *   - the cookie is HttpOnly, SameSite=Lax, and Secure on HTTPS.
+     *
+     * app.session.cookie (lifetime, path, domain, secure, httponly, samesite)
+     * overrides the cookie values.
+     */
+    public static function applyCookieSettings(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE || headers_sent()) {
+            return;
+        }
+        @ini_set('session.use_strict_mode', '1');
+        @ini_set('session.use_only_cookies', '1');
+        @ini_set('session.use_trans_sid', '0');
+
+        $current = session_get_cookie_params();
+        $params  = [
+            'lifetime' => $current['lifetime'],
+            'path'     => $current['path'],
+            'domain'   => $current['domain'],
+            'secure'   => \Taphra\Http\SecurityHeadersMiddleware::isHttps($_SERVER),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ];
+        $configured = Config::get('app.session.cookie', []);
+        if (is_array($configured)) {
+            foreach (['lifetime', 'path', 'domain', 'secure', 'httponly', 'samesite'] as $key) {
+                if (array_key_exists($key, $configured)) {
+                    $params[$key] = $configured[$key];
+                }
+            }
+        }
+        @session_set_cookie_params($params);
     }
 
     /**
@@ -167,6 +226,7 @@ class Session extends TaphraObject
      *
      * The value is stored inside the Taphra master namespace and does not
      * affect keys set by other code that writes to `$_SESSION` directly.
+     * Starts the session when none is active, so the value is kept.
      *
      * @param  string $key
      * @param  mixed  $val  Any serialisable value.
@@ -174,6 +234,7 @@ class Session extends TaphraObject
      */
     public static function set(string $key, mixed $val): mixed
     {
+        self::start();
         $_SESSION[static::$masterKey][$key] = $val;
         return $val;
     }
@@ -191,6 +252,7 @@ class Session extends TaphraObject
      */
     public static function get(string $key, mixed $default = null): mixed
     {
+        self::resume();
         $bag = $_SESSION[static::$masterKey] ?? [];
         return array_key_exists($key, $bag) ? $bag[$key] : $default;
     }
@@ -203,6 +265,7 @@ class Session extends TaphraObject
      */
     public static function exists(string $key): bool
     {
+        self::resume();
         return isset($_SESSION[static::$masterKey][$key]);
     }
 
@@ -214,6 +277,7 @@ class Session extends TaphraObject
      */
     public static function delete(string $key): bool
     {
+        self::resume();
         unset($_SESSION[static::$masterKey][$key]);
         return true;
     }

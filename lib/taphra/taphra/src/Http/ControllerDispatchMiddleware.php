@@ -31,6 +31,12 @@ class ControllerDispatchMiddleware implements MiddlewareInterface
     /** @var Psr17Factory */
     private $factory;
 
+    /**
+     * Bind the resolved route: the controller and action to run and the
+     * arguments captured from the URL.
+     *
+     * @param array<int|string, mixed> $actionArgs
+     */
     public function __construct(
         FrontController $fc,
         string          $controller,
@@ -43,6 +49,26 @@ class ControllerDispatchMiddleware implements MiddlewareInterface
         $this->action     = $action;
         $this->actionArgs = $actionArgs;
         $this->factory    = $factory;
+    }
+
+    /**
+     * Log an unexpected error and build a 500 body: JSON when the client asked
+     * for JSON, plain text otherwise; the message only in development.
+     *
+     * @return array{0: int, 1: string}
+     */
+    private function serverError(ServerRequestInterface $request, \Throwable $e): array
+    {
+        try {
+            \Taphra\TaphraObject::getInstance()->log((string) $e, \Taphra\Logger::TYPE_ERROR);
+        } catch (\Throwable) {
+            // No logger outside a booted app: the 500 response still goes out.
+        }
+        $detail = \Taphra\Framework::mode('') === \Taphra\Framework::DEVELOPMENT ? $e->getMessage() : 'Internal Server Error';
+        if (\Taphra\Request::isJsonContentType($request->getHeaderLine('Accept')) || str_contains($request->getHeaderLine('Accept'), 'application/json')) {
+            return [500, (string) json_encode(['error' => true, 'message' => $detail, 'code' => 500])];
+        }
+        return [500, $detail];
     }
 
     /**
@@ -75,9 +101,19 @@ class ControllerDispatchMiddleware implements MiddlewareInterface
             // Legacy: controller/action not found throws TaphraException
             $body       = ob_get_clean();
             $statusCode = 404;
+            if (\Taphra\ErrorHandling::httpStatusFor($e) !== 404) {
+                // Any other framework error is a server error: logged, 500.
+                [$statusCode, $body] = $this->serverError($request, $e);
+            }
         } catch (\Throwable $e) {
-            $body       = ob_get_clean();
-            $statusCode = 500;
+            ob_end_clean();
+            if (\Taphra\ErrorHandling::httpStatusFor($e) === 404) {
+                // Taphra\Db\RecordNotFoundException (findOrFail() and friends)
+                $statusCode = 404;
+                $body       = '';
+            } else {
+                [$statusCode, $body] = $this->serverError($request, $e);
+            }
         }
 
         $stream = $this->factory->createStream($body);

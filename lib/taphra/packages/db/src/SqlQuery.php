@@ -10,7 +10,7 @@ use Taphra\Db\DbException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -57,6 +57,12 @@ class SqlQuery {
   protected $rawHavingFragments = [];
 
   /**
+   * Raw ORDER BY fragments with bindings (appended after orderBy() entries).
+   * @var SqlRawFragment[]
+   */
+  protected $rawOrderFragments = [];
+
+  /**
    * Window function SELECT columns.
    * Each entry: ['expr' => string, 'over' => WindowSpec, 'alias' => string]
    *
@@ -78,6 +84,13 @@ class SqlQuery {
    * @var string
    */
   protected $lockMode = '';
+
+  /**
+   * Columns for a RETURNING clause on INSERT/UPSERT/UPDATE/DELETE.
+   * Empty = none. ['*'] = all columns.
+   * @var string[]
+   */
+  protected $returning = [];
 
   /**
    * Array containing database engine specific SQL options. For instance
@@ -211,19 +224,19 @@ class SqlQuery {
    * @return \SqlQuery
    */
   public function &where($criteria) {
+    $new = $this->toCriteriaObject($criteria);
 
-//    pr($criteria);
-
-    if (!$this->whereConditions) {
-      $critObj = new Criteria();
-      $this->whereConditions = &$critObj;
+    // Successive where() calls are ANDed (an earlier call used to be silently
+    // replaced, so a chained UPDATE/DELETE could match more rows than asked).
+    if ($this->whereConditions instanceof Criteria && count($this->whereConditions) > 0
+        && $new instanceof Criteria && count($new) > 0) {
+      $combined = new Criteria();
+      $combined->add($this->whereConditions);
+      $combined->add($new);
+      $this->whereConditions = $combined;
     } else {
-      $critObj = &$this->whereConditions;
+      $this->whereConditions = $new;
     }
-
-    $critObj = $this->toCriteriaObject($criteria);
-
-//    pr($critObj);
 
     return $this;
   }
@@ -237,7 +250,18 @@ class SqlQuery {
    */
   public function &from($tableOrBuiltQuery, $tableAlias="") {
     $table = new \stdClass();
-    $table->name = $this->_getNameOrSQL($tableOrBuiltQuery, $isObj);
+    $table->query       = null;
+    $table->querySuffix = '';
+    if ($tableOrBuiltQuery instanceof SqlQuery) {
+      // Rendered when the statement is built, with its values bound
+      // ($table->name keeps an inlined copy for readers of getFromTables()).
+      $table->query       = $tableOrBuiltQuery;
+      // A sub-query with an explicit alias gets no generated alias as well.
+      $table->querySuffix = $tableAlias !== '' ? '' : $tableOrBuiltQuery->_getTableAlias();
+      $table->name        = '(' . $tableOrBuiltQuery->toSqlString() . ')' . ($table->querySuffix !== '' ? ' ' . $table->querySuffix : '');
+    } else {
+      $table->name = $this->_getNameOrSQL($tableOrBuiltQuery, $isObj);
+    }
     $table->alias = $tableAlias;
 
     $this->fromTables[] = $table;
@@ -300,8 +324,10 @@ class SqlQuery {
     $selectField = new \stdClass();
     $this->selectFields[] = &$selectField;
 
-    $selectField->name = $this->_getNameOrSQL($fieldOrBuiltQuery, $isObj);
-    $selectField->as = trim($as);
+    $selectField->name  = $this->_getNameOrSQL($fieldOrBuiltQuery, $isObj);
+    $selectField->as    = trim($as);
+    // A sub-query column is rendered (and its values bound) when the statement is built.
+    $selectField->query = $fieldOrBuiltQuery instanceof SqlQuery ? $fieldOrBuiltQuery : null;
 
     //Create property for each field
     if (!$isObj) {
@@ -342,7 +368,30 @@ class SqlQuery {
    *
    */
   public function &groupBy($fields) {
-    $this->groupByFields = $fields;
+    $list = is_array($fields) ? $fields : explode(',', (string) $fields);
+    $out  = [];
+    foreach ($list as $f) {
+      $f = trim((string) $f);
+      if ($f === '') {
+        continue;
+      }
+      $out[] = $this->quoteOrderOrGroupItem($f, 'GROUP BY');
+    }
+    $this->groupByFields = $out;
+    return $this;
+  }
+
+  /**
+   * Raw GROUP BY expression (trusted code only; nothing is quoted or checked).
+   * e.g. groupByRaw('DATE(created_at)')
+   *
+   * @return $this
+   */
+  public function &groupByRaw(string $sql) {
+    if (!is_array($this->groupByFields)) {
+      $this->groupByFields = [];
+    }
+    $this->groupByFields[] = $sql;
     return $this;
   }
 
@@ -362,7 +411,7 @@ class SqlQuery {
    * @return \SqlQuery
    */
   public function &offset($offset) {
-    $this->offset = $offset;
+    $this->offset = self::toNonNegativeInt($offset);
     return $this;
   }
 
@@ -373,10 +422,24 @@ class SqlQuery {
    * @return \SqlQuery
    */
   public function &limit($limit, $offset=0) {
-    $this->limit = $limit;
-    $this->offset = $offset;
+    $this->limit  = self::toNonNegativeInt($limit);
+    $this->offset = self::toNonNegativeInt($offset);
 
     return $this;
+  }
+
+  /** LIMIT / OFFSET values are integers, never SQL. */
+  private static function toNonNegativeInt($v): int {
+    if (is_int($v)) {
+      return max(0, $v);
+    }
+    if (is_float($v)) {
+      return $v >= PHP_INT_MAX ? PHP_INT_MAX : max(0, (int) $v);
+    }
+    if (is_string($v) && is_numeric(trim($v))) {
+      return self::toNonNegativeInt(trim($v) + 0);
+    }
+    return max(0, (int) $v);
   }
 
   /**
@@ -385,11 +448,72 @@ class SqlQuery {
    * @param mixed $order
    * @return \SqlQuery
    */
-  public function &orderBy($orderField,$order) {
-    if ($orderField) {
-      $this->orderBy[] = "$orderField $order";
+  public function &orderBy($orderField,$order = '') {
+    if (!$orderField) {
+      return $this;
+    }
+    $dir   = self::normalizeDirection($order);
+    $items = explode(',', (string) $orderField);
+    $last  = count($items) - 1;
+    foreach ($items as $i => $item) {
+      $item = trim($item);
+      if ($item === '') {
+        continue;
+      }
+      // "column [ASC|DESC] [NULLS FIRST|LAST]"
+      $itemDir = '';
+      if (preg_match('/^(.*?)\s+((?:ASC|DESC)(?:\s+NULLS\s+(?:FIRST|LAST))?|NULLS\s+(?:FIRST|LAST))$/i', $item, $m)) {
+        $item    = trim($m[1]);
+        $itemDir = self::normalizeDirection($m[2]);
+      }
+      if ($itemDir === '' && $i === $last) {
+        $itemDir = $dir;
+      }
+      $sql = $this->quoteOrderOrGroupItem($item, 'ORDER BY');
+      $this->orderBy[] = rtrim("$sql $itemDir");
     }
     return $this;
+  }
+
+  /**
+   * ASC / DESC (optionally NULLS FIRST|LAST), upper-cased; '' when empty.
+   * Anything else throws: a sort direction is never SQL.
+   */
+  private static function normalizeDirection($order): string {
+    if ($order === null || $order === false || $order === '') {
+      return '';
+    }
+    $d = strtoupper(trim(preg_replace('/\s+/', ' ', (string) $order)));
+    if (!preg_match('/^(?:(?:ASC|DESC)(?: NULLS (?:FIRST|LAST))?|NULLS (?:FIRST|LAST))$/', $d)) {
+      throw new DbException('Invalid sort direction', "Invalid sort direction '{$order}': use ASC or DESC");
+    }
+    return $d;
+  }
+
+  /**
+   * Validate and quote one ORDER BY / GROUP BY item: a column (table.column
+   * allowed, optionally already quoted) or a 1-based column position.
+   * Expressions are rejected; use orderByRaw() / groupByRaw() for those.
+   */
+  private function quoteOrderOrGroupItem(string $item, string $clause): string {
+    if (ctype_digit($item)) {
+      return $item;
+    }
+    $parts = explode('.', $item);
+    foreach ($parts as &$p) {
+      if (preg_match('/^(?:"([^"]*)"|`([^`]*)`|\[([^\]]*)\])$/', $p, $m)) {
+        $p = $m[1] !== '' ? $m[1] : (($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? ''));
+      }
+    }
+    unset($p);
+    $plain = implode('.', $parts);
+    if (!DatabaseConnection::isValidIdentifier($plain)) {
+      throw new DbException('Invalid column name', "Invalid {$clause} column '{$item}': only letters, digits, _ and table.column are allowed (use the *Raw() method for expressions)");
+    }
+    if ($this->connection && method_exists($this->connection, 'quoteIdentifier')) {
+      return $this->connection->quoteIdentifier($plain);
+    }
+    return $plain;
   }
 
   /**
@@ -490,6 +614,18 @@ class SqlQuery {
   }
 
   /**
+   * Add a raw ORDER BY expression (appended after orderBy() entries).
+   *
+   * @param string $sql      e.g. 'ts_rank(search, plainto_tsquery(?)) DESC'
+   * @param array  $bindings Values for '?' placeholders in $sql
+   * @return $this
+   */
+  public function &orderByRaw(string $sql, array $bindings = []) {
+    $this->rawOrderFragments[] = new SqlRawFragment($sql, $bindings);
+    return $this;
+  }
+
+  /**
    * Add a window function expression to the SELECT list.
    *
    * Example:
@@ -563,10 +699,27 @@ class SqlQuery {
   }
 
   /**
+   * Ask the database to return columns of the affected rows (RETURNING clause).
+   * Supported on PostgreSQL and SQLite 3.35+; MySQL and MSSQL throw at render time.
+   * When set, execute() returns the rows instead of a boolean.
+   *
+   * @param string|string[] $columns  Column name(s) or '*'
+   * @return $this
+   */
+  public function &returning(string|array $columns = '*') {
+    $this->returning = is_array($columns) ? array_values($columns) : [$columns];
+    return $this;
+  }
+
+  /** @return string[] */
+  public function getReturning(): array { return $this->returning; }
+
+  /**
    * Collect all bound parameter values for raw SQL fragments in clause order.
    *
    * Order matches the order '?' placeholders appear in the generated SQL:
    * 1. Raw SELECT expressions  2. Raw WHERE fragments  3. Raw HAVING fragments
+   * 4. Raw ORDER BY fragments
    *
    * Note: bindings inside CTE sub-queries or set-operation sub-queries are
    * not included — collect those via the sub-query's own getBindings() call.
@@ -582,6 +735,9 @@ class SqlQuery {
       foreach ($frag->bindings as $b) { $bindings[] = $b; }
     }
     foreach ($this->rawHavingFragments as $frag) {
+      foreach ($frag->bindings as $b) { $bindings[] = $b; }
+    }
+    foreach ($this->rawOrderFragments as $frag) {
       foreach ($frag->bindings as $b) { $bindings[] = $b; }
     }
     return $bindings;
@@ -773,6 +929,9 @@ class SqlQuery {
   /** @return \Taphra\SqlRawFragment[] */
   public function getRawHavingFragments(): array { return $this->rawHavingFragments; }
 
+  /** @return SqlRawFragment[] */
+  public function getRawOrderFragments(): array  { return $this->rawOrderFragments; }
+
   /** @return array[]  Window select entries: ['expr', 'over', 'alias'] */
   public function getWindowSelects(): array      { return $this->windowSelects; }
 
@@ -790,6 +949,12 @@ class SqlQuery {
     return $this->insertParams;
   }
 
+  /**
+   * The upsert() settings: table, data, conflictColumns, updateColumns and
+   * conflictWhere. Null when upsert() was not called.
+   *
+   * @return array<string, mixed>|null
+   */
   public function getUpsertParams() {
     return $this->upsertParams;
   }
@@ -831,8 +996,7 @@ class SqlQuery {
       $isObj = false;
       return $name;
     } else {
-      $className = get_class($name);
-      if ($className == __CLASS__) {
+      if ($name instanceof SqlQuery) {
         $isObj = true;
         $name = "(" . $name->toSqlString() . ")" . " " . $name->_getTableAlias();
       }
@@ -876,14 +1040,16 @@ class SqlQuery {
    */
   protected function toCriteriaObject($conditionOrField) {
 
-//    pr($conditionOrField);
-//    echo "============cond===========";
-
     if ($conditionOrField instanceof Criteria) {
       return $conditionOrField;
     }
 
+    if ($conditionOrField === null || $conditionOrField === false || $conditionOrField === '' || $conditionOrField === []) {
+      return new Criteria();
+    }
+
     if (is_string($conditionOrField)) {
+      // A string condition is raw SQL written by the developer.
       return new Criteria($conditionOrField);
     }
 
@@ -892,26 +1058,39 @@ class SqlQuery {
       foreach($conditionOrField as $f=>$v) {
 
         if (is_int($f)) {
-          $field = $v;
-          $singleExpression = true;
-          $val = '';
-        } else {
-          $field = $f;
-          $singleExpression = false;
-          $val = $v;
+          // Integer keys may only carry a nested Criteria. A string under an
+          // integer key used to be raw SQL, and a decoded request body such
+          // as {"0": "1=1"} produces exactly that.
+          if ($v instanceof Criteria) {
+            $obj->add($this->toCriteriaObject($v));
+            continue;
+          }
+          throw new DbException('Invalid condition', 'Condition arrays need column-name keys; pass raw SQL as a string condition or a Criteria');
         }
 
-        if ($field instanceof Criteria) {
-          $c = $this->toCriteriaObject($field);
-          $obj->add($c);
-        } else {
-          $op = $this->extractOperator($field, $val,$singleExpression);
-          $obj->add($field,$op,$val);
+        // "column" or "column <op>" => value. The column is validated and
+        // quoted; the value is always bound.
+        $field = (string) $f;
+        $val   = $v;
+        $op    = $this->extractOperator($field, $val, false);
+        if (!DatabaseConnection::isValidIdentifier($field)) {
+          throw new DbException('Invalid column name', "Invalid column name '{$f}' in condition: only letters, digits, _ and table.column are allowed");
         }
+        if ($this->connection && method_exists($this->connection, 'quoteIdentifier')) {
+          $field = $this->connection->quoteIdentifier($field);
+        }
+        if (is_array($val) && ($op === '=' || $op === '==')) {
+          $op = 'IN';
+        } elseif (is_array($val) && ($op === '!=' || $op === '<>')) {
+          $op = 'NOT IN';
+        }
+        $obj->add($field, $op, $val);
       }
 
       return $obj;
     }
+
+    throw new DbException('Invalid condition', 'Conditions must be a Criteria, an array or an SQL string, ' . gettype($conditionOrField) . ' given');
   }
 
 
@@ -926,16 +1105,25 @@ class SqlQuery {
    */
   protected function extractOperator(&$field,&$value,$singleExpression=false) {
 
-    $operators = array('!=','==','>=','<=','=','>','<',' like',' in',' not in',' between',' exists',' not exists');
-    $operatorsUC = array('!=','==','>=','<=','=','>','<',' LIKE',' IN',' NOT IN',' BETWEEN',' EXISTS',' NOT EXISTS');
-    $operatorsLen = array('2','2','2','2','1','1','1','5','3','7','8');
+    // Longest first so "a not in" is not read as "a not" + IN.
+    $operators = ['<=>', '!=', '<>', '>=', '<=', '==', '=', '>', '<',
+                  ' not between', ' between', ' not in', ' in', ' not like', ' like',
+                  ' is not', ' is', ' not exists', ' exists'];
 
     if ($field) {
-      $field = TaphraString::normalize(trim($field));
-      foreach($operators as $i=>$o) {
-        if (TaphraString::endsWith(strtolower($field), $o)) {
-          $field = substr($field,0,strlen($field)-$operatorsLen[$i]);
-          return trim($operatorsUC[$i]);
+      $field = preg_replace('/\s+/', ' ', trim($field));
+      $lower = strtolower($field);
+      foreach ($operators as $o) {
+        if (str_ends_with($lower, $o)) {
+          $field = trim(substr($field, 0, strlen($field) - strlen($o)));
+          $op    = strtoupper(trim($o));
+          if (($op === 'IS' || $op === '=' || $op === '==') && $value === null) {
+            return 'IS NULL';
+          }
+          if (($op === 'IS NOT' || $op === '!=' || $op === '<>') && $value === null) {
+            return 'IS NOT NULL';
+          }
+          return $op;
         }
       }
     }
@@ -1005,7 +1193,21 @@ class SqlQuery {
       'data'            => $data,
       'conflictColumns' => $conflictColumns,
       'updateColumns'   => $updateColumns,
+      'conflictWhere'   => null,
     ];
+    return $this;
+  }
+
+  /**
+   * Restrict the ON CONFLICT target to a partial unique index:
+   *   ON CONFLICT (cols) WHERE <predicate> DO UPDATE ...
+   * PostgreSQL and SQLite. MySQL ignores it (its upsert has no target clause);
+   * MSSQL throws at render time. The predicate is raw SQL and is not quoted.
+   *
+   * @return $this
+   */
+  public function &onConflictWhere(string $predicate) {
+    $this->upsertParams['conflictWhere'] = $predicate;
     return $this;
   }
 
@@ -1045,6 +1247,13 @@ class SqlQuery {
     return $this;
   }
 
+  /**
+   * The SQL text. A statement with bound values comes with its '?'
+   * placeholders and without the values: use toSqlString() for SQL with the
+   * values inlined, or fetch() and execute() to run the query.
+   *
+   * @throws DbException  When the query has no connection.
+   */
   function __toString() {
     if ($this->connection) {
       $result = $this->toString();
@@ -1079,10 +1288,12 @@ class SqlQuery {
       return $stAdapter->getSelectStatementEmbedded($this);
     }
 
-    // For non-SELECT types, extract the SQL string from the array result
+    // For non-SELECT types, inline the bound values into the SQL string
     $result = $stAdapter->queryToString($this);
     if (is_array($result)) {
-      return $result['sqlWithParams'] ?? $result['sql'] ?? '';
+      $sql    = $result['sqlWithParams'] ?? $result['sql'] ?? '';
+      $values = (!empty($result['multi']) || !is_array($result['values'] ?? null)) ? [] : $result['values'];
+      return ($values && $this->connection) ? $this->connection->interpolate($sql, $values) : $sql;
     }
     return (string)$result;
   }
@@ -1111,15 +1322,17 @@ class SqlQuery {
    * @throws DbException
    */
   function execute() {
-    if ($this->connection) {
-      $sql = $this->toString();
-      if (is_array($sql)) {
-        return $this->connection->executeStatement($sql);
-      } else {
-        return $this->connection->execute($sql);
-      }
+    if (!$this->connection) {
+      throw new DbException("No connection provided. SqlQuery needs a connection provided to convert to sql.");
     }
-    throw new DbException("No connection provided. SqlQuery needs a connection provided to convert to sql.");
+    $sql = $this->toString();
+    if (!empty($this->returning)) {
+      return $this->connection->executeReturning(is_array($sql) ? $sql : ['sql' => $sql]);
+    }
+    if (is_array($sql)) {
+      return $this->connection->executeStatement($sql);
+    }
+    return $this->connection->execute($sql);
   }
 
 

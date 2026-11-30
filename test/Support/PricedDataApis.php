@@ -72,6 +72,7 @@ final class PricedDataApis implements BillingLedger
     public function passRefusal(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Service\RunService $svc): ?string { return $this->b->passRefusal($ds, $svc); }
     public function passRefusalFor(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Service\RunService $svc, int $credits): ?string { return $this->b->passRefusalFor($ds, $svc, $credits); }
     public function passRetryDue(bool $now): void { $this->b->passRetryDue($now); }
+    public function searchDeleted(string $datasetId, array $runIds): void { $this->b->searchDeleted($datasetId, $runIds); }
     public function withinPassEnd(\Closure $work): mixed { return $this->b->withinPassEnd($work); }
     public function settleRemainder(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Domain\Run $pass): ?array { return $this->b->settleRemainder($ds, $pass); }
     public function actionFunds(\App\Lib\Harvester\Domain\Dataset $ds, bool $underLock = false): ?\App\Lib\Account\ActionFunds { return $this->b->actionFunds($ds, $underLock); }

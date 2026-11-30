@@ -36,6 +36,19 @@ class SqliteAdapter extends PostgreSqlAdapter
     }
 
     /**
+     * SQLite rejects "UNION (SELECT ...)". A plain operand is written bare
+     * (which recursive CTEs need); one with its own ORDER BY / LIMIT or set
+     * operations becomes a derived table.
+     */
+    protected function setOperandParams(\Taphra\SqlQuery $query): array
+    {
+        $sub   = $this->subqueryParams($query);
+        $plain = empty($query->getOrderBy()) && !$query->getLimit() && !$query->getOffset()
+            && empty($query->getRawOrderFragments()) && empty($query->getUnions());
+        return ['sql' => $plain ? $sub['sql'] : 'SELECT * FROM (' . $sub['sql'] . ')', 'values' => $sub['values']];
+    }
+
+    /**
      * SQLite does not support row-level locking.
      *
      * @throws \Taphra\Db\DbException  Always, when a lock mode is requested.

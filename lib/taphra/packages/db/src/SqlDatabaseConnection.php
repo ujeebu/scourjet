@@ -7,16 +7,70 @@ use Taphra\Db\DbException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
 class SqlDatabaseConnection extends DatabaseConnection {
 
+  /**
+   * Column metadata for one table on PostgreSQL 12+. Bound parameter: table name.
+   * Uses pg_get_expr() (pg_attrdef.adsrc was removed in PG 12), restricts to the
+   * current search_path, and skips dropped columns.
+   */
+  private const PG_SCHEMA_SQL = <<<'SQL'
+SELECT a.attname                               AS field,
+       format_type(a.atttypid, a.atttypmod)    AS type,
+       NOT a.attnotnull                        AS is_null,
+       pg_get_expr(d.adbin, d.adrelid)         AS default_value,
+       COALESCE(i.indisprimary, false)         AS is_primary,
+       a.attgenerated <> ''                    AS is_generated
+FROM pg_attribute a
+JOIN pg_class     c ON c.oid = a.attrelid
+JOIN pg_namespace n ON n.oid = c.relnamespace
+LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+LEFT JOIN pg_index   i ON i.indrelid = a.attrelid AND a.attnum = ANY(i.indkey) AND i.indisprimary
+WHERE c.relname = ?
+  AND n.nspname = ANY(current_schemas(false))
+  AND a.attnum > 0
+  AND NOT a.attisdropped
+ORDER BY a.attnum
+SQL;
+
+
+  /** SQLite table that holds the named locks of getLock(). */
+  public const LOCK_TABLE = '_locks_';
+
+  private const SQLITE_LOCK_TABLE_SQL = 'CREATE TABLE IF NOT EXISTS "' . self::LOCK_TABLE . '" '
+    . '(name TEXT PRIMARY KEY NOT NULL, owner TEXT NOT NULL, expires_at INTEGER NOT NULL)';
+
+  /** Insert the lock row; take over a row of this owner (renew) or one that has expired. */
+  private const SQLITE_TRY_LOCK_SQL = 'INSERT INTO "' . self::LOCK_TABLE . '" (name, owner, expires_at) VALUES (?, ?, ?) '
+    . 'ON CONFLICT (name) DO UPDATE SET owner = excluded.owner, expires_at = excluded.expires_at '
+    . 'WHERE "' . self::LOCK_TABLE . '".owner = excluded.owner OR "' . self::LOCK_TABLE . '".expires_at <= ?';
+
+  private const SQLITE_UNLOCK_SQL = 'DELETE FROM "' . self::LOCK_TABLE . '" WHERE name = ? AND owner = ?';
+
+  private const PG_TRY_LOCK_SQL = 'SELECT pg_try_advisory_lock(CAST(? AS bigint))';
+
+  private const PG_UNLOCK_SQL = 'SELECT pg_advisory_unlock(CAST(? AS bigint))';
+
+  /** Seconds between two tries while getLock() waits on PostgreSQL or SQLite. */
+  private const LOCK_RETRY_SECONDS = 0.05;
+
+  /** @var string|null Owner token of this connection's SQLite lock rows. */
+  private $lockOwner = null;
+
+  /** @var bool Whether the SQLite lock table is known to exist. */
+  private $lockTableReady = false;
+
   protected $pdoInstance = null;
   protected $curStatementObj = null;
   protected $affectedRows = 0;
 //  protected $sqlAdapter = null;
+
+  /** @var TypeCaster|null  Lazily created by castRow(); replace via setTypeCaster(). */
+  protected $typeCaster = null;
   protected $lastStatement = '';
 
   /** @var int */
@@ -62,24 +116,45 @@ class SqlDatabaseConnection extends DatabaseConnection {
   }
 
   /**
-   * SQLite uses doubled single-quotes for escaping ('o''neil'), not MySQL-style
-   * backslash escaping ('o\'neil'). Override escapeValue() for SQLite connections.
+   * Standard SQL (SQLite, PostgreSQL, MSSQL) escapes a quote by doubling it;
+   * the MySQL-style backslash escaping of the parent applies to MySQL only.
    *
+   * @deprecated Bind values instead (see DatabaseConnection::escapeValue()).
    * @param mixed $value
    * @return mixed
    */
   public function escapeValue($value)
   {
-      if ($this->getTypeId() !== self::CONNTYPE_SQLITE) {
+      if ($this->getTypeId() === self::CONNTYPE_MYSQL || $this->getTypeId() === null) {
           return parent::escapeValue($value);
       }
       if (is_array($value)) {
           return array_map([$this, 'escapeValue'], $value);
       }
       if (!empty($value) && is_string($value)) {
-          return str_replace("'", "''", $value);
+          return str_replace(["\0", "'"], ['', "''"], $value);
       }
       return $value;
+  }
+
+  /**
+   * Quote a string literal with the driver's own escaping (PDO::quote), which
+   * knows the server settings (standard_conforming_strings, NO_BACKSLASH_ESCAPES).
+   * Falls back to the dialect rules when there is no live handle.
+   */
+  protected function quoteString(string $value): string
+  {
+      if ($this->pdoInstance instanceof \PDO) {
+          try {
+              $quoted = $this->pdoInstance->quote(str_replace("\0", '', $value), \PDO::PARAM_STR);
+              if (is_string($quoted)) {
+                  return $quoted;
+              }
+          } catch (\Throwable $e) {
+              // driver without quote() support: use the dialect rules below
+          }
+      }
+      return parent::quoteString($value);
   }
 
   /**
@@ -112,15 +187,21 @@ class SqlDatabaseConnection extends DatabaseConnection {
    */
   public function castRow(array $row, $table)
   {
-      if (!isset($this->typeCastMaps[$table]) || !$this->sqlAdapter) {
+      if (!isset($this->typeCastMaps[$table])) {
           return $row;
       }
-      $caster = $this->sqlAdapter->getTypeCaster();
-      if (!$caster) {
-          $caster = new TypeCaster();
-          $this->sqlAdapter->setTypeCaster($caster);
+      if ($this->typeCaster === null) {
+          $this->typeCaster = new TypeCaster();
       }
-      return $caster->castRow($row, $this->typeCastMaps[$table]);
+      return $this->typeCaster->castRow($row, $this->typeCastMaps[$table]);
+  }
+
+  /**
+   * Replace the TypeCaster used by castRow() (e.g. to add custom column types).
+   */
+  public function setTypeCaster(TypeCaster $caster): void
+  {
+      $this->typeCaster = $caster;
   }
 
   /**
@@ -145,17 +226,16 @@ class SqlDatabaseConnection extends DatabaseConnection {
 
     $dsn = "";
 
-    $extra = "";
+    // "param.<name>" keys of $extraParams become "<name>=<value>" DSN parameters.
+    $extra = [];
     if (!empty($extraParams)) {
       foreach($extraParams as $k=>$v) {
         if (stripos($k,"param.")===0) {
           $extra[] = substr($k,6)."=$v";
         }
       }
-      if (!empty($extra)) {
-        $extra = ";".implode(";",$extra);
-      }
     }
+    $extra = !empty($extra) ? ";".implode(";",$extra) : "";
 
     switch ($this->typeId) {
       case self::CONNTYPE_MYSQL: $port = $port ? ";port=$port" : "";
@@ -228,6 +308,13 @@ class SqlDatabaseConnection extends DatabaseConnection {
     if ($hasTimer) { \TaphraTimer::start($timerKey); }
 
     $options = array(\PDO::ATTR_PERSISTENT => $persistent);
+    if ($this->typeId === self::CONNTYPE_MYSQL) {
+      // Real server-side prepares: values never pass through pdo_mysql's
+      // emulation scanner, which treats \ as an escape and so misreads
+      // literals written for NO_BACKSLASH_ESCAPES. An explicit
+      // 'option.ATTR_EMULATE_PREPARES' in the connection's extra overrides it.
+      $options[\PDO::ATTR_EMULATE_PREPARES] = false;
+    }
 
     //extra options
     if (!empty($extraParams)) {
@@ -284,7 +371,11 @@ class SqlDatabaseConnection extends DatabaseConnection {
     //Prepare and execute if multiple rows
     if (isset($st["sqlWithParams"])) {
       $stObj = $this->statementPrepare($st["sqlWithParams"]);
-      $valRows = !is_array($st["values"][0]) ? array($st["values"]) : $st["values"];
+      // Adapters set 'multi' => true when 'values' holds one value-list per row
+      // (multi-row UPDATE). Otherwise 'values' is a single flat list — even when
+      // its first element is an array (JSON value), which the old is_array()
+      // sniff mistook for a row.
+      $valRows = !empty($st['multi']) ? $st['values'] : [$st['values']];
       foreach ($valRows as $valRow) {
         $success = $success && $this->statementExecute($stObj, $valRow);
         if ($success) $this->affectedRows++;
@@ -328,6 +419,40 @@ class SqlDatabaseConnection extends DatabaseConnection {
   }
 
   /**
+   * Execute a write statement that carries a RETURNING clause and fetch the rows.
+   * Accepts the same ['sqlWithParams','values'(,'multi')] / ['sql'] shapes as executeStatement().
+   *
+   * @return array  Flat associative rows (no table-name prefixes)
+   */
+  public function executeReturning(array $st): array {
+    $sql     = $st['sqlWithParams'] ?? $st['sql'];
+    $values  = $st['values'] ?? [];
+    $valRows = !empty($st['multi']) ? $values : [$values];
+    $rows    = [];
+    try {
+      $this->pdoInstance->setAttribute(\PDO::ATTR_FETCH_TABLE_NAMES, 0);
+      $stmt = $this->pdoInstance->prepare($sql);
+      if ($stmt === false) {
+        throw new DbException("Failed to prepare statement '$sql'");
+      }
+      foreach ($valRows as $valRow) {
+        $this->bindValues($stmt, $valRow);
+        $stmt->execute();
+        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $r) { $rows[] = $r; }
+        $stmt->closeCursor();
+      }
+      $this->affectedRows  = count($rows);
+      $this->lastStatement = $sql;
+      if (class_exists('\Taphra\QueryLog')) {
+        \Taphra\QueryLog::record($sql, 0);
+      }
+      return $rows;
+    } catch (\PDOException $e) {
+      throw new DbException("Failed to execute returning statement '$sql'. Reason: " . $e->getMessage());
+    }
+  }
+
+  /**
    * Generates a SQL insert query based on the data provided.
    *
    * @param mixed $data  array or object
@@ -337,8 +462,6 @@ class SqlDatabaseConnection extends DatabaseConnection {
    * @return mixed
    */
   public function insert($data, $object,$addendum='',$links=array()) {
-    //Don't remember why I have this
-//    $data = $this->_prepareData($data);
     $queryObj = new SqlQuery($this);
     $queryObj->insert($object, $data, $addendum);
       return $this->executeStatement($queryObj->toString());
@@ -351,8 +474,6 @@ class SqlDatabaseConnection extends DatabaseConnection {
    * @param <type> $criteria
    */
   public function update($criteria, $data, $object,$links=array()) {
-    //Don't remember why I have this
-//    $data = $this->_prepareData($data);
     $queryObj = new SqlQuery($this);
     $queryObj->update($object, $data, $criteria);
     return $this->executeStatement($queryObj->toString());
@@ -372,11 +493,17 @@ class SqlDatabaseConnection extends DatabaseConnection {
   /**
    *
    * @param string $sqlStatement
-   * @param bool $returnAll false if you want to return one or true (default) for all
-   * @return boolean
+   * @param bool   $returnAll    false → one row, true (default) → all rows
+   * @param bool   $withAliases  true → rows grouped by table name
+   * @param array  $params       Values for '?' (or ':name') placeholders; non-empty → prepared statement
+   * @return mixed
    * @throws DbException
    */
-  public function query($sqlStatement, $returnAll = true, $withAliases=true) {
+  public function query($sqlStatement, $returnAll = true, $withAliases = true, array $params = []) {
+    if (!empty($params)) {
+      // Bound parameters → prepared-statement path (typed via bindValues()).
+      return $this->queryStatement(['sqlWithParams' => $sqlStatement, 'values' => $params], $returnAll, $withAliases);
+    }
     $timerKey = 'sqlQuery' . $sqlStatement;
     $hasTimer = class_exists('\TaphraTimer');
     if ($hasTimer) { \TaphraTimer::start($timerKey); }
@@ -388,6 +515,7 @@ class SqlDatabaseConnection extends DatabaseConnection {
     }
 
     $this->emit('before_query', ['sql' => $sqlStatement, 'connection' => $this]);
+    $statement = null;
     try {
       $statement = $this->pdoInstance->query($sqlStatement,\PDO::ATTR_CURSOR | \PDO::CURSOR_SCROLL);
       if ($hasTimer) {
@@ -398,14 +526,12 @@ class SqlDatabaseConnection extends DatabaseConnection {
         \Taphra\QueryLog::record($sqlStatement, $this->lastExecutionTime * 1000);
       }
       $this->emit('after_query', ['sql' => $sqlStatement, 'time_ms' => $this->lastExecutionTime * 1000, 'connection' => $this]);
-      //$this->sqlPdoInstance->setFetchMode(\PDO::FETCH_ASSOC);
-//      $this->log($sqlStatement);
       if ($statement) {
 
         if ($returnAll) {
-          $fetched = $statement->fetchAll();
+          $fetched = $statement->fetchAll(\PDO::FETCH_ASSOC);
         } else {
-          $fetched = $statement->fetch();
+          $fetched = $statement->fetch(\PDO::FETCH_ASSOC);
         }
 
         $statement->closeCursor();
@@ -443,7 +569,7 @@ class SqlDatabaseConnection extends DatabaseConnection {
         // Parameterized execute — use the prepared-statement path.
         $this->executeStatement([
           'sqlWithParams' => $sql,
-          'values'        => [$params],
+          'values'        => $params,
         ]);
       } else {
         $this->executeStatement($sql);
@@ -472,7 +598,7 @@ class SqlDatabaseConnection extends DatabaseConnection {
    */
   public function findCount($conditions,$object,$links=array()) {
 
-    //TODO: incorporate links
+    // $links is part of the connection interface; SQL connections do not use it.
     $queryObj = new SqlQuery($this);
     $queryObj->select("COUNT(*)","_count")->from($object)->where($conditions);
 
@@ -485,15 +611,6 @@ class SqlDatabaseConnection extends DatabaseConnection {
     }
   }
 
-  /**
-   *
-   * @param mixed $conditions String, Array of Strings/Criteria or Criteria
-   * @param mixed $object
-   * @param mixed $links
-   * @param mixed $limit
-   * @param mixed $offset
-   * @param mixed $sort
-   */
   /**
    * Execute a parameterized SELECT statement and return formatted results.
    *
@@ -525,7 +642,8 @@ class SqlDatabaseConnection extends DatabaseConnection {
           if ($statement === false) {
               throw new DbException("Failed to prepare statement '$sql'");
           }
-          $statement->execute($values);
+          $this->bindValues($statement, $values);
+          $statement->execute();
           if ($hasTimer) {
               \TaphraTimer::stop($timerKey);
               $this->lastExecutionTime = \TaphraTimer::get($timerKey);
@@ -535,7 +653,9 @@ class SqlDatabaseConnection extends DatabaseConnection {
           }
           $this->emit('after_query', ['sql' => $sql, 'time_ms' => $this->lastExecutionTime * 1000, 'connection' => $this]);
 
-          $fetched = $returnAll ? $statement->fetchAll() : $statement->fetch();
+          // FETCH_ASSOC: PDO's default FETCH_BOTH adds numeric keys to every row,
+          // which then leak into DataStore active records and break update().
+          $fetched = $returnAll ? $statement->fetchAll(\PDO::FETCH_ASSOC) : $statement->fetch(\PDO::FETCH_ASSOC);
           $statement->closeCursor();
 
           if ($withAliases) {
@@ -550,11 +670,19 @@ class SqlDatabaseConnection extends DatabaseConnection {
       }
   }
 
+  /**
+   * Select the rows of table $object that match $conditions (a Criteria, a
+   * column => value array or a raw SQL string), with the values bound as
+   * parameters. $limit 0 means no limit. $orderField (false: no ORDER BY) may
+   * list several columns; each is checked and quoted. SQL connections do not
+   * use $links.
+   *
+   * @return array  The rows, keyed by column name.
+   * @throws DbException  When the query fails.
+   */
   public function find($conditions,$object,$links=array(),$limit=0,$offset=0,$orderField=false,$order=false) {
+    // $links is part of the connection interface; SQL connections do not use it.
     $queryObj = new SqlQuery($this);
-
-    //TODO: incorporate links
-
     $queryObj->select("*")->from($object)->where($conditions)->limit($limit,$offset)->orderBy($orderField,$order);
 
     // Use fetch() which handles the parameterized path automatically.
@@ -568,7 +696,15 @@ class SqlDatabaseConnection extends DatabaseConnection {
    */
   public function statementPrepare($sqlStatement) {
     try {
-      $this->curStatementObj = $this->pdoInstance->prepare($sqlStatement, array(\PDO::ATTR_CURSOR => \PDO::CURSOR_SCROLL));
+      // pdo_pgsql implements CURSOR_SCROLL by wrapping the SQL in
+      // "DECLARE ... SCROLL CURSOR WITH HOLD FOR <sql>", which is only valid
+      // for SELECT and breaks every INSERT/UPDATE/DELETE (and RETURNING).
+      // pdo_sqlite does not support it and answers with the connection's
+      // last error, so after one failed statement every later write failed.
+      $options = ($this->typeId === self::CONNTYPE_POSTGRES || $this->typeId === self::CONNTYPE_SQLITE)
+        ? []
+        : [\PDO::ATTR_CURSOR => \PDO::CURSOR_SCROLL];
+      $this->curStatementObj = $this->pdoInstance->prepare($sqlStatement, $options);
       // SQLite (and some other drivers) silently return false when CURSOR_SCROLL
       // is not supported — fall back to a plain prepare.
       if ($this->curStatementObj === false) {
@@ -597,7 +733,8 @@ class SqlDatabaseConnection extends DatabaseConnection {
       $hasTimer  = class_exists('\TaphraTimer');
       $startTime = microtime(true);
       if ($hasTimer) { \TaphraTimer::start($timerKey); }
-      $ret = $statement->execute($params);
+      $this->bindValues($statement, $params);
+      $ret = $statement->execute();
       if ($hasTimer) {
         \TaphraTimer::stop($timerKey);
         $this->lastExecutionTime = \TaphraTimer::get($timerKey);
@@ -613,6 +750,50 @@ class SqlDatabaseConnection extends DatabaseConnection {
     } catch (\PDOException $e) {
       throw new DbException("Failed to execute statement. Reason:" . $e->getMessage());
     }
+  }
+
+  /**
+   * Bind every value with an explicit PDO type. Positional keys bind 1-based;
+   * string keys (':name') bind by name. Needed because execute(array) binds
+   * everything as a string, which turns PHP false into '' (rejected by Postgres
+   * booleans) and leaves arrays unencoded.
+   */
+  public function bindValues(\PDOStatement $st, array $values): void {
+    $pos = 1;
+    foreach ($values as $k => $v) {
+      [$val, $type] = $this->pdoBinding($v);
+      $st->bindValue(is_int($k) ? $pos : $k, $val, $type);
+      $pos++;
+    }
+  }
+
+  /**
+   * Resolve the value and PDO::PARAM_* type a PHP value is bound with.
+   * Booleans are native on Postgres and 1/0 integers elsewhere; arrays become
+   * JSON text (json/jsonb columns); DateTime becomes 'Y-m-d H:i:s'.
+   *
+   * @return array{0: mixed, 1: int}  [value to bind, PDO::PARAM_* constant]
+   */
+  public function pdoBinding(mixed $v): array {
+    if ($v === null) {
+      return [null, \PDO::PARAM_NULL];
+    }
+    if (is_bool($v)) {
+      return $this->typeId === self::CONNTYPE_POSTGRES ? [$v, \PDO::PARAM_BOOL] : [(int) $v, \PDO::PARAM_INT];
+    }
+    if (is_int($v)) {
+      return [$v, \PDO::PARAM_INT];
+    }
+    if (is_array($v)) {
+      return [json_encode($v), \PDO::PARAM_STR];
+    }
+    if ($v instanceof \DateTimeInterface) {
+      return [$v->format('Y-m-d H:i:s'), \PDO::PARAM_STR];
+    }
+    if (is_object($v)) {
+      return [(string) $v, \PDO::PARAM_STR];
+    }
+    return [$v, \PDO::PARAM_STR];
   }
 
   /**
@@ -695,77 +876,6 @@ class SqlDatabaseConnection extends DatabaseConnection {
   }
 
   /**
-   * Returns an array of formatted data ready to
-   * be inserted in a sql statement according to the format:
-   * tableName.column
-   *
-   * @param <type> $data
-   */
-  protected function _prepareData($data) {
-    $ret = new \stdClass();
-    $ret->columns = $ret->values = array();
-
-    if (is_array($data)) {
-      $objectArray = $multipleRows = $associative = false;
-      //what type of array format are we dealing with?
-      if (isset($data[0]))
-        if (is_array($data[0])) {
-          $multipleRows = true;
-          $associative = !isset($data[0][0]);
-        } elseif (is_object($data[0])) {
-          $objectArray = true;
-        }else
-          $associative = true;
-
-      //extract values
-      if ($associative) {
-        if ($multipleRows) {
-          $colVal = each($data[0]);
-          if (is_array($colVal[1])) {
-            //associative, multiple rows WITH table name
-            foreach ($data as $tableName => $colsAndValues) {
-              $tableLessColumns = array_keys($colsAndValues);
-              foreach ($tableLessColumns as $tlCol) {
-                $ret->columns[] = "$tableName.$tlCol";
-              }
-              foreach ($colsAndValues as $col => $val) {
-                $ret->values[] = array("$tableName.$col" => $val);
-              }
-            }
-          } else {
-            //Associative, multiple rows withOUT table name
-            $ret->columns = array_keys($data[0]);
-            $ret->values = $data;
-          }
-        } else {
-          //Associative, one row only
-          $ret->columns = array_keys($data);
-          $ret->values = $data;
-        }
-      } else {
-        //array of objects
-        //@IMPORTANT: Objects in array are expected to belong to the same table
-        if ($objectArray) {
-          $dataToArray = array();
-          foreach ($objectArray as $obj) {
-            $dataToArray[] = $this->_objectToArray($obj);
-          }
-          return $this->_prepareData($dataToArray);
-        }
-        //simple non associative
-        $ret->columns = false;
-        $ret->values = $data;
-      }
-    } elseif (is_object($data)) {
-      return $this->_prepareData($this->_objectToArray($data));
-    } else {
-      throw new DbException("_sqlPrepareData expects an array or a generic object");
-    }
-
-    return $ret;
-  }
-
-  /**
    *
    * @param mixed $table
    * @return Mixed Array in the format Field=>("Type"=>str,"isPrimary"=>bool,"Default"=>str,"isNull"=>bool) or false;
@@ -779,35 +889,18 @@ class SqlDatabaseConnection extends DatabaseConnection {
       case self::CONNTYPE_MYSQL: $sql = "DESCRIBE `" . str_replace('`', '', $table) . "`";
         break;
 
-      case self::CONNTYPE_POSTGRES: $sql = "SELECT
-                                                a.attnum,
-                                                a.attname AS Field,
-                                                t.typname AS Type,
-                                                format_type(a.atttypid, a.atttypmod) AS complete_type,
-                                                a.attnotnull AS Null,
-                                                (SELECT 't'
-                                                  FROM pg_index
-                                                  WHERE c.oid = pg_index.indrelid
-                                                  AND a.attnum = ANY (pg_index.indkey)
-                                                  AND pg_index.indisprimary = 't'
-                                                ) AS Key,
-                                                (SELECT pg_attrdef.adsrc
-                                                  FROM pg_attrdef
-                                                  WHERE c.oid = pg_attrdef.adrelid
-                                                  AND pg_attrdef.adnum=a.attnum
-                                                ) AS Default
-                                            FROM pg_attribute a, pg_class c, pg_type t
-                                            WHERE c.relname = $table
-                                                  AND a.attnum > 0
-                                                  AND a.attrelid = c.oid
-                                                  AND a.atttypid = t.oid
-                                            ORDER BY a.attnum";
-        break;
+      case self::CONNTYPE_POSTGRES:
+        $rows = $this->queryStatement(['sqlWithParams' => self::PG_SCHEMA_SQL, 'values' => [$table]], true, false);
+        if (!$rows) {
+          throw new DbException("Database Error", "sqlGetSchema(..) could not retrieve field list for $table");
+        }
+        return $this->mapPostgresSchemaRows($rows);
 
       case self::CONNTYPE_SQLITE:
-        // PRAGMA table_info() returns: cid, name, type, notnull, dflt_value, pk
+        // PRAGMA table_xinfo() (SQLite 3.26+) returns: cid, name, type, notnull, dflt_value, pk, hidden
+        // hidden: 0 = normal, 1 = hidden (virtual tables), 2 = generated VIRTUAL, 3 = generated STORED
         $safe = str_replace("'", '', $table);
-        $sql  = "PRAGMA table_info('{$safe}')";
+        $sql  = "PRAGMA table_xinfo('{$safe}')";
         break;
 
       case self::CONNTYPE_ORACLE:
@@ -827,9 +920,10 @@ class SqlDatabaseConnection extends DatabaseConnection {
         foreach ($fields as $f) {
           $schema[$f['name']] = array(
               'type'      => $f['type'],
-              'isPrimary' => (int) $f['pk'] === 1,
+              'isPrimary' => (int) $f['pk'] > 0,   // 1-based position in the key: 1, 2, ... for a composite key
               'Default'   => $f['dflt_value'],
               'isNull'    => (int) $f['notnull'] === 0,
+              'isGenerated' => in_array((int) ($f['hidden'] ?? 0), [2, 3], true),
           );
         }
       } else {
@@ -839,6 +933,7 @@ class SqlDatabaseConnection extends DatabaseConnection {
               'isPrimary' => $f['Key'] === 'PRI' || $f['Key'] === 't',
               'Default'   => $f['Default'],
               'isNull'    => isset($f['Null']) && $f['Null'],
+              'isGenerated' => self::isMysqlGeneratedExtra((string) ($f['Extra'] ?? '')),
           );
         }
       }
@@ -846,6 +941,43 @@ class SqlDatabaseConnection extends DatabaseConnection {
     }
 
     throw new DbException("Database Error", "sqlGetSchema(..) could not retrieve field list for $table");
+  }
+
+  /**
+   * Map rows produced by PG_SCHEMA_SQL to Taphra's schema shape.
+   * Public and side-effect free so it can be unit-tested without a server.
+   *
+   * @param  array $rows  Rows with keys field, type, is_null, default_value, is_primary, is_generated
+   * @return array        Field => ['type','isPrimary','Default','isNull','isGenerated']
+   */
+  public function mapPostgresSchemaRows(array $rows): array {
+    $schema = [];
+    foreach ($rows as $f) {
+      $schema[$f['field']] = [
+        'type'        => $f['type'],
+        'isPrimary'   => self::pgBool($f['is_primary']),
+        'Default'     => $f['default_value'],
+        'isNull'      => self::pgBool($f['is_null']),
+        'isGenerated' => self::pgBool($f['is_generated']),
+      ];
+    }
+    return $schema;
+  }
+
+  /**
+   * Whether a MySQL DESCRIBE "Extra" value denotes a real generated column
+   * ("STORED GENERATED" / "VIRTUAL GENERATED"). MySQL 8.0.13+ also reports
+   * "DEFAULT_GENERATED" for expression defaults such as DEFAULT CURRENT_TIMESTAMP
+   * or DEFAULT (uuid()); those columns accept explicit values and must NOT be
+   * stripped from writes.
+   */
+  public static function isMysqlGeneratedExtra(string $extra): bool {
+    return (bool) preg_match('/\b(STORED|VIRTUAL)\s+GENERATED\b/i', $extra);
+  }
+
+  /** pdo_pgsql returns native bools; other paths may hand back 't'/'f' strings. */
+  private static function pgBool(mixed $v): bool {
+    return $v === true || $v === 't' || $v === 'true' || $v === 1 || $v === '1';
   }
 
   /**
@@ -858,6 +990,7 @@ class SqlDatabaseConnection extends DatabaseConnection {
     return $this;
   }
 
+  /** The PDO handle (null after close()). */
   function getRawConnection() {
     return $this->pdoInstance;
   }
@@ -955,7 +1088,8 @@ class SqlDatabaseConnection extends DatabaseConnection {
           if ($stObj === false) {
               return 0;
           }
-          $stObj->execute($stmt['values']);
+          $this->bindValues($stObj, $stmt['values']);
+          $stObj->execute();
           $count = (int) $stObj->rowCount();
           $stObj->closeCursor();
           $this->affectedRows = $count;
@@ -986,9 +1120,10 @@ class SqlDatabaseConnection extends DatabaseConnection {
    * @param  string   $table            Table name.
    * @param  string[] $conflictColumns  Columns that identify uniqueness (PK or unique index).
    * @param  string[]|null $updateColumns  Columns to overwrite on conflict (default: all non-conflict columns).
+   * @param  string|null   $conflictWhere  Partial unique index predicate (PG/SQLite: ON CONFLICT (cols) WHERE ...).
    * @return int                        Driver-reported affected-row count.
    */
-  public function upsertBatch(array $rows, string $table, array $conflictColumns, ?array $updateColumns = null): int
+  public function upsertBatch(array $rows, string $table, array $conflictColumns, ?array $updateColumns = null, ?string $conflictWhere = null): int
   {
       if (empty($rows)) {
           return 0;
@@ -1006,13 +1141,15 @@ class SqlDatabaseConnection extends DatabaseConnection {
           foreach ($rows as $row) {
               $queryObj = new SqlQuery($this);
               $queryObj->upsert($table, $row, $conflictColumns, $updateColumns);
+              if ($conflictWhere !== null) { $queryObj->onConflictWhere($conflictWhere); }
               $stmt = $queryObj->toString();
               try {
                   $stObj = $this->pdoInstance->prepare($stmt['sqlWithParams']);
                   if ($stObj === false) {
                       continue;
                   }
-                  $stObj->execute($stmt['values']);
+                  $this->bindValues($stObj, $stmt['values']);
+                  $stObj->execute();
                   $affected += (int) $stObj->rowCount();
                   $stObj->closeCursor();
               } catch (\PDOException $e) {
@@ -1026,6 +1163,7 @@ class SqlDatabaseConnection extends DatabaseConnection {
       // MySQL / PG / SQLite — one multi-row parameterized statement per chunk.
       $queryObj = new SqlQuery($this);
       $queryObj->upsert($table, $rows, $conflictColumns, $updateColumns);
+      if ($conflictWhere !== null) { $queryObj->onConflictWhere($conflictWhere); }
       $stmt = $queryObj->toString();
 
       try {
@@ -1033,7 +1171,8 @@ class SqlDatabaseConnection extends DatabaseConnection {
           if ($stObj === false) {
               return 0;
           }
-          $stObj->execute($stmt['values']);
+          $this->bindValues($stObj, $stmt['values']);
+          $stObj->execute();
           $count = (int) $stObj->rowCount();
           $stObj->closeCursor();
           $this->affectedRows = $count;
@@ -1046,41 +1185,140 @@ class SqlDatabaseConnection extends DatabaseConnection {
       }
   }
 
+  /**
+   * Drop the PDO handle, which closes the connection once nothing else holds
+   * it. A persistent connection stays open in PDO's pool.
+   */
   public function close() {
     $this->pdoInstance = null;
   }
 
   /**
+   * Take a named lock, waiting up to $waitInSeconds for it (0: try once).
    *
-   * @param mixed $lockName
-   * @param mixed $waitInSeconds
-   * @return boolean
+   * - MySQL and MariaDB: GET_LOCK(), whole seconds of waiting.
+   * - PostgreSQL: a session advisory lock, pg_try_advisory_lock() on
+   *   advisoryLockKey($lockName), tried again until the wait is over.
+   * - SQLite: a row in the LOCK_TABLE table (created on first use), inserted
+   *   unless another connection holds the name. The row expires after
+   *   $ttlSeconds, so a holder that crashed does not block the name for ever;
+   *   keep the TTL longer than the work the lock protects.
+   *
+   * MySQL and PostgreSQL free the lock when the connection closes. The holder
+   * can take a lock it already holds again; on SQLite that renews the expiry.
+   *
+   * @param string    $lockName
+   * @param int|float $waitInSeconds  How long to wait for a held lock.
+   * @param int       $ttlSeconds     SQLite only: how long the lock stays valid.
+   * @return bool     true when this connection now holds the lock.
+   * @throws DbException On a driver without named locks (only the four above have them).
    */
-  public function getLock($lockName,$waitInSeconds=0) {
-    if ($this->typeId==self::CONNTYPE_MYSQL) {
-      $st = $this->pdoInstance->prepare("SELECT GET_LOCK(?, ?) AS R");
-      $st->execute([$lockName, (int)$waitInSeconds]);
-      $r = $st->fetch(\PDO::FETCH_ASSOC);
-      return !empty($r) ? $r['R'] : false;
+  public function getLock($lockName, $waitInSeconds = 0, int $ttlSeconds = 3600): bool {
+    $lockName = (string) $lockName;
+    $wait     = max(0.0, (float) $waitInSeconds);
+
+    switch ($this->typeId) {
+      case self::CONNTYPE_MYSQL:
+        $st = $this->pdoInstance->prepare("SELECT GET_LOCK(?, ?) AS R");
+        $st->execute([$lockName, (int) $wait]);
+        return (int) $st->fetchColumn() === 1;
+
+      case self::CONNTYPE_POSTGRES:
+        $key = self::advisoryLockKey($lockName);
+        return $this->retryLock($wait, function () use ($key) {
+          $st = $this->pdoInstance->prepare(self::PG_TRY_LOCK_SQL);
+          $st->execute([$key]);
+          return self::pgBool($st->fetchColumn());
+        });
+
+      case self::CONNTYPE_SQLITE:
+        if ($ttlSeconds < 1) {
+          throw new DbException("Lock TTL must be at least 1 second, got $ttlSeconds.");
+        }
+        $this->ensureLockTable();
+        return $this->retryLock($wait, function () use ($lockName, $ttlSeconds) {
+          $now = time();
+          $st  = $this->pdoInstance->prepare(self::SQLITE_TRY_LOCK_SQL);
+          $st->execute([$lockName, $this->lockOwner(), $now + $ttlSeconds, $now]);
+          return $st->rowCount() === 1;
+        });
     }
 
-    return false;
+    throw $this->namedLocksUnsupported();
   }
 
   /**
+   * Release a lock taken with getLock().
    *
-   * @param mixed $lockName
-   * @return boolean
+   * @param string $lockName
+   * @return bool true when this connection held the lock and has released it.
+   * @throws DbException On a driver without named locks.
    */
-  public function releaseLock($lockName) {
-    if ($this->typeId==self::CONNTYPE_MYSQL) {
-      $st = $this->pdoInstance->prepare("SELECT RELEASE_LOCK(?) AS R");
-      $st->execute([$lockName]);
-      $r = $st->fetch(\PDO::FETCH_ASSOC);
-      return !empty($r) ? $r['R'] : false;
+  public function releaseLock($lockName): bool {
+    $lockName = (string) $lockName;
+
+    switch ($this->typeId) {
+      case self::CONNTYPE_MYSQL:
+        $st = $this->pdoInstance->prepare("SELECT RELEASE_LOCK(?) AS R");
+        $st->execute([$lockName]);
+        return (int) $st->fetchColumn() === 1;
+
+      case self::CONNTYPE_POSTGRES:
+        $st = $this->pdoInstance->prepare(self::PG_UNLOCK_SQL);
+        $st->execute([self::advisoryLockKey($lockName)]);
+        return self::pgBool($st->fetchColumn());
+
+      case self::CONNTYPE_SQLITE:
+        $this->ensureLockTable();
+        $st = $this->pdoInstance->prepare(self::SQLITE_UNLOCK_SQL);
+        $st->execute([$lockName, $this->lockOwner()]);
+        return $st->rowCount() === 1;
     }
 
-    return false;
+    throw $this->namedLocksUnsupported();
+  }
+
+  /**
+   * The PostgreSQL advisory lock key for a lock name: the first 8 bytes of
+   * the name's SHA-256 hash, read as a signed big-endian 64-bit integer. It
+   * is the same in every process and PHP version, so all connections agree.
+   */
+  public static function advisoryLockKey(string $lockName): int {
+    return unpack('J', substr(hash('sha256', $lockName, true), 0, 8))[1];
+  }
+
+  /** Call $try until it returns true or $wait seconds have passed (one try when $wait is 0). */
+  private function retryLock(float $wait, callable $try): bool {
+    $deadline = microtime(true) + $wait;
+    while (!$try()) {
+      $left = $deadline - microtime(true);
+      if ($left <= 0) {
+        return false;
+      }
+      usleep((int) ceil(min(self::LOCK_RETRY_SECONDS, $left) * 1000000));
+    }
+    return true;
+  }
+
+  /** Create the SQLite lock table if needed, once per connection object. */
+  private function ensureLockTable(): void {
+    if (!$this->lockTableReady) {
+      $this->pdoInstance->exec(self::SQLITE_LOCK_TABLE_SQL);
+      $this->lockTableReady = true;
+    }
+  }
+
+  /** A random token that marks the SQLite lock rows this connection holds. */
+  private function lockOwner(): string {
+    return $this->lockOwner ??= bin2hex(random_bytes(16));
+  }
+
+  /** The error getLock() and releaseLock() throw on drivers without named locks. */
+  private function namedLocksUnsupported(): DbException {
+    return new DbException(
+      "Named locks are not supported on '{$this->type}' connections. "
+      . "Use MySQL, MariaDB, PostgreSQL or SQLite, or a file lock."
+    );
   }
 
 }

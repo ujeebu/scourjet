@@ -18,9 +18,9 @@ use App\Test\Support\CommittedSwitches;
  * A first look, then the person changes what the plan assumed (Simo, 2026-11-29: "yes, fix it then turn it on"): before the run
  * the card plans again as before any run. The same session goes on, no run of its own is started: the look's rows stay, each
  * judged again under the new plan's checks (LookJudge): the ones it rejects cut, reversibly, saying the plan changed, the ones
- * that fit kept as the run's first, the person's own marks left alone. Whether a new look runs is decided again on the new
- * reading. Once a run has started (Proceed), the choices are locked as before. Fakes only: the reading, the setup, the draft,
- * the passes and the row-kind check are scripted; no AI, no network.
+ * that fit kept as the run's first, the person's own marks left alone. No new look is offered or taken (one look a session,
+ * taken only when the person asks). Once a run has started (Proceed), the choices are locked as before. Fakes only: the reading,
+ * the setup, the draft, the passes and the row-kind check are scripted; no AI, no network.
  */
 final class LookReplanTest extends ScourjetHttpTestCase
 {
@@ -117,29 +117,31 @@ final class LookReplanTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('#id="pc-chosen"><dt>You chose<span class="pc-tag">Changed</span></dt>.*?Only tools that output tables#s', $card, 'the person\'s choice, marked as changed');
     }
 
-    public function test_after_a_replan_a_new_look_follows_the_rule_on_the_new_reading(): void
+    public function test_after_a_replan_no_new_look_is_taken_or_offered_and_the_card_shows_the_looks_rows(): void
     {
         $id = $this->looked();
         $this->kinds->pushExtract(['verdicts' => []]);
         $this->passes->append([['Browse AI', 'Robots that scrape sites into spreadsheets']]);
         $this->htmx('/datasets/' . $id . '/plan-card/assumed', ['id' => 'scope-1', 'choice' => 'Only tools that output tables']);
-        // Its reading is still medium (the person chose the scope): a new look of the new plan, in the same session.
         $s = $this->state($id);
         $runs = $this->svc->runs($id);
-        $this->assertCount(2, $runs, 'a second look');
+        $this->assertCount(1, $runs, 'no second look by itself');
         $this->assertTrue(FirstLook::onlyLooks($runs));
-        $this->assertSame([FirstLook::SHOWN, $runs[0]->id, [$runs[1]->id, $runs[0]->id]], [$s->sample['state'], $s->sample['run'], FirstLook::looks($s)]);
-        $this->assertSame(2, $s->passes);
+        $this->assertSame([FirstLook::SHOWN, $runs[0]->id, [$runs[0]->id]], [$s->sample['state'], $s->sample['run'], FirstLook::looks($s)]);
+        $this->assertFalse(FirstLook::offered($s), 'one look a session');
         $this->assertTrue($this->svc->canReplan($id), 'still before the run');
-        // The card: the new look's rows first, then the first look's, as the new plan judged them; no run number before the run.
+        // The card: the first look's rows, as the new plan judged them; no run number before the run.
         $wb = (new Workbook($this->svc))->snapshot($id)['state'];
-        $this->assertSame(['Browse AI', 'Apify', 'Zyte', 'Exa', 'Kadoa', 'Parseur'], array_map(static fn(array $r): string => $r['cells'][0], $wb['look']['rows']));
+        $this->assertSame(['Apify', 'Zyte', 'Exa', 'Kadoa', 'Parseur'], array_map(static fn(array $r): string => $r['cells'][0], $wb['look']['rows']));
         $this->assertNull($wb['run']);
+        $this->assertSame(1, $wb['nextRun'], 'the run after the look is run 1');
         $this->assertTrue($wb['looked']);
         $card = PlanCardController::inline($this->svc, $id);
         $this->assertStringContainsString('<h3 id="pc-title">Before the run</h3>', $card);
-        $this->assertStringContainsString('<span class="cc-who">', (string) $this->get('/datasets/' . $id)->getBody());
-        $this->assertStringContainsString('The plan for the run', (string) $this->get('/datasets/' . $id)->getBody());
+        $this->assertStringNotContainsString('data-pc-look-first', $card);
+        $page = (string) $this->get('/datasets/' . $id)->getBody();
+        $this->assertStringContainsString('The plan for the run', $page);
+        $this->assertStringNotContainsString('Run 2', $page);
     }
 
     public function test_a_replan_to_a_sure_reading_takes_no_new_look_and_shows_the_looks_rows_judged_again(): void
@@ -179,13 +181,20 @@ final class LookReplanTest extends ScourjetHttpTestCase
 
     private FakeLlm $readings;
 
-    /** The search planned with its reading not sure, its first look taken (5 rows, each checked as one of its kind): its id. */
+    /**
+     * The search asked its question, the person used the best guesses, and took the first look the card offered (5 rows, each
+     * checked as one of its kind): its id.
+     */
     private function looked(): string
     {
         $this->readings->pushExtract(self::READING);
         $this->kinds->pushExtract(['verdicts' => array_map(static fn(int $i): array => ['index' => $i, 'row_kind' => 'web data tool', 'same_kind' => 'yes',
             'quote' => 'x', 'confidence' => 0.9], range(0, 4))]);
         $ds = $this->svc->createFromPrompt(WorkspaceContext::default(), self::REQUEST);
+        $this->assertSame(['scope-1'], array_column(Assignment::pendingQuestions((array) $this->state($ds->id)->pending), 'id'), 'its question first');
+        $this->assertTrue($this->svc->skipQuestions($ds->id));
+        $this->assertTrue(FirstLook::offered($this->state($ds->id)), 'the card offers the look');
+        $this->svc->searchLoop()->lookFirst($ds->id);
         $s = $this->state($ds->id);
         $this->assertSame([FirstLook::SHOWN, 'waiting'], [$s->sample['state'] ?? null, $s->status], 'the look ran, the card waits');
         $this->assertCount(5, $this->svc->rows($ds->id));

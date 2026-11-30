@@ -4,13 +4,15 @@ namespace App\Lib\Harvester\Understanding;
 use App\Lib\Harvester\Llm\Llm;
 
 /**
- * The AI step that reads a request before it is drafted and states the assignment (Assignment):
- * the named things to look up, what one row is as a kind of thing (never a relation), what makes a
- * row in scope, the relation and subject the request states, one fact per named thing from the
- * evidence looked up, a confidence with its reason, the readings when they differ, the one
- * question to ask when unsure, and the choices it makes where the request leaves them open
- * (Assumptions). One call; the Understander calls it again once with the evidence, or with the
- * user's answer.
+ * The AI step that reads a request before it is drafted and states the assignment (Assignment): the
+ * named things it depends on and those to look up once the person has answered, what one row is as a
+ * kind of thing (never a relation), what makes a row in scope, the relation and subject the request
+ * states, one fact per named thing from the evidence looked up, a confidence with its reason, the
+ * readings when they differ, the one question to ask when unsure, the choices it makes where the
+ * request leaves them open (Assumptions, each with its stakes: the questions the person answers before
+ * anything is searched), and why it lists none when the request leaves nothing to guess (clear). One
+ * call, AI only; the Understander calls it again once after the answers when they need it (a name
+ * looked up, an answer that changes what a named thing is, the reading's own question answered).
  */
 final class AssignmentReader
 {
@@ -44,7 +46,12 @@ final class AssignmentReader
             'assumptions' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
                 'about' => ['type' => 'string'], 'label' => ['type' => 'string'], 'chose' => ['type' => 'string'],
                 'alternatives' => ['type' => 'array', 'items' => ['type' => 'string']], 'question' => ['type' => 'string'],
-            ], 'required' => ['about', 'label', 'chose', 'alternatives', 'question']]],
+                'stakes' => ['type' => 'string', 'enum' => Assumptions::STAKES],
+            ], 'required' => ['about', 'label', 'chose', 'alternatives', 'question', 'stakes']]],
+            // Why the reading lists no assumption, when the request leaves nothing to guess ('' when it lists any).
+            'clear' => ['type' => 'string'],
+            // The request's language: the question card is written in it (QuestionCard).
+            'language' => ['type' => 'string'],
         ],
         'required' => ['named', 'lookups', 'kind', 'criteria', 'confidence', 'reason'],
     ];
@@ -90,8 +97,9 @@ final class AssignmentReader
             . 'named: every specific named thing the request depends on that is not a common word: a company, product, brand, '
             . 'organisation, person, or another proper noun. Leave out places (cities, regions, countries), dates and generic '
             . 'categories. known: true only when you are certain what it is. '
-            . 'lookups: the names whose meaning decides what is searched and that no FACT below describes (at most two); empty when '
-            . 'the request names no such thing or the FACTS describe them all. '
+            . 'lookups: the names whose meaning decides what is searched that you do not know and that no FACT below describes (at most '
+            . 'two); empty when the request names no such thing or the FACTS describe them all. Nothing is looked up before the person '
+            . 'has answered your questions: ask what such a name is (an assumption of kind "name"). '
             . 'ambiguous: the named things the FACTS show to be materially different things of different kinds (two organisations '
             . 'of that name in different fields, say); empty when the FACTS describe each named thing as one thing. A named thing '
             . 'the FACTS describe is known: never ask whether it exists or what it is unless it is ambiguous. '
@@ -109,6 +117,7 @@ final class AssignmentReader
             . 'at a trade fair in Dubai" is ["Germany"], the exhibitors being German and Dubai only where the fair is); empty when '
             . 'the request sets no place for the rows themselves, naming a place only for an event, a venue or a topic ("speakers '
             . 'at a conference in Singapore", "studies about Brazil"). '
+            . 'language: the language the request is written in, as its two-letter code (en, fr, es, de, ar...). '
             . 'relation and subject: the relation the request states to a named subject ("competitors", "suppliers", "clients") and '
             . 'that subject\'s name; both empty when the request states none. '
             . 'facts: for each named thing the FACTS describe, one line "<name>: what it is" taken only from the FACTS, with the url '
@@ -121,7 +130,8 @@ final class AssignmentReader
             . 'that change which rows count), each in a few words, two to four; else empty. reading_kinds: for each reading, in the '
             . 'same order, what one row is under it, written as kind is. '
             . 'question: only when confidence is low or there are readings: one short question in the request\'s language, '
-            . 'naming the subject and what it is when known, and two to four options, each a reading in a few words; omit it otherwise. '
+            . 'naming the subject and what it is when known, and two to four options, each a reading in a few words, your best guess '
+            . 'first, never "other" or "something else"; omit it otherwise. '
             . 'A request that names nothing to look up and one kind of row is confident: most are.' . "\n"
             . Assumptions::rules() . "\n"
             . 'When the user answered a question, the answer decides: state the assignment as it says, with high confidence, and '

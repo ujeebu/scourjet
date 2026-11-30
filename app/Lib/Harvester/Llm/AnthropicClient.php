@@ -17,8 +17,21 @@ use Taphra\Ai\AnthropicProvider;
  */
 class AnthropicClient extends AnthropicProvider implements TakesEffort
 {
+    use ReadsStructuredAnswers;
+
     /** The effort the requests name (output_config.effort), null for none. */
     private ?string $effort = null;
+
+    /**
+     * Taphra's client with a structured answer asked through its forced __json_output__ tool, the request ModelRequest
+     * shapes for each model (Taphra 1.0 asks a model from Claude 4.1 on through output_config.format instead), unless the
+     * configuration names a way (structured_output).
+     * @param array<string, mixed> $config
+     */
+    public function __construct(array $config = [])
+    {
+        parent::__construct($config + ['structured_output' => 'tool']);
+    }
 
     /** This client, its requests naming $effort (low, medium, high, xhigh, max; null: none). */
     public function withEffort(?string $effort): static

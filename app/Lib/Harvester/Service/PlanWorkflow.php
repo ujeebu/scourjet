@@ -312,7 +312,9 @@ final class PlanWorkflow
                     $guarded['guard']->grant(0, $guarded['rate']);
                 }
                 $this->setPlannerStage($datasetId, $token, 'starting');
-                $this->approvePlan($draft->id);
+                // The search's plan, not yet approved: its run's first pass approves it (SearchLoop::launch), so a plan waiting on
+                // its card, or a first look taken from it, approves nothing.
+                $this->approvePlan($draft->id, false);
                 $loop = $this->searchLoop ?? throw new \RuntimeException('RunService: planAndBegin requires a SearchLoop.');
                 // Replaces the planning state (new id, running or, for a search the person started,
                 // waiting on its plan-ready card). Limits come from the saved budget, which holds
@@ -384,7 +386,9 @@ final class PlanWorkflow
                 'step' => 'Understanding the request',
                 'question' => $asked['question'],
                 'review_plan' => ($state->planner['review'] ?? true) !== false,
-            ] + array_diff_key($asked, ['question' => true]);
+            ] + array_diff_key($asked, ['question' => true])
+                // The request's language: the card asks in it (QuestionCard).
+                + ($a->language !== '' ? ['lang' => $a->language] : []);
             if (!empty($state->limits['hold_first_pass'])) {
                 // A search made over the API: its question is a decision of its own (answered, never approved).
                 $pending += ['kind' => 'question', 'decision_id' => \App\Lib\Harvester\Money\Decision::id($state->id, $state->passes, 'Understanding the request')];
@@ -409,26 +413,27 @@ final class PlanWorkflow
      * or in the questions' order: kept on its reading and the search plans again from them, asking nothing more. The reading's
      * one question is answered as it always was (sources.understanding.answer, read again with it); with several, or one about
      * an assumption, each answer becomes the person's choice (Assignment::answered) and a question left unanswered is planned
-     * with its best guess. A search that is not waiting on a question, or is given no answer, is left as it is (a stale form,
-     * a double click). Each answer is one of the options or the user's own words, at most 200 characters.
+     * with its best guess. With $guesses ("Use your best guesses") every question is planned with its best guess, none
+     * answered. A search that is not waiting on a question, or is given no answer and no $guesses, is left as it is (a stale
+     * form, a double click). Each answer is one of the options or the user's own words, at most 200 characters.
      *
      * @param array<int|string, string> $answers
      */
-    public function answerQuestions(string $datasetId, array $answers): bool
+    public function answerQuestions(string $datasetId, array $answers, bool $guesses = false): bool
     {
-        $dispatch = SearchLoop::withLockOf($this->searchLoop, $datasetId, function () use ($datasetId, $answers): bool {
+        $dispatch = SearchLoop::withLockOf($this->searchLoop, $datasetId, function () use ($datasetId, $answers, $guesses): bool {
             $state = $this->records->searchState($datasetId);
             if ($state === null || $state->status !== 'waiting' || !is_array($state->pending['question'] ?? null)) {
                 return false;
             }
-            $byId = \App\Lib\Harvester\Understanding\Assignment::answersFor($state->pending, $answers);
-            if ($byId === []) {
+            $byId = $guesses ? [] : \App\Lib\Harvester\Understanding\Assignment::answersFor($state->pending, $answers);
+            if ($byId === [] && !$guesses) {
                 return false;
             }
             $ds = $this->records->get($datasetId);
             $u = (array) ($ds->sources['understanding'] ?? []);
             $kindChange = [];
-            if (!is_array($state->pending['questions'] ?? null)) {
+            if (!is_array($state->pending['questions'] ?? null) && $byId !== []) {
                 $u['answer'] = (string) reset($byId);
                 $u['question'] = $state->pending['question'];
             } elseif (($was = \App\Lib\Harvester\Understanding\Assignment::fromArray($u)) !== null) {
@@ -975,7 +980,12 @@ final class PlanWorkflow
         return false;
     }
 
-    public function approvePlan(string $planVersionId): PlanVersion
+    /**
+     * $planVersionId becomes the search's plan (Approved: the one its passes run), the one before Superseded. $stamp: approved now
+     * (approvedAt); false: the plan a search waits on its plan-ready card with, approved once its run's first pass starts
+     * (confirmPlan: the person's Proceed, never a first look).
+     */
+    public function approvePlan(string $planVersionId, bool $stamp = true): PlanVersion
     {
         $pv = $this->plans->find($planVersionId);
         if ($pv === null) { throw new \RuntimeException("PlanVersion not found: {$planVersionId}"); }
@@ -989,10 +999,22 @@ final class PlanWorkflow
 
         $approved = $pv->with([
             'status' => PlanStatus::Approved,
-            'approvedAt' => gmdate('Y-m-d\TH:i:s\Z', Clock::now()),
+            'approvedAt' => $stamp ? gmdate('Y-m-d\TH:i:s\Z', Clock::now()) : null,
         ]);
         $this->plans->save($approved);
         return $approved;
+    }
+
+    /**
+     * The search's plan approved now, when it is not yet (approvePlan without its stamp): its run's first pass starts. Nothing for
+     * a plan approved before, or a search with none.
+     */
+    public function confirmPlan(string $datasetId): void
+    {
+        $pv = $this->approvedPlan($datasetId);
+        if ($pv !== null && $pv->approvedAt === null) {
+            $this->plans->save($pv->with(['approvedAt' => gmdate('Y-m-d\TH:i:s\Z', Clock::now())]));
+        }
     }
 
     /** The latest Approved plan version for a dataset, or null when none is approved. */

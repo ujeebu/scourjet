@@ -3,7 +3,7 @@ namespace Taphra;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -80,7 +80,7 @@ class DateTimeUtils extends TaphraObject {
           } elseif ($unit === 'day') {
             $expression = 'Last ' . date('l', $time);
           } else {
-            $plural     = getInstance()->getInflector()->pluralize($unit);
+            $plural     = \Taphra\Framework::getInstance()->getInflector()->pluralize($unit);
             $expression = $count . ' ' . $plural . ' ago';
           }
         } else {

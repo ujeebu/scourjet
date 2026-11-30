@@ -1,6 +1,7 @@
 <?php
 namespace Taphra\Billing\Console;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -15,11 +16,13 @@ use Taphra\Billing\DataStore\BillingSubscriptionDataStore;
  * Re-fetches all subscriptions from the provider and updates the local
  * billing_subscriptions table. Useful after a webhook outage or initial setup.
  */
+#[AsCommand(name: 'billing:sync', description: 'Sync subscription statuses from the billing provider')]
 class BillingSyncCommand extends Command
 {
     protected static $defaultName        = 'billing:sync';
     protected static $defaultDescription = 'Sync subscription statuses from the billing provider';
 
+    /** Add the --provider and --dry-run options. */
     protected function configure(): void
     {
         $this
@@ -27,6 +30,12 @@ class BillingSyncCommand extends Command
             ->addOption('dry-run',  null, InputOption::VALUE_NONE,     'Show what would be synced without writing');
     }
 
+    /**
+     * Fetch every locally stored subscription of the provider's customers again
+     * and write the provider's current state back (not with --dry-run). An error
+     * on one subscription is printed and counted, and the sync goes on; any error
+     * makes the command return FAILURE.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $providerName = $input->getOption('provider') ?? Billing::defaultProvider();

@@ -62,6 +62,10 @@ final class RunCoordinator
         private readonly ?PassEndDispatcher $passEnds = null,
         /** Refresh sessions (the parked refresh_core): a pass of one keeps its tape; null: none. */
         private readonly ?\App\Lib\Harvester\Refresh\RefreshSessions $refresh = null,
+        /** Every file of a deleted search on the storage (file-backed); null: only what the repositories delete. */
+        private readonly ?Retention\SearchPurge $purge = null,
+        /** Called with a search about to be deleted and its runs, once it is stopped (its usage kept: Usage\DeletedSearches). */
+        private readonly ?\Closure $beforeDelete = null,
     ) {
         $this->finalizer = new PassFinalizer($runs, $records, $notifier);
         $this->knowledge = $hostKnowledge instanceof KnowledgeScope ? $hostKnowledge : KnowledgeScope::single($hostKnowledge);
@@ -71,29 +75,67 @@ final class RunCoordinator
     private readonly KnowledgeScope $knowledge;
 
     /**
-     * Delete a dataset, stopping its search first (cancelling the active pass and killing its
-     * worker) so nothing keeps spending on a search that no longer exists.
+     * Delete a dataset and everything that holds its content, as the privacy notice says ("until you delete the search").
+     * Under its search lock: no pass starts meanwhile, and a stopped pass's end-of-pass job, started once the lock is let go,
+     * finds its run gone and does nothing. First its search is stopped (the active pass cancelled and its worker killed, its
+     * AI billed as any stopped pass's) so nothing keeps spending on a search that no longer exists; then its usage is kept as
+     * numbers (beforeDelete) and, hosted, its name is taken out of its charges; then its runs with their logs, rows, marks,
+     * steering, frontier, saved pages, recordings, share links and record go, and every other file of it (SearchPurge),
+     * its locks once let go. Kept: the workspace knowledge it fed, the content-free planning log, and what billing needs (its
+     * cost lines, its spend guards).
      */
     public function deleteDataset(string $id): void
     {
+        // Every path below is built from the id: one that could name another folder is no search's.
+        if (!Retention\SearchPurge::safeId($id)) { throw new \InvalidArgumentException('Not a search id.'); }
         // What the search waited on (a plan to approve, a go-ahead) ends as deleted, not as the stop below.
         $this->records->deleting($id);
-        try {
-            if ($this->searchLoop !== null && $this->records->searchState($id) !== null) {
-                $this->searchLoop->stop($id);
+        SearchLoop::withLockOf($this->searchLoop, $id, function () use ($id): void {
+            $stopped = [];   // the runs active when it was deleted: their stop flags stay (a worker that outlives its kill sees them)
+            try {
+                if ($this->searchLoop !== null && $this->records->searchState($id) !== null) {
+                    $this->searchLoop->stop($id);
+                }
+                foreach ($this->runs->forDataset($id) as $r) {
+                    if (in_array($r->status, [RunStatus::Running, RunStatus::Queued], true)) {
+                        $this->cancelRun($r->id);   // a legacy run, or one the stop didn't reach
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('SJ stop before delete failed for ' . $id . ': ' . $e::class . ': ' . $e->getMessage());
             }
-            foreach ($this->runs->forDataset($id) as $r) {
-                if (in_array($r->status, [RunStatus::Running, RunStatus::Queued], true)) {
-                    $this->cancelRun($r->id);   // a legacy run, or one the stop didn't reach
+            $ds = null;
+            try { $ds = $this->records->get($id); } catch (\Throwable) {}
+            $runs = $this->runs->forDataset($id);
+            foreach ($runs as $r) {
+                if ($this->cancellation?->isCancelled($r->id)) { $stopped[] = $r->id; }
+            }
+            $runIds = array_map(static fn(Run $r): string => $r->id, $runs);
+            if ($ds !== null && $this->beforeDelete !== null) {
+                try { ($this->beforeDelete)($ds, $runs); } catch (\Throwable $e) {
+                    error_log('SJ keeping the usage of deleted search ' . $id . ' failed: ' . $e::class . ': ' . $e->getMessage());
                 }
             }
-        } catch (\Throwable $e) {
-            error_log('SJ stop before delete failed for ' . $id . ': ' . $e::class . ': ' . $e->getMessage());
-        }
-        $this->records->delete($id);
-        $this->frontiers->delete($id);
-        $this->pageCaches->clearPageCache($id);
-        $this->llmLog?->clear($id);   // its recorded runs go with it
+            \App\Lib\Edition\Extensions::billing()->searchDeleted($id, $runIds);   // hosted: its charges lose its name
+            foreach ($runs as $r) {
+                $this->runEvents->deleteForRun($r->id);
+                if (!in_array($r->id, $stopped, true)) { $this->cancellation?->clear($r->id); }
+                $this->runs->delete($r->id);
+            }
+            $this->runEvents->deleteForRun(PlanningLog::runId($id));
+            $this->runEvents->deleteForRun(AssistLog::runId($id));
+            $this->rows->deleteAll($id);
+            try { $this->labels?->forgetDatasets($ds?->workspaceId, [$id]); } catch (\Throwable $e) {
+                error_log('SJ the marks of deleted search ' . $id . ' could not be removed: ' . $e->getMessage());
+            }
+            $this->frontiers->delete($id);
+            $this->pageCaches->clearPageCache($id);
+            $this->llmLog?->clear($id);   // its recorded runs go with it
+            $this->records->delete($id);
+            $this->purge?->purge($id, false, $runIds, $ds?->workspaceId, true, true, $stopped);
+        });
+        // Its locks, now that they are let go.
+        $this->purge?->deleteLocks($id);
     }
 
     /**
@@ -182,6 +224,13 @@ final class RunCoordinator
         });
     }
 
+    /** The number the dataset's next run takes: one more than its runs' highest (a first look's, 0, aside: the first run is 1). */
+    private function nextCycle(string $datasetId): int
+    {
+        $prior = array_map(static fn(Run $r): int => $r->cycle, $this->runs->forDataset($datasetId));
+        return ($prior !== [] ? max($prior) : 0) + 1;
+    }
+
     /**
      * @param string|null $searchId  The SearchState this run is a pass of (stored as summary.search_id);
      *                               null for runs started outside a search (legacy, scheduler).
@@ -207,9 +256,9 @@ final class RunCoordinator
 
         // Advance the cycle each run — a cycle is one execution pass over the dataset
         // (first run = cycle 1; each subsequent run is the next cycle, applying any
-        // feedback steering accumulated since the last one).
-        $priorCycles = array_map(static fn(Run $r): int => $r->cycle, $this->runs->forDataset($datasetId));
-        $nextCycle   = ($priorCycles !== [] ? max($priorCycles) : 0) + 1;
+        // feedback steering accumulated since the last one). A first look comes before the run: its pass is
+        // FirstLook::CYCLE (0), never a run's number of its own ("First look", the run after it run 1).
+        $nextCycle = FirstLook::passNow($this->records->get($datasetId), $fill !== null) ? FirstLook::CYCLE : $this->nextCycle($datasetId);
 
         // A pass of a search with an allowance runs under the search's spend guard, booked to its pass number
         // (the run records it as guard_phase): its AI from the marks' interpretation on, every read and call.
@@ -297,6 +346,8 @@ final class RunCoordinator
         // pass is marked so, its limits the look's (EngineRunExecutor::passBudget), its rows the look's (PassRowWriter).
         $look = FirstLook::passNow($ds, is_array($run->summary['fill'] ?? null));
         if ($look) { $summary[FirstLook::RUN_KEY] = true; }
+        // A look skipped before its pass started: its pass is the run's first, numbered as one.
+        if (!$look && $run->cycle === FirstLook::CYCLE) { $run = $run->with(['cycle' => $this->nextCycle($run->datasetId)]); }
         // This worker ends the pass and folds it: until it says done, no other process folds it (PassEnd).
         $summary = PassEnd::begin($summary);
         $run = $run->with(['status' => RunStatus::Running, 'summary' => $summary]);
@@ -512,9 +563,19 @@ final class RunCoordinator
         // A pass of a search: its pass end is over (PassEnd), so fold it in and decide whether to start the next one. A pass the
         // reaper took over is its to fold (it may still be in that pass's end): this worker outlived it and leaves it.
         $run = $this->passEndDone($run);
-        if (!$takenOver) { $this->searchLoop?->afterPass($run); }
+        if (!$takenOver) { $this->foldPass($run); }
 
         return $run;
+    }
+
+    /**
+     * A pass ended: the look for duplicates among the stored rows first (DuplicateCheck: local and free, a few seconds at
+     * most, none when the pass changed no row), so the search's last state says them, then its fold and decision.
+     */
+    private function foldPass(Run $run): void
+    {
+        (new DuplicateCheck($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->afterPass($run->datasetId);
+        $this->searchLoop?->afterPass($run);
     }
 
     /** This process's pass end of $runId is alive: its mark's time is now (only a mark this process holds). */
@@ -660,7 +721,7 @@ final class RunCoordinator
         }
         if ($kind === 'orphan') {
             $run = $this->passEndDone($this->filtersDone($runId, false));
-            $this->searchLoop?->afterPass($run);
+            $this->foldPass($run);
             // Its fold debited the pass under its own id, unless a Stop that died had already: what that debit does not hold.
             SearchLoop::withLockOf($this->searchLoop, $datasetId, fn() => $this->debitRemainder($datasetId, $runId));
             return;
@@ -673,7 +734,7 @@ final class RunCoordinator
             return $this->passEndDone($this->filtersDone($runId, true));
         });
         // A folded pass: its search's summary again (a done one), the rows the filters cut out of it.
-        $this->searchLoop?->afterPass($run);
+        $this->foldPass($run);
     }
 
     /**
@@ -717,7 +778,7 @@ final class RunCoordinator
             $this->dispatchPassEnd($run->id);
             return;
         }
-        $this->searchLoop?->afterPass($run);
+        $this->foldPass($run);
     }
 
     /** The pass's AI tally file goes once the pass is folded (a killed worker never cleared its own). */
@@ -1069,7 +1130,7 @@ final class RunCoordinator
         $run = $this->underGuard($run->datasetId, self::guardIdOf($run), self::guardPhaseOf($run),
             fn(): Run => $this->passEndAi($run, null, fn() => $this->passEndCuts($run->datasetId)));
         $this->settleDeadWorker($run);
-        $this->searchLoop?->afterPass($this->passEndDone($run));
+        $this->foldPass($this->passEndDone($run));
     }
 
     /**
@@ -1462,7 +1523,7 @@ final class RunCoordinator
                 $this->reapKeyEntry($run);
                 $reaped++;
                 // A dead pass ends its search (worker_died) instead of leaving it 'running'.
-                $this->searchLoop?->afterPass($this->passEndDone($run));
+                $this->foldPass($this->passEndDone($run));
             }
         }
         $this->foldOrphanedPass($datasetId);

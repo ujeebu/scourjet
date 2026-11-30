@@ -9,8 +9,8 @@ use Taphra\Cache\RedisCacher;
  * Rate limiter service.
  *
  * Auto-selects the best caching backend: Redis when configured, FileCacher
- * otherwise. Wraps the cacher in a simple hit-counting algorithm with a
- * sliding-window TTL.
+ * otherwise. Counts hits per key in a fixed window: the first hit opens a
+ * window of $decaySeconds, and the count starts again once it has passed.
  *
  * This service is a thin convenience layer on top of AbstractCacher. The
  * Http\RateLimitMiddleware accepts any AbstractCacher directly; use
@@ -21,14 +21,16 @@ use Taphra\Cache\RedisCacher;
  *       ->pipe(new RateLimitMiddleware($cacher, 60, 60))
  *       ->pipe(new ActionDispatcherMiddleware());
  *
- * Or use the standalone check() / hit() API:
+ * Or use it directly; attempt() counts and checks in one atomic step:
  *   $limiter = RateLimiter::make('api', 100, 3600); // 100 req/hour per key
- *   if ($limiter->tooManyAttempts($ip)) {
+ *   if (!$limiter->attempt($ip)) {
  *       // respond with 429 …
  *   }
- *   $limiter->hit($ip);
+ *
+ * tooManyAttempts() then hit() also works, but parallel requests can all
+ * pass the check before any of them counts.
  */
-class RateLimiter
+class RateLimiter implements AttemptLimiterInterface
 {
     /** @var AbstractCacher */
     private $cacher;
@@ -42,6 +44,9 @@ class RateLimiter
     /** @var int Window length in seconds */
     private $decaySeconds;
 
+    /**
+     * Private: build instances with make() (picks the cache backend) or using().
+     */
     private function __construct(AbstractCacher $cacher, string $prefix, int $maxAttempts, int $decaySeconds)
     {
         $this->cacher       = $cacher;
@@ -83,32 +88,57 @@ class RateLimiter
     }
 
     /**
-     * Check if the given key has exceeded the rate limit.
+     * Build a limiter on a given cacher (for example the one passed to
+     * RateLimitMiddleware), instead of the auto-selected backend.
+     *
+     * @param AbstractCacher $cacher       Backend that stores the counters
+     * @param string         $prefix       Logical name for this limit
+     * @param int            $maxAttempts  Maximum hits per window
+     * @param int            $decaySeconds Window length in seconds
+     */
+    public static function using(AbstractCacher $cacher, string $prefix = 'default', int $maxAttempts = 60, int $decaySeconds = 60): self
+    {
+        return new self($cacher, $prefix, $maxAttempts, $decaySeconds);
+    }
+
+    /**
+     * Check if the given key has exceeded the rate limit in the current window.
      *
      * @param string $key  Usually an IP address, user ID, or API key
      */
     public function tooManyAttempts(string $key): bool
     {
-        $found = false;
-        $count = (int) $this->cacher->read($this->cacheKey($key), $found);
-        return $found && $count >= $this->maxAttempts;
+        return $this->window($key)['count'] >= $this->maxAttempts;
     }
 
     /**
-     * Record a hit for the given key. On the first hit the TTL window starts.
+     * Record a hit for the given key. The first hit of a window starts it;
+     * once the window has passed, the count starts again from 1.
+     *
+     * One atomic increment on FileCacher (file lock) and RedisCacher (INCR),
+     * so parallel requests never count the same hit twice; see
+     * AbstractCacher::increment() for other backends.
      *
      * @param string $key
      * @return int  New hit count
      */
     public function hit(string $key): int
     {
-        $cacheKey = $this->cacheKey($key);
-        $found    = false;
-        $count    = (int) $this->cacher->read($cacheKey, $found);
-        $newCount = $count + 1;
-        // Pass TTL only on first hit to start the window; 0 = keep existing TTL
-        $this->cacher->write($cacheKey, $newCount, $found ? 0 : $this->decaySeconds);
-        return $newCount;
+        return $this->cacher->increment($this->cacheKey($key), max(1, $this->decaySeconds))['count'];
+    }
+
+    /**
+     * Count one attempt and say whether it is within the limit, in one step.
+     * Prefer it to tooManyAttempts() followed by hit(): between those two
+     * calls parallel requests all see the old count and all get through.
+     *
+     *   if (!$limiter->attempt($ip)) {
+     *       // respond with 429
+     *   }
+     */
+    public function attempt(string $key): bool
+    {
+        return $this->hit($key) <= $this->maxAttempts;
     }
 
     /**
@@ -116,19 +146,44 @@ class RateLimiter
      */
     public function clear(string $key): void
     {
-        $this->cacher->delete($this->cacheKey($key));
+        $this->cacher->forgetCounter($this->cacheKey($key));
     }
 
     /**
-     * Remaining attempts before throttling (may be negative if already over).
+     * Remaining attempts in the current window (never negative).
      */
     public function remaining(string $key): int
     {
-        $found = false;
-        $count = (int) $this->cacher->read($this->cacheKey($key), $found);
-        return max(0, $this->maxAttempts - $count);
+        return max(0, $this->maxAttempts - $this->window($key)['count']);
     }
 
+    /**
+     * Seconds until the current window ends and the count resets (0 when no
+     * window is open).
+     */
+    public function availableIn(string $key): int
+    {
+        $window = $this->window($key);
+        return $window['count'] > 0 ? max(0, $window['reset'] - time()) : 0;
+    }
+
+    /**
+     * The open window for $key as ['count' => int, 'reset' => unix time]. An
+     * expired window, a missing entry or an entry in the old format (a bare
+     * count, written without expiry by earlier versions) gives a fresh one.
+     *
+     * @return array{count: int, reset: int}
+     */
+    private function window(string $key): array
+    {
+        return $this->cacher->counter($this->cacheKey($key))
+            ?? ['count' => 0, 'reset' => time() + max(1, $this->decaySeconds)];
+    }
+
+    /**
+     * Cache key for one limited key under this limiter's prefix. The key is
+     * md5-hashed so IPs, emails and other raw input are safe as cache keys.
+     */
     private function cacheKey(string $key): string
     {
         return 'ratelimiter_' . $this->prefix . '_' . md5($key);

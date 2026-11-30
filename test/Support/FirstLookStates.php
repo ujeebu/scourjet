@@ -9,14 +9,15 @@ use App\Lib\Harvester\Service\Pass\PassEventLog;
 
 /**
  * Searches seeded at each state of a first look (Service\FirstLook), for the plan card's tests and screenshots: a request read as
- * a request whose scope is a guess ("tools similar to ScourJet and Exa"), planned and approved, then begun as
- * planning ends with the first look's switch on. Rows are written by a pass as the engine writes them (PassRowWriter), never read
- * from storage/benchmarks; fakes only (no engine, no AI, no network). Each returns the dataset id.
+ * a request whose scope is a guess ("tools similar to ScourJet and Exa"), planned (its plan the search's, not yet approved), then
+ * begun as planning ends with the first look's switch on, and the look taken from the card ("Look first") where it is. Rows are
+ * written by a pass as the engine writes them (PassRowWriter), never read from storage/benchmarks; fakes only (no engine, no AI, no
+ * network). Each returns the dataset id.
  *
+ *   offered    the card waits for Proceed and offers "Look first"
  *   looking    the look's pass running: 3 rows so far, 3 lines in its log
  *   shown      the look ended with $rows rows (10 by default, 46 page credits): the card waits for Proceed with them
- *   sure       the reading is sure (the person chose the scope): the card waits at once, no look
- *   funds      the reading is not sure but 40 credits are left: no look, the card says so
+ *   funds      the card offers the look, but 40 credits are left: Look first is refused
  */
 final class FirstLookStates
 {
@@ -39,6 +40,15 @@ final class FirstLookStates
         ['Bright Data', 'brightdata.com', 'Proxies, scraping browser and datasets', 'No'],
     ];
 
+    /** @param ?WorkspaceContext $in the workspace it is made in (hosted: the signed-in account's); null the default one */
+    public static function offered(string $storage, ?WorkspaceContext $in = null): string
+    {
+        $svc = self::svc($storage, null, false);
+        $id = self::planned($svc, $storage, 'medium', $in);
+        self::begin($svc, $id, false);
+        return $id;
+    }
+
     public static function looking(string $storage): string
     {
         $runs = new \ArrayObject();
@@ -47,7 +57,7 @@ final class FirstLookStates
             public function dispatch(string $runId): void { $this->runs->append($runId); }
         });
         $id = self::planned($svc, $storage, 'medium');
-        self::begin($svc, $id);
+        self::begin($svc, $id, true);
         // Its pass started: running, 3 rows so far, its first lines.
         $repo = new FileRunRepository($storage . '/runs');
         $run = $repo->find((string) $runs[0]);
@@ -60,26 +70,24 @@ final class FirstLookStates
         $rows = new FileRowRepository($storage . '/rows');
         foreach (array_slice(self::ROWS, 0, 3) as $r) {
             $rid = RunService::newRowId();
-            $rows->save(new DatasetRow($rid, $id, 1, self::fields($r), ['host' => 'producthunt.com', 'url' => 'https://www.producthunt.com/topics/web-scraping'], [], 80, 'pending', null, $rid,
+            $rows->save(new DatasetRow($rid, $id, $run->cycle, self::fields($r), ['host' => 'producthunt.com', 'url' => 'https://www.producthunt.com/topics/web-scraping'], [], 80, 'pending', null, $rid,
                 notes: [FirstLook::ROW_NOTE => $run->id]));
         }
         return $id;
     }
 
     /** @param int $rows how many rows the look found (at most count(ROWS)) */
-    public static function shown(string $storage, int $rows = 10): string
+    /**
+     * @param bool $selfCheck the pass's self-check answers as a production search's did after its look (five searches
+     *        added "for the next run"): it is never asked after a look, so the answer stays unused
+     */
+    public static function shown(string $storage, int $rows = 10, bool $selfCheck = false): string
     {
-        $svc = self::svc($storage, self::executor(array_slice(self::ROWS, 0, $rows)), false);
+        $llm = $selfCheck ? (new \App\Lib\Harvester\Llm\FakeLlm())->pushExtract(['adjustments' => [['kind' => 'add_queries', 'why' => 'Zero rows and every column empty',
+            'queries' => ['ScourJet competitors open source search API', 'Parallel Web Systems competitors web search API']]]]) : null;
+        $svc = self::svc($storage, self::executor(array_slice(self::ROWS, 0, $rows)), false, $llm);
         $id = self::planned($svc, $storage, 'medium');
-        self::begin($svc, $id);
-        return $id;
-    }
-
-    public static function sure(string $storage): string
-    {
-        $svc = self::svc($storage, null, false);
-        $id = self::planned($svc, $storage, 'high');
-        self::begin($svc, $id);
+        self::begin($svc, $id, true);
         return $id;
     }
 
@@ -90,7 +98,7 @@ final class FirstLookStates
         file_put_contents($storage . '/cache/credits-default.json', json_encode(['plan' => 'x', 'used' => 960, 'quota' => 1000, 'remaining' => 40]));
         $svc = self::svc($storage, null, false);
         $id = self::planned($svc, $storage, 'low');
-        self::begin($svc, $id);
+        self::begin($svc, $id, false);
         return $id;
     }
 
@@ -115,15 +123,18 @@ final class FirstLookStates
     }
 
     /** A RunService over $storage (the router's, test/Support/steer-test-router.php, reads the same files). */
-    private static function svc(string $storage, ?RunExecutor $exec, RunDispatcher|false $dispatcher): RunService
+    private static function svc(string $storage, ?RunExecutor $exec, RunDispatcher|false $dispatcher, ?\App\Lib\Harvester\Llm\FakeLlm $llm = null): RunService
     {
-        return RunServiceFactory::fileBacked($storage, null, $exec ?? new class implements RunExecutor {
+        return RunServiceFactory::fileBacked($storage, $llm, $exec ?? new class implements RunExecutor {
             public function execute(Dataset $d, PlanVersion $p, callable $onEvent, callable $onRow): array { return ['credits' => 0.0]; }
         }, $dispatcher);
     }
 
-    /** As planning ends for a search the person started, with the first look's switch on (and the kind net off: no AI here). */
-    private static function begin(RunService $svc, string $id): void
+    /**
+     * As planning ends for a search the person started, with the first look's switch on (and the kind net off: no AI here); with
+     * $look, the person then takes the look the card offers.
+     */
+    private static function begin(RunService $svc, string $id, bool $look): void
     {
         $on = getenv(Parked::ENV);
         $off = getenv(Parked::OFF_ENV);
@@ -131,16 +142,17 @@ final class FirstLookStates
         putenv(Parked::OFF_ENV . '=kind_net');
         try {
             $svc->searchLoop()->begin($id, [], false, true);
+            if ($look) { $svc->searchLoop()->lookFirst($id); }
         } finally {
             putenv($on === false ? Parked::ENV : Parked::ENV . '=' . $on);
             putenv($off === false ? Parked::OFF_ENV : Parked::OFF_ENV . '=' . $off);
         }
     }
 
-    /** The search, its reading of $confidence (sure: the person chose its scope), its plan approved. */
-    private static function planned(RunService $svc, string $storage, string $confidence): string
+    /** The search, its reading of $confidence (sure: the person chose its scope), its plan the search's, not yet approved. */
+    private static function planned(RunService $svc, string $storage, string $confidence, ?WorkspaceContext $in = null): string
     {
-        $ds = $svc->createCustomDataset(WorkspaceContext::default(), 'Tablewise providers', [
+        $ds = $svc->createCustomDataset($in ?? WorkspaceContext::default(), 'Tablewise providers', [
             ['name' => 'name', 'type' => 'string', 'required' => true], ['name' => 'website', 'type' => 'string'],
             ['name' => 'what_it_does', 'type' => 'string'], ['name' => 'open_source', 'type' => 'string']]);
         $scope = ['id' => 'counts-1', 'about' => 'counts', 'label' => 'Scope', 'question' => 'Which tools count?',
@@ -158,7 +170,7 @@ final class FirstLookStates
             'entity_type' => 'web data collection tool',
         ], PlanStatus::Draft, [], ['verdict' => 'pass', 'supplyRange' => ['min' => 40, 'max' => 150]], ['perCycle' => 900, 'perRow' => 8.0], null, null);
         (new FilePlanVersionRepository($storage . '/plans'))->save($pv);
-        $svc->approvePlan($pv->id);
+        $svc->approvePlan($pv->id, false);
         return $ds->id;
     }
 

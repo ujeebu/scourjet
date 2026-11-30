@@ -7,7 +7,7 @@ use Taphra\RequestId;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -31,11 +31,37 @@ abstract class AbstractLogger extends TaphraObject {
   /** @var string Current log type */
   protected $type     = '';
 
-  /** @return static */
-  static public function &getInstance() {}
+  /** @var array<string, array<string, AbstractLogger>> Default instances: class => log name => logger. */
+  private static $defaultInstances = [];
 
   /**
-   * Serialize a log entry to a JSON string.
+   * Return the logger for a log name (first argument, default 'app').
+   *
+   * This default keeps one instance per subclass and log name, built with
+   * a constructor that takes no required arguments. Subclasses that need
+   * constructor arguments override it (FileLogger, SyslogLogger do).
+   *
+   * @return AbstractLogger  An instance of the class getInstance() was called on.
+   * @throws \LogicException When the subclass cannot be built without arguments.
+   */
+  static public function &getInstance() {
+    $logName = func_num_args() > 0 ? (string) func_get_arg(0) : 'app';
+    $class   = static::class;
+    if (!isset(self::$defaultInstances[$class][$logName])) {
+      $ref  = new \ReflectionClass($class);
+      $ctor = $ref->getConstructor();
+      if ($ref->isAbstract() || ($ctor !== null && (!$ctor->isPublic() || $ctor->getNumberOfRequiredParameters() > 0))) {
+        throw new \LogicException($class . ' must override getInstance(): it cannot be built without arguments.');
+      }
+      self::$defaultInstances[$class][$logName] = new $class();
+    }
+    return self::$defaultInstances[$class][$logName];
+  }
+
+  /**
+   * Serialize a log entry to a JSON string, never an empty one: bytes that
+   * are not valid UTF-8 become U+FFFD and a value JSON cannot hold (INF,
+   * NAN, a resource) becomes null or 0.
    *
    * @param  mixed  $message  Log message (string, array, or object).
    * @param  string $type     Log level / type (e.g. Logger::TYPE_ERROR).
@@ -43,19 +69,10 @@ abstract class AbstractLogger extends TaphraObject {
    * @return string           JSON-encoded log line.
    */
   final public function prepare($message, string $type, string $category): string {
-    return json_encode($this->prepareLine($message, $type, $category));
+    $json = json_encode($this->prepareLine($message, $type, $category), JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    return $json !== false ? $json : '{"msg":"(this log line could not be encoded as JSON)"}';
   }
 
-  /**
-   * Build the structured log entry array.
-   *
-   * Enriches the message with timestamp, URL, PID, client IP and OS.
-   *
-   * @param  mixed  $message
-   * @param  string $type
-   * @param  string $category
-   * @return array
-   */
   /**
    * Normalise a log message to a JSON-serializable value.
    *
@@ -74,6 +91,19 @@ abstract class AbstractLogger extends TaphraObject {
     return $message;
   }
 
+  /**
+   * Build the structured log entry array.
+   *
+   * Enriches the message with timestamp, request ID, URL, PID, client IP and
+   * OS, and remembers the type and category on the logger. From the CLI the
+   * url is "localhost" and uri is null; without a Host header the url uses
+   * SERVER_NAME.
+   *
+   * @param  mixed  $message
+   * @param  string $type
+   * @param  string $category
+   * @return array<string, mixed>
+   */
   protected function prepareLine($message, string $type, string $category): array {
     $this->type     = $type;
     $this->category = $category;
@@ -86,8 +116,10 @@ abstract class AbstractLogger extends TaphraObject {
     $url = 'localhost';
     $uri = null;
     if (empty($_SERVER['argc'])) {
-      $url = 'http' . (isset($_SERVER['HTTPS']) ? 's' : '') . '://' . "{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
-      $uri = $_SERVER['REQUEST_URI'];
+      // A request without a Host header (HTTP/1.0) falls back to the server name.
+      $host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
+      $uri  = $_SERVER['REQUEST_URI'] ?? null;
+      $url  = 'http' . (isset($_SERVER['HTTPS']) ? 's' : '') . '://' . $host . ($uri ?? '');
     }
 
     $ip = Request::clientIP();

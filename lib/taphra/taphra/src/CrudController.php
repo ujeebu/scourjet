@@ -2,6 +2,8 @@
 namespace Taphra;
 
 use Taphra\DataStore;
+use Taphra\DataStoreRow;
+use Taphra\Criteria;
 use Taphra\Http\ListQuery;
 
 /**
@@ -136,9 +138,11 @@ abstract class CrudController extends RestController
 
         $page = $query->paginate(new $dsClass(), $this->perPage());
 
+        // meta carries pagination numbers only: the raw rows must not bypass
+        // the ApiResource.
         return $this->json([
-            'data' => $resClass::collection($page->items),
-            'meta' => $page->toArray(),
+            'data' => $resClass::collection(array_map([$this, 'rowToArray'], $page->items)),
+            'meta' => $page->meta(),
         ]);
     }
 
@@ -152,7 +156,7 @@ abstract class CrudController extends RestController
         $dsClass  = $this->datastoreClass();
         $resClass = $this->resourceClass();
 
-        $row = $dsClass::findById($id);
+        $row = $this->findRow($id);
         if ($row === null) {
             return $this->apiError(404, 'Not found');
         }
@@ -183,7 +187,7 @@ abstract class CrudController extends RestController
         $ds->fill($request->validated());
         $newId = $ds->save();
 
-        $row = $dsClass::findById($newId);
+        $row = ($newId === false || $newId === null) ? null : $this->findRow($newId);
         $this->afterStore($row ?? []);
 
         return $this->resource($resClass, $row ?? [], 201);
@@ -200,7 +204,7 @@ abstract class CrudController extends RestController
         $dsClass  = $this->datastoreClass();
         $resClass = $this->resourceClass();
 
-        $row = $dsClass::findById($id);
+        $row = $this->findRow($id);
         if ($row === null) {
             return $this->apiError(404, 'Not found');
         }
@@ -212,12 +216,14 @@ abstract class CrudController extends RestController
             return $this->apiError(422, 'Validation failed', ['errors' => $request->errors()]);
         }
 
-        $ds = new $dsClass();
-        $ds->read($id);
+        // Address the row by the key read from the database, not the raw URL value.
+        $key = $this->rowKey($row);
+        $ds  = new $dsClass();
+        $ds->read($key);
         $ds->fill($request->validated());
         $ds->save();
 
-        $updated = $dsClass::findById($id);
+        $updated = $this->findRow($key);
         $this->afterUpdate($updated ?? []);
 
         return $this->resource($resClass, $updated ?? []);
@@ -232,17 +238,71 @@ abstract class CrudController extends RestController
     {
         $dsClass = $this->datastoreClass();
 
-        $row = $dsClass::findById($id);
+        $row = $this->findRow($id);
         if ($row === null) {
             return $this->apiError(404, 'Not found');
         }
 
-        $pk = array_key_first((new $dsClass())->getPrimaryKey()) ?? 'id';
-        (new $dsClass())->delete([$pk => $id]);
+        // Delete exactly the row that was found, by its own key value, with a
+        // bound condition (never the raw URL value spliced into SQL).
+        $criteria = new Criteria();
+        foreach ($this->rowKey($row) as $field => $value) {
+            $criteria->add($field, '=', $value);
+        }
+        (new $dsClass())->delete($criteria);
 
         $this->afterDestroy($row);
 
         return $this->noContent();
+    }
+
+    // ── Internal helpers ──────────────────────────────────────────────────────
+
+    /**
+     * Load one row by primary key as a plain array, or null when the id is
+     * not a scalar / key map or no row matches.
+     *
+     * @param  mixed $id
+     * @return array|null
+     */
+    protected function findRow(mixed $id): ?array
+    {
+        if (!is_scalar($id) && !(is_array($id) && $id !== [] && !array_is_list($id))) {
+            return null;
+        }
+        $dsClass = $this->datastoreClass();
+        try {
+            $row = $dsClass::findById($id);
+        } catch (\Taphra\Db\DataStoreException $e) {
+            return null; // malformed id (e.g. ?id[]=…): treat as not found
+        }
+        return $row === null ? null : $this->rowToArray($row);
+    }
+
+    /**
+     * Primary key column => value for a loaded row.
+     *
+     * @param  array $row
+     * @return array<string, mixed>
+     */
+    protected function rowKey(array $row): array
+    {
+        $dsClass = $this->datastoreClass();
+        $pk      = array_keys((new $dsClass())->getPrimaryKey()) ?: ['id'];
+        $key     = [];
+        foreach ($pk as $field) {
+            $key[$field] = $row[$field] ?? null;
+        }
+        return $key;
+    }
+
+    /** A DataStoreRow (or any row shape) as a plain array for ApiResource / hooks. */
+    protected function rowToArray(mixed $row): array
+    {
+        if ($row instanceof DataStoreRow) {
+            return $row->toArray();
+        }
+        return is_array($row) ? $row : (array) $row;
     }
 
     // ── Lifecycle hooks ───────────────────────────────────────────────────────

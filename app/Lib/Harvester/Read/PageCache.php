@@ -382,6 +382,32 @@ final class PageCache
         return is_array($hosts) ? $hosts : [];
     }
 
+    /**
+     * The retention sweep's part (Service\Retention\RetentionSweep): every saved page of the search's cache $dir read at or
+     * before $cutoff (unix time; its file time is its read time) is deleted, with its page's marker, and the running total
+     * recounted. Nothing else of the folder is touched (its host notes, its own sweep's stamp). $dryRun: only counted.
+     *
+     * @return array{files: int, bytes: int} what was deleted (or would be)
+     */
+    public static function deleteReadBefore(string $dir, int $cutoff, bool $dryRun = false): array
+    {
+        $out = ['files' => 0, 'bytes' => 0];
+        foreach (glob($dir . '/*.json.gz') ?: [] as $f) {
+            $at = @filemtime($f);
+            if ($at === false || $at > $cutoff) { continue; }
+            $size = (int) @filesize($f);
+            if ($dryRun || self::drop($f)) { $out['files']++; $out['bytes'] += $size; }
+        }
+        if (!$dryRun && $out['files'] > 0) {
+            try {
+                AtomicFile::write($dir . '/.size', (string) self::sizeOf($dir));
+            } catch (\Throwable) {
+                // recounted on that search's next put
+            }
+        }
+        return $out;
+    }
+
     /** Remove a dataset's cache (Clear rows, Delete). */
     public static function clear(string $dir): void
     {

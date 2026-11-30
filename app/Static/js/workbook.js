@@ -13,7 +13,8 @@
  *
  * window.sjWorkbook = { connect(), applyState(html) }   (The search and row actions swap
  * #wb-state via HTMX, with marked rows out of band; this file picks the change up on
- * htmx:afterSettle and reconnects when the search goes live.) Every row is on the page, cut
+ * htmx:afterSettle and reconnects when the search goes live, or once when a view's change says
+ * rows changed: sj:rows-changed.) Every row is on the page, cut
  * ones too: the row views (wb-filters.js) show or hide them, told by sj:rows on #workbook
  * ({rows}) whenever rows are added, changed or removed.
  */
@@ -1007,6 +1008,10 @@
     syncPicks();
     if (isActive()) connect();
   });
+
+  // Rows changed from a view over the table (Review's merge of duplicates, sj:rows-changed): on a search that is not live, one
+  // pass of the stream brings them, its row updates and removals, then its state, as while it runs.
+  document.body.addEventListener('sj:rows-changed', function () { connect(); });
 
   // (The Steer box is retired: the command center's prompt takes its notes, cc.js.)
 

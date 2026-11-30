@@ -323,10 +323,11 @@ class SearchControlsTest extends ScourjetHttpTestCase
 
         $this->post('/datasets/' . $id . '/delete')->assertRedirect('/searches');
 
-        $after = $this->svc->getRun($run->id);
-        $this->assertSame(\App\Lib\Harvester\Domain\RunStatus::Halted, $after->status);
-        $this->assertSame('cancelled', $after->haltReason);
+        // The pass was cancelled first: its stop flag is set and stays (a worker outliving its kill sees it); then the run went
+        // with the search, as every file of it does.
         $this->assertTrue((new FileCancellationStore($this->tmpDir . '/cancel'))->isCancelled($run->id));
+        $this->assertFileDoesNotExist($this->tmpDir . '/runs/' . $run->id . '.json');
+        $this->assertSame([], $this->svc->runs($id));
         $this->assertFalse($this->svc->datasetExists($id));
     }
 

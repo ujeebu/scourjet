@@ -8,9 +8,8 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * Builds a PSR-7 ServerRequest from PHP superglobals.
  *
- * Taphra encodes the URL path in $_GET['__Uu__'] (set by the web-server
- * rewrite rule). The raw ServerRequest returned here preserves that param
- * in getQueryParams() so callers can inspect or strip it as needed.
+ * The route is read from the request URI (see RoutePath); an __Uu__ query
+ * parameter, if any, is kept in getQueryParams() as sent.
  */
 class ServerRequestFactory
 {

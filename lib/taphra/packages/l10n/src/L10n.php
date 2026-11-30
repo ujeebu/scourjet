@@ -84,6 +84,15 @@ class L10n
     /** The argument types that make a message an ICU MessageFormat one (not just {name} replacements). */
     private const COMPLEX = 'plural|select|selectordinal|number|date|time|spellout|ordinal|duration';
 
+    /**
+     * Shape every locale tag must have once "-" is turned into "_": a 2 or 3
+     * letter language code, then optional alphanumeric subtags of up to 8
+     * characters (one-character subtags allow BCP 47 extensions such as
+     * ar-u-nu-latn). Letters, digits and "_" only, so a tag can never step
+     * out of the translations or cache folder.
+     */
+    public const LOCALE_PATTERN = '/^[A-Za-z]{2,3}(?:_[A-Za-z0-9]{1,8})*$/D';
+
     /** @var string Active locale tag normalised to underscore form, e.g. "fr_CA" */
     private static $locale         = 'en';
 
@@ -281,15 +290,59 @@ class L10n
     // =========================================================================
 
     /**
+     * True when $locale is a well-formed tag: a 2 or 3 letter language code
+     * followed by optional subtags of up to 8 letters or digits, joined by
+     * "_" or "-" ("en", "fr-CA", "zh_Hant_TW", "ar-u-nu-latn"). Use it to check user input before
+     * setLocale(), which throws on anything else.
+     */
+    public static function isValidLocale(string $locale): bool
+    {
+        return preg_match(self::LOCALE_PATTERN, str_replace('-', '_', trim($locale))) === 1;
+    }
+
+    /**
      * Set the active locale.
      * Accepts both BCP 47 dash form ("fr-CA") and underscore form ("fr_CA").
      * The locale stays when the framework's configuration is read on the first lookup.
+     *
+     * @throws \InvalidArgumentException when the tag is not well formed (see isValidLocale())
      */
     public static function setLocale(string $locale): void
     {
         self::$locale = self::normaliseTag($locale);
         self::$localeExplicit = true;
     }
+
+    /** @var array{0: string, 1: bool}|null locale at boot (see resetLocale()) */
+    private static $bootLocale = null;
+
+    /**
+     * Worker mode: give the next request the locale the app booted with, not
+     * the one a previous request set (LocaleMiddleware, setLocale()).
+     *
+     * The framework calls it at the start of every request; the first call
+     * records the boot locale.
+     */
+    public static function resetLocale(): void
+    {
+        if (self::$bootLocale === null) {
+            self::$bootLocale = [self::$locale, self::$localeExplicit];
+            return;
+        }
+        [$locale, $explicit] = self::$bootLocale;
+        if ($explicit) {
+            // The app chose it at boot.
+            self::$locale = $locale;
+            self::$localeExplicit = true;
+            return;
+        }
+        // The configured one (app.locale), as a fresh process would have it.
+        self::$locale = self::$configuredLocale ?? $locale;
+        self::$localeExplicit = false;
+    }
+
+    /** @var string|null app.locale as init() read it */
+    private static $configuredLocale = null;
 
     /** Return the active locale tag. */
     public static function locale(): string
@@ -518,7 +571,9 @@ class L10n
         }
         // The framework's wiring (its resolver among it) gives defaults: a locale set before it applies stays.
         $explicit = self::$localeExplicit;
-        \Taphra\PackageWiring::applyTo(self::class);
+        if (class_exists('Taphra\\PackageWiring')) {
+            \Taphra\PackageWiring::applyTo(self::class);
+        }
         self::$localeExplicit = $explicit;
         self::$initialized = true;
 
@@ -527,6 +582,7 @@ class L10n
                 $cfg = (self::$configResolver)();
                 if (!empty($cfg['locale'])) {
                     $configured = self::normaliseTag((string) $cfg['locale']);
+                    self::$configuredLocale = $configured;
                     if (!self::$localeExplicit) {
                         self::$locale = $configured;
                     }
@@ -556,6 +612,11 @@ class L10n
     private static function load(string $locale): void
     {
         if (array_key_exists($locale, self::$catalogs)) {
+            return;
+        }
+        // The locale names the YAML and cache files: never build a path from a malformed one.
+        if (!preg_match(self::LOCALE_PATTERN, $locale)) {
+            self::$catalogs[$locale] = [];
             return;
         }
 
@@ -1097,10 +1158,20 @@ class L10n
     /**
      * Normalise a locale tag to internal underscore form.
      * "fr-CA" → "fr_CA",  "FR_ca" → "FR_ca" (case preserved — CLDR is case-sensitive)
+     *
+     * @throws \InvalidArgumentException when the tag does not match LOCALE_PATTERN
+     *         (a locale names files on disk, so "../x" or "en/../../y" never gets this far)
      */
     private static function normaliseTag(string $tag): string
     {
-        return str_replace('-', '_', trim($tag));
+        $norm = str_replace('-', '_', trim($tag));
+        if (!preg_match(self::LOCALE_PATTERN, $norm)) {
+            throw new \InvalidArgumentException(
+                'Invalid locale tag ' . json_encode(substr($tag, 0, 40), JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+                . ': expected a language code with optional subtags, such as en, fr_CA or zh_Hant_TW.'
+            );
+        }
+        return $norm;
     }
 
     /**

@@ -9,7 +9,7 @@ use Taphra\SqlQuery;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -23,6 +23,7 @@ abstract class SqlAdapter extends DbObject  {
   /** @var \Taphra\TypeCaster|null */
   protected $typeCaster = null;
 
+  /** Bind the adapter to the connection it builds SQL for. */
   function  __construct(DatabaseConnection $connection) {
     $this->connection = $connection;
   }
@@ -46,8 +47,168 @@ abstract class SqlAdapter extends DbObject  {
       return $this->typeCaster;
   }
 
+  /**
+   * Build a parameterized SELECT statement.
+   * Returns ['sqlWithParams' => string, 'values' => array]: every value,
+   * including those of sub-queries, CTE bodies and set operations, is a
+   * '?' placeholder; the values are listed in placeholder order.
+   *
+   * @param SqlQuery $queryObj
+   * @return array{sqlWithParams: string, values: array}
+   */
   public function getSelectStatement(&$queryObj) {
+    $values = [];
 
+    // CTE prefix comes first in the text, so its values come first too.
+    $cte = $this->buildCteParams($queryObj);
+    $values = array_merge($values, $cte['values']);
+
+    // Fields: columns, sub-query columns, raw expressions, window functions
+    $fields = [];
+    foreach ($queryObj->getSelectFields() as $field) {
+      if (!empty($field->query)) {
+        $sub      = $this->subqueryParams($field->query);
+        $fields[] = '(' . $sub['sql'] . ')' . ($field->as !== '' ? ' AS ' . $this->quoteIdentifier($field->as) : '');
+        $values   = array_merge($values, $sub['values']);
+      } else {
+        $fields[] = $this->renderSelectField($field);
+      }
+    }
+    foreach ($queryObj->getRawSelectFragments() as $frag) {
+      $fields[] = $frag->sql;
+      $values   = array_merge($values, array_values($frag->bindings));
+    }
+    foreach ($queryObj->getWindowSelects() as $w) {
+      $fields[] = $w['expr'] . ' ' . $w['over']->toSql() . ' AS ' . $this->quoteIdentifier($w['alias']);
+    }
+    $fieldsSql = empty($fields) ? '*' : implode(',', $fields);
+
+    // FROM (sub-queries bound) and joins
+    $tables = [];
+    foreach ($queryObj->getFromTables() as $table) {
+      if (!empty($table->query)) {
+        $sub      = $this->subqueryParams($table->query);
+        $name     = '(' . $sub['sql'] . ')' . (($table->querySuffix ?? '') !== '' ? ' ' . $table->querySuffix : '');
+        $values   = array_merge($values, $sub['values']);
+        $tables[] = $this->_formTableStatement($name, $table->alias);
+      } else {
+        $tables[] = $this->_formTableStatement($table->name, $table->alias);
+      }
+    }
+    $joins = $queryObj->getJoins();
+    if (count($joins)) {
+      $tableJoins = [];
+      $firstJoin  = null;
+      foreach ($joins as $join) {
+        if ($firstJoin === null) { $firstJoin = $join; }
+        $target = $join->table2;
+        if ($target instanceof SqlQuery) {
+          $sub    = $this->subqueryParams($target);
+          $target = '(' . $sub['sql'] . ')';
+          $values = array_merge($values, $sub['values']);
+        }
+        $tableJoins[] = $this->_formJoinStatement($target, $join->alias, $join->condition, $join->joinType);
+      }
+      if (empty($tables) && $firstJoin !== null) {
+        $tables[] = $this->_formTableStatement($firstJoin->table1->name, $firstJoin->table1->alias);
+      }
+      $last = count($tables) - 1;
+      $tables[$last] .= ' ' . implode("\n", $tableJoins);
+    }
+    $tableSql = implode(',', $tables);
+
+    // WHERE: Criteria (bound) + raw fragments
+    $whereSql = '';
+    $where    = $queryObj->getWhereConditions();
+    if (!empty($where) && count($where) > 0) {
+      $wr       = $this->connection->criteriaToParams($where);
+      $whereSql = $wr['sql'];
+      $values   = array_merge($values, $wr['values']);
+    }
+    foreach ($queryObj->getRawWhereFragments() as $frag) {
+      $whereSql = $whereSql !== '' ? $whereSql . ' AND ' . $frag->sql : $frag->sql;
+      $values   = array_merge($values, array_values($frag->bindings));
+    }
+
+    $groupBySql = '';
+    $groupBy    = $queryObj->getGroupByFields();
+    if (!empty($groupBy) && count($groupBy) > 0) {
+      $groupBySql = $this->_formGroupByStatement($groupBy);
+    }
+
+    $havingSql = '';
+    $having    = $queryObj->getHavingExpressions();
+    if (!empty($having) && count($having) > 0) {
+      $hr        = $this->connection->criteriaToParams($having);
+      $havingSql = $hr['sql'];
+      $values    = array_merge($values, $hr['values']);
+    }
+    foreach ($queryObj->getRawHavingFragments() as $frag) {
+      $havingSql = $havingSql !== '' ? $havingSql . ' AND ' . $frag->sql : $frag->sql;
+      $values    = array_merge($values, array_values($frag->bindings));
+    }
+
+    $orderSql = '';
+    $orderBy  = $queryObj->getOrderBy();
+    if (!empty($orderBy) && count($orderBy) > 0) {
+      $orderSql = $this->_formOrderStatement($orderBy);
+    }
+    foreach ($queryObj->getRawOrderFragments() as $frag) {
+      $orderSql = $orderSql !== '' ? $orderSql . ', ' . $frag->sql : $frag->sql;
+      $values   = array_merge($values, array_values($frag->bindings));
+    }
+
+    $statement = $this->selectKeyword($queryObj) . ' ' . $fieldsSql . ' FROM ' . $tableSql;
+    if ($whereSql !== '')   $statement .= ' WHERE '    . $whereSql;
+    if ($groupBySql !== '') $statement .= ' GROUP BY ' . $groupBySql;
+    if ($havingSql !== '')  $statement .= ' HAVING '   . $havingSql;
+    if ($orderSql !== '')   $statement .= ' ORDER BY ' . $orderSql;
+    $statement .= $this->limitClause($queryObj, $orderSql !== '');
+
+    // Set operations: operands bound, in order
+    foreach ($queryObj->getUnions() as $u) {
+      $keyword    = isset($u['type']) ? $u['type'] : ($u['all'] ? 'UNION ALL' : 'UNION');
+      $op         = $this->setOperandParams($u['query']);
+      $statement .= ' ' . $keyword . ' ' . $op['sql'];
+      $values     = array_merge($values, $op['values']);
+    }
+
+    $lockSql = $this->getLockSql($queryObj->getLockMode());
+    if ($lockSql !== '') $statement .= ' ' . $lockSql;
+
+    if ($cte['sql'] !== '') $statement = $cte['sql'] . ' ' . $statement;
+
+    return ['sqlWithParams' => $statement, 'values' => $values];
+  }
+
+  /** "SELECT" plus modifiers (DISTINCT; MySQL adds SQL_CALC_FOUND_ROWS). */
+  protected function selectKeyword(SqlQuery $queryObj): string
+  {
+    return $queryObj->getDistinct() ? 'SELECT DISTINCT' : 'SELECT';
+  }
+
+  /** The LIMIT / OFFSET clause with its leading space, or ''. */
+  protected function limitClause(SqlQuery $queryObj, bool $hasOrder): string
+  {
+    if (!$queryObj->getLimit()) {
+      return '';
+    }
+    $sql = $this->_formLimitStatement($queryObj->getLimit(), $queryObj->getOffset());
+    return $sql !== '' ? ' LIMIT ' . $sql : '';
+  }
+
+  /**
+   * SQL with placeholders and the values of a sub-query.
+   *
+   * @return array{sql: string, values: array}
+   */
+  protected function subqueryParams(SqlQuery $query): array
+  {
+    $st = $query->toString();
+    if (is_array($st)) {
+      return ['sql' => $st['sqlWithParams'] ?? $st['sql'] ?? '', 'values' => array_values($st['values'] ?? [])];
+    }
+    return ['sql' => (string) $st, 'values' => []];
   }
 
   /**
@@ -61,7 +222,17 @@ abstract class SqlAdapter extends DbObject  {
    */
   public function getSelectStatementEmbedded(&$queryObj): string
   {
-      return '';
+      $st = $this->getSelectStatement($queryObj);
+      if (!is_array($st)) {
+          return (string) $st;
+      }
+      $sql    = $st['sqlWithParams'] ?? $st['sql'] ?? '';
+      $values = $st['values'] ?? [];
+      if (empty($values) || !is_array($values)) {
+          return $sql;
+      }
+      // Inline the bound values with the driver's own literal quoting.
+      return $this->connection->interpolate($sql, $values);
   }
 
   // ── Advanced query features ─────────────────────────────────────────────────
@@ -77,22 +248,54 @@ abstract class SqlAdapter extends DbObject  {
    */
   protected function buildCteClause(SqlQuery $queryObj): string
   {
+      $r = $this->buildCteParams($queryObj);
+      return $r['values'] ? $this->connection->interpolate($r['sql'], $r['values']) : $r['sql'];
+  }
+
+  /**
+   * The WITH clause with placeholders and the CTE bodies' values in order.
+   *
+   * @return array{sql: string, values: array}
+   */
+  protected function buildCteParams(SqlQuery $queryObj): array
+  {
       $ctes = $queryObj->getCtes();
       if (empty($ctes)) {
-          return '';
+          return ['sql' => '', 'values' => []];
       }
 
       $hasRecursive = false;
       $parts        = [];
+      $values       = [];
       foreach ($ctes as $cte) {
           if ($cte['recursive']) {
               $hasRecursive = true;
           }
-          $parts[] = $this->quoteIdentifier($cte['name']) . ' AS (' . $cte['query']->toSqlString() . ')';
+          $sub     = $this->subqueryParams($cte['query']);
+          $parts[] = $this->quoteIdentifier($cte['name']) . ' AS (' . $sub['sql'] . ')';
+          $values  = array_merge($values, $sub['values']);
       }
 
-      $keyword = $hasRecursive ? 'WITH RECURSIVE' : 'WITH';
-      return $keyword . ' ' . implode(', ', $parts);
+      return ['sql' => $this->cteKeyword($hasRecursive) . ' ' . implode(', ', $parts), 'values' => $values];
+  }
+
+  /** WITH or WITH RECURSIVE (MSSQL has no RECURSIVE keyword). */
+  protected function cteKeyword(bool $recursive): string
+  {
+      return $recursive ? 'WITH RECURSIVE' : 'WITH';
+  }
+
+  /**
+   * The right-hand query of UNION / INTERSECT / EXCEPT, with its values.
+   * Parenthesised by default (keeps its own ORDER BY / LIMIT); SQLite does
+   * not accept a parenthesised compound member and overrides this.
+   *
+   * @return array{sql: string, values: array}
+   */
+  protected function setOperandParams(SqlQuery $query): array
+  {
+      $sub = $this->subqueryParams($query);
+      return ['sql' => '(' . $sub['sql'] . ')', 'values' => $sub['values']];
   }
 
   /**
@@ -110,6 +313,29 @@ abstract class SqlAdapter extends DbObject  {
       return '';
   }
 
+  /**
+   * Values that reach a placeholder must be scalars: PHP arrays are stored as
+   * JSON text (json/jsonb columns). Applied when the statement is built so that
+   * SqlDatabaseConnection::executeStatement() can still tell "one row of values"
+   * apart from "one array per row".
+   */
+  protected function normaliseValue(mixed $v): mixed
+  {
+      return is_array($v) ? json_encode($v) : $v;
+  }
+
+  /** @param array $row  associative or list; returns a positional list of normalised values */
+  protected function normaliseRow(array $row): array
+  {
+      return array_map([$this, 'normaliseValue'], array_values($row));
+  }
+
+  /**
+   * Build the INSERT for one row (a column => value map) or a list of rows,
+   * with every value a '?' placeholder; $addendum is raw SQL appended to it.
+   * Returns ['sqlWithParams' => string, 'values' => array]. The base class
+   * returns null: each driver adapter overrides it.
+   */
   public function getInsertStatement($table,$data,$addendum) {
 
   }
@@ -124,30 +350,33 @@ abstract class SqlAdapter extends DbObject  {
    * @return array{sqlWithParams: string, values: array}
    * @throws \Taphra\Db\DbException  When upsert is not supported by this driver.
    */
-  public function getUpsertStatement($table, array $data, array $conflictColumns, array $updateColumns) {
+  public function getUpsertStatement($table, array $data, array $conflictColumns, array $updateColumns, ?string $conflictWhere = null) {
     throw new \Taphra\Db\DbException("Upsert is not supported for this database type.");
   }
 
+  /**
+   * Build the UPDATE that sets $data on the rows matching $selector (a
+   * Criteria, a column => value array or a raw SQL string), with the values
+   * bound. The base class returns null: each driver adapter overrides it.
+   */
   public function getUpdateStatement($table,$data,$selector) {
 
   }
 
+  /**
+   * Build the DELETE for the rows matching $selector, with the values bound.
+   * The base class returns null: each driver adapter overrides it.
+   */
   public function getDeleteStatement($table,$selector) {
 
   }
 
+  /**
+   * Build the statement that switches database (USE on MySQL). The base class
+   * returns null: each driver adapter overrides it.
+   */
   public function getSelectDBStatement($databaseName) {
 
-  }
-
-  /**
-   *
-   * @param <type> $field
-   * @param <type> $operator
-   * @param <type> $value
-   */
-  public function conditionToString($field,$operator,$value) {
-    return $this->connection->criteriaToString(new Criteria($field, $operator, $value));
   }
 
   /**
@@ -158,17 +387,106 @@ abstract class SqlAdapter extends DbObject  {
    */
   protected function selector2Params($selector): array
   {
-      if (is_string($selector)) {
-          return ['sql' => $selector, 'values' => []];
-      }
       if (is_array($selector)) {
-          // Array selectors use the embedded-value path; subclasses implement criteriaArray2String.
-          return ['sql' => method_exists($this, 'criteriaArray2String') ? $this->criteriaArray2String($selector) : '', 'values' => []];
+          $selector = $this->criteriaFromArray($selector);
       }
-      if ($selector instanceof \Taphra\Criteria) {
-          return $this->connection->criteriaToParams($selector);
+      if (is_string($selector)) {
+          // A string selector is raw SQL written by the developer.
+          $r = ['sql' => trim($selector), 'values' => []];
+      } elseif ($selector instanceof \Taphra\Criteria) {
+          $r = $this->connection->criteriaToParams($selector);
+      } else {
+          $r = ['sql' => '', 'values' => []];
       }
-      return ['sql' => '', 'values' => []];
+      if (trim((string) $r['sql']) === '') {
+          // Never render "UPDATE t SET ... WHERE " / "DELETE FROM t WHERE ".
+          throw new \Taphra\Db\DbException('UPDATE/DELETE requires a WHERE condition.');
+      }
+      return $r;
+  }
+
+  /**
+   * Turn an array selector into a bound Criteria.
+   *
+   *   ['id' => 5]               → "id" = ?            (5 bound)
+   *   ['id' => '=5']            → "id" = ?            ('5' bound; the legacy "=value" form)
+   *   ['status !=' => 'draft']  → "status" != ?
+   *   ['id' => [1, 2]]          → "id" IN (?, ?)
+   *   ['deleted_at' => null]    → "deleted_at" IS NULL
+   *   [0 => new Criteria(...)]  → nested Criteria (other integer keys are rejected)
+   *
+   * Keys must be column names (table.column allowed); values are never SQL.
+   */
+  protected function criteriaFromArray(array $arr): Criteria
+  {
+      $c = new Criteria();
+      foreach ($arr as $k => $v) {
+          if (is_int($k)) {
+              // Integer keys may only carry a nested Criteria (a string there
+              // used to be raw SQL: update([0 => '1=1'], ...) rewrote every row).
+              if ($v instanceof Criteria) {
+                  $c->add($v);
+                  continue;
+              }
+              throw new \Taphra\Db\DbException('Invalid condition', 'Condition arrays need column-name keys; pass raw SQL as a string condition or a Criteria');
+          }
+
+          $field = trim(preg_replace('/\s+/', ' ', (string) $k));
+          $op    = null;
+          if (preg_match('/^(.*?)\s*(<=>|!=|<>|>=|<=|==|=|>|<| NOT LIKE| LIKE| NOT IN| IN)$/i', $field, $m)
+              && \Taphra\DatabaseConnection::isValidIdentifier(trim($m[1]))) {
+              $field = trim($m[1]);
+              $op    = strtoupper(trim($m[2]));
+          }
+          \Taphra\DatabaseConnection::assertIdentifier($field);
+
+          if ($op === null) {
+              if (is_string($v) && strlen($v) > 0 && $v[0] === '=') {
+                  // Legacy "=value" form: equality only, the rest is a bound value.
+                  $v = ltrim(substr($v, 1), ' ');
+                  if (strlen($v) >= 2 && $v[0] === "'" && substr($v, -1) === "'") {
+                      $v = str_replace("''", "'", substr($v, 1, -1));
+                  }
+              }
+              $op = $v === null ? 'IS NULL' : (is_array($v) ? 'IN' : '=');
+          }
+
+          $c->add($this->quoteColumnRefStrict($field), $op, $v);
+      }
+      return $c;
+  }
+
+  /** Quote a validated column reference (table.column allowed), part by part. */
+  protected function quoteColumnRefStrict(string $name): string
+  {
+      \Taphra\DatabaseConnection::assertIdentifier($name);
+      return implode('.', array_map([$this, 'quoteIdentifier'], explode('.', $name)));
+  }
+
+  /**
+   * Quote a column name used as an INSERT/UPDATE/upsert key. Any name the
+   * driver can quote is accepted, but quote characters, control characters
+   * and empty names are rejected so a data key can never carry SQL.
+   */
+  protected function quoteDataColumn($name): string
+  {
+      $name = (string) $name;
+      if ($name === '' || preg_match('/[\x00-\x1f"`\[\]]/', $name)) {
+          throw new \Taphra\Db\DbException('Invalid column name', "Invalid column name '" . addcslashes($name, "\0..\37") . "' in data");
+      }
+      return $this->quoteIdentifier($name);
+  }
+
+  /** Quote a table name (schema.table allowed), part by part. */
+  protected function quoteTable($name): string
+  {
+      $parts = explode('.', (string) $name);
+      foreach ($parts as $p) {
+          if ($p === '' || preg_match('/[\x00-\x1f"`\[\]]/', $p)) {
+              throw new \Taphra\Db\DbException('Invalid table name', "Invalid table name '{$name}'");
+          }
+      }
+      return implode('.', array_map([$this, 'quoteIdentifier'], $parts));
   }
 
   /**
@@ -187,7 +505,7 @@ abstract class SqlAdapter extends DbObject  {
    * @return <type>
    */
   protected function _formLimitStatement($limit, $offset) {
-    return $offset . "," . $limit;
+    return max(0, (int) $offset) . "," . max(0, (int) $limit);
   }
 
   /**
@@ -345,6 +663,43 @@ abstract class SqlAdapter extends DbObject  {
    *
    * @param SqlQuery $queryObj
    */
+  /** Whether this dialect supports a RETURNING clause on writes. */
+  public function supportsReturning(): bool { return false; }
+
+  /**
+   * Append RETURNING to a rendered write statement, or throw when the dialect
+   * cannot honour it (so a caller never silently gets no rows back).
+   */
+  protected function applyReturning(mixed $stmt, SqlQuery $queryObj): mixed
+  {
+      $cols = $queryObj->getReturning();
+      if (empty($cols)) {
+          return $stmt;
+      }
+      if (!$this->supportsReturning()) {
+          throw new \Taphra\Db\DbException('RETURNING is not supported by ' . static::class);
+      }
+      $list   = $cols === ['*'] ? '*' : implode(', ', array_map([$this, 'quoteIdentifier'], $cols));
+      $clause = ' RETURNING ' . $list;
+      if (is_array($stmt)) {
+          $key = (isset($stmt['sqlWithParams']) && $stmt['sqlWithParams'] !== '') ? 'sqlWithParams' : 'sql';
+          $stmt[$key] .= $clause;
+          return $stmt;
+      }
+      return $stmt . $clause;
+  }
+
+  /**
+   * Build the statement for the query's type: select database, SELECT,
+   * INSERT, upsert, UPDATE or DELETE. Write statements get a RETURNING clause
+   * when returning() was set. Returns ['sqlWithParams' => ..., 'values' => [...]]
+   * for statements with bound values, a SQL string for the others, and '' for
+   * an unknown query type.
+   *
+   * @throws \Taphra\Db\DbException  On an UPDATE or DELETE with neither a
+   *                                 selector nor a where() condition, or when
+   *                                 the driver cannot build the statement.
+   */
   public function queryToString(SqlQuery &$queryObj) {
 
     switch($queryObj->getQueryType()) {
@@ -354,10 +709,12 @@ abstract class SqlAdapter extends DbObject  {
       case SqlQuery::QUERY_TYPE_SELECT   :  return $this->getSelectStatement($queryObj);
 
       case SqlQuery::QUERY_TYPE_INSERT   :  $params = $queryObj->getInsertParams();
-                                        return $this->getInsertStatement($params['table'], $params['data'],$params['addendum']);
+                                        $stmt   = $this->getInsertStatement($params['table'], $params['data'],$params['addendum']);
+                                        return $this->applyReturning($stmt, $queryObj);
 
       case SqlQuery::QUERY_TYPE_UPSERT   :  $params = $queryObj->getUpsertParams();
-                                        return $this->getUpsertStatement($params['table'], $params['data'], $params['conflictColumns'], $params['updateColumns']);
+                                        $stmt   = $this->getUpsertStatement($params['table'], $params['data'], $params['conflictColumns'], $params['updateColumns'], $params['conflictWhere'] ?? null);
+                                        return $this->applyReturning($stmt, $queryObj);
 
       case SqlQuery::QUERY_TYPE_UPDATE   :  $params   = $queryObj->getUpdateParams();
                                         $selector = $params['selector'];
@@ -368,7 +725,8 @@ abstract class SqlAdapter extends DbObject  {
                                             }
                                             $selector = $where;
                                         }
-                                        return $this->getUpdateStatement($params['table'], $params['data'], $selector);
+                                        $stmt = $this->getUpdateStatement($params['table'], $params['data'], $selector);
+                                        return $this->applyReturning($stmt, $queryObj);
 
       case SqlQuery::QUERY_TYPE_DELETE   :  $params   = $queryObj->getDeleteParams();
                                         $selector = $params['selector'];
@@ -379,7 +737,8 @@ abstract class SqlAdapter extends DbObject  {
                                             }
                                             $selector = $where;
                                         }
-                                        return $this->getDeleteStatement($params['table'], $selector);
+                                        $stmt = $this->getDeleteStatement($params['table'], $selector);
+                                        return $this->applyReturning($stmt, $queryObj);
     }
 
     return "";

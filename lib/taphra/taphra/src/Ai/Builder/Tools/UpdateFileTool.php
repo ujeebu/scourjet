@@ -2,6 +2,10 @@
 namespace Taphra\Ai\Builder\Tools;
 
 use Taphra\Ai\AiTool;
+use Taphra\Ai\Builder\BuildReceipt;
+use Taphra\Ai\Builder\ProjectSandbox;
+use Taphra\Ai\Builder\SandboxViolation;
+use Taphra\Ai\Builder\TextDiff;
 
 /**
  * Patches an existing file with a targeted search-and-replace.
@@ -9,34 +13,61 @@ use Taphra\Ai\AiTool;
  * Safer than rewriting the whole file when only a small change is needed
  * (e.g. adding a route to routes.yml, adding a method to a controller).
  *
+ * The same containment rules as create_file apply (see ProjectSandbox).
+ * Every patch is shown to $confirmFn first and only happens when it
+ * returns true; without a $confirmFn nothing is patched.
+ *
  * The original content is captured before patching so BuildReceipt can
  * restore it on rollback.
  *
  * Inputs:
- *   path    — relative path from project root (must be under app/)
- *   search  — exact string to find (use read_file first if unsure)
- *   replace — replacement string
+ *   path    relative path from project root (must be under app/)
+ *   search  exact string to find, matching one place only (use read_file first if unsure)
+ *   replace replacement string
  */
 class UpdateFileTool extends AiTool
 {
-    private string $projectRoot;
+    private string         $projectRoot;
+    private ProjectSandbox $sandbox;
+    /** @var callable|null */
+    private $confirmFn;
+    private ?BuildReceipt  $receipt = null;
 
     /** @var array<array{path:string, original:string}> */
     private array $patched = [];
 
-    public function __construct(string $projectRoot)
+    /**
+     * @param callable|null $confirmFn  fn(string $message): bool, asked before every patch.
+     *                                  Null denies every patch; pass fn() => true to allow all.
+     */
+    public function __construct(string $projectRoot, ?callable $confirmFn = null)
     {
-        $this->projectRoot = rtrim(realpath($projectRoot) ?: $projectRoot, '/\\');
+        $this->sandbox     = new ProjectSandbox($projectRoot);
+        $this->projectRoot = $this->sandbox->root();
+        $this->confirmFn   = $confirmFn;
     }
 
+    /** Record every change in this receipt before it happens. */
+    public function trackWith(?BuildReceipt $receipt): void
+    {
+        $this->receipt = $receipt;
+    }
+
+    /** The tool name the model calls: update_file. */
     public function name(): string        { return 'update_file'; }
+    /**
+     * What the model is told the tool does and when to use it instead of create_file.
+     */
     public function description(): string
     {
         return 'Patch an existing file with a targeted search-and-replace. '
              . 'Use this instead of create_file when modifying existing files (e.g. adding routes to routes.yml). '
-             . 'Use read_file first to get the exact content to search for.';
+             . 'Use read_file first to get the exact content to search for. The user approves each patch.';
     }
 
+    /**
+     * Takes the relative path, the exact text to find and its replacement.
+     */
     public function inputSchema(): array
     {
         return [
@@ -50,57 +81,67 @@ class UpdateFileTool extends AiTool
         ];
     }
 
+    /**
+     * Replace the search text once the user approves the diff. A path outside the sandbox, a
+     * missing file, a search text that is empty, not found or found more than once, a refused
+     * patch and a failed write come back as ['error' => ...]. The content before the first
+     * patch of each path is kept for rollback.
+     *
+     * @return array<string, mixed>
+     */
     public function execute(array $params): mixed
     {
-        $relativePath = ltrim($params['path'], '/\\');
-
-        // Security: restrict to app/ and project root only
-        if (!str_starts_with($relativePath, 'app/') && !str_starts_with($relativePath, 'app\\')) {
-            return ['error' => "Files must be within app/. Got: $relativePath"];
+        try {
+            [$rel, $full] = $this->sandbox->resolveForWrite((string) ($params['path'] ?? ''));
+        } catch (SandboxViolation $e) {
+            return ['error' => $e->getMessage()];
         }
 
-        $fullPath = $this->projectRoot . DIRECTORY_SEPARATOR . $relativePath;
-
-        // Prevent path traversal
-        $realDir = realpath(dirname($fullPath)) ?: dirname($fullPath);
-        if (!str_starts_with($realDir, $this->projectRoot)) {
-            return ['error' => 'Path traversal detected.'];
+        if (!is_file($full)) {
+            return ['error' => "File not found: {$rel}. Use create_file to create new files."];
         }
 
-        if (!file_exists($fullPath)) {
-            return ['error' => "File not found: {$relativePath}. Use create_file to create new files."];
-        }
+        $search  = (string) ($params['search'] ?? '');
+        $replace = (string) ($params['replace'] ?? '');
+        $current = (string) file_get_contents($full);
 
-        $search  = $params['search'];
-        $replace = $params['replace'];
-        $current = file_get_contents($fullPath);
-
-        if (!str_contains($current, $search)) {
+        if ($search === '' || !str_contains($current, $search)) {
             return [
-                'error' => "Search string not found in {$relativePath}. "
+                'error' => "Search string not found in {$rel}. "
                          . 'Use read_file first to confirm the exact content.',
             ];
         }
 
-        // Capture original before patching (for rollback)
-        $alreadyTracked = false;
-        foreach ($this->patched as $p) {
-            if ($p['path'] === $relativePath) {
-                $alreadyTracked = true;
-                break;
-            }
+        // The search text must match one place only, or the patch could land in the wrong one.
+        $pos = strpos($current, $search);
+        if (strpos($current, $search, $pos + 1) !== false) {
+            return [
+                'error' => "Search string matches more than once in {$rel}. "
+                         . 'Include more of the surrounding lines so it matches exactly one place.',
+            ];
         }
-        if (!$alreadyTracked) {
-            $this->patched[] = ['path' => $relativePath, 'original' => $current];
-        }
-
-        // Replace only the first occurrence (safer for repeated anchors)
-        $pos        = strpos($current, $search);
         $newContent = substr_replace($current, $replace, $pos, strlen($search));
 
-        file_put_contents($fullPath, $newContent);
+        // Show every changed line of the file as it will be after the patch.
+        $message = "Patch {$rel}" . (CreateFileTool::controlNote($replace) !== '' ? ' (' . ltrim(CreateFileTool::controlNote($replace), '; ') . ')' : '') . "\n"
+                 . implode("\n", TextDiff::unified($current, $newContent));
 
-        return ['ok' => true, 'path' => $relativePath];
+        if ($this->confirmFn === null || !($this->confirmFn)($message)) {
+            return ['error' => "Patch was not approved by the user: {$rel}"];
+        }
+
+        // Capture original before patching (for rollback)
+        if (!in_array($rel, array_column($this->patched, 'path'), true)) {
+            $this->patched[] = ['path' => $rel, 'original' => $current];
+        }
+        $this->receipt?->recordBeforeWrite($rel, $full, 'update_file');
+
+        if (file_put_contents($full, $newContent) === false) {
+            return ['error' => "Could not write {$rel}"];
+        }
+        $this->receipt?->recordWritten($rel, $full);
+
+        return ['ok' => true, 'path' => $rel];
     }
 
     /**

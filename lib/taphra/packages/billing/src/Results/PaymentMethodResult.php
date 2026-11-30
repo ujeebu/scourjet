@@ -6,6 +6,7 @@ namespace Taphra\Billing\Results;
  */
 readonly class PaymentMethodResult
 {
+    /** Build a payment method record; see each property for what it holds. */
     public function __construct(
         /** Provider-assigned payment method ID. */
         public string $id,
@@ -41,6 +42,10 @@ readonly class PaymentMethodResult
         public array $raw = [],
     ) {}
 
+    /**
+     * True once the expiry month is over (checked against the server's local
+     * time). Methods without an expiry year never expire.
+     */
     public function isExpired(): bool
     {
         if ($this->expYear === 0) {
@@ -50,6 +55,11 @@ readonly class PaymentMethodResult
         return $expiry < time();
     }
 
+    /**
+     * The normalised fields as an array; the raw provider response is left out.
+     *
+     * @return array<string, int|string|bool>
+     */
     public function toArray(): array
     {
         return [

@@ -368,15 +368,27 @@ class UjeebuPageReaderTest extends TestCase
         $this->assertStringContainsString('js=1', urldecode($this->http->requested[1]));
     }
 
-    public function test_llm_answer_without_rows_is_malformed_and_retried(): void
+    public function test_an_empty_answer_is_no_rows_on_the_page_never_a_failure(): void
     {
-        $llm = (new FakeLlm())->pushExtract([])->pushExtract(['rows' => []]);
+        // A production search of 2026-11-29: its one page failed with "LLM extraction failed after a retry: malformed
+        // structured output: []" and was billed as a discover error. An empty answer is no rows on this page, asked once.
+        $llm = (new FakeLlm())->pushExtract([]);
         $this->assertSame([], (new LlmExtractor($llm, 'm'))->rows('text', ['name']));
-        $this->assertCount(2, $llm->calls, 'no rows key: retried once; the empty list is accepted');
+        $this->assertCount(1, $llm->calls, 'no retry');
+        $one = (new FakeLlm())->pushExtract([]);
+        $this->assertSame([], (new LlmExtractor($one, 'm'))->record('text', ['name']), 'nor for a single record');
+        $this->assertCount(1, $one->calls);
 
-        $llm2 = (new FakeLlm())->pushExtract([])->pushExtract([]);
+        // On a page read: no entries, and no error said or billed.
+        $this->http->on('/markdown', new HttpResponse(200, json_encode(['markdown' => 'Best search APIs compared']), []));
+        $out = $this->reader((new FakeLlm())->pushExtract([]))->read('https://cloro.dev/blog/best-search-api/', $this->schema(), 'listing');
+        $this->assertSame([], $out['entries']);
+        $this->assertSame([], $out['errors'] ?? []);
+
+        // An answer whose rows are no list is still malformed: retried once, then reported.
+        $bad = (new FakeLlm())->pushExtract(['rows' => 'none'])->pushExtract(['rows' => 'none']);
         $this->expectException(\RuntimeException::class);
-        (new LlmExtractor($llm2, 'm'))->rows('text', ['name']);
+        (new LlmExtractor($bad, 'm'))->rows('text', ['name']);
     }
 
     public function test_recipe_hint_and_access_settings_reach_the_calls(): void

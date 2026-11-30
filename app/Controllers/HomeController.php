@@ -35,8 +35,8 @@ class HomeController extends AppController
          'prompt' => 'Tech conferences in Europe in 2027 with dates, city and website', 'template' => ''],
         ['title' => 'Climate tech startups in Germany', 'sub' => 'city, founding year and website',
          'prompt' => 'Climate tech startups in Germany with city, founding year, funding stage and website', 'template' => ''],
-        ['title' => 'Dentists in Casablanca', 'sub' => 'phone number and website',
-         'prompt' => 'Dentists in Casablanca with phone number and website', 'template' => ''],
+        ['title' => 'Restaurants in Marrakech', 'sub' => 'phone number and website',
+         'prompt' => 'Restaurants in Marrakech with phone number and website', 'template' => ''],
         ['title' => 'Personal finance YouTube channels', 'sub' => 'over 100,000 subscribers',
          'prompt' => 'Personal finance YouTube channels with over 100,000 subscribers, with channel link and subscriber count', 'template' => ''],
     ];

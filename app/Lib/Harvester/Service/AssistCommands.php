@@ -21,7 +21,7 @@ final class AssistCommands
         'cancel'     => ['label' => 'Cancel', 'slash' => '/cancel', 'does' => 'form'],
         'more'       => ['label' => 'Find more', 'slash' => '/more', 'does' => 'form'],
         'restart'    => ['label' => 'Start over', 'slash' => '/restart', 'does' => 'form'],
-        'duplicates' => ['label' => 'Find duplicates', 'slash' => '/duplicates', 'does' => 'panel'],
+        'duplicates' => ['label' => 'Review duplicates', 'slash' => '/duplicates', 'does' => 'panel'],
         'add'        => ['label' => 'Add a column', 'slash' => '/add', 'does' => 'fill'],
         'columns'    => ['label' => 'Columns', 'slash' => '/columns', 'does' => 'tab'],
         'sources'    => ['label' => 'Sources', 'slash' => '/sources', 'does' => 'tab'],
@@ -38,7 +38,7 @@ final class AssistCommands
         'pause' => 'Pause the run', 'resume' => 'Go on with the run', 'stop' => 'Stop the search', 'cancel' => 'Cancel the search before it runs',
         'more' => 'Run the search again for more rows', 'sources' => 'See the sources', 'runs' => 'See the runs', 'setup' => 'Change the setup',
         'activity' => 'See what happened',
-        'restart' => 'Delete the rows and run the search from the start', 'duplicates' => 'Look for rows that are the same',
+        'restart' => 'Delete the rows and run the search from the start', 'duplicates' => 'Look at the rows that may be the same',
         'add' => 'Add a column, e.g. /add Phone', 'columns' => 'Change the columns',
         'plan' => 'See the plan', 'notes' => 'See your notes for the next run', 'help' => 'List these commands',
     ];
@@ -71,7 +71,7 @@ final class AssistCommands
             'more'       => in_array($status, ['done', 'stopped'], true) ? null
                 : ($status === 'waiting' ? 'This search waits for your OK first.' : 'Find more starts once this search has finished.'),
             'restart'    => ($wb['startOver'] ?? null) !== null ? null : 'Start over is there once nothing runs and nothing is being planned.',
-            'duplicates' => $count >= 2 ? null : 'Finding duplicates needs at least 2 rows.',
+            'duplicates' => $count >= 2 ? null : 'Reviewing duplicates needs at least 2 rows.',
             'notes'      => ($wb['notes'] ?? []) !== [] ? null : 'There are no notes yet. Write what to change below.',
             'add', 'columns', 'plan', 'help', 'sources', 'runs', 'setup', 'activity' => null,
             default      => 'There is no command ' . self::slashOf($name) . '. Type /help to see them.',

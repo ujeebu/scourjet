@@ -10,7 +10,7 @@ namespace Taphra\Db;
  * userMessage vs internalMessage mirrors TaphraException's API so callers
  * can catch DbException and call getUserMessage() without changes.
  */
-class DbException extends \RuntimeException
+class DbException extends \RuntimeException implements \Taphra\TaphraExceptionInterface
 {
     /** @var string */
     private $userMessage;

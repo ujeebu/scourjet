@@ -135,13 +135,34 @@ class Event
         return array_keys(self::$listeners);
     }
 
+    /** @var array<string, list<callable>>|null listeners registered at boot (see resetToBoot()) */
+    private static $bootListeners = null;
+
+    /**
+     * Worker mode: drop listeners added during a request, keep the ones the
+     * app registered at boot (service providers, bootstrap.php).
+     *
+     * RequestState::reset() calls it at the start of every request; the first
+     * call records the boot listeners. Meta-listeners (onAny(), the cache's
+     * event bridge) are kept.
+     */
+    public static function resetToBoot(): void
+    {
+        if (self::$bootListeners === null) {
+            self::$bootListeners = self::$listeners;
+            return;
+        }
+        self::$listeners = self::$bootListeners;
+    }
+
     /**
      * Remove every listener for every event (useful in tests).
      */
     public static function flush(): void
     {
-        self::$listeners    = [];
+        self::$listeners     = [];
         self::$metaListeners = [];
+        self::$bootListeners = null;
     }
 
     // -------------------------------------------------------------------------

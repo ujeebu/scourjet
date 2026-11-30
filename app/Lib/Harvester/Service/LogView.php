@@ -88,6 +88,6 @@ final class LogView
     {
         if (PlanningLog::isPlanning($key)) { return 'Planning'; }
         if (AssistLog::isAssist($key)) { return 'You'; }
-        return ($runNo !== null ? 'Run ' . $runNo : 'Earlier run') . ($again ? ', continued' : '');
+        return ($runNo !== null ? FirstLook::runName($runNo) : 'Earlier run') . ($again ? ', continued' : '');
     }
 }

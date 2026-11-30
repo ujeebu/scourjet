@@ -85,7 +85,7 @@ final class ModelRequestTest extends TestCase
             $this->assertSame('Read the entries.', $p['system']);
             $this->assertArrayNotHasKey('output_config', $p, "$model: no effort");
             $this->assertArrayNotHasKey('thinking', $p);
-            $this->assertSame('tools-2024-04-04', $sent[0]['headers']['anthropic-beta'] ?? null, "$model: the headers as before");
+            $this->assertArrayNotHasKey('anthropic-beta', $sent[0]['headers'], "$model: Taphra 1.0 sends tools without the old beta header");
             $this->assertSame(['model', 'max_tokens', 'messages', 'system', 'temperature', 'tools', 'tool_choice'], array_keys($p), "$model: the payload as Taphra built it");
         }
     }

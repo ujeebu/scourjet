@@ -8,6 +8,16 @@ namespace Taphra\Billing\Results;
  */
 readonly class ChargeResult
 {
+    /**
+     * Currencies whose smallest unit is the whole unit (Stripe's zero-decimal
+     * list): an amount of 500 JPY is 500 yen, not 5.00.
+     */
+    public const ZERO_DECIMAL_CURRENCIES = [
+        'bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga',
+        'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xof', 'xpf',
+    ];
+
+    /** Build a charge record; see each property for what it holds. */
     public function __construct(
         /** Provider-assigned charge or payment-intent ID. */
         public string $id,
@@ -40,17 +50,30 @@ readonly class ChargeResult
         public array $raw = [],
     ) {}
 
+    /** True when the payment went through (status "succeeded"). */
     public function succeeded(): bool
     {
         return $this->status === 'succeeded';
     }
 
-    /** Amount as a human-readable decimal string (e.g. "9.99"). */
+    /**
+     * Amount as a human-readable string: "9.99" for 999 USD, "1,000" for
+     * 1000 JPY (no decimals for ZERO_DECIMAL_CURRENCIES), with a comma
+     * between thousands.
+     */
     public function amountFormatted(): string
     {
+        if (in_array(strtolower($this->currency), self::ZERO_DECIMAL_CURRENCIES, true)) {
+            return number_format($this->amount, 0);
+        }
         return number_format($this->amount / 100, 2);
     }
 
+    /**
+     * The normalised fields as an array; the raw provider response is left out.
+     *
+     * @return array<string, int|string>
+     */
     public function toArray(): array
     {
         return [

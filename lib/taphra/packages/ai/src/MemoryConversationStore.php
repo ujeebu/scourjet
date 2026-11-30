@@ -12,11 +12,18 @@ class MemoryConversationStore implements ConversationStoreInterface
     /** @var array<string, array> */
     private static $data = [];
 
+    /**
+     * The messages stored under $key in this process, or null when there are none.
+     */
     public function get(string $key): ?array
     {
         return self::$data[$key] ?? null;
     }
 
+    /**
+     * Keep the messages under $key until the process ends. The store is shared by every
+     * instance in the process.
+     */
     public function put(string $key, array $messages): void
     {
         self::$data[$key] = $messages;

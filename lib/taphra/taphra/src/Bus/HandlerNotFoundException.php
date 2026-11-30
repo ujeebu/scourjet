@@ -9,4 +9,4 @@ namespace Taphra\Bus;
  *  - The class is in the expected namespace (APP_NAMESPACE\Handlers\ or APP_NAMESPACE\QueryHandlers\)
  *  - Or you have explicitly registered it via CommandBus::register()
  */
-class HandlerNotFoundException extends \RuntimeException {}
+class HandlerNotFoundException extends \RuntimeException implements \Taphra\TaphraExceptionInterface {}

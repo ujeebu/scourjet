@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:command <Name>`
@@ -18,6 +19,9 @@ class MakeCommandCommand extends Command
 {
     protected static $defaultName = 'make:command';
 
+    /**
+     * Declare the name argument: the command name, without the Command suffix.
+     */
     protected function configure(): void
     {
         $this
@@ -25,6 +29,11 @@ class MakeCommandCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Command name without "Command" suffix (e.g. RegisterUser)');
     }
 
+    /**
+     * Write app/Commands/<Name>Command.php, an empty value object for the command
+     * bus, and suggest make:handler for its handler. Fails when the file exists;
+     * an invalid name returns INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -32,7 +41,11 @@ class MakeCommandCommand extends Command
             return Command::FAILURE;
         }
 
-        $name = ucfirst($input->getArgument('name'));
+        $name = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $dir  = APP_PATH . DIRECTORY_SEPARATOR . 'Commands';
 
         if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
@@ -53,7 +66,7 @@ class MakeCommandCommand extends Command
         $stub = <<<PHP
 <?php
 {$nsDecl}/**
- * {$name}Command — intent to perform the "{$name}" action.
+ * {$name}Command: intent to perform the "{$name}" action.
  *
  * Carry only the data the handler needs; keep it as a plain value object
  * (public readonly properties, no business logic).

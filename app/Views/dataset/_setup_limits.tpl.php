@@ -21,7 +21,8 @@ $v = [
     'ask_credits' => $pick('ask_credits', (int) $limits['ask_credits']),
     'ask_minutes' => (int) round($pick('ask_seconds', (int) $limits['ask_seconds']) / 60),
     'plateau_tolerance_pct' => $pick('plateau_tolerance_pct', 30),
-    'cache_ttl_days' => $pick('cache_ttl_days', (int) ($cacheTtl ?? 7)),
+    // Hosted, a page is reused at most as long as it is kept (PageRetention): an older setting reads as that.
+    'cache_ttl_days' => min($pick('cache_ttl_days', (int) ($cacheTtl ?? 7)), (int) ($cacheTtlMax ?? \App\Lib\Harvester\Read\PageRetention::MAX_SETTING)),
 ];
 $n = static fn(int $x): string => number_format($x);
 // The run's time limit (TimeLimit): what the next run takes, the default when the search sets none; in hours when whole hours.
@@ -34,7 +35,7 @@ $groups = [
     ],
     'Ask me first' => [['ask_credits', 'Past', 1, 'credits'], ['ask_minutes', 'Or past', 1, 'min']],
     'Each month' => [['max_credits_monthly', 'Monthly credits', 0, '0 = none']],
-    'Reading' => [...($plateauRead ? [['plateau_tolerance_pct', 'Plateau tolerance', 1, '%']] : []), ['cache_ttl_days', 'Reuse saved pages for', 1, 'days']],
+    'Reading' => [...($plateauRead ? [['plateau_tolerance_pct', 'Plateau tolerance', 1, '%']] : []), ['cache_ttl_days', 'Reuse saved pages for', 1, 'days', (int) ($cacheTtlMax ?? \App\Lib\Harvester\Read\PageRetention::MAX_SETTING)]],
 ];
 // Hosted, credits include AI wherever they are shown, and the search's credit limits count them that way (LimitCredits).
 $hints = [
@@ -63,9 +64,9 @@ $hints = [
       <fieldset class="fset">
         <legend><?= $h($legend) ?></legend>
         <div class="fgrid">
-          <?php foreach ($fields as [$key, $label, $min, $unit]): ?>
+          <?php foreach ($fields as $f): [$key, $label, $min, $unit] = $f; $max = $f[4] ?? null; ?>
             <label class="field"><span><?= $h($label) ?></span>
-              <span class="unit"><input type="number" name="budget[<?= $h($key) ?>]" min="<?= (int) $min ?>" step="1" value="<?= (int) $v[$key] ?>" inputmode="numeric"><small><?= $h($unit) ?></small></span>
+              <span class="unit"><input type="number" name="budget[<?= $h($key) ?>]" min="<?= (int) $min ?>"<?= $max !== null && $max < \App\Lib\Harvester\Read\PageRetention::MAX_SETTING ? ' max="' . (int) $max . '"' : '' ?> step="1" value="<?= (int) $v[$key] ?>" inputmode="numeric"><small><?= $h($unit) ?></small></span>
             </label>
           <?php endforeach ?>
           <?php if ($legend === 'Size and spend'): ?>

@@ -93,4 +93,10 @@ interface BillingLedger
      * $rate (hosted: a paid API and no rate known, or a unit it does not price): such an API is not offered to that search.
      */
     public function dataApiPrice(\App\Lib\Engine\DataApi\ApiDescription $api, ?\App\Lib\Harvester\Money\CreditRate $rate = null): ?\App\Lib\Engine\DataApi\DataApiPrice;
+
+    /**
+     * A search is being deleted (RunCoordinator::deleteDataset, after its stop): what billing keeps of it keeps every figure it
+     * needs and loses the search's name. $runIds its runs. Never fails the delete. @param list<string> $runIds
+     */
+    public function searchDeleted(string $datasetId, array $runIds): void;
 }

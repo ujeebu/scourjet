@@ -122,29 +122,50 @@ class HtmlHelper extends ViewHelper
     /**
      * Build any HTML element.
      *
-     * Attribute values of `true` are rendered as boolean attributes (e.g. `checked`).
-     * Attribute values of `false` or `null` are omitted entirely.
+     * Attribute values are always HTML-escaped. Attribute values of `true` are
+     * rendered as boolean attributes (e.g. `checked`); `false` or `null` are
+     * omitted entirely. $content is inserted as raw HTML: escape untrusted text
+     * with e() first. A null $content gives a void tag (`<br />`) for void
+     * elements and an empty, closed element for the others.
      *
      * @param  string      $name       Tag name.
-     * @param  string|null $content    Inner content; null for void/self-closing tags.
+     * @param  string|null $content    Inner HTML (not escaped); null for void tags.
      * @param  array       $attributes HTML attributes.
      * @return string
      */
     public function tag(string $name, ?string $content = null, array $attributes = []): string
     {
-        $html = '<' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        if (!preg_match('/^[A-Za-z][A-Za-z0-9-]*$/', $name)) {
+            throw new \InvalidArgumentException('Invalid HTML tag name: ' . json_encode($name));
+        }
+        $html = '<' . $name;
         foreach ($attributes as $k => $v) {
+            if (!preg_match('/^[^\s"\'<>\/=\x00-\x1F\x7F]+$/', (string) $k)) {
+                throw new \InvalidArgumentException('Invalid HTML attribute name: ' . json_encode($k));
+            }
             if ($v === true) {
-                $html .= ' ' . htmlspecialchars($k, ENT_QUOTES, 'UTF-8');
+                $html .= ' ' . $k;
             } elseif ($v !== false && $v !== null) {
-                $html .= ' ' . htmlspecialchars($k, ENT_QUOTES, 'UTF-8')
-                       . '="' . htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8') . '"';
+                $html .= ' ' . $k . '="' . self::escapeText($v) . '"';
             }
         }
-        if ($content === null) {
+        if ($content === null && in_array(strtolower($name), HtmlElement::VOID_ELEMENTS, true)) {
             return $html . ' />';
         }
-        return $html . '>' . $content . '</' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '>';
+        // Non-void elements are always closed, even without content.
+        return $html . '>' . (string) $content . '</' . $name . '>';
+    }
+
+    /**
+     * Escape text for HTML, unless it is a SafeString (trusted markup) or a
+     * view variable the View already escaped.
+     */
+    protected static function escapeText(mixed $value): string
+    {
+        if ($value instanceof SafeString) {
+            return (string) $value;
+        }
+        return SafeString::escape((string) $value);
     }
 
     // -------------------------------------------------------------------------
@@ -166,7 +187,7 @@ class HtmlHelper extends ViewHelper
     {
         if ($inline) {
             $tag = new HtmlElement('script', $this->view->getDocType(), $this->view->getCharSet());
-            $tag->set('text', $script);
+            $tag->set('text', new SafeString($script));
         } else {
             if (!TaphraString::endsWith($script, '.js')) {
                 $theme  = trim($this->view->controllerObj->getNormalizedThemeName());
@@ -174,7 +195,6 @@ class HtmlHelper extends ViewHelper
             }
             $tag = new HtmlElement('script', $this->view->getDocType(), $this->view->getCharSet());
             $tag->set('src', $script);
-            $tag->set('text', ''); // prevent self-closing
         }
         $tag->set('type', 'text/javascript');
         return $tag->build();
@@ -195,7 +215,7 @@ class HtmlHelper extends ViewHelper
     {
         if ($inline) {
             $tag = new HtmlElement('style', $this->view->getDocType(), $this->view->getCharSet());
-            $tag->set('text', $css);
+            $tag->set('text', new SafeString($css));
         } else {
             if (!TaphraString::endsWith($css, '.css')) {
                 $theme = trim($this->view->controllerObj->getNormalizedThemeName());
@@ -261,11 +281,16 @@ class HtmlHelper extends ViewHelper
     /**
      * Generate an <a> anchor tag.
      *
+     * The 'text' label is HTML-escaped; pass `new SafeString($html)` as
+     * 'text' to use trusted markup (an icon, for example). The tag is always
+     * closed, also without a label.
+     *
      * @param  array $attributes HTML attributes; use 'text' for the link label.
      * @return string
      */
     public function anchor(array $attributes): string
     {
+        $attributes['text'] = $attributes['text'] ?? '';
         $tag = new HtmlElement('a', $this->view->getDocType(), $this->view->getCharSet());
         $tag->set($attributes);
         return $tag->build();
@@ -276,7 +301,8 @@ class HtmlHelper extends ViewHelper
      *
      * Each item is either a plain string (label only) or an associative array
      * with 'text' and optionally 'href'. The last item is always rendered without
-     * a link and gets aria-current="page".
+     * a link and gets aria-current="page". Labels are HTML-escaped unless they
+     * are a SafeString.
      *
      * @param  array $items      Breadcrumb items.
      * @param  array $attributes Attributes for the outer <ol>.
@@ -284,18 +310,19 @@ class HtmlHelper extends ViewHelper
      */
     public function breadcrumb(array $items, array $attributes = []): string
     {
-        $last = count($items) - 1;
-        $lis  = '';
+        $items = array_values($items);
+        $last  = count($items) - 1;
+        $lis   = '';
         foreach ($items as $i => $item) {
-            if (is_string($item)) {
-                $content = htmlspecialchars($item, ENT_QUOTES, 'UTF-8');
-                $liAttrs = ($i === $last) ? ['aria-current' => 'page'] : [];
-            } else {
-                $label   = htmlspecialchars($item['text'] ?? '', ENT_QUOTES, 'UTF-8');
-                $liAttrs = ($i === $last) ? ['aria-current' => 'page'] : [];
-                $content = ($i !== $last && !empty($item['href']))
-                    ? $this->tag('a', $label, ['href' => $item['href']])
+            $liAttrs = ($i === $last) ? ['aria-current' => 'page'] : [];
+            if (is_array($item)) {
+                $label   = self::escapeText($item['text'] ?? '');
+                $href    = $item['href'] ?? '';
+                $content = ($i !== $last && is_string($href) && $href !== '')
+                    ? $this->tag('a', $label, ['href' => $href])
                     : $label;
+            } else {
+                $content = self::escapeText(is_scalar($item) || $item instanceof SafeString ? $item : '');
             }
             $lis .= $this->tag('li', $content, $liAttrs);
         }
@@ -319,7 +346,7 @@ class HtmlHelper extends ViewHelper
     public function h(int $level, string $text, array $attributes = []): string
     {
         $level = max(1, min(6, $level));
-        return $this->tag('h' . $level, htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), $attributes);
+        return $this->tag('h' . $level, self::escapeText($text), $attributes);
     }
 
     /**
@@ -414,8 +441,10 @@ class HtmlHelper extends ViewHelper
 
         $html = '<form';
         foreach ($attrs as $k => $v) {
-            $html .= ' ' . htmlspecialchars($k, ENT_QUOTES, 'UTF-8')
-                   . '="' . htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8') . '"';
+            if (!preg_match('/^[^\s"\'<>\/=\x00-\x1F\x7F]+$/', (string) $k)) {
+                throw new \InvalidArgumentException('Invalid HTML attribute name: ' . json_encode($k));
+            }
+            $html .= ' ' . $k . '="' . self::escapeText($v) . '"';
         }
         $html .= '>';
 
@@ -638,7 +667,7 @@ class HtmlHelper extends ViewHelper
         $attributes = $this->withErrorClass($attributes, $name);
         return $this->tag(
             'textarea',
-            htmlspecialchars($content, ENT_QUOTES, 'UTF-8'),
+            self::escapeText($content),
             array_merge(['name' => $name], $attributes)
         ) . $suffix;
     }
@@ -655,7 +684,7 @@ class HtmlHelper extends ViewHelper
     {
         return $this->tag(
             'label',
-            htmlspecialchars($text, ENT_QUOTES, 'UTF-8'),
+            self::escapeText($text),
             array_merge(['for' => $for], $attributes)
         );
     }
@@ -668,6 +697,9 @@ class HtmlHelper extends ViewHelper
      * An 'is-invalid' class is merged in when the current ErrorBag has an error
      * for the field identified by $attributes['name'].
      *
+     * Option labels and values are HTML-escaped (a SafeString label is
+     * inserted as is).
+     *
      * @param  array $attributes HTML attributes; 'value' marks the pre-selected option.
      * @param  array $options    Associative array of value => label pairs.
      * @return string
@@ -678,8 +710,9 @@ class HtmlHelper extends ViewHelper
 
         if ($name !== '') {
             // Session old-input wins over everything (priority 1)
-            if (isset($_SESSION['_wa_old'][$name])) {
-                $attributes['value'] = (string) $_SESSION['_wa_old'][$name];
+            $flashed = \Taphra\Http\FormFlash::oldValue($name);
+            if ($flashed !== null) {
+                $attributes['value'] = $flashed;
             } elseif (!array_key_exists('value', $attributes)) {
                 // No explicit value: try bound data (priority 3)
                 if (array_key_exists($name, $this->boundData)) {
@@ -690,8 +723,7 @@ class HtmlHelper extends ViewHelper
         }
 
         $selected = $attributes['value'] ?? null;
-        unset($attributes['value']);
-        $attributes['text'] = $attributes['text'] ?? '';
+        unset($attributes['value'], $attributes['text']);
 
         $suffix = $name !== '' ? $this->errorSuffix($name, $attributes) : '';
         if ($name !== '') {
@@ -701,7 +733,8 @@ class HtmlHelper extends ViewHelper
         $tag = new HtmlElement('select', $this->view->getDocType(), $this->view->getCharSet());
         $tag->set($attributes);
         foreach ($options as $value => $label) {
-            $opt = new HtmlElement('option');
+            $opt = new HtmlElement('option', $this->view->getDocType(), $this->view->getCharSet());
+            // Labels are escaped by HtmlElement unless they are a SafeString.
             $opt->set(['value' => $value, 'text' => $label]);
             if ($selected !== null && (string) $value === (string) $selected) {
                 $opt->set('selected', 'selected');
@@ -722,7 +755,7 @@ class HtmlHelper extends ViewHelper
     {
         return $this->tag(
             'button',
-            htmlspecialchars($text, ENT_QUOTES, 'UTF-8'),
+            self::escapeText($text),
             array_merge(['type' => 'button'], $attributes)
         );
     }
@@ -737,7 +770,7 @@ class HtmlHelper extends ViewHelper
     public function submit(string $text = 'Submit', array $attributes = []): string
     {
         $attributes['type'] = 'submit';
-        return $this->tag('button', htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), $attributes);
+        return $this->tag('button', self::escapeText($text), $attributes);
     }
 
     // -------------------------------------------------------------------------
@@ -754,8 +787,9 @@ class HtmlHelper extends ViewHelper
      */
     private function oldInput(string $name): ?string
     {
-        if (isset($_SESSION['_wa_old'][$name])) {
-            return (string) $_SESSION['_wa_old'][$name];
+        $flashed = \Taphra\Http\FormFlash::oldValue($name);
+        if ($flashed !== null) {
+            return $flashed;
         }
         if (array_key_exists($name, $this->boundData)) {
             return (string) $this->boundData[$name];
@@ -778,8 +812,9 @@ class HtmlHelper extends ViewHelper
      */
     private function resolveValue(string $name, ?string $explicit): string
     {
-        if (isset($_SESSION['_wa_old'][$name])) {
-            return (string) $_SESSION['_wa_old'][$name];
+        $flashed = \Taphra\Http\FormFlash::oldValue($name);
+        if ($flashed !== null) {
+            return $flashed;
         }
         if ($explicit !== null) {
             return $explicit;
@@ -956,14 +991,10 @@ class HtmlHelper extends ViewHelper
     {
         $out = '';
         foreach ($items as $item) {
-            if (is_string($item)) {
-                $out .= $this->tag('li', htmlspecialchars($item, ENT_QUOTES, 'UTF-8'));
+            if (is_array($item)) {
+                $out .= $this->tag('li', self::escapeText($item['text'] ?? ''), $item['attrs'] ?? []);
             } else {
-                $out .= $this->tag(
-                    'li',
-                    htmlspecialchars($item['text'] ?? '', ENT_QUOTES, 'UTF-8'),
-                    $item['attrs'] ?? []
-                );
+                $out .= $this->tag('li', self::escapeText(is_scalar($item) || $item instanceof SafeString ? $item : ''));
             }
         }
         return $out;

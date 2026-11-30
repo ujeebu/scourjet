@@ -28,7 +28,7 @@ use Taphra\Http\MiddlewarePipeline;
  *       }
  *
  *       public function testCreateUser(): void {
- *           $this->postJson('/api/users', ['name' => 'Alice', 'email' => 'a@b.com'])
+ *           $this->postJson('/api/users', ['name' => 'Alice', 'email' => 'a@example.com'])
  *                ->assertCreated()
  *                ->assertJsonPath('name', 'Alice');
  *       }
@@ -49,6 +49,10 @@ abstract class HttpTestCase extends TestCase
     /** Additional middleware prepended before ActionDispatcherMiddleware. */
     private array $extraMiddleware = [];
 
+    /**
+     * Stop FrontController from dispatching on its own, so each test sends its own
+     * requests, and start with no extra middleware.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -56,6 +60,9 @@ abstract class HttpTestCase extends TestCase
         $this->extraMiddleware = [];
     }
 
+    /**
+     * Turn automatic dispatch back on and drop the middleware this test added.
+     */
     protected function tearDown(): void
     {
         FrontController::$skipAutoDispatch = false;
@@ -108,21 +115,33 @@ abstract class HttpTestCase extends TestCase
         return $this->dispatch('GET', $path, [], $headers);
     }
 
+    /**
+     * Dispatch a POST request with $body as form fields (parsed body and $_POST).
+     */
     public function post(string $path, array $body = [], array $headers = []): TestResponse
     {
         return $this->dispatch('POST', $path, $body, $headers);
     }
 
+    /**
+     * Dispatch a PUT request with $body as form fields (parsed body and $_POST).
+     */
     public function put(string $path, array $body = [], array $headers = []): TestResponse
     {
         return $this->dispatch('PUT', $path, $body, $headers);
     }
 
+    /**
+     * Dispatch a PATCH request with $body as form fields (parsed body and $_POST).
+     */
     public function patch(string $path, array $body = [], array $headers = []): TestResponse
     {
         return $this->dispatch('PATCH', $path, $body, $headers);
     }
 
+    /**
+     * Dispatch a DELETE request, with optional form fields in $body.
+     */
     public function delete(string $path, array $body = [], array $headers = []): TestResponse
     {
         return $this->dispatch('DELETE', $path, $body, $headers);

@@ -11,7 +11,7 @@ namespace Taphra\Auth;
  * Methods that do not require a resource (e.g. create) receive ($user) only.
  *
  * The $user value is whatever PolicyGate::resolveUser() returns — by default
- * $_REQUEST['_jwt'] (JWT payload) or $_SESSION['user'] (session auth).
+ * Auth::user() (the session user, or the verified JWT user with JwtAuth).
  *
  * Example:
  *

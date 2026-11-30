@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\AppBaseClass;
 
 /**
  * `php taphra make:auth [--guard=jwt|session]`
@@ -19,6 +20,9 @@ class MakeAuthCommand extends Command
 {
     protected static $defaultName = 'make:auth';
 
+    /**
+     * Declare the --guard option: jwt (default) or session.
+     */
     protected function configure(): void
     {
         $this
@@ -26,6 +30,13 @@ class MakeAuthCommand extends Command
             ->addOption('guard', 'g', InputOption::VALUE_OPTIONAL, 'Auth guard: jwt (default) or session', 'jwt');
     }
 
+    /**
+     * Write AuthController.php in APP_CTRL_PATH for the chosen guard and print the
+     * routes to add. The jwt guard first makes AppRestController when the app lacks
+     * it; the session guard also writes Views/auth/login.tpl.php when it does not
+     * exist. Fails when an AuthController already exists; an unknown guard returns
+     * INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_CTRL_PATH')) {
@@ -33,31 +44,53 @@ class MakeAuthCommand extends Command
             return Command::FAILURE;
         }
 
-        $guard    = strtolower((string) $input->getOption('guard'));
+        $guard = strtolower((string) $input->getOption('guard'));
+        if (!in_array($guard, ['jwt', 'session'], true)) {
+            $output->writeln('<error>Unknown guard "' . $guard . '". Use --guard=jwt or --guard=session.</error>');
+            return Command::INVALID;
+        }
         $filename = APP_CTRL_PATH . DIRECTORY_SEPARATOR . 'AuthController.php';
 
-        if (file_exists($filename)) {
-            $output->writeln('<error>AuthController already exists: ' . $filename . '</error>');
+        foreach ([$filename, APP_CTRL_PATH . DIRECTORY_SEPARATOR . 'AuthController.class.php'] as $existing) {
+            if (file_exists($existing)) {
+                $output->writeln('<error>AuthController already exists: ' . $existing . '</error>');
+                return Command::FAILURE;
+            }
+        }
+
+        // The JWT controller extends AppRestController, which a fresh app lacks.
+        if ($guard === 'jwt' && AppBaseClass::restController($output) === false) {
             return Command::FAILURE;
         }
 
-        $stub = $guard === 'session'
-            ? $this->sessionStub()
-            : $this->jwtStub();
+        $ns     = defined('APP_NAMESPACE') ? (string) APP_NAMESPACE : '';
+        $nsDecl = $ns !== '' ? "namespace {$ns}\\Controllers;\n\n" : '';
+        $stub   = $guard === 'session' ? $this->sessionStub() : $this->jwtStub();
 
-        file_put_contents($filename, $stub);
+        file_put_contents($filename, "<?php\n" . $nsDecl . $stub);
         $output->writeln('<info>AuthController created:</info> ' . $filename);
 
+        if ($guard === 'session' && defined('APP_VIEW_PATH')) {
+            $viewDir  = APP_VIEW_PATH . DIRECTORY_SEPARATOR . 'auth';
+            $viewFile = $viewDir . DIRECTORY_SEPARATOR . 'login.tpl.php';
+            if (!is_file($viewFile) && (is_dir($viewDir) || @mkdir($viewDir, 0755, true))) {
+                file_put_contents($viewFile, $this->loginView());
+                $output->writeln('<info>Login form created:</info> ' . $viewFile);
+            }
+        }
+
         $output->writeln('');
-        $output->writeln('<comment>Add these routes to app/Config/routes.yml:</comment>');
+        $output->writeln('<comment>Add these routes to app/Config/routes.yml (merge into the method sections you already have):</comment>');
         $output->writeln('');
 
         if ($guard === 'session') {
+            $output->writeln('  GET:');
+            $output->writeln('    /auth/login:   auth/login');
             $output->writeln('  POST:');
             $output->writeln('    /auth/login:   auth/login');
             $output->writeln('    /auth/logout:  auth/logout');
             $output->writeln('');
-            $output->writeln('<comment>Optional — add to your request lifecycle for remember-me support:</comment>');
+            $output->writeln('<comment>Optional: add to your request lifecycle for remember-me support:</comment>');
             $output->writeln('  Auth::resumeFromRemember(fn($token) => /* look up token in DB */);');
         } else {
             $output->writeln('  POST:');
@@ -65,33 +98,39 @@ class MakeAuthCommand extends Command
             $output->writeln('    /api/auth/refresh:  auth/refresh');
             $output->writeln('    /api/auth/logout:   auth/logout');
             $output->writeln('');
-            $output->writeln('<comment>Set your JWT secret in the environment:</comment>');
-            $output->writeln('  JWT_SECRET=your-secret-here');
+            $output->writeln('<comment>JwtMiddleware takes access tokens only: exclude /api/auth/login and /api/auth/refresh from it.</comment>');
             $output->writeln('');
-            $output->writeln('<comment>Install firebase/php-jwt if not already present:</comment>');
-            $output->writeln('  composer require firebase/php-jwt');
+            $output->writeln('<comment>Set your JWT secret (at least 32 bytes) in the environment:</comment>');
+            $output->writeln('  JWT_SECRET=$(php -r "echo bin2hex(random_bytes(32));")');
         }
 
         return Command::SUCCESS;
     }
 
+    /**
+     * Body of the JWT AuthController (no opening tag or namespace): a rate-limited
+     * login that returns access and refresh tokens, refresh from a refresh token,
+     * and a stateless logout.
+     */
     private function jwtStub(): string
     {
         return <<<'PHP'
-<?php
 use Taphra\Auth;
-use Taphra\Auth\JwtAuth;
+use Taphra\Auth\Jwt;
 use Taphra\RateLimiter;
 use Taphra\Request;
 
 /**
- * Stateless JWT authentication.
+ * Stateless JWT authentication (Taphra\Auth\Jwt, no extra package needed).
  *
  * Login   POST /api/auth/login    { "email": "...", "password": "..." }
  * Refresh POST /api/auth/refresh  Authorization: Bearer <refresh_token>
  * Logout  POST /api/auth/logout   (client discards the token; no server state)
  *
- * Requires: composer require firebase/php-jwt
+ * Protect API routes with Taphra\Auth\JwtMiddleware (same JWT_SECRET); the
+ * user id is then $this->jwtUserId(). The middleware takes access tokens
+ * only, so leave /api/auth/login and /api/auth/refresh out of it (its
+ * $exclude list): refresh() checks the refresh token itself.
  */
 class AuthController extends AppRestController {
 
@@ -108,42 +147,43 @@ class AuthController extends AppRestController {
    * Body: { "email": "user@example.com", "password": "secret" }
    */
   public function login() {
-    // Rate limit: 10 attempts per IP per 15 minutes
+    // Rate limit: 10 attempts per IP per 15 minutes (a successful login
+    // starts the count again). attempt() counts and checks in one step, so
+    // parallel requests cannot all pass before one is counted.
     $limiter = RateLimiter::make('auth.login', 10, 900);
-    if ($limiter->tooManyAttempts(Request::clientIP())) {
+    if (!$limiter->attempt(Request::clientIP())) {
       return $this->apiError(429, 'Too many login attempts. Please try again later.');
     }
 
-    $body  = json_decode(file_get_contents('php://input'), true) ?? [];
-    $email = trim($body['email'] ?? '');
-    $pass  = $body['password'] ?? '';
+    $body  = json_decode((string) file_get_contents('php://input'), true);
+    $body  = is_array($body) ? $body : [];
+    $email = trim((string) ($body['email'] ?? ''));
+    $pass  = (string) ($body['password'] ?? '');
 
     if ($email === '' || $pass === '') {
       return $this->apiError(400, 'email and password are required.');
     }
 
     // TODO: replace with your real user lookup
-    // $user = (new UserDataStore())->findOne(['email' => $email]);
-    // if (!$user || !Auth::verifyPassword($pass, $user['password'])) {
-    //   $limiter->hit(Request::clientIP());
-    //   return $this->apiError(401, 'Invalid credentials.');
-    // }
+    // $user = UserDataStore::firstWhere(['email' => $email]);
+    $user = null; // placeholder: remove once the user lookup is wired
+
+    // Without a user the password is checked against a dummy hash, so the
+    // answer takes as long as for a real account (the timing does not tell
+    // which emails exist).
+    if (!Auth::verifyPassword($pass, $user['password'] ?? null) || !$user) {
+      return $this->apiError(401, 'Invalid credentials.');
+    }
     // if (Auth::needsRehash($user['password'])) {
     //   (new UserDataStore())->save(['id' => $user['id'], 'password' => Auth::hashPassword($pass)]);
     // }
-    $user = null; // placeholder — remove once user lookup is wired
+    $limiter->clear(Request::clientIP());
 
-    if (!$user) {
-      $limiter->hit(Request::clientIP());
-      return $this->apiError(401, 'Invalid credentials.');
-    }
-
-    $userArr = is_array($user) ? $user : $user->toArray();
+    // Only the claims the API needs: never the whole row (it holds the
+    // password hash, and a JWT payload is readable by anyone).
     $secret  = $this->jwtSecret();
-    $access  = (new JwtAuth(['secret' => $secret, 'ttl' => self::ACCESS_TTL]))
-                   ->issue(array_merge($userArr, ['_type' => 'access']));
-    $refresh = (new JwtAuth(['secret' => $secret, 'ttl' => self::REFRESH_TTL]))
-                   ->issue(['sub' => $user['id'], '_type' => 'refresh']);
+    $access  = Jwt::encode(['sub' => $user['id'], Jwt::USE_CLAIM => Jwt::ACCESS], $secret, self::ACCESS_TTL);
+    $refresh = Jwt::encode(['sub' => $user['id'], Jwt::USE_CLAIM => Jwt::REFRESH], $secret, self::REFRESH_TTL);
 
     return $this->json([
       'access_token'  => $access,
@@ -165,23 +205,18 @@ class AuthController extends AppRestController {
       return $this->apiError(401, 'Refresh token missing.');
     }
 
-    $token = trim(substr($header, 7));
-
     try {
-      $payload = (array) \Firebase\JWT\JWT::decode(
-          $token,
-          new \Firebase\JWT\Key($this->jwtSecret(), 'HS256')
-      );
-    } catch (\Throwable $e) {
+      $payload = Jwt::decode(trim(substr($header, 7)), $this->jwtSecret());
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
       return $this->apiError(401, 'Invalid or expired refresh token.');
     }
 
-    if (($payload['_type'] ?? '') !== 'refresh') {
+    // Only a refresh token; JwtMiddleware refuses refresh tokens everywhere else.
+    if (!Jwt::isRefreshToken($payload) || !isset($payload['sub'])) {
       return $this->apiError(401, 'Provided token is not a refresh token.');
     }
 
-    $access = (new JwtAuth(['secret' => $this->jwtSecret(), 'ttl' => self::ACCESS_TTL]))
-                  ->issue(['id' => $payload['sub'], '_type' => 'access']);
+    $access = Jwt::encode(['sub' => $payload['sub'], Jwt::USE_CLAIM => Jwt::ACCESS], $this->jwtSecret(), self::ACCESS_TTL);
 
     return $this->json([
       'access_token' => $access,
@@ -208,19 +243,23 @@ class AuthController extends AppRestController {
 
   private function jwtSecret(): string {
     $secret = getenv('JWT_SECRET') ?: '';
-    if ($secret === '') {
-      throw new \RuntimeException('JWT_SECRET environment variable is not set.');
+    if (strlen($secret) < Jwt::MIN_SECRET_BYTES) {
+      throw new \RuntimeException('Set JWT_SECRET in the environment (at least ' . Jwt::MIN_SECRET_BYTES . ' bytes).');
     }
     return $secret;
   }
 }
+
 PHP;
     }
 
+    /**
+     * Body of the session AuthController (no opening tag or namespace): login shows
+     * the form on GET and signs in on POST, logout signs out.
+     */
     private function sessionStub(): string
     {
         return <<<'PHP'
-<?php
 use Taphra\Auth;
 use Taphra\RateLimiter;
 use Taphra\Request;
@@ -228,8 +267,11 @@ use Taphra\Request;
 /**
  * Session-based authentication.
  *
- * Login  POST /auth/login   { "email": "...", "password": "..." }
+ * Form   GET  /auth/login   (Views/auth/login.tpl.php)
+ * Login  POST /auth/login   email + password + the CSRF token
  * Logout POST /auth/logout
+ *
+ * AppController checks the CSRF token on every POST.
  *
  * Optional: add remember-me by calling Auth::loginWithRemember() instead of
  * Auth::login(), and Auth::resumeFromRemember() near the top of your request
@@ -238,54 +280,56 @@ use Taphra\Request;
 class AuthController extends AppController {
 
   /**
-   * POST /auth/login
+   * GET /auth/login shows the form; POST /auth/login signs in.
    */
   public function login() {
-    // Reject cross-site form submissions
-    $this->verifyCsrf();
-
-    // Rate limit: 10 failed attempts per IP per 15 minutes
-    $limiter = RateLimiter::make('auth.login', 10, 900);
-    if ($limiter->tooManyAttempts(Request::clientIP())) {
-      $this->set('error', 'Too many login attempts. Please try again later.');
-      $this->autoRender = true;
+    $this->error      = '';
+    $this->autoRender = true;
+    if (Request::requestMethod() !== 'POST') {
       return;
     }
 
-    $email = trim($_POST['email'] ?? '');
-    $pass  = $_POST['password'] ?? '';
+    // Rate limit: 10 attempts per IP per 15 minutes (a successful login
+    // starts the count again). attempt() counts and checks in one step, so
+    // parallel requests cannot all pass before one is counted.
+    $limiter = RateLimiter::make('auth.login', 10, 900);
+    if (!$limiter->attempt(Request::clientIP())) {
+      $this->error = 'Too many login attempts. Please try again later.';
+      return;
+    }
+
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $pass  = (string) ($_POST['password'] ?? '');
 
     if ($email === '' || $pass === '') {
-      $this->set('error', 'Email and password are required.');
-      $this->autoRender = true;
+      $this->error = 'Email and password are required.';
       return;
     }
 
     // TODO: replace with your real user lookup
-    // $user = (new UserDataStore())->findOne(['email' => $email]);
-    // if (!$user || !Auth::verifyPassword($pass, $user['password'])) {
-    //   $limiter->hit(Request::clientIP());
-    //   $this->set('error', 'Invalid credentials.');
-    //   $this->autoRender = true;
-    //   return;
-    // }
+    // $user = UserDataStore::firstWhere(['email' => $email]);
+    $user = null; // placeholder: remove once the user lookup is wired
+
+    // Without a user the password is checked against a dummy hash, so the
+    // answer takes as long as for a real account (the timing does not tell
+    // which emails exist).
+    if (!Auth::verifyPassword($pass, $user['password'] ?? null) || !$user) {
+      $this->error = 'Invalid credentials.';
+      return;
+    }
     // // Upgrade hash cost if bcrypt parameters changed
     // if (Auth::needsRehash($user['password'])) {
     //   (new UserDataStore())->save(['id' => $user['id'], 'password' => Auth::hashPassword($pass)]);
     // }
-    $user = null; // placeholder — remove once user lookup is wired
+    $limiter->clear(Request::clientIP());
 
-    if (!$user) {
-      $limiter->hit(Request::clientIP());
-      $this->set('error', 'Invalid credentials.');
-      $this->autoRender = true;
-      return;
-    }
+    // Accept both DataStoreRow objects and plain arrays; keep the password
+    // hash out of the session.
+    $row = is_array($user) ? $user : $user->toArray();
+    unset($row['password']);
+    Auth::login($row);
 
-    // Accept both DataStoreRow objects and plain arrays
-    Auth::login(is_array($user) ? $user : $user->toArray());
-
-    $this->redirect('/dashboard');
+    $this->redirect('/');
   }
 
   /**
@@ -297,6 +341,27 @@ class AuthController extends AppController {
     $this->redirect('/');
   }
 }
+
+PHP;
+    }
+
+    /**
+     * Template of the sign-in form (Views/auth/login.tpl.php), with the CSRF field.
+     */
+    private function loginView(): string
+    {
+        return <<<'PHP'
+<h1>Sign in</h1>
+<?php if ($error !== ''): ?>
+  <p class="error"><?= e($error) ?></p>
+<?php endif; ?>
+<form method="post" action="/auth/login">
+  <?= $this->csrf() ?>
+  <label>Email <input type="email" name="email" required></label>
+  <label>Password <input type="password" name="password" required></label>
+  <button type="submit">Sign in</button>
+</form>
+
 PHP;
     }
 }

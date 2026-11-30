@@ -22,7 +22,7 @@
 "Beta": "Bêta"
 "Made with ScourJet.": "Réalisé avec ScourJet."
 "Report this page": "Signaler cette page"
-"Write a request in plain words and ScourJet returns a table of what the public web lists, one row per entity, every value linked to the page it came from. In beta.": "Décrivez en quelques mots la liste qu’il vous faut : ScourJet la dresse à partir du Web public, une ligne par élément, chaque valeur liée à sa source. En bêta."
+"Any list on the web, as a table you can trust: describe it in plain words, and every value links back to its source.": "N’importe quelle liste du Web, dans un tableau fiable : décrivez-la avec vos mots, chaque valeur renvoie à sa source."
 "The beta opens by invite.": "La bêta est ouverte sur invitation."
 "ScourJet is in beta.": "ScourJet est en bêta."
 "Trial: {credits} credits.": "Essai : {credits} crédits offerts."
@@ -78,8 +78,8 @@
 "<find>Technology conferences</find> <check>in Europe</check> <check>scheduled for 2027</check>, with their <col>name</col>, <col>dates</col>, <col>location</col>, <col>ticket price</col> and <col>website</col>": "<find>Conférences technologiques</find> <check>en Europe</check> <check>prévues en 2027</check>, avec <col>nom</col>, <col>dates</col>, <col>lieu</col>, <col>prix du billet</col> et <col>site web</col>"
 "Reads event listings and the organisers' own pages.": "Lit les agendas d’événements et les sites des organisateurs."
 "Local businesses": "Entreprises locales"
-"<find>Dentists</find> <check>in Morocco</check>, with their <col>name</col>, <col>phone number</col> and <col>website</col>": "<find>Dentistes</find> <check>au Maroc</check>, avec <col>nom</col>, <col>téléphone</col> et <col>site web</col>"
-"Reads local directories and the practices' own sites.": "Lit les annuaires locaux et les sites des cabinets."
+"<find>Restaurants</find> <check>in Marrakech</check>, with their <col>name</col>, <col>phone number</col> and <col>website</col>": "<find>Restaurants</find> <check>à Marrakech</check>, avec <col>nom</col>, <col>téléphone</col> et <col>site web</col>"
+"Reads map listings and the restaurants' own sites.": "Lit les fiches des restaurants sur les cartes et leurs propres sites."
 "Startups in a sector": "Startups d’un secteur"
 "<find>Climate tech startups</find> <check>in Germany</check>, with their <col>name</col>, <col>city</col>, <col>founding year</col>, <col>funding stage</col> and <col>website</col>": "<find>Startups de la climate tech</find> <check>en Allemagne</check>, avec <col>nom</col>, <col>ville</col>, <col>année de création</col>, <col>stade de financement</col> et <col>site web</col>"
 "Reads startup databases and the companies' own sites.": "Lit les bases de startups et les sites des entreprises."
@@ -354,8 +354,46 @@
 "Joining…": "Inscription en cours…"
 "Have an invite? <signup>Create your account</signup>": "Vous avez une invitation ? <signup>Créez votre compte</signup>"
 
+# ── Usage, Storage (the signed-in app: English for now, ready for when it is translated) ─────────────────
+"Usage": "Utilisation"
+"Credits": "Crédits"
+"Storage": "Stockage"
+"Storage used": "Espace utilisé"
+"{count, plural, one {# search} other {# searches}}": "{count, plural, one {# recherche} other {# recherches}}"
+"Kept until you delete it": "Conservé jusqu’à sa suppression"
+"{pct}% of the total": "{pct} % du total"
+"Expires on its own": "Expire automatiquement"
+"first on {day}": "à partir du {day}"
+"Frees up": "Espace libéré"
+"in the next 7 days, {size} within 30 days": "dans les 7 prochains jours, {size} d’ici 30 jours"
+"Each search shows here after its next run, and all of them within a day.": "Vos recherches apparaissent ici sous 24 heures, ou dès leur prochaine relance."
+"Nothing stored yet. Your searches show here after their first run.": "Rien n’est encore stocké. Vos recherches apparaissent ici dès leur premier lancement."
+"Find a search": "Filtrer par nom"
+"Sort by": "Trier par"
+"Size": "Taille"
+"Next expiry": "Prochaine expiration"
+"Kept": "Conservé"
+"Expiring": "Expire"
+"No searches match.": "Aucune recherche ne correspond."
+"Show all {count} searches": "Afficher les {count} recherches"
+"Show fewer": "Afficher moins"
+"{n} B": "{n} o"
+"{n} KB": "{n} Ko"
+"{n} MB": "{n} Mo"
+"{n} GB": "{n} Go"
+"{n} TB": "{n} To"
+
 # ── The same English word with another meaning: L10n context ────────────────────────────────────────
 _context:
+  "question card":
+    "Before we start": "Avant de commencer"
+    "{count, plural, one {One question} =2 {Two questions} =3 {Three questions} other {# questions}} first. Nothing is searched until you answer.": "{count, plural, one {Une question} =2 {Deux questions} =3 {Trois questions} other {# questions}} d’abord. Rien n’est cherché avant votre réponse."
+    "Best guess": "Le plus probable"
+    "Other": "Autre réponse"
+    "In your own words": "Avec vos mots"
+    "Continue": "Continuer"
+    "Use your best guesses": "Décidez pour moi"
+    "Planning…": "Préparation…"
   "run status":
     "Done": "Terminée"
   "column":
@@ -363,3 +401,7 @@ _context:
     "page": "page"
   "row state":
     "cut": "écartée"
+  "storage list":
+    "Search": "Recherche"
+  "next expiry":
+    "None": "Aucune"

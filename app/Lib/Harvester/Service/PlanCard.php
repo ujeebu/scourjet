@@ -10,7 +10,8 @@ use App\Lib\Harvester\Understanding\Assignment;
  * line the person can change in place before the first run. Presentation only: it reads the search, its plan, its
  * steering and its review estimate; the edits go through the existing paths (PlanCardController).
  *
- *   question  the engine's open question (pending.question), its options; Proceed waits for its answer
+ *   question  the engine's open question (pending.question), its options; with questions, every question it waits on, asked on
+ *             one card in the request's language (ask: QuestionCard), before anything is searched
  *   request   the search's request as the engine reads it (its objective), for what a change does to it (changes())
  *   what      row (what one row is), columns, where, rows (how many)
  *   how       sources (each search and page it reads, with the tool that runs it, its words and place, and why: PlanSources),
@@ -20,8 +21,9 @@ use App\Lib\Harvester\Understanding\Assignment;
  *             expected with a row's cost, what finishing takes), refreshed after each edit (SearchLoop::repriceReview)
  *   time      the run's time limit (TimeLimit: "Stops after 20 min"), changed in place before the first run and between runs,
  *             never while a pass runs or the search plans; with the line that the run likely stops there before its row target
- *   look      the search's first look (FirstLook), when its reading is not sure: running (the card read only, Proceed off until
- *             it ends, Skip the look), its rows once it ended (each with Cut and its note, as in the table), or why there is none
+ *   look      the search's first look (FirstLook): offered ("Look first" beside Proceed, on a new search's first run), running
+ *             (the card read only, Proceed off until it ends, Skip the look), or its rows once it ended (each with Cut and its note,
+ *             as in the table)
  *
  * `sites` (the kinds of source, chips) and `searches` (its plain queries) stay for what reads them: a change's lines
  * (changes()) and the change reading's numbered searches (PlanChange::context).
@@ -56,9 +58,10 @@ final class PlanCard
         $a = Assignment::fromArray($body['understanding'] ?? ($ds->sources['understanding'] ?? null));
         $kind = $a !== null && trim($a->kind) !== '' ? $a->kind : trim((string) ($body['entity_type'] ?? $ds->sources['entity_type'] ?? ''));
         $criteria = $a?->criteria ?? '';
-        // Several questions, or one about an assumption: answered together, then one Continue (null: none, or the reading's one
-        // question, answered as it always was).
-        $questions = $question !== null && is_array($pending['questions'] ?? null) ? Assignment::pendingQuestions($pending) : null;
+        // The questions the search waits on, answered together on one card in the request's language (QuestionCard), each its
+        // best guess first, then one Continue, or "Use your best guesses" (null: none).
+        $questions = $question !== null ? Assignment::pendingQuestions($pending) : null;
+        $ask = $questions !== null && $questions !== [] ? QuestionCard::words((string) ($pending['lang'] ?? $a?->language ?? ''), count($questions)) : null;
 
         $columns = [];
         $shown = [];
@@ -100,6 +103,8 @@ final class PlanCard
             'request'  => trim((string) $ds->objective),
             'question' => $question,
             'questions' => $questions !== null && $questions !== [] ? $questions : null,
+            // The question card's own words, in the request's language (QuestionCard::words); null with no question.
+            'ask'      => $ask,
             // The reading's choices where the request leaves them open: its best guesses (Assumed) and the person's (You chose),
             // each changed in place before the first run, which plans again (PlanWorkflow::changeAssumption).
             'assumed'  => self::choices($a?->assumed() ?? []),
@@ -129,7 +134,7 @@ final class PlanCard
             // What planning used, said under the cost while the card waits on Proceed ('' for none).
             'planningUsed' => $ready !== null ? (string) ($ready['planning'] ?? '') : '',
             'adjusted' => self::adjusted($wb['adjusted'] ?? null),
-            // The search's first look (FirstLook::view): running, its rows once it ended (`shown`), or why there is none; null
+            // The search's first look (FirstLook::view): offered, running, or its rows once it ended (`shown`); null
             // for a search that takes none.
             'look'     => $look !== null ? array_diff_key($look, ['ready' => true]) : null,
         ];

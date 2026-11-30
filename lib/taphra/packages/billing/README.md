@@ -1,17 +1,17 @@
 # taphra/billing
 
-Provider-agnostic billing layer for the Taphra framework. v1 ships with Stripe support. Adding Paddle, Braintree, or any other provider requires only a single class and a config entry — no changes to application code.
+Provider-agnostic billing layer for PHP, built for the Taphra framework and usable without it. Version 1 ships with a Stripe provider and a null provider for tests. Adding another provider (Paddle, Braintree, ...) takes one class and a config entry, with no changes to application code.
 
 ---
 
 ## Requirements
 
-- PHP 8.2+
-- `taphra/db` (SQL abstraction — included automatically via Composer)
-- `taphra/taphra` (core framework) — **optional**, only needed for `BillingServiceProvider`
-- Stripe: no SDK required — communicates directly with the Stripe REST API over cURL
+- PHP 8.2+, `ext-curl`, `ext-json`
+- `taphra/db` and `taphra/container` (installed with the package)
+- Optional: `symfony/console` for the `billing:*` commands, `symfony/yaml` (or `ext-yaml`) to read `billing.yml`, and a PSR-16 cache (`psr/simple-cache`) for webhook replay protection across requests
+- Stripe: no SDK needed; the provider calls the Stripe REST API over cURL
 
-The package is standalone. The provider abstraction, result objects, Stripe provider, DataStores, facade, and webhook controller all work with only `taphra/db`. `BillingServiceProvider` is the one file that ties into the full framework.
+The package works without the Taphra framework. The facade, the providers, the result objects, the DataStores and the webhook controller need only the packages above. Inside the framework, `BillingController` is a framework controller, events go to `Taphra\Event`, and the framework cache is used for webhook replay protection.
 
 ---
 
@@ -67,7 +67,7 @@ Billing::setManager(new BillingManager($myConfig));
 
 ## Configuration (framework mode)
 
-Copy the sample config to `app/Config/billing.yml` (already created by the package). Set your credentials via environment variables:
+Create `app/Config/billing.yml` and set your credentials through environment variables:
 
 ```yaml
 default_provider: stripe
@@ -77,9 +77,12 @@ providers:
     driver: stripe
     secret_key: "${STRIPE_SECRET_KEY}"
     webhook_secret: "${STRIPE_WEBHOOK_SECRET}"
-    # api_version: "2024-06-20"   # optional — pin to a specific Stripe API version
-    # timeout: 30                  # optional — cURL timeout in seconds
+    # api_version: "2024-06-20"   # optional: pin a Stripe API version
+    # timeout: 30                  # optional: cURL timeout in seconds
+    # webhook_tolerance: 300       # optional: max age of a webhook timestamp in seconds
 ```
+
+Only providers listed under `providers` can be used. Asking for any other name, for example one taken from a webhook URL, throws `BillingException` with the code `provider_not_configured`.
 
 Set the environment variables in your server config, `.env` file, or shell:
 
@@ -109,7 +112,7 @@ $sub = Billing::createSubscription($customer->id, 'price_pro', ['trial_days' => 
 $sub = Billing::cancelSubscription($sub->id);               // cancels at period end
 $sub = Billing::cancelSubscription($sub->id, atPeriodEnd: false); // immediate
 
-// One-time charges (amount in smallest currency unit — cents for USD)
+// One-time charges (amount in the smallest currency unit, cents for USD)
 $charge = Billing::charge($customer->id, 2999, 'usd', ['description' => 'Add-on fee']);
 $refund = Billing::refund($charge->id);         // full refund
 $refund = Billing::refund($charge->id, 1000);   // partial refund ($10.00)
@@ -125,7 +128,7 @@ Billing::attachPaymentMethod($customer->id, 'pm_xxx');
 // Explicitly name the provider (useful when you have more than one configured)
 $customer = Billing::provider('stripe')->createCustomer(['email' => 'bob@example.com']);
 
-// Hosted billing portal (Stripe only in v1)
+// Hosted billing portal (Stripe only in version 1)
 $url = Billing::provider()->billingPortalUrl($customer->id, 'https://yourapp.com/account');
 
 // Hosted checkout
@@ -156,7 +159,8 @@ class UserDataStore extends DataStore
 ```
 
 ```php
-$user = UserDataStore::findById($id);
+$user = new UserDataStore();
+$user->read($id);   // the trait works on the DataStore's loaded record
 
 // Create or retrieve the Stripe customer for this user
 $customer = $user->createOrGetBillingCustomer();
@@ -166,7 +170,7 @@ $sub = $user->subscribe('price_monthly');
 $sub = $user->subscribe('price_pro', ['trial_days' => 14]);
 
 // Check status
-$user->subscribed();   // bool — active or trialing
+$user->subscribed();   // bool: active or trialing
 $user->onTrial();      // bool
 $sub = $user->activeSubscription();  // raw billing_subscriptions row or null
 
@@ -193,15 +197,15 @@ class UserDataStore extends DataStore
 {
     use Billable;
 
-    protected function billableId(): int       { return (int) $this->getRow()['user_id']; }
-    protected function billableEmail(): string  { return (string) $this->getRow()['contact_email']; }
-    protected function billableName(): string   { return (string) $this->getRow()['full_name']; }
+    protected function billableId(): int       { return (int) $this->billableRow()['user_id']; }
+    protected function billableEmail(): string  { return (string) $this->billableRow()['contact_email']; }
+    protected function billableName(): string   { return (string) $this->billableRow()['full_name']; }
 }
 ```
 
-### Using a dedicated billing database connection
+### The billing database connection
 
-If your app runs billing tables on a separate connection, override `billingConnectionName()`:
+The billing tables use `Billing::connection()`: the `connection` key of `billing.yml` when set, else the connection of the app's `AppDataStore` (`app_master` in the skeleton), else `main`. `billing:migrate` uses the same default. To use another connection for one model, override `billingConnectionName()`:
 
 ```php
 class UserDataStore extends DataStore
@@ -212,26 +216,11 @@ class UserDataStore extends DataStore
 }
 ```
 
-Or set it globally in `billing.yml`:
-
-```yaml
-connection: billing
-```
-
 ---
 
 ## Webhooks
 
-### 1. Register the route
-
-Add to `app/Config/routes.yml`:
-
-```yaml
-/billing/webhook:
-  POST: BillingWebhook/handle
-```
-
-### 2. Create the controller
+### 1. Create the controller
 
 ```php
 // app/Controllers/BillingWebhookController.php
@@ -242,19 +231,35 @@ use Taphra\Billing\Results\WebhookEvent;
 
 class BillingWebhookController extends BillingController
 {
+    public function webhook(?string $provider = null): string
+    {
+        return parent::webhook($provider);
+    }
+
     protected function afterDispatch(WebhookEvent $event): void
     {
-        // Optional: log every event to your database
-        // WebhookLogDataStore::record($event);
+        // Optional: record the event, send an alert, ...
     }
 }
 ```
 
-The base `BillingController::handle()` verifies the Stripe signature, parses the event, and fires `Event::emit('billing.subscription.created', $event)` (or whichever normalised type matches).
+`webhook()` is the action the router calls: it reads the raw request body, verifies the signature, fires the normalised event, sets the HTTP status and `Content-Type: application/json`, and returns the JSON body. `handle()` does the same work and returns `['status' => int, 'body' => string]` without sending anything, for when you call it from your own code.
+
+### 2. Register the route
+
+Add to `app/Config/routes.yml`:
+
+```yaml
+POST:
+  /billing/webhook:           BillingWebhook/webhook
+  /billing/webhook/:provider: BillingWebhook/webhook
+```
+
+With the second route the provider name comes from the URL; it must be one of the providers in your billing config, otherwise the request gets a 400.
 
 ### 3. Listen for events
 
-Register listeners anywhere — a ServiceProvider's `boot()` is the conventional place:
+The controller fires `Event::emit('billing.subscription.created', $event)` (or whichever normalised type matches) when the Taphra framework is installed. Register listeners anywhere; a ServiceProvider's `boot()` is the usual place:
 
 ```php
 use Taphra\Event;
@@ -271,14 +276,24 @@ Event::on('billing.subscription.canceled', function (WebhookEvent $event) {
     // revoke access
 });
 
-Event::on('billing.charge.succeeded', function (WebhookEvent $event) {
-    // send receipt email
-});
-
 Event::on('billing.invoice.payment_failed', function (WebhookEvent $event) {
-    // notify user of failed payment
+    // notify the user
 });
 ```
+
+Without the framework, override `afterDispatch()` to act on each event.
+
+### How webhooks are checked
+
+- **Signature.** The `Stripe-Signature` header must carry a timestamp within `webhook_tolerance` seconds (300 by default) of the server clock and a `v1` signature made with your `webhook_secret`. While you roll a secret, Stripe sends one `v1` signature per active secret; the webhook is accepted when any of them matches. An empty `webhook_secret` refuses every webhook.
+- **Replays.** Each event id is accepted once for twice the tolerance plus a minute (11 minutes by default), which covers the whole time a captured request would still pass the timestamp check. A second delivery of the same event in that time gets a 200 with `{"received": true, "duplicate": true}` and is not dispatched again. If your listener throws, the event id is released so the provider's retry is accepted. Keep your listeners idempotent anyway: a provider can deliver an event again later than that.
+- **Where event ids are kept.** In the PSR-16 cache you give the provider, otherwise in the framework cache when the framework is installed, otherwise in memory for the life of the PHP process (which does not cover separate PHP-FPM requests). Outside the framework, set a cache:
+
+  ```php
+  Billing::provider('stripe')->setWebhookCache($psr16Cache);
+  ```
+
+- **The null provider** cannot verify signatures, so it accepts webhooks only while tests run (PHPUnit or Pest loaded, or `APP_ENV` set to `test` or `testing`). Anywhere else it throws. Set `allow_unsigned_webhooks: true` in its config to accept unsigned webhooks, for local development only.
 
 ### Normalised event types
 
@@ -374,9 +389,12 @@ $event->createdAt     // Unix timestamp
 
 ## CLI commands
 
+The commands need `symfony/console`. `BillingServiceProvider::commands()` returns them, and the Taphra console lists the commands of every booted provider, so they appear once the provider is in `app.providers` (or in `app/Providers/`).
+
 ```bash
 # Create billing tables (run once after installation or after deploy to a new DB)
 php taphra billing:migrate
+php taphra billing:migrate --connection=billing   # another connection from databases.yml
 
 # Re-sync subscription statuses from the provider (after webhook outage, initial import, etc.)
 php taphra billing:sync
@@ -391,7 +409,7 @@ php taphra billing:webhooks
 
 ## Testing
 
-Use `NullProvider` in tests — no HTTP calls, no API keys, instant deterministic stubs.
+Use `NullProvider` in tests: no HTTP calls, no API keys, deterministic stubs. Its `parseWebhook()` accepts any payload while tests run and refuses it anywhere else (see "How webhooks are checked").
 
 ```php
 use Taphra\Billing\Billing;
@@ -443,15 +461,15 @@ class PaddleProvider extends AbstractBillingProvider
 **2. Register it (choose one approach):**
 
 ```php
-// In a ServiceProvider boot() — explicit registration:
+// In a ServiceProvider boot(), explicit registration:
 Billing::extend('paddle', \App\Billing\PaddleProvider::class);
 ```
 
 ```php
-// Or place the class at Taphra\Billing\Providers\PaddleProvider — resolved automatically by convention.
+// Or place the class at Taphra\Billing\Providers\PaddleProvider to have it resolved by convention.
 ```
 
-**3. Add config:**
+**3. Add config** (a provider that is not listed under `providers` cannot be used):
 
 ```yaml
 # app/Config/billing.yml
@@ -464,7 +482,7 @@ providers:
     vendor_auth_code: "${PADDLE_AUTH_CODE}"
 ```
 
-Application code using `Billing::provider()`, the `Billable` trait, and `Event::on('billing.*')` listeners requires **zero changes**.
+Application code using `Billing::provider()`, the `Billable` trait and `Event::on('billing.*')` listeners does not change. Your provider's `parseWebhook()` must verify the provider's signature; `claimWebhookEvent()` and `releaseWebhookEvent()` from `AbstractBillingProvider` give you the same replay protection as the Stripe provider.
 
 ---
 

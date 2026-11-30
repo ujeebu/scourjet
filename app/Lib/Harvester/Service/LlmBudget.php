@@ -22,12 +22,17 @@ final class LlmBudget
      * @param \Closure(string, ?string): float|null $outside the AI spent this month outside the cost ledger, in USD, for a workspace
      *        (and given a search, that search's): self-hosted, the content check's refused checks (policySpend())
      */
+    /**
+     * @param ?\Closure(string): list<string> $deleted the workspace's deleted searches (Usage\DeletedSearches::ids): their
+     *        cost lines stay, so what they spent this month still counts against the workspace's budget
+     */
     public function __construct(
         private readonly DatasetRecords $records,
         private readonly BudgetLedger $ledger,
         private readonly SettingsStore $settings,
         ?\Closure $clock = null,
         private readonly ?\Closure $outside = null,
+        private readonly ?\Closure $deleted = null,
     ) {
         $this->clock = $clock ?? static fn(): int => Clock::now();
     }
@@ -65,6 +70,9 @@ final class LlmBudget
         $credits = 0.0;
         foreach ($this->records->all(new WorkspaceContext($workspaceId)) as $ds) {
             $credits += $this->monthLlmCredits($ds->id);
+        }
+        foreach ($this->deleted !== null ? ($this->deleted)($workspaceId) : [] as $id) {
+            $credits += $this->monthLlmCredits((string) $id);
         }
         $usd = $this->outside !== null ? ($this->outside)($workspaceId, null) : 0.0;
         return ($credits / 1000.0) + $usd >= $budget;

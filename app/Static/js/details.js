@@ -11,6 +11,9 @@
  * activity-log.js): long lines folded under Show more, Copy log and each line's copy button, "Show earlier lines", and
  * the live stream's lines added to it, each once.
  *
+ * A view of ALIASES opens another view's pane at one of its sections: "duplicates" (Review on the workbook's duplicates
+ * line, _state/dupes) is Setup at Duplicates, with the pairs to merge or dismiss.
+ *
  * window.sjDetails = { open(view, from), close(), isOpen(), current() }
  */
 (function () {
@@ -23,6 +26,9 @@
   var TABS = Array.prototype.map.call(sheet.querySelectorAll('[role="tab"][data-tab]'), function (t) { return t.getAttribute('data-tab'); });
   var current = null;
   var returnTo = null;
+  // view => [the tab it opens, what its pane is asked for, the section shown]
+  var ALIASES = { duplicates: ['setup', 'review=duplicates', 'ss-duplicates'] };
+  var jumpAfter = null;   // the section to show once the pane asked for it has settled
 
   function tabButton(tab) { return sheet.querySelector('[role="tab"][data-tab="' + tab + '"]'); }
 
@@ -46,15 +52,24 @@
     }
   }
 
-  function load(tab) {
+  function load(tab, alias) {
     mark(tab);
     var btn = tabButton(tab);
     var url = (btn && btn.getAttribute('hx-get')) || base + tab;
+    if (alias) url += (url.indexOf('?') === -1 ? '?' : '&') + alias[1];
+    jumpAfter = alias ? alias[2] : null;
     if (window.htmx) { window.htmx.ajax('GET', url, { target: '#details-pane', swap: 'innerHTML' }); return; }
     fetch(url, { headers: { 'HX-Request': 'true' } })
       .then(function (r) { return r.text(); })
-      .then(function (html) { pane.innerHTML = html; wire(pane); })
+      .then(function (html) { pane.innerHTML = html; wire(pane); jumpNow(); })
       .catch(function () {});
+  }
+  // The section an alias asked for, once its pane is there.
+  function jumpNow() {
+    var id = jumpAfter;
+    jumpAfter = null;
+    var sec = id && document.getElementById(id);
+    if (sec && pane.contains(sec)) { jumpTo(sec); markNav(id); pinned = true; }
   }
 
   function isOpen() { return !sheet.hidden; }
@@ -62,6 +77,8 @@
   function feedPlan() { return document.querySelector('#cc-feed #plan-card'); }
 
   function open(tab, from) {
+    var alias = ALIASES[tab] || null;
+    if (alias) tab = alias[0];
     if (TABS.indexOf(tab) === -1) tab = 'setup';
     if (tab === 'plan' && feedPlan()) {
       if (isOpen()) close();
@@ -73,7 +90,7 @@
     if (!isOpen()) returnTo = from || document.activeElement;
     sheet.hidden = false;
     document.body.classList.add('cc-view');
-    load(tab);
+    load(tab, alias);
     var btn = tabButton(tab);
     if (btn) btn.focus({ preventScroll: true });
   }
@@ -174,17 +191,42 @@
     var v = t.closest('[data-plan-card][data-editable] [data-pc-line]:not(.editing) .pc-v');
     if (v) { openLine(v.closest('[data-pc-line]')); }
   });
-  // The questions together ([data-pc-questions]): in each, an option or the person's own words (typing clears its option,
-  // picking an option clears the words), and Continue only once every question has one.
+  // The questions ([data-pc-questions]): in each, an option or the person's own words (typing clears its option, picking an
+  // option clears the words), and Continue once one is answered (one left unanswered keeps its best guess; none answered is
+  // "Use your best guesses", its own button). While the answers are sent the card takes no other input: its questions inert,
+  // its other button held, until the answer is in (the card is drawn again) or the request failed.
   function questionsReady(form) {
     var go = form.querySelector('[data-pc-continue]');
     if (!go) return;
-    var all = Array.prototype.every.call(form.querySelectorAll('[data-pc-q]'), function (q) {
+    var one = Array.prototype.some.call(form.querySelectorAll('[data-pc-q]'), function (q) {
       var t = q.querySelector('input[type="text"]');
       return !!q.querySelector('input[type="radio"]:checked') || (t && t.value.trim() !== '');
     });
-    if (!go.classList.contains('is-busy')) go.disabled = !all;
+    if (!go.classList.contains('is-busy') && !form.hasAttribute('data-sending')) go.disabled = !one;
   }
+  function sending(form, on) {
+    if (on) form.setAttribute('data-sending', ''); else form.removeAttribute('data-sending');
+    // Inert and disabled (the values went with the request already): no click, typing or script changes an answer meanwhile.
+    form.querySelectorAll('fieldset').forEach(function (f) { f.inert = on; f.disabled = on; });
+    form.querySelectorAll('button[type="submit"]').forEach(function (b) {
+      if (on && !b.classList.contains('is-busy')) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('data-held', ''); }
+      if (!on && b.hasAttribute('data-held')) { b.removeAttribute('aria-disabled'); b.removeAttribute('data-held'); }
+    });
+    if (!on) questionsReady(form);
+  }
+  document.addEventListener('htmx:beforeRequest', function (e) {
+    var f = e.detail && e.detail.elt;
+    if (f && f.matches && f.matches('[data-pc-questions]') && !e.defaultPrevented) sending(f, true);
+  });
+  document.addEventListener('htmx:afterRequest', function (e) {
+    var f = e.detail && e.detail.elt;
+    if (f && f.matches && f.matches('[data-pc-questions]') && f.isConnected) sending(f, false);
+  });
+  // A held button takes no click while the answers are on their way.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pc-questions][data-sending] button');
+    if (b) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   document.addEventListener('input', function (e) {
     var t = e.target, form = t.closest && t.closest('[data-pc-questions]');
     if (!form) return;
@@ -294,6 +336,7 @@
   // After a save the pane comes back with the group's summary and its "Saved." line: focus goes to its Edit.
   document.addEventListener('htmx:afterSettle', function (e) {
     if (!e.detail || e.detail.target !== pane) return;
+    if (jumpAfter) { jumpNow(); return; }
     var open = pane.querySelector('[data-sgc].editing');
     if (open) { var f = open.querySelector('[aria-invalid="true"]') || cardForm(open); if (f && f.focus && f !== cardForm(open)) f.focus(); return; }
     var ok = pane.querySelector('[data-sgc] .msg.ok');

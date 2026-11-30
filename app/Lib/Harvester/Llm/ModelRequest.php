@@ -58,7 +58,7 @@ final class ModelRequest
     /** What the request asked again carries too, when the first answer made no call. */
     public const OUTPUT_TOOL_AGAIN = 'Your answer must be a call of the __json_output__ tool: an answer in text cannot be read.';
 
-    /** The Anthropic beta header Taphra sends with tools (generally available: a current model needs none). */
+    /** The Anthropic beta header Taphra sent with tools before 1.0 (generally available: a current model is sent none, one a configuration names included). */
     private const TOOLS_BETA = 'tools-2024-04-04';
 
     /** $model's id: lower case, without a provider's prefix (anthropic., us.anthropic.) or version suffix (a date, -v1:0, @date). */
@@ -224,7 +224,7 @@ final class ModelRequest
         return $a;
     }
 
-    /** True when $text is JSON, read as Taphra's StructuredOutput reads an answer (a code fence around it left out). */
+    /** True when $text is JSON, read as StructuredAnswers reads an answer (a code fence around it left out). */
     private static function isJson(string $text): bool
     {
         $t = trim($text);

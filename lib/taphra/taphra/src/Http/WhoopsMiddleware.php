@@ -50,11 +50,17 @@ class WhoopsMiddleware implements MiddlewareInterface
      */
     private static array $panels = [];
 
+    /** With $devMode false the middleware only passes requests on. */
     public function __construct(bool $devMode = true)
     {
         $this->devMode = $devMode;
     }
 
+    /**
+     * In dev mode, run the rest of the pipeline under Whoops and turn an
+     * uncaught exception into a Whoops page (JSON when Accept asks for it)
+     * with the exception's HTTP status. Secrets are masked in the page.
+     */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if (!$this->devMode) {
@@ -78,6 +84,7 @@ class WhoopsMiddleware implements MiddlewareInterface
             ]);
 
             $this->addDataPanels($pageHandler, $request);
+            \Taphra\PrettyErrorsHandler::hideSecrets($pageHandler);
             $whoops->pushHandler($pageHandler);
         }
 
@@ -88,7 +95,8 @@ class WhoopsMiddleware implements MiddlewareInterface
         } catch (\Throwable $e) {
             $whoops->unregister();
             $html   = $whoops->handleException($e);
-            $status = $e instanceof \Taphra\Exceptions\HttpException ? $e->getCode() : 500;
+            // HttpException codes, and 404 for Taphra\Db\RecordNotFoundException.
+            $status = \Taphra\ErrorHandling::httpStatusFor($e);
 
             /** @var \Psr\Http\Message\ResponseFactoryInterface|\Nyholm\Psr7\Response $response */
             $response = new \Nyholm\Psr7\Response(
@@ -103,6 +111,25 @@ class WhoopsMiddleware implements MiddlewareInterface
         $whoops->unregister();
 
         return $response;
+    }
+
+    /**
+     * Replace the values of secret-looking keys (password, secret, key, token,
+     * salt, authorization, cookie ...) with "***", at any depth.
+     *
+     * @param  array<mixed> $values
+     * @return array<mixed>
+     */
+    public static function maskSecrets(array $values): array
+    {
+        foreach ($values as $key => $value) {
+            if (preg_match('/pass|pwd|secret|key|token|auth|cookie|session|credential|dsn|private|salt|signature/i', (string) $key) === 1) {
+                $values[$key] = '***';
+            } elseif (is_array($value)) {
+                $values[$key] = self::maskSecrets($value);
+            }
+        }
+        return $values;
     }
 
     /**
@@ -129,13 +156,20 @@ class WhoopsMiddleware implements MiddlewareInterface
         self::$panels = [];
     }
 
+    /**
+     * Add the debug tables to the error page: request (headers masked), app
+     * config (masked), routes.yml, SQL queries, PHP environment and the app's
+     * panels. The request, config, routes and PHP tables are filled now,
+     * before the request is handled; the SQL tables and the app's panels are
+     * filled when an error page renders, so they include the request's queries.
+     */
     private function addDataPanels(PrettyPageHandler $handler, ServerRequestInterface $request): void
     {
         // Request panel
         $handler->addDataTable('Request', [
             'Method'  => $request->getMethod(),
             'URI'     => (string) $request->getUri(),
-            'Headers' => array_map(fn($v) => implode(', ', $v), $request->getHeaders()),
+            'Headers' => array_map(fn($v) => is_array($v) ? implode(', ', $v) : $v, self::maskSecrets(array_change_key_case($request->getHeaders()))),
             'Body'    => (string) $request->getBody(),
         ]);
 
@@ -144,7 +178,7 @@ class WhoopsMiddleware implements MiddlewareInterface
             try {
                 $config = \Taphra\Config::get('app');
                 if (is_array($config)) {
-                    $handler->addDataTable('App Config', $config);
+                    $handler->addDataTable('App Config', self::maskSecrets($config));
                 }
             } catch (\Throwable $e) {
                 // silently skip
@@ -170,24 +204,31 @@ class WhoopsMiddleware implements MiddlewareInterface
             }
         }
 
-        // SQL queries panel (populated when QueryLog is active — dev mode only)
-        if (class_exists(\Taphra\QueryLog::class) && \Taphra\QueryLog::count() > 0) {
-            $queryRows = [];
-            foreach (\Taphra\QueryLog::all() as $i => $q) {
-                $label            = '#' . ($i + 1) . ' (' . $q['duration_ms'] . ' ms)';
-                $queryRows[$label] = $q['sql'];
-            }
-            $handler->addDataTable('SQL Queries (' . \Taphra\QueryLog::count() . ')', $queryRows);
-
-            $stats = \Taphra\QueryLog::stats();
-            $n1    = \Taphra\QueryLog::detectNPlusOne();
-            $handler->addDataTable('Query Stats', [
-                'Total queries'  => $stats['count'],
-                'Total time'     => $stats['total_ms'] . ' ms',
-                'Slowest query'  => $stats['max_ms'] . ' ms',
-                'Slow (>100 ms)' => $stats['slow_count'],
-                'N+1 patterns'   => $n1 ? count($n1) . ' detected' : 'none',
-            ]);
+        // SQL queries panels (QueryLog is active in dev mode only). Read when
+        // the error page is built, so they show the failing request's queries.
+        if (class_exists(\Taphra\QueryLog::class)) {
+            $handler->addDataTableCallback('SQL Queries', static function (): array {
+                $queryRows = [];
+                foreach (\Taphra\QueryLog::all() as $i => $q) {
+                    $label             = '#' . ($i + 1) . ' (' . $q['duration_ms'] . ' ms)';
+                    $queryRows[$label] = $q['sql'];
+                }
+                return $queryRows;
+            });
+            $handler->addDataTableCallback('Query Stats', static function (): array {
+                if (\Taphra\QueryLog::count() === 0) {
+                    return [];
+                }
+                $stats = \Taphra\QueryLog::stats();
+                $n1    = \Taphra\QueryLog::detectNPlusOne();
+                return [
+                    'Total queries'  => $stats['count'],
+                    'Total time'     => $stats['total_ms'] . ' ms',
+                    'Slowest query'  => $stats['max_ms'] . ' ms',
+                    'Slow (>100 ms)' => $stats['slow_count'],
+                    'N+1 patterns'   => $n1 ? count($n1) . ' detected' : 'none',
+                ];
+            });
         }
 
         // PHP info

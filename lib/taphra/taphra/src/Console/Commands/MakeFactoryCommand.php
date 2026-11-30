@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:factory <Name>`
@@ -21,6 +22,9 @@ class MakeFactoryCommand extends Command
 {
     protected static $defaultName = 'make:factory';
 
+    /**
+     * Declare the name argument: the resource name, without the Factory suffix.
+     */
     protected function configure(): void
     {
         $this
@@ -28,6 +32,10 @@ class MakeFactoryCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Resource name (e.g. User → UserFactory)');
     }
 
+    /**
+     * Write app/Factories/<Name>Factory.php. Fails when APP_PATH is not defined or
+     * the file already exists, and returns INVALID for a name that is not a class name.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -35,7 +43,11 @@ class MakeFactoryCommand extends Command
             return Command::FAILURE;
         }
 
-        $name      = ucfirst($input->getArgument('name'));
+        $name      = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $className = $name . 'Factory';
         $dir       = APP_PATH . DIRECTORY_SEPARATOR . 'Factories';
         $file      = $dir . DIRECTORY_SEPARATOR . $className . '.php';
@@ -56,6 +68,12 @@ class MakeFactoryCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * Source of the new factory: a DataStoreFactory for <Name>DataStore with an
+     * empty definition() and commented examples.
+     *
+     * @param string $ns  App namespace; '' writes a class without namespace.
+     */
     private function stub(string $name, string $className, string $ns = ''): string
     {
         $dataStore = $name . 'DataStore';

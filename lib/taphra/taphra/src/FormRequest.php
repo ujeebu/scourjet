@@ -121,15 +121,21 @@ abstract class FormRequest
     }
 
     /**
-     * Return only the input fields declared in rules().
+     * Return only the input fields declared in rules(), once they have passed them.
      *
-     * Triggers validation on first call.
+     * Triggers validation on first call. Input that fails the rules is never
+     * returned: the call throws a ValidationException (HTTP 422) with the
+     * errors, so saving validated() data cannot save invalid input even when
+     * the action does not check fails() first.
      *
      * @return array<string, mixed>
+     * @throws \Taphra\Exceptions\ValidationException When the input fails the rules
      */
     public function validated(): array
     {
-        $this->validator(); // ensure validated
+        if ($this->validator()->fails()) {
+            throw new \Taphra\Exceptions\ValidationException($this->validator()->errors());
+        }
         return array_intersect_key($this->data, $this->rules());
     }
 
@@ -187,7 +193,7 @@ abstract class FormRequest
         $data = array_merge($_GET, $_POST);
 
         $ct = isset($_SERVER['CONTENT_TYPE']) ? (string) $_SERVER['CONTENT_TYPE'] : '';
-        if (strpos($ct, 'application/json') !== false) {
+        if (Request::isJsonContentType($ct)) {
             $raw = (string) file_get_contents('php://input');
             $json = json_decode($raw, true);
             if (is_array($json)) {

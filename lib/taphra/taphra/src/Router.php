@@ -10,6 +10,7 @@ namespace Taphra;
  *   GET:
  *     /users:          users/index
  *     /users/{id:\d+}: users/show    # named-param syntax (alternative to %1)
+ *     /posts/:slug:    posts/show    # :name is the same as {name}
  *     /users/(\\d+):   users/show/%1 # legacy positional syntax still works
  *   POST:
  *     /users:          users/create
@@ -18,6 +19,9 @@ namespace Taphra;
  *     user.index:  /users
  *     user.show:   /users/{id:\d+}
  *     user.create: /users
+ *
+ * Named parameters ({name}, {name:regex}, :name) are passed to the action in
+ * order when the target has no %N placeholders of its own.
  *
  * ## Named routes & URL generation
  *
@@ -76,9 +80,20 @@ class Router extends TaphraObject
      */
     private $lastMatchedMiddleware = [];
 
+    /** @var array{matched: bool, allowed: list<string>, section: string} see getLastResolution() */
+    private $lastResolution = ['matched' => false, 'allowed' => [], 'section' => ''];
+
+    /** @var array<string, array{methods?: array<string, true>, middleware?: array<string, mixed>}>|null see routeBinding() */
+    private $bindings = null;
+
     /** @var array<int, array{prefix: string, middleware: string[], routes: array}> */
     private $groups = [];
 
+    /**
+     * Build the route tables: restore them from tphr_frozen.php when the app is
+     * optimized, otherwise read routes.yml (per-method sections, ALL, NAMES
+     * and GROUPS) and compile them. Private: use getInstance().
+     */
     private function __construct()
     {
         // ── TPHR_OPTIMIZED fast path ────────────────────────────────────────────
@@ -161,6 +176,10 @@ class Router extends TaphraObject
         return self::$instance;
     }
 
+    /**
+     * The app.action_prefix config value that is prepended to action method
+     * names (empty string when actions are called by their plain name).
+     */
     public function getActionPrefix(): string
     {
         return (string) $this->actionPrefix;
@@ -233,9 +252,11 @@ class Router extends TaphraObject
         string $name = '',
         array  $middleware = []
     ): self {
+        $this->bindings = null;
         $upper = strtoupper($method);
         [$expanded, $paramNames] = $this->expandNamedParams($pattern);
         $sanitized = $this->sanitizePattern($expanded);
+        $target    = $this->appendParamPlaceholders($target, count($paramNames));
 
         if ($upper === 'ALL') {
             $this->urlMap[$sanitized] = $target;
@@ -349,17 +370,125 @@ class Router extends TaphraObject
             }
         }
 
-        foreach ($positional as $pos => $value) {
-            $template = str_replace('%' . $pos, rawurlencode((string) $value), $template);
-        }
+        // One pass over the template: an encoded value ("a b" -> "a%20b")
+        // is never read again as a %N placeholder.
+        $missing = [];
+        $url = preg_replace_callback('/%(\d+)/', static function (array $m) use ($positional, &$missing): string {
+            $pos = (int) $m[1];
+            if (!array_key_exists($pos, $positional)) {
+                $missing[] = $m[0];
+                return $m[0];
+            }
+            return rawurlencode((string) $positional[$pos]);
+        }, $template);
 
-        if (preg_match('/%\d+/', $template)) {
+        if ($missing !== []) {
             throw new TaphraException(
                 "Route '{$name}' is missing parameters. Unresolved template: {$template}"
             );
         }
 
-        return $template;
+        return (string) $url;
+    }
+
+    /**
+     * What the most recent resolveRoute() call found.
+     *
+     * 'matched' is true when a declared route (routes.yml or addRoute()) matched
+     * for the request method; false means the /controller/action convention was
+     * used. 'section' is the matched route's method section ('ALL' for all:).
+     * 'allowed' lists the methods of declared routes that match the URL
+     * for other methods only (the request should get a 405 with these).
+     *
+     * @return array{matched: bool, allowed: list<string>, section: string}
+     */
+    public function getLastResolution(): array
+    {
+        return $this->lastResolution;
+    }
+
+    /**
+     * How the declared routes bind a controller action: the methods whose routes
+     * target it ('ALL' for the all: section) and the middleware those routes
+     * carry. A target with a placeholder for the action (probe/%1) binds every
+     * action of that controller; one with a placeholder for the controller
+     * (%1/%2) carries its middleware to every action (its methods bind nothing,
+     * they would cover the whole app).
+     *
+     * @return array{methods: list<string>, middleware: list<string>}
+     */
+    public function routeBinding(string $controller, string $action): array
+    {
+        $ctrl  = strtolower($controller);
+        $exact = $this->bindingFor($ctrl . '/' . strtolower($action));
+        $any   = $this->bindingFor($ctrl . '/*');
+        $all   = $this->bindingFor('*/*');
+        return [
+            'methods'    => array_values(array_unique(array_merge($exact['methods'], $any['methods']))),
+            'middleware' => array_values(array_unique(array_merge($exact['middleware'], $any['middleware'], $all['middleware']), SORT_REGULAR)),
+        ];
+    }
+
+    /** @return array{methods: list<string>, middleware: list<string>} */
+    private function bindingFor(string $key): array
+    {
+        if ($this->bindings === null) {
+            $this->bindings = [];
+            $sections = ['ALL' => $this->urlMap ?? []] + $this->methodMap;
+            foreach ($sections as $method => $map) {
+                foreach ((array) $map as $pattern => $target) {
+                    $bindKey = $this->bindingKey(is_string($target) ? $target : '');
+                    if ($bindKey === null) {
+                        continue;
+                    }
+                    $plain = '/' . ltrim(str_replace('\\/', '/', (string) $pattern), '/');
+                    $mw    = $this->routeMiddleware['/^' . $pattern . '$/i'] ?? ($this->routeMiddleware['static:' . $plain] ?? []);
+                    $this->bindings[$bindKey]['methods'][$method] = true;
+                    foreach ($mw as $m) {
+                        $this->bindings[$bindKey]['middleware'][$m] = $m;
+                    }
+                }
+            }
+        }
+        $found = $this->bindings[$key] ?? [];
+        return [
+            'methods'    => array_keys($found['methods'] ?? []),
+            'middleware' => array_values($found['middleware'] ?? []),
+        ];
+    }
+
+    /**
+     * "controller/action" (lower case) a route target names: "controller/*"
+     * when the action is a placeholder, "*\/*" when the controller is; null
+     * for an empty target.
+     */
+    private function bindingKey(string $target): ?string
+    {
+        $path     = (string) parse_url($target, PHP_URL_PATH);
+        $segments = explode('/', trim($path, '/'));
+        $ctrl     = $segments[0];
+        $act      = $segments[1] ?? (string) Config::get('app.default_action');
+        if ($ctrl === '' || $act === '') {
+            return null;
+        }
+        if (str_contains($ctrl, '%')) {
+            return '*/*';
+        }
+        return strtolower($ctrl) . '/' . (str_contains($act, '%') ? '*' : strtolower($act));
+    }
+
+    /** @param array{static: array<string, mixed>, regex: list<array{0: string, 1: mixed}>} $compiled */
+    private static function matchesCompiled(array $compiled, string $rawUrl): bool
+    {
+        if (isset($compiled['static'][$rawUrl])) {
+            return true;
+        }
+        foreach ($compiled['regex'] as [$expr]) {
+            if (preg_match($expr, $rawUrl) === 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -468,20 +597,28 @@ class Router extends TaphraObject
         $httpMethod = $httpMethod !== '' ? strtoupper($httpMethod) : strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
         $this->lastMatchedMiddleware = [];
+        $this->lastResolution        = ['matched' => false, 'allowed' => [], 'section' => ''];
+
+        // HEAD is answered like GET when no HEAD routes are declared.
+        $section = $httpMethod === 'HEAD' && !isset($this->compiledMethod['HEAD']) ? 'GET' : $httpMethod;
 
         $candidates = [];
-        if (isset($this->compiledMethod[$httpMethod])) {
-            $candidates[] = [$httpMethod, $this->compiledMethod[$httpMethod]];
+        if (isset($this->compiledMethod[$section])) {
+            $candidates[] = [$section, $this->compiledMethod[$section]];
         }
         if (!empty($this->compiledAll['static']) || !empty($this->compiledAll['regex'])) {
             $candidates[] = ['ALL', $this->compiledAll];
         }
 
         $translated = '';
+        $matched    = false;
 
-        foreach ($candidates as [$section, $compiled]) {
+        $matchedSection = '';
+        foreach ($candidates as [$candidateSection, $compiled]) {
+            $matchedSection = $candidateSection;
             if (isset($compiled['static'][$rawUrl])) {
                 $translated = $compiled['static'][$rawUrl];
+                $matched    = true;
                 $this->lastMatchedMiddleware =
                     $this->routeMiddleware['static:' . $rawUrl] ?? [];
                 break;
@@ -489,6 +626,7 @@ class Router extends TaphraObject
             foreach ($compiled['regex'] as [$expr, $translation]) {
                 if (preg_match($expr, $rawUrl, $params)) {
                     $translated = $translation;
+                    $matched    = true;
                     $c = count($params);
                     for ($i = 1; $i < $c; $i++) {
                         $translated = str_replace("%$i", $params[$i], $translated);
@@ -496,6 +634,18 @@ class Router extends TaphraObject
                     $this->lastMatchedMiddleware =
                         $this->routeMiddleware[$expr] ?? [];
                     break 2;
+                }
+            }
+        }
+
+        if ($matched) {
+            $this->lastResolution['matched'] = true;
+            $this->lastResolution['section'] = $matchedSection;
+        } else {
+            // Declared for other methods only: the caller answers 405.
+            foreach ($this->compiledMethod as $method => $compiled) {
+                if ($method !== $section && self::matchesCompiled($compiled, $rawUrl)) {
+                    $this->lastResolution['allowed'][] = $method;
                 }
             }
         }
@@ -528,16 +678,41 @@ class Router extends TaphraObject
         $paramNames = [];
         $pos        = 0;
         $expanded   = preg_replace_callback(
-            '/\{(\w+)(?::([^}]+))?\}/',
+            self::NAMED_PARAM,
             function (array $m) use (&$pos, &$paramNames): string {
                 $pos++;
-                $paramNames[$m[1]] = $pos;
+                $name = ($m[1] ?? '') !== '' ? $m[1] : $m[3];
+                $paramNames[$name] = $pos;
                 $constraint = isset($m[2]) && $m[2] !== '' ? $m[2] : '[^\/]+';
                 return '(' . $constraint . ')';
             },
             $pattern
         );
         return [$expanded, $paramNames];
+    }
+
+    /**
+     * A named parameter: {name}, {name:regex}, or :name at the start of a
+     * path segment (the form make:crud prints and the docs use).
+     */
+    private const NAMED_PARAM = '/\{(\w+)(?::([^}]+))?\}|(?<=\/|^):([A-Za-z_]\w*)/';
+
+    /**
+     * Pass a route's named parameters to the action: a target without %N
+     * placeholders gets /%1/%2... appended (before any query string), so
+     * `/users/{id}: users/show` calls show($id) like `users/show/%1` would.
+     */
+    protected function appendParamPlaceholders(string $target, int $count): string
+    {
+        if ($count === 0 || preg_match('/%\d/', $target) === 1) {
+            return $target;
+        }
+        [$path, $query] = array_pad(explode('?', $target, 2), 2, null);
+        $path = rtrim($path, '/');
+        for ($i = 1; $i <= $count; $i++) {
+            $path .= '/%' . $i;
+        }
+        return $query === null ? $path : $path . '?' . $query;
     }
 
     /**
@@ -554,9 +729,9 @@ class Router extends TaphraObject
     {
         $pos = 0;
 
-        // Replace {name:regex} or {name} with %N
+        // Replace {name:regex}, {name} or :name with %N
         $template = preg_replace_callback(
-            '/\{(\w+)(?::[^}]+)?\}/',
+            self::NAMED_PARAM,
             function () use (&$pos): string { return '%' . (++$pos); },
             $rawPattern
         );
@@ -589,20 +764,35 @@ class Router extends TaphraObject
         $this->namedRoutes[$name] = ['template' => $template, 'param_names' => $paramNames];
     }
 
+    /**
+     * Normalise a raw pattern => target map from routes.yml: named parameters
+     * become regex groups, slashes are escaped, and string targets get %N
+     * placeholders for each named parameter. Non-string targets pass through.
+     *
+     * @param  array<string|int, mixed> $map
+     * @return array<string, mixed>
+     */
     protected function sanitizeMap(array $map): array
     {
         $out = [];
         foreach ($map as $pattern => $translation) {
-            [$expanded,] = $this->expandNamedParams((string) $pattern);
-            $out[$this->sanitizePattern($expanded)] = $translation;
+            [$expanded, $paramNames] = $this->expandNamedParams((string) $pattern);
+            $out[$this->sanitizePattern($expanded)] = is_string($translation)
+                ? $this->appendParamPlaceholders($translation, count($paramNames))
+                : $translation;
         }
         return $out;
     }
 
+    /**
+     * Give a pattern a leading slash (an empty one becomes "/") and escape
+     * every slash (\/) so it can be placed inside a /.../ regex delimiter.
+     * Already escaped slashes are kept.
+     */
     protected function sanitizePattern(string $pattern): string
     {
         $pattern = str_replace('\\/', '/', $pattern);
-        $pattern = $pattern[0] !== '/' ? "/{$pattern}" : $pattern;
+        $pattern = ($pattern === '' || $pattern[0] !== '/') ? "/{$pattern}" : $pattern;
         return str_replace('/', '\\/', $pattern);
     }
 

@@ -5,7 +5,7 @@ namespace Taphra\Ai;
  * Loader for ai.yml configuration.
  *
  * Resolves ${ENV_VAR} placeholders against $_ENV / getenv().
- * Singleton per process — reset with AiConfig::reset().
+ * Singleton per process: reset with AiConfig::reset().
  *
  * ── Standalone usage ─────────────────────────────────────────────────────────
  *
@@ -31,7 +31,8 @@ class AiConfig
 
     /**
      * Register a callable that returns the full ai config array.
-     * Clears the in-memory cache so the new resolver takes effect immediately.
+     * Clears the in-memory cache so the new resolver takes effect immediately,
+     * unless a compiled framework config cache has an 'ai' section (see load()).
      */
     public static function setConfigResolver(callable $resolver): void
     {
@@ -76,6 +77,9 @@ class AiConfig
         return $cfg;
     }
 
+    /**
+     * The default provider's name: default_provider in the config, 'anthropic' when unset.
+     */
     public static function defaultProvider(): string
     {
         return (string) self::get('default_provider', 'anthropic');
@@ -89,6 +93,49 @@ class AiConfig
         self::$config = null;
     }
 
+    /**
+     * The current config state, to put back later with restore(): the loaded config (null
+     * when not loaded yet) and the resolver (null when none is registered).
+     *
+     *   $saved = AiConfig::snapshot();
+     *   AiConfig::restore(['config' => ['default_provider' => 'ollama'], 'resolver' => null]);
+     *   // ... code that reads AiConfig ...
+     *   AiConfig::restore($saved);
+     *
+     * @return array{config: array|null, resolver: callable|null}
+     */
+    public static function snapshot(): array
+    {
+        return ['config' => self::$config, 'resolver' => self::$configResolver];
+    }
+
+    /**
+     * Put back a state taken with snapshot(). A non-null "config" is used as the loaded config
+     * as it is (the framework config cache and the resolver are not consulted until reset()).
+     *
+     * @param array{config?: array|null, resolver?: callable|null} $snapshot
+     */
+    public static function restore(array $snapshot): void
+    {
+        $config   = $snapshot['config'] ?? null;
+        $resolver = $snapshot['resolver'] ?? null;
+        if ($config !== null && !is_array($config)) {
+            throw new \InvalidArgumentException('AiConfig::restore(): "config" must be an array or null.');
+        }
+        if ($resolver !== null && !is_callable($resolver)) {
+            throw new \InvalidArgumentException('AiConfig::restore(): "resolver" must be callable or null.');
+        }
+        self::$config         = $config;
+        self::$configResolver = $resolver;
+    }
+
+    /**
+     * The ai config, read once and kept. Sources, in order:
+     *   1. the framework's compiled config cache (APP_TMP_PATH/config.cache.php) when it
+     *      has an 'ai' section: it wins over any resolver, AI::configure() included;
+     *   2. the registered resolver (setConfigResolver(), AI::configure());
+     *   3. an empty config, when there is no resolver or it throws.
+     */
     private static function load(): array
     {
         if (self::$config !== null) {
@@ -108,7 +155,8 @@ class AiConfig
         }
 
         // Use registered resolver (apply any deferred bootstrap wiring first)
-        if (self::$configResolver === null) {
+        if (self::$configResolver === null && class_exists('Taphra\\PackageWiring')) {
+            // Framework bootstrap wiring; absent when the package is used alone.
             \Taphra\PackageWiring::applyTo(self::class);
         }
         if (self::$configResolver !== null) {

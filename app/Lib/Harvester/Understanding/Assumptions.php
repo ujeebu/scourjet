@@ -3,21 +3,23 @@ namespace App\Lib\Harvester\Understanding;
 
 /**
  * The choices a request's reading makes where another reading would change the rows (app/Config/request_assumptions.json):
- * each what it chose, one to three alternatives, its impact on the rows (high or low) and the question that settles it, in
- * the request's language. The kinds are data; nothing here names a use case.
+ * each what it chose, one to three alternatives, how much another answer would change the rows (its stakes), its impact (whether
+ * it may be asked) and the question that settles it, in the request's language. The kinds are data; nothing here names a use case.
  *
  * One assumption, as kept on the reading (Assignment::$assumptions):
  *
  *   id            its handle ("counts-1"), stable while the search keeps it: a question's id, a plan card line's
- *   about         its kind (a key of the config: what counts, which sources, the time window, the place, the languages)
- *   label         what it is about, in a few words ("Condition", "Retailers")
+ *   about         its kind (a key of the config: what a named thing is, what counts, the scope, what one row is, the place...)
+ *   label         what it is about, in a few words ("Condition", "Retailers"; for a named thing, its name)
  *   chose         what the search plans with, in plain words: the reading's best guess, or the person's choice
+ *   guess         the reading's best guess, once the person chose (what chose was before)
  *   alternatives  the other readings (at most max_alternatives)
- *   impact        high when the search may ask it: its kind's policy lets it be asked and the request leaves it open (Impact,
- *                 by rule: never the model's say), low otherwise
+ *   stakes        high, medium or low: how much another answer would change the rows, as the reading says (STAKES)
+ *   impact        high when it may be asked: its kind's policy lets it be asked and it is a real choice (Impact, by rule)
  *   question      the question that settles it, in the request's language
  *   by            guess (the reading's) or person (an answer, or a choice changed on the plan card)
- *   ask           the search asks it before it plans (Understander::assumptions decides: high impact, not settled, room left)
+ *   ask           its place among the questions the search asks before it spends anything (1 to max_questions), absent when
+ *                 it is not asked (Understander::assumptions decides: high impact, its stakes, not settled, room left)
  */
 final class Assumptions
 {
@@ -31,11 +33,11 @@ final class Assumptions
     /** The handle an assumption's id takes: its kind and its number. */
     private const ID = '/^[a-z_]{1,20}-\d{1,2}$/';
 
-    /**
-     * The policies a kind's `asks` may name (Impact): asked when open, when the request qualifies it, when it names no place, when
-     * the request names examples the choice goes wider than or depends on a name nothing describes, never.
-     */
-    public const POLICIES = ['open', 'qualified', 'unnamed', 'anchored', 'never'];
+    /** The policies a kind's `asks` may name (Impact): asked when open, asked when the request names no place, never. */
+    public const POLICIES = ['open', 'unnamed', 'never'];
+
+    /** The stakes the reading gives a choice, highest first: questions are asked in this order (an old reading's: medium). */
+    public const STAKES = ['high', 'medium', 'low'];
 
     /** @var array{kinds: array<string, array{what: string, condition: bool, sets_kind: bool, asks: string}>, max_questions: int, max_alternatives: int}|null */
     private static ?array $config = null;
@@ -78,26 +80,34 @@ final class Assumptions
     public static function policy(string $about): string { return self::kinds()[$about]['asks'] ?? 'never'; }
 
     /**
-     * What the reading is told of its assumptions (AssignmentReader::system): the kinds from the config, the question and its
-     * language. Which are asked is the search's rule (Impact), so the reading is not asked to weigh them.
+     * What the reading is told of its assumptions (AssignmentReader::system): that the person answers questions made from them
+     * before any search runs, what they are about (the config's kinds), their stakes, and that they are written in the request's
+     * language. Which of them are asked is the search's rule (Impact, Understander::assumptions).
      */
     public static function rules(): string
     {
         $kinds = [];
         foreach (self::kinds() as $k => $v) { $kinds[] = '"' . $k . '" (' . $v['what'] . ')'; }
-        return 'assumptions: every choice you make where the request leaves it open and another reading would change which rows count '
-            . 'or what they hold, of these kinds: ' . implode('; ', $kinds) . '. Give each the one kind that fits it best. For each: about '
-            . '(its kind), label (what it is about, one to three words), chose (what you plan with, in plain words), alternatives (one to '
-            . self::maxAlternatives() . ' other readings, each in a few words), question (one short question that settles it). Write label, '
-            . 'chose, alternatives and question in the request\'s language. Never an assumption about what the request states, and none '
-            . 'when the request is clear: most requests have none. Which are asked before the search plans is decided by rule, from '
-            . 'their kind and the request\'s words.';
+        return 'assumptions: before anything is searched, the person answers up to ' . self::maxQuestions() . ' multiple-choice questions made '
+            . 'from these, so the list gets the ask right. List each choice you make where the request leaves it open and another answer '
+            . 'would change which rows count or what they hold: what counts and what does not, where, what to include or exclude, what a '
+            . 'named thing is when you do not know it, which details matter most. Their kinds: ' . implode('; ', $kinds) . '. Give each the '
+            . 'one kind that fits it best. For each: about (its kind), label (what it is about, one to three words; for a named thing, its '
+            . 'name), chose (your best guess, in plain words), alternatives (one to ' . self::maxAlternatives() . ' other answers the person '
+            . 'could mean, each in a few words and a real answer: never "other" or "something else", the person can always write their own), question (one short question that settles it; for a named thing you do not know, "What is '
+            . '<name>?" with your guesses at what it is as chose and alternatives), stakes (high when another answer would change most of '
+            . 'the rows, medium when some of them, low when few). List them highest stakes first. Write label, chose, alternatives and '
+            . 'question in the request\'s language. Never one about how or where to search (sources, sites, directories, tools), never '
+            . 'what value a column holds, never one the request already answers. '
+            . 'clear: when the request leaves nothing to guess (it names what one row is, what counts and where, when that matters), list '
+            . 'no assumption and say why in one sentence; empty when you list any.';
     }
 
     /**
      * The reading's assumptions, cleaned: a known kind, a label and a choice, the alternatives other than the choice (at
-     * most max_alternatives), impact high or low as kept (low unless said: Understander::assumptions sets it by rule), texts
-     * trimmed and capped, a unique id each.
+     * most max_alternatives), stakes one of STAKES (medium unless said), impact high or low as kept (low unless said:
+     * Understander::assumptions sets it by rule), its place among the questions asked (ask: 1 and up), texts trimmed and capped,
+     * a unique id each, in the kinds' order.
      * @return list<array<string, mixed>>
      */
     public static function clean(mixed $list): array
@@ -129,18 +139,38 @@ final class Assumptions
                 $id = $about . '-' . $n;
             }
             $ids[$id] = true;
+            $ask = $x['ask'] ?? null;
             $out[] = array_filter([
-                'id' => $id, 'about' => $about, 'label' => $label, 'chose' => $chose, 'alternatives' => $alts,
+                'id' => $id, 'about' => $about, 'label' => $label, 'chose' => $chose,
+                'guess' => ($x['by'] ?? null) === 'person' ? $t($x['guess'] ?? '', self::CHOICE) : '', 'alternatives' => $alts,
+                'stakes' => in_array($x['stakes'] ?? null, self::STAKES, true) ? (string) $x['stakes'] : 'medium',
                 'impact' => ($x['impact'] ?? null) === 'high' ? 'high' : 'low',
                 'question' => $t($x['question'] ?? '', self::QUESTION),
                 'by' => ($x['by'] ?? null) === 'person' ? 'person' : 'guess',
-                'ask' => !empty($x['ask']) ? true : null,
+                // Its place among the questions asked (an old reading's true: asked, in the kinds' order).
+                'ask' => is_int($ask) && $ask > 0 ? $ask : (!empty($ask) ? 1 : null),
             ], static fn($v): bool => $v !== null && $v !== '' && $v !== []);
         }
-        // The kinds' order: a question about what counts is asked before one about the place.
+        // The kinds' order (a named thing, what counts, the scope, ...), as the plan card lists them.
         $order = array_flip(array_keys($kinds));
         usort($out, static fn(array $a, array $b): int => $order[$a['about']] <=> $order[$b['about']]);
         return $out;
+    }
+
+    /**
+     * $list in the order its questions are asked: highest stakes first (STAKES), then the kinds' order, each group as listed.
+     * @param list<array<string, mixed>> $list @return list<array<string, mixed>>
+     */
+    public static function byStakes(array $list): array
+    {
+        $stakes = array_flip(self::STAKES);
+        $kinds = array_flip(array_keys(self::kinds()));
+        $keyed = [];
+        foreach (array_values($list) as $i => $x) {
+            $keyed[] = [$stakes[$x['stakes'] ?? 'medium'] ?? 1, $kinds[$x['about'] ?? ''] ?? PHP_INT_MAX, $i, $x];
+        }
+        usort($keyed, static fn(array $a, array $b): int => [$a[0], $a[1], $a[2]] <=> [$b[0], $b[1], $b[2]]);
+        return array_map(static fn(array $k): array => $k[3], $keyed);
     }
 
     /**

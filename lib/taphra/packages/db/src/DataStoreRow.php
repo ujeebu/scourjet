@@ -94,6 +94,7 @@ class DataStoreRow implements \ArrayAccess, \IteratorAggregate, \JsonSerializabl
         return $this->data[$key] ?? null;
     }
 
+    /** Set a column, applying the row's cast for it (see DataStore::$casts). */
     public function __set(string $key, mixed $value): void
     {
         if (isset($this->casts[$key])) {
@@ -102,11 +103,13 @@ class DataStoreRow implements \ArrayAccess, \IteratorAggregate, \JsonSerializabl
         $this->data[$key] = $value;
     }
 
+    /** True when the column is present and not null. */
     public function __isset(string $key): bool
     {
         return isset($this->data[$key]);
     }
 
+    /** Remove a column from the row. */
     public function __unset(string $key): void
     {
         unset($this->data[$key]);
@@ -121,20 +124,29 @@ class DataStoreRow implements \ArrayAccess, \IteratorAggregate, \JsonSerializabl
         return isset($this->data[$offset]);
     }
 
+    /** $row['col']: the column value, or null when it is missing. */
     public function offsetGet(mixed $offset): mixed
     {
         return $this->data[$offset] ?? null;
     }
 
+    /**
+     * $row['col'] = $value, with the column's cast applied as for property
+     * assignment; $row[] = $value appends under the next integer key.
+     */
     public function offsetSet(mixed $offset, mixed $value): void
     {
         if ($offset === null) {
             $this->data[] = $value;
         } else {
+            if (isset($this->casts[$offset])) {
+                $value = $this->cast($value, $this->casts[$offset]);
+            }
             $this->data[$offset] = $value;
         }
     }
 
+    /** unset($row['col']): remove a column from the row. */
     public function offsetUnset(mixed $offset): void
     {
         unset($this->data[$offset]);
@@ -261,11 +273,33 @@ class DataStoreRow implements \ArrayAccess, \IteratorAggregate, \JsonSerializabl
             return true;
         }
 
-        $criteria = $this->_buildPkCriteria();
-        $ds       = new $this->datastoreClass();
-        $result   = $ds->update($criteria, $dirty);
+        // Validates the key as loaded (throws when a key column is empty).
+        $this->_buildPkCriteria();
+
+        $ds = new $this->datastoreClass();
+        // Attributes set on the row are trusted code (not request mass
+        // assignment), so they go through the active record, which
+        // $fillable / $guarded do not filter. The key is the one the row was
+        // loaded with, so a key changed in memory never selects other rows.
+        // DataStore::save() runs beforeSave()/afterSave() (Timestamps sets
+        // updated_at there) and the observers.
+        $record = $dirty;
+        foreach ($pkFields as $f) {
+            $record[$f] = $this->original[$f] ?? $this->data[$f] ?? ($this->originPrimaryKey[$f]['value'] ?? null);
+        }
+        $ds->forceFill($record);
+        $result = $ds->save();
+        if ($result === null) {
+            $result = false; // beforeSave() vetoed the write
+        }
 
         if ($result !== false) {
+            // Pick up columns the hooks set (e.g. updated_at).
+            foreach ($ds->getActiveRecord() as $k => $v) {
+                if (!array_key_exists($k, $dirty) && !in_array($k, $pkFields, true)) {
+                    $this->data[$k] = $v;
+                }
+            }
             $this->original = $this->data;
         }
 
@@ -418,21 +452,30 @@ class DataStoreRow implements \ArrayAccess, \IteratorAggregate, \JsonSerializabl
     // -------------------------------------------------------------------------
 
     /**
-     * Build the WHERE criteria array understood by DataStore::update() / delete().
-     * Format: ['col' => '=value', ...]
+     * Bound WHERE criteria for this row's primary key, built from the key as
+     * it was loaded (a key changed in memory never selects other rows).
      *
-     * @return array<string, string>
+     * @throws \RuntimeException when a key column has no scalar value
      */
-    private function _buildPkCriteria(): array
+    private function _buildPkCriteria(): Criteria
     {
-        $criteria = [];
+        $criteria = new Criteria();
         foreach ($this->originPrimaryKey as $field => $def) {
-            $value = $this->data[$field] ?? $def['value'] ?? null;
-            $criteria[$field] = '=' . $value;
+            $value = $this->original[$field] ?? $this->data[$field] ?? $def['value'] ?? null;
+            if ($value === null || $value === '' || !is_scalar($value)) {
+                throw new \RuntimeException("DataStoreRow: primary key '{$field}' has no usable value.");
+            }
+            DatabaseConnection::assertIdentifier((string) $field);
+            $criteria->add((string) $field, '=', $value);
         }
         return $criteria;
     }
 
+    /**
+     * Cast a value to a type from DataStore::$casts (bool, int, float, string,
+     * array, json or datetime, any case). Null stays null and an unknown type
+     * leaves the value as it is. A datetime string PHP cannot parse throws.
+     */
     private function cast(mixed $value, string $type): mixed
     {
         if ($value === null) {

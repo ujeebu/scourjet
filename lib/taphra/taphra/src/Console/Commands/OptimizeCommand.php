@@ -8,29 +8,33 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * `php taphra optimize`          — cache config + routes to app/tmp/
- * `php taphra optimize:clear`    — delete cached files
- * `php taphra config:cache`      — cache config only
- * `php taphra route:cache`       — cache routes only
+ * `php taphra optimize` writes, in APP_TMP_PATH (app/tmp/), every cache a
+ * production app can use; run it on every deploy. `php taphra optimize:clear`
+ * deletes them again, except preload.php. There are no config:cache or
+ * route:cache commands: optimize always writes everything.
  *
- * Two complementary caching layers are written:
+ * Files written:
  *
- *  1. config.cache.php / routes.cache.php  — combined files used by AiConfig and
- *     other components that know the specific filename.
- *
- *  2. tmp/config_cache/<name>_<mode>.php   — per-file PHP-array caches used by
- *     ConfigManager on every request (mtime-invalidated, opcache-friendly).
- *     These are also written lazily on the first uncached request, but running
- *     `optimize` pre-populates them so the very first production request is fast.
- *
- * Additionally generates tmp/preload.php listing all framework source files for
- * use with PHP-FPM's opcache.preload directive (PHP 7.4+).
+ *  1. config.cache.php and routes.cache.php: every config YAML file and
+ *     routes.yml as PHP arrays (AiConfig reads config.cache.php).
+ *  2. config_cache/<name>_<mode>.php: the per-file caches ConfigManager reads
+ *     on every request, checked against the YAML file times. A request writes
+ *     a missing one itself; optimize writes them all up front, so the first
+ *     request after a deploy parses no YAML.
+ *  3. lang_cache/<locale>.php: each translation file as a PHP array.
+ *  4. preload.php: loads every framework class that loads here, for
+ *     opcache.preload in PHP-FPM.
+ *  5. tphr_frozen.php: the config caches, the compiled routes and the package
+ *     flags in one file that bootstrap.php loads on every request.
  */
 #[AsCommand(name: 'optimize')]
 class OptimizeCommand extends Command
 {
     protected static $defaultName = 'optimize';
 
+    /**
+     * Set the command description (the command has no aliases).
+     */
     protected function configure(): void
     {
         $this
@@ -38,6 +42,12 @@ class OptimizeCommand extends Command
             ->setAliases([]);
     }
 
+    /**
+     * Write every cache the app can use in production: the combined config and
+     * route caches, the per-file config caches, the lang caches, the opcache
+     * preload script and tphr_frozen.php. Returns FAILURE when the config or route
+     * cache could not be made; the other steps only report problems.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $success = true;
@@ -60,6 +70,11 @@ class OptimizeCommand extends Command
         return $success ? Command::SUCCESS : Command::FAILURE;
     }
 
+    /**
+     * Write APP_TMP_PATH/config.cache.php with every YAML file of the config
+     * folder, keyed by file name. Files that do not parse are skipped. Returns
+     * false only when APP_CONFIG_PATH or APP_TMP_PATH is not defined.
+     */
     protected function cacheConfig(OutputInterface $output): bool
     {
         if (!defined('APP_CONFIG_PATH') || !defined('APP_TMP_PATH')) {
@@ -90,6 +105,11 @@ class OptimizeCommand extends Command
         return true;
     }
 
+    /**
+     * Write APP_TMP_PATH/routes.cache.php with the parsed routes.yml. An app
+     * without routes.yml is skipped and still returns true; returns false when the
+     * paths are not defined or routes.yml does not parse.
+     */
     protected function cacheRoutes(OutputInterface $output): bool
     {
         if (!defined('APP_CONFIG_PATH') || !defined('APP_TMP_PATH')) {
@@ -99,7 +119,7 @@ class OptimizeCommand extends Command
 
         $routesFile = APP_CONFIG_PATH . DIRECTORY_SEPARATOR . 'routes.yml';
         if (!file_exists($routesFile)) {
-            $output->writeln('<comment>No routes.yml found — skipping route cache.</comment>');
+            $output->writeln('<comment>No routes.yml found, skipping the route cache.</comment>');
             return true;
         }
 
@@ -130,7 +150,7 @@ class OptimizeCommand extends Command
             return;
         }
 
-        $mode = function_exists('getMode') ? getMode() : 'prod';
+        $mode = \Taphra\Framework::mode('prod');
         $dir  = APP_TMP_PATH . DIRECTORY_SEPARATOR . 'config_cache';
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
@@ -140,6 +160,7 @@ class OptimizeCommand extends Command
         foreach (glob(APP_CONFIG_PATH . DIRECTORY_SEPARATOR . '*.yml') ?: [] as $yamlFile) {
             $file = strtolower(basename($yamlFile, '.yml'));
             try {
+                $stamp   = \Taphra\ConfigManager::sourceStamp($yamlFile);
                 $rawData = \Symfony\Component\Yaml\Yaml::parseFile($yamlFile);
                 if (!is_array($rawData)) {
                     continue;
@@ -162,7 +183,8 @@ class OptimizeCommand extends Command
                 // Store the full original $rawData (not the merged $rawMap) so that
                 // ConfigManager::getRawMap() returns the complete section structure
                 // (e.g. 'all:', 'GET:', 'names:') that components like Router need.
-                if (file_put_contents($tmp, '<?php return ' . var_export(['configMap' => $configMap, 'rawMap' => $rawData], true) . ';') !== false) {
+                $entry = ['source' => $stamp, 'configMap' => $configMap, 'rawMap' => $rawData];
+                if (file_put_contents($tmp, '<?php return ' . var_export($entry, true) . ';') !== false) {
                     rename($tmp, $phpCache);
                     $count++;
                 }
@@ -235,32 +257,83 @@ class OptimizeCommand extends Command
 
         $preloadFile = APP_TMP_PATH . DIRECTORY_SEPARATOR . 'preload.php';
 
-        $srcDir    = TPHR_PATH . DIRECTORY_SEPARATOR . 'src';
-        $files     = [];
+        $srcDir  = TPHR_PATH . DIRECTORY_SEPARATOR . 'src';
+        $classes = [];
 
-        // Collect all framework source files
+        // One class per file under taphra/src (PSR-4: Taphra\ + the path).
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($srcDir, \FilesystemIterator::SKIP_DOTS)
         );
         foreach ($iterator as $file) {
-            if ($file->getExtension() === 'php') {
-                $files[] = $file->getPathname();
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            $relative = substr($file->getPathname(), strlen($srcDir) + 1, -4);
+            $class    = 'Taphra\\' . str_replace(DIRECTORY_SEPARATOR, '\\', $relative);
+            $code     = (string) file_get_contents($file->getPathname());
+            $short    = basename(str_replace(DIRECTORY_SEPARATOR, '/', $relative));
+            // Only files the autoloader finds under their own name: a file whose
+            // namespace does not match its folder would be loaded twice.
+            $ns = preg_match('/^\s*namespace\s+([^;\s]+)\s*;/m', $code, $m) === 1 ? $m[1] : '';
+            if ($ns . '\\' . $short === $class
+                && preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+' . preg_quote($short, '/') . '\b/m', $code) === 1) {
+                $classes[] = $class;
             }
         }
+        sort($classes);
 
-        sort($files);
+        // Keep only the classes that load here: one whose optional dependency
+        // is not installed (PHPUnit for Taphra\Testing, for example) would stop
+        // the preload with "Can't preload unlinked class".
+        $classes = array_values(array_filter($classes, static function (string $class): bool {
+            try {
+                return class_exists($class) || interface_exists($class) || trait_exists($class) || enum_exists($class);
+            } catch (\Throwable $e) {
+                return false;
+            }
+        }));
 
-        $lines   = ['<?php', '// Taphra opcache preload — generated by `php taphra optimize`', '// Add to php-fpm pool: opcache.preload=' . $preloadFile, ''];
-        $lines[] = "require_once '" . addslashes(TPHR_PATH . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php') . "';";
+        // opcache_compile_file() on each file cannot link a class whose parent
+        // or interfaces are not compiled yet ("Can't preload unlinked class").
+        // Loading the classes through the autoloader pulls those in first; a
+        // class whose optional dependency is not installed is skipped.
+        $lines   = ['<?php', '// Taphra opcache preload, generated by `php taphra optimize`', '// Add to php-fpm pool: opcache.preload=' . $preloadFile, ''];
+        $lines[] = "require_once '" . addslashes(self::activeAutoloadFile()) . "';";
         $lines[] = '';
-        foreach ($files as $path) {
-            $lines[] = "opcache_compile_file('" . addslashes($path) . "');";
-        }
+        $lines[] = '$classes = ' . var_export($classes, true) . ';';
+        $lines[] = 'foreach ($classes as $class) {';
+        $lines[] = '    try {';
+        $lines[] = '        class_exists($class) || interface_exists($class) || trait_exists($class) || enum_exists($class);';
+        $lines[] = '    } catch (\Throwable $e) {';
+        $lines[] = '        // an optional dependency is missing: leave this class to the autoloader';
+        $lines[] = '    }';
+        $lines[] = '}';
+        $files = $classes;
 
         file_put_contents($preloadFile, implode("\n", $lines) . "\n");
-        $output->writeln("<info>Preload script:</info> $preloadFile (" . count($files) . ' source files)');
+        $output->writeln("<info>Preload script:</info> $preloadFile (" . count($files) . ' classes)');
         $output->writeln("  Add to php-fpm pool:  <comment>opcache.preload=$preloadFile</comment>");
         $output->writeln("                        <comment>opcache.preload_user=www-data</comment>");
+    }
+
+    /**
+     * The autoload.php of the Composer autoloader this process runs with, so
+     * the preload script loads the same one whatever the vendor folder is.
+     */
+    private static function activeAutoloadFile(): string
+    {
+        if (class_exists(\Composer\Autoload\ClassLoader::class, false)) {
+            foreach (array_keys(\Composer\Autoload\ClassLoader::getRegisteredLoaders()) as $vendorDir) {
+                $file = $vendorDir . DIRECTORY_SEPARATOR . 'autoload.php';
+                if (is_file($file)) {
+                    return $file;
+                }
+            }
+        }
+        if (defined('ROOT_PATH')) {
+            return ROOT_PATH . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+        }
+        return dirname(TPHR_PATH) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
     }
 
     /**
@@ -281,7 +354,7 @@ class OptimizeCommand extends Command
         }
 
         $frozenFile = APP_TMP_PATH . DIRECTORY_SEPARATOR . 'tphr_frozen.php';
-        $mode = function_exists('getMode') ? getMode() : 'prod';
+        $mode = \Taphra\Framework::mode('prod');
 
         // 1. Read all per-file PHP config caches written by warmPerFileConfigCache()
         $configs = [];
@@ -310,13 +383,8 @@ class OptimizeCommand extends Command
             $output->writeln('<comment>  Router compilation unavailable: ' . $e->getMessage() . '</comment>');
         }
 
-        // 3. Detect optional package flags (mirrors bootstrap.php file_exists checks)
-        $pkgBase = defined('TPHR_PATH') ? dirname(TPHR_PATH) . DIRECTORY_SEPARATOR . 'packages' : null;
-        $packages = [
-            'validator' => $pkgBase !== null && file_exists($pkgBase . DIRECTORY_SEPARATOR . 'validator' . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'Validator.php'),
-            'ai'        => $pkgBase !== null && file_exists($pkgBase . DIRECTORY_SEPARATOR . 'ai'        . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'AiConfig.php'),
-            'l10n'      => $pkgBase !== null && file_exists($pkgBase . DIRECTORY_SEPARATOR . 'l10n'      . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'L10n.php'),
-        ];
+        // 3. Detect optional package flags (the same check bootstrap.php runs)
+        $packages = \Taphra\PackageWiring::detectPackages();
 
         // 4. Whether the app has a cache.yml (used by FrontController::hasCacheConfig())
         $hasCacheConfig = defined('APP_CONFIG_PATH') && file_exists(APP_CONFIG_PATH . DIRECTORY_SEPARATOR . 'cache.yml');

@@ -35,6 +35,10 @@ abstract class Seeder
     /** @var OutputInterface */
     private $output;
 
+    /**
+     * Start with output discarded. DbSeedCommand passes the console output
+     * with setOutput() before run().
+     */
     public function __construct()
     {
         $this->output = new NullOutput();

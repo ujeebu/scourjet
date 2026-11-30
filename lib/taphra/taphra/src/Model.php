@@ -5,7 +5,7 @@ use Taphra\TaphraObject;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 

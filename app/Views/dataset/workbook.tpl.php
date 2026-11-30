@@ -103,8 +103,9 @@ $exportNote = $active
         <button class="btn ghost sm" type="submit" name="mark" value="cut" data-busy="Saving…"<?= $rowView === 'cut' ? ' hidden' : '' ?>>Cut selected</button>
       </form>
     </div>
-    <?php /* The person's latest mark and its Undo, or what marks are for (spec item 22). */ ?>
+    <?php /* The person's latest mark and its Undo, or what marks are for (spec item 22); then the rows that may be duplicates. */ ?>
     <?php $state('marks') ?>
+    <?php $state('dupes') ?>
 
 
     <?php if (!$wb['zero']): ?>

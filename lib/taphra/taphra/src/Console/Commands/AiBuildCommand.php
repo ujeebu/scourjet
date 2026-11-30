@@ -12,6 +12,8 @@ use Taphra\Ai\AI;
 use Taphra\Ai\Builder\AppBuilder;
 use Taphra\Ai\Builder\BuildPlan;
 use Taphra\Ai\Builder\BuildReceipt;
+use Taphra\Ai\Builder\ConsoleApprover;
+use Taphra\Ai\Builder\TerminalText;
 use Taphra\Ai\Builder\TokenTracker;
 
 /**
@@ -21,9 +23,13 @@ use Taphra\Ai\Builder\TokenTracker;
  * in plain English; the agent generates all Taphra files, runs migrations,
  * and shows the URL to test against when done.
  *
+ * Every file change and every command outside the allow-list is shown and
+ * needs approval ([y]es, [n]o, [a]ll for the session). The receipt is saved
+ * after every change, so even a failed build can be undone with ai:rollback.
+ *
  * In-session slash commands (type at the iterate prompt):
- *   /rollback   — undo everything built in this session
- *   /receipt    — show what this session has created so far
+ *   /rollback   undo everything built in this session
+ *   /receipt    show what this session has created so far
  *
  * Usage:
  *   php taphra ai:build
@@ -38,6 +44,23 @@ class AiBuildCommand extends Command
 
     protected static $defaultName = 'ai:build';
 
+    /** Project root override (tests); null uses ROOT_PATH or the working directory. */
+    private ?string $projectRootOverride;
+
+    /**
+     * Create the command. Tests pass $projectRoot to use instead of ROOT_PATH or
+     * the working directory.
+     */
+    public function __construct(?string $projectRoot = null)
+    {
+        $this->projectRootOverride = $projectRoot;
+        parent::__construct();
+    }
+
+    /**
+     * Declare the optional description and the --provider, --model, --port,
+     * --dontaskforpermissions and --continue options.
+     */
     protected function configure(): void
     {
         $this
@@ -46,16 +69,24 @@ class AiBuildCommand extends Command
             ->addOption('provider',              'p', InputOption::VALUE_REQUIRED, 'AI provider to use (anthropic, openai, ollama)')
             ->addOption('model',                 'm', InputOption::VALUE_REQUIRED, 'Model override')
             ->addOption('port',                  null, InputOption::VALUE_REQUIRED, 'Dev server port for URL display', '8080')
-            ->addOption('dontaskforpermissions', null, InputOption::VALUE_NONE,     'Skip all confirmation prompts for destructive commands and overwrites')
+            ->addOption('dontaskforpermissions', null, InputOption::VALUE_NONE,     'Apply every file change and run every command outside the allow-list without asking (prints a warning; blocked commands stay blocked)')
             ->addOption('continue',              null, InputOption::VALUE_NONE,     'Continue the most recent build session');
     }
 
+    /**
+     * Run a build session: plan from the description and ask to go ahead, build,
+     * then take follow-up requests until the user exits or types /rollback. With
+     * --continue the latest receipt is resumed and planning is skipped. Every
+     * change goes into a receipt, so ai:rollback can undo it. Returns FAILURE when
+     * there is no app/ folder, no AI config or provider, no description, or a
+     * step fails.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
 
         // ── Project root ──────────────────────────────────────────────────────
-        $projectRoot = defined('ROOT_PATH') ? ROOT_PATH : getcwd();
+        $projectRoot = $this->projectRootOverride ?? (defined('ROOT_PATH') ? ROOT_PATH : getcwd());
 
         if (!is_dir($projectRoot . '/app')) {
             $io->error('No app/ directory found. Run this command from the root of a Taphra project.');
@@ -79,9 +110,11 @@ class AiBuildCommand extends Command
 
         // ── Permission mode ───────────────────────────────────────────────────
         $skipConfirm = (bool) $input->getOption('dontaskforpermissions');
-        $confirmFn   = $skipConfirm
-            ? fn(string $msg): bool => true
-            : fn(string $msg): bool => $io->confirm("  <fg=yellow>Confirm:</> $msg", false);
+        $approver    = new ConsoleApprover($io, $skipConfirm, $input->isInteractive());
+
+        // ── Model override ────────────────────────────────────────────────────
+        $model           = $input->getOption('model');
+        $providerOptions = is_string($model) && $model !== '' ? ['model' => $model] : [];
 
         // ── Token tracker ─────────────────────────────────────────────────────
         $tracker = new TokenTracker();
@@ -96,31 +129,42 @@ class AiBuildCommand extends Command
 
         // ── Header ────────────────────────────────────────────────────────────
         $io->newLine();
-        $io->writeln('  <fg=blue;options=bold>Taphra AI Builder</>  <fg=gray>powered by ' . $provider->getName() . '</>');
+        $io->writeln('  <fg=blue;options=bold>Taphra AI Builder</>  <fg=gray>powered by ' . $provider->getName()
+            . ($providerOptions ? ' (' . $providerOptions['model'] . ')' : '') . '</>');
         $io->writeln('  <fg=gray>Type your description, then press Enter. Slash commands: /rollback /receipt /exit</>');
         $io->newLine();
+        $approver->warnAutoApprove();
 
         // ── Builder ───────────────────────────────────────────────────────────
-        $builder = new AppBuilder($provider, $tracker, $projectRoot, $confirmFn);
+        $builder = new AppBuilder(
+            $provider,
+            $tracker,
+            $projectRoot,
+            $approver->forWrites(),
+            [],
+            [],
+            $providerOptions,
+            $approver->forCommands()
+        );
 
         // Streaming: show each tool call as it fires
         $builder->onToolCall(function (string $name, array $params) use ($output): void {
             $label = match ($name) {
-                'create_file'  => '<fg=green>create</>  ' . ($params['path'] ?? ''),
-                'update_file'  => '<fg=yellow>patch</>   ' . ($params['path'] ?? ''),
-                'read_file'    => '<fg=gray>read</>    ' . ($params['path'] ?? ''),
-                'list_files'   => '<fg=gray>ls</>      ' . ($params['directory'] ?? '.'),
-                'run_command'  => '<fg=cyan>run</>     ' . ($params['command'] ?? ''),
-                default        => "<fg=gray>{$name}</>",
+                'create_file'  => '<fg=green>create</>  ' . TerminalText::forConsole((string) ($params['path'] ?? '')),
+                'update_file'  => '<fg=yellow>patch</>   ' . TerminalText::forConsole((string) ($params['path'] ?? '')),
+                'read_file'    => '<fg=gray>read</>    ' . TerminalText::forConsole((string) ($params['path'] ?? '')),
+                'list_files'   => '<fg=gray>ls</>      ' . TerminalText::forConsole((string) ($params['directory'] ?? '.')),
+                'run_command'  => '<fg=cyan>run</>     ' . TerminalText::forConsole((string) ($params['command'] ?? '')),
+                default        => '<fg=gray>' . TerminalText::forConsole($name) . '</>',
             };
             $output->writeln("    <fg=gray>→</> {$label}");
         });
 
         // Validation errors callback
         $builder->onValidationError(function (array $errors) use ($output): void {
-            $output->writeln('  <fg=yellow>Validation errors — auto-fixing…</>');
+            $output->writeln('  <fg=yellow>Validation errors, fixing them…</>');
             foreach ($errors as $err) {
-                $output->writeln('    <fg=red>✗</> ' . explode("\n", $err)[0]);
+                $output->writeln('    <fg=red>✗</> ' . TerminalText::forConsole(explode("\n", $err)[0]));
             }
         });
 
@@ -137,7 +181,7 @@ class AiBuildCommand extends Command
             }
             $io->writeln(sprintf(
                 '  <fg=yellow>Continuing:</> %s  <fg=gray>(%d files, %s)</>',
-                $prevReceipt->description,
+                TerminalText::forConsole($prevReceipt->description),
                 count($prevReceipt->filesCreated),
                 $prevReceipt->timestamp
             ));
@@ -194,6 +238,7 @@ class AiBuildCommand extends Command
                     $result = $builder->execute($plan, $description);
                 } catch (\Throwable $e) {
                     $io->error('Build failed: ' . $e->getMessage());
+                    $this->printUndoHint($io, $builder);
                     return Command::FAILURE;
                 }
             } else {
@@ -203,6 +248,7 @@ class AiBuildCommand extends Command
                     $result = $builder->iterate($description);
                 } catch (\Throwable $e) {
                     $io->error('Failed: ' . $e->getMessage());
+                    $this->printUndoHint($io, $builder);
                     return Command::FAILURE;
                 }
             }
@@ -210,7 +256,7 @@ class AiBuildCommand extends Command
             // ── Show agent summary ────────────────────────────────────────────
             if (!empty($result['content'])) {
                 $io->newLine();
-                $io->writeln('  ' . str_replace("\n", "\n  ", trim($result['content'])));
+                $io->writeln('  ' . str_replace("\n", "\n  ", TerminalText::forConsole(trim((string) $result['content']))));
             }
 
             $this->displaySummary($io, $builder, $tracker, $projectRoot, (int) $input->getOption('port'));
@@ -219,27 +265,28 @@ class AiBuildCommand extends Command
             $io->newLine();
             $next = $io->ask('  What would you like to add? <fg=gray>(/rollback /receipt /exit)</>', null);
 
+            // /receipt shows the receipt and asks again, so the answer after it is
+            // read like any other (a request, /rollback, /exit or exit).
+            while ($next !== null && strtolower(trim($next)) === '/receipt') {
+                $this->handleReceipt($io, $builder);
+                $next = $io->ask('  What would you like to add? <fg=gray>(/rollback /receipt /exit)</>', null);
+            }
+
             if ($next === null || trim($next) === '' || strtolower(trim($next)) === '/exit' || strtolower(trim($next)) === 'exit') {
                 break;
             }
 
             // Slash commands
             if (strtolower(trim($next)) === '/rollback') {
+                $builder->close();
                 $this->handleRollback($io, $builder, $projectRoot, $skipConfirm);
                 break;
             }
 
-            if (strtolower(trim($next)) === '/receipt') {
-                $this->handleReceipt($io, $builder);
-                // Don't break — let the user continue
-                $next = $io->ask('  What would you like to add? <fg=gray>(/rollback /receipt /exit)</>', null);
-                if ($next === null || trim($next) === '' || strtolower(trim($next)) === '/exit') {
-                    break;
-                }
-            }
-
             $description = $next;
         }
+
+        $builder->close();
 
         $io->newLine();
         $io->writeln('  <fg=green>Done!</>  Total tokens used: <options=bold>' . $tracker->summary() . '</>');
@@ -255,20 +302,25 @@ class AiBuildCommand extends Command
         $receipt = $builder->receipt();
 
         if ($receipt === null) {
-            $io->writeln('  <fg=yellow>Nothing to roll back — no build receipt for this session.</>');
+            $io->writeln('  <fg=yellow>Nothing to roll back; no build receipt for this session.</>');
+            return;
+        }
+
+        if ($receipt->isEmpty()) {
+            $io->writeln('  <fg=yellow>Nothing to roll back: this session has not changed anything.</>');
             return;
         }
 
         $io->newLine();
         $io->writeln('  <fg=red;options=bold>Rolling back this session:</>');
-        foreach ($receipt->filesCreated as $f) {
-            $io->writeln("    <fg=red>✗ delete</>  $f");
+        foreach ($receipt->pathsToDelete() as $f) {
+            $io->writeln('    <fg=red>✗ delete</>  ' . TerminalText::forConsole($f));
         }
         foreach ($receipt->filesOverwritten as $e) {
-            $io->writeln("    <fg=yellow>↩ restore</> {$e['path']}");
+            $io->writeln('    <fg=yellow>↩ restore</> ' . TerminalText::forConsole($e['path']));
         }
         foreach ($receipt->filesPatched as $e) {
-            $io->writeln("    <fg=yellow>↩ restore</> {$e['path']}");
+            $io->writeln('    <fg=yellow>↩ restore</> ' . TerminalText::forConsole($e['path']));
         }
         if ($receipt->migrationsRun) {
             $io->writeln('    <fg=magenta>↩ migrations:</> ' . implode(', ', $receipt->migrationsRun));
@@ -281,8 +333,12 @@ class AiBuildCommand extends Command
         }
 
         $result = $receipt->rollback($projectRoot, function (string $msg) use ($io): void {
-            $io->writeln("  <fg=gray>  → {$msg}</>");
+            $io->writeln('  <fg=gray>  → ' . TerminalText::forConsole($msg) . '</>');
         });
+
+        foreach ($result['skipped'] ?? [] as $msg) {
+            $io->writeln('  <fg=yellow>!</> ' . TerminalText::forConsole($msg));
+        }
 
         $io->newLine();
         if ($result['ok']) {
@@ -290,11 +346,15 @@ class AiBuildCommand extends Command
         } else {
             $io->writeln('  <fg=yellow>Rollback completed with errors:</>');
             foreach ($result['errors'] as $err) {
-                $io->writeln("    <fg=red>✗</> $err");
+                $io->writeln('    <fg=red>✗</> ' . TerminalText::forConsole($err));
             }
         }
     }
 
+    /**
+     * Print what this session has changed so far (files created, overwritten and
+     * patched, migrations run), for the /receipt slash command.
+     */
     private function handleReceipt(SymfonyStyle $io, AppBuilder $builder): void
     {
         $receipt = $builder->receipt();
@@ -307,7 +367,19 @@ class AiBuildCommand extends Command
         if ($receipt->filesCreated) {
             $io->writeln('  Files created: ' . count($receipt->filesCreated));
             foreach ($receipt->filesCreated as $f) {
-                $io->writeln("    <fg=green>✓</> $f");
+                $io->writeln('    <fg=green>✓</> ' . TerminalText::forConsole($f));
+            }
+        }
+        if ($receipt->filesOverwritten) {
+            $io->writeln('  Files overwritten (backup kept): ' . count($receipt->filesOverwritten));
+            foreach ($receipt->filesOverwritten as $e) {
+                $io->writeln('    <fg=yellow>↺</> ' . TerminalText::forConsole($e['path']));
+            }
+        }
+        if ($receipt->filesPatched) {
+            $io->writeln('  Files patched (original kept): ' . count($receipt->filesPatched));
+            foreach ($receipt->filesPatched as $e) {
+                $io->writeln('    <fg=yellow>↺</> ' . TerminalText::forConsole($e['path']));
             }
         }
         if ($receipt->migrationsRun) {
@@ -316,23 +388,67 @@ class AiBuildCommand extends Command
         $io->newLine();
     }
 
+    /**
+     * After a failed step, name the receipt that holds the changes made so far and
+     * the ai:rollback command that undoes them. Prints nothing when nothing changed.
+     */
+    private function printUndoHint(SymfonyStyle $io, AppBuilder $builder): void
+    {
+        $receipt = $builder->receipt();
+        if ($receipt !== null && !$receipt->isEmpty()) {
+            $io->writeln(sprintf(
+                '  <fg=yellow>Changes made before the failure are recorded in receipt %s.</> Run <options=bold>php taphra ai:rollback %s</> to undo them.',
+                $receipt->id,
+                $receipt->id
+            ));
+        }
+    }
+
+    /**
+     * First plain (non-regex) path from the GET: section of routes.yml, or
+     * from all: when there is no GET: section. Null when there is none.
+     */
+    public static function firstStaticGetRoute(string $routesFile): ?string
+    {
+        if (!is_file($routesFile)) {
+            return null;
+        }
+        try {
+            $routes = \Symfony\Component\Yaml\Yaml::parseFile($routesFile);
+        } catch (\Throwable) {
+            return null;
+        }
+        if (!is_array($routes)) {
+            return null;
+        }
+        foreach (['GET', 'get', 'all', 'ALL'] as $section) {
+            foreach ((array) ($routes[$section] ?? []) as $pattern => $target) {
+                $pattern = str_replace('\\/', '/', (string) $pattern);
+                if ($pattern !== '' && !preg_match('/[()\[\]+*?^$\\\\{\s]/', $pattern)) {
+                    return $pattern;
+                }
+            }
+        }
+        return null;
+    }
+
     // ── Display helpers ───────────────────────────────────────────────────────
 
     private function displayPlan(SymfonyStyle $io, BuildPlan $plan): void
     {
         $io->newLine();
-        $io->writeln('  <options=bold>' . $plan->summary . '</>');
+        $io->writeln('  <options=bold>' . TerminalText::forConsole((string) $plan->summary) . '</>');
         $io->newLine();
         $io->writeln('  <fg=yellow>Files to create:</>');
         foreach ($plan->files as $f) {
-            $io->writeln(sprintf('    <fg=gray>%-50s</> %s', $f['path'], $f['description'] ?? ''));
+            $io->writeln(sprintf('    <fg=gray>%-50s</> %s', TerminalText::forConsole((string) ($f['path'] ?? '')), TerminalText::forConsole((string) ($f['description'] ?? ''))));
         }
 
         if (!empty($plan->routes)) {
             $io->newLine();
             $io->writeln('  <fg=yellow>Routes:</>');
             foreach ($plan->routes as $r) {
-                $io->writeln(sprintf('    <fg=cyan>%-7s</> %s', $r['method'] ?? 'GET', $r['path'] ?? ''));
+                $io->writeln(sprintf('    <fg=cyan>%-7s</> %s', TerminalText::forConsole((string) ($r['method'] ?? 'GET')), TerminalText::forConsole((string) ($r['path'] ?? ''))));
             }
         }
 
@@ -340,13 +456,18 @@ class AiBuildCommand extends Command
             $io->newLine();
             $io->writeln('  <fg=yellow>Out of scope (manual steps):</>');
             foreach ($plan->outOfScope as $item) {
-                $io->writeln("    <fg=gray>•</> $item");
+                $io->writeln('    <fg=gray>•</> ' . TerminalText::forConsole((string) $item));
             }
         }
 
         $io->newLine();
     }
 
+    /**
+     * Print the files written in this session, the token use, the receipt id and a
+     * URL to try on localhost:$port: the first plain GET route in routes.yml, or
+     * the site root when there is none.
+     */
     private function displaySummary(
         SymfonyStyle $io,
         AppBuilder   $builder,
@@ -363,7 +484,7 @@ class AiBuildCommand extends Command
         if (!empty($created)) {
             $io->writeln('  <fg=green>Files written:</>');
             foreach ($created as $f) {
-                $io->writeln("    <fg=green>✓</> $f");
+                $io->writeln('    <fg=green>✓</> ' . TerminalText::forConsole($f));
             }
         }
 
@@ -380,16 +501,13 @@ class AiBuildCommand extends Command
         // Detect primary route for URL suggestion
         $routesFile = $projectRoot . '/app/Config/routes.yml';
         $url        = 'http://localhost:' . $port;
-        if (file_exists($routesFile)) {
-            $routesYaml = file_get_contents($routesFile);
-            if (preg_match('/GET\s+([a-z][a-z0-9_\\\\\/\-]+)/m', $routesYaml, $m)) {
-                $path = str_replace('\\/', '/', $m[1]);
-                $url  = 'http://localhost:' . $port . '/' . ltrim($path, '/');
-            }
+        $path = self::firstStaticGetRoute($routesFile);
+        if ($path !== null) {
+            $url = 'http://localhost:' . $port . '/' . ltrim($path, '/');
         }
 
         $io->newLine();
-        $io->writeln("  <fg=cyan>Test at:</> <options=bold>$url</>");
+        $io->writeln("  <fg=cyan>Test at:</> <options=bold>" . TerminalText::forConsole($url) . "</>");
         $io->writeln('  <fg=gray>Run <options=bold>php taphra serve</> to start the dev server</>');
         $io->writeln('  ' . str_repeat('─', 56));
     }

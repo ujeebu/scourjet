@@ -1,19 +1,42 @@
 {
     "name": "taphra/ai",
     "description": "AI layer for Taphra — providers (Anthropic, OpenAI, Ollama), AgentLoop, MCP, tool use, structured output, conversations.",
-    "keywords": ["ai", "llm", "anthropic", "openai", "ollama", "mcp", "agent"],
+    "keywords": [
+        "ai",
+        "llm",
+        "anthropic",
+        "openai",
+        "ollama",
+        "mcp",
+        "agent"
+    ],
     "type": "library",
     "version": "1.0.0",
     "license": "MIT",
     "require": {
-        "php": ">=8.2",
+        "php": "^8.2",
         "ext-curl": "*",
-        "ext-json": "*"
+        "ext-json": "*",
+        "taphra/container": "^1.0"
+    },
+    "suggest": {
+        "psr/simple-cache": "Pass any PSR-16 cache to CachedProvider or AI::withCache() (^3.0)"
     },
     "autoload": {
         "psr-4": {
             "Taphra\\Ai\\": "src/"
         }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "homepage": "https://taphra.dev",
+    "authors": [
+        {
+            "name": "Prodacity LLC",
+            "homepage": "https://taphra.dev"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/taphra/taphra/issues",
+        "source": "https://github.com/taphra/taphra"
+    }
 }

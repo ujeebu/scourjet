@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:provider <Name>`
@@ -18,6 +19,10 @@ class MakeProviderCommand extends Command
 {
     protected static $defaultName = 'make:provider';
 
+    /**
+     * Declare the name argument: the provider name, without the ServiceProvider
+     * suffix.
+     */
     protected function configure(): void
     {
         $this
@@ -25,6 +30,11 @@ class MakeProviderCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Provider name (without "ServiceProvider" suffix)');
     }
 
+    /**
+     * Write app/Providers/<Name>ServiceProvider.php with empty register() and
+     * boot() methods; ProviderLoader finds it on the next request. Fails when the
+     * folder cannot be made or the file exists; an invalid name returns INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -32,7 +42,11 @@ class MakeProviderCommand extends Command
             return Command::FAILURE;
         }
 
-        $name = ucfirst($input->getArgument('name'));
+        $name = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $dir  = APP_PATH . DIRECTORY_SEPARATOR . 'Providers';
 
         if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
@@ -59,7 +73,7 @@ class MakeProviderCommand extends Command
      * Register bindings into the container.
      *
      * Bind services here. Do NOT resolve anything from the container in this
-     * method — defer that to boot() or to factory closures.
+     * method; defer that to boot() or to factory closures.
      */
     public function register(): void
     {

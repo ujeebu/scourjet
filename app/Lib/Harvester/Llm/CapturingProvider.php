@@ -5,8 +5,8 @@ use Taphra\Ai\ProviderInterface;
 
 /**
  * A provider that keeps the last answer's raw text, usage and stop reason in $seen (shared by the copies
- * withOutputSchema() makes), so TaphraLlm can record what the model said before StructuredOutput
- * decodes it, and what it used. The usage is the API's own (the raw answer's `usage`: cache writes
+ * withOutputSchema() makes), so TaphraLlm can record what the model said before StructuredAnswers
+ * reads it, and what it used. The usage is the API's own (the raw answer's `usage`: cache writes
  * and reads included, which the provider's normalised usage leaves out), else the normalised one.
  * The raw answer's stop details (a refusal's category) and the model that answered are kept too.
  * It changes nothing else.

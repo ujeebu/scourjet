@@ -7,8 +7,10 @@ use App\Lib\Harvester\Llm\{AnswerCut, AnswerRefused, ListBounds, Llm};
  * LLM structured extraction of a page's text (markdown or HTML reduced to text) against the
  * dataset's fields. Both prompts say that a site's own contact details are never a listed
  * entity's, and that a field the entity's own part of the page does not show stays empty
- * (changing a prompt changes its calls: earlier LLM recordings no longer answer them). An empty list is a valid answer (the page holds no entries); a malformed
- * answer (the model call fails, `rows` is missing or not a list) is retried once, then reported.
+ * (changing a prompt changes its calls: earlier LLM recordings no longer answer them). An empty list is a valid answer (the page
+ * holds no entries), and so is an empty answer, [] where an object or rows were expected (a production search of
+ * 2026-11-29: "malformed structured output: []" failed a page and billed it as a discover error): no rows on this page, asked
+ * nothing again. A malformed answer (the model call fails, `rows` is not a list) is retried once, then reported.
  *
  * A listing page whose entries one answer cannot hold (both answers cut at the output limit, so the read
  * gives nothing) is asked once more for a compact answer: its first COMPACT_ROWS entries, in page order, in
@@ -188,6 +190,11 @@ final class LlmExtractor
         for ($try = 1; $try <= 2; $try++) {
             try {
                 $out = $this->llm->extract($schema, $messages, ['model' => $this->model]);
+                // Nothing at all ([]: an empty object or list, or no call made, as the AI client answers a call past the pass's
+                // caps): no rows on this page, never a failure, and the same answer is not asked for again.
+                if ($out === []) {
+                    return [];
+                }
                 if ($valid($out)) {
                     return $out;
                 }

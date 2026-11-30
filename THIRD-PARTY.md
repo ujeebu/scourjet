@@ -42,17 +42,11 @@ advice.
 | symfony/polyfill-intl-grapheme | v1.38.1 | MIT |  |
 | symfony/polyfill-intl-normalizer | v1.38.0 | MIT |  |
 | symfony/polyfill-mbstring | v1.38.2 | MIT |  |
+| symfony/process | v8.2.0 | MIT |  |
 | symfony/service-contracts | v3.7.0 | MIT |  |
 | symfony/string | v8.1.0 | MIT |  |
 | symfony/yaml | v7.4.24 | MIT |  |
-| taphra/ai | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/billing | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/container | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/crypt | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/db | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/l10n | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
-| taphra/taphra | 3.0.0 | MIT | Bundled in `lib/taphra` (path package); [github.com/taphra/taphra](https://github.com/taphra/taphra). |
-| taphra/validator | 1.0.0 | MIT | Bundled in `lib/taphra` (path package). |
+| taphra/taphra | 1.0.0 | MIT | Bundled in `lib/taphra` (path package): the Taphra 1.0 release, which includes taphra/ai, billing, container, crypt, db, l10n and validator; [github.com/taphra/taphra](https://github.com/taphra/taphra). |
 
 ### Development only (not needed to run ScourJet)
 

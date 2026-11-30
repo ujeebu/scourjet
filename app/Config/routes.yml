@@ -36,7 +36,6 @@ GET:
   /datasets/{id}/plan-card: planCard/show/%1
   /datasets/{id}/feed: dataset/feed/%1
   /datasets/{id}/dedup-preview: dataset/dedupPreview/%1
-  /datasets/{id}/duplicates: dataset/duplicates/%1
   # Share links and public examples (their design spec of 2026-11-23). A search's
   # links: its workspace only (OwnershipGate). The public pages: anyone, signed in or not, no session made (HostedGate
   # openPage). The examples, the sitemap and the admin's examples page: hosted only ("not found" self-hosted).

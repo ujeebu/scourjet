@@ -54,7 +54,7 @@ final class HarvesterConfig
         ],
         'pagination' => ['strategy' => 'param', 'max_pages' => 10],
         'engine' => ['pages_per_round' => 2, 'queries_per_round' => 4, 'max_iterations' => JobConfig::DEFAULT_MAX_ITERATIONS],
-        'cache' => ['ttl_days' => 7, 'max_mb' => 200, 'max_total_mb' => 2048],
+        'cache' => ['ttl_days' => 7, 'delete_after_days' => 30, 'max_mb' => 200, 'max_total_mb' => 2048],
         'gap_fill' => ['max_share' => 0.33],
         'entity' => ['generic_token_share' => 0.05, 'generic_token_min_rows' => 3],
         'detail' => ['learn_after' => 5, 'missing_share' => 0.8, 'max_per_step' => 25, 'max_per_host_pass' => 200],
@@ -364,6 +364,15 @@ final class HarvesterConfig
     public function cacheTtlDays(): int
     {
         return max(1, (int) $this->cfg['cache']['ttl_days']);
+    }
+
+    /**
+     * Days after it was read that a saved page is deleted, in every search, whether or not it runs again (the daily retention
+     * sweep, Service\Retention\RetentionSweep). Hosted, no search reuses a page longer (Read\PageRetention).
+     */
+    public function cacheDeleteAfterDays(): int
+    {
+        return max(1, (int) ($this->cfg['cache']['delete_after_days'] ?? 30));
     }
 
     /** Most megabytes of saved pages per search; the oldest go first past it. */

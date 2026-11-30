@@ -18,19 +18,27 @@ class ScheduleListCommand extends Command
 {
     protected static $defaultName = 'schedule:list';
 
+    /**
+     * Set the command description.
+     */
     protected function configure(): void
     {
         $this->setDescription('List all scheduled tasks and their next run time');
     }
 
+    /**
+     * Load the schedule kernel and print each task with its cron expression and next
+     * run time.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $schedule = Schedule::getInstance();
+        $schedule->loadKernel();
         $tasks = $schedule->getTasks();
 
         if (empty($tasks)) {
             $output->writeln('<comment>No scheduled tasks defined.</comment>');
-            $output->writeln('Define tasks in app/Console/Kernel.php using the Schedule DSL.');
+            $output->writeln('Define tasks in app/Console/Kernel.php: Schedule:: calls, or a Kernel class with a schedule() method.');
             return Command::SUCCESS;
         }
 

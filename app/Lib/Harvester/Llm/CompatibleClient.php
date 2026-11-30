@@ -10,7 +10,7 @@ namespace App\Lib\Harvester\Llm;
  * takes) or, for a server that takes no schema (the connection's json option `object`), as response_format json_object
  * with the schema written into the instructions; the answer read from choices[0].message.content, its usage from
  * prompt_tokens and completion_tokens. No tool calls, no streaming, no reasoning settings. An answer that is no JSON of the
- * schema fails where it is read (StructuredOutput), plainly. An answer cut at the output limit says so (finish_reason
+ * schema fails where it is read (StructuredAnswers), plainly. An answer cut at the output limit says so (finish_reason
  * length).
  */
 final class CompatibleClient extends OpenAiClient

@@ -22,7 +22,7 @@ namespace Taphra;
  *
  * HTTP errors (404, 403, 401) have dedicated subclasses in Taphra\Exceptions\.
  */
-class TaphraException extends \RuntimeException
+class TaphraException extends \RuntimeException implements TaphraExceptionInterface
 {
     private readonly string $userMessage;
 
@@ -52,6 +52,10 @@ class TaphraException extends \RuntimeException
         return $this->userMessage !== '' ? $this->userMessage : $this->getMessage();
     }
 
+    /**
+     * Short form "Class[code=N]: message" (the code part only when non-zero).
+     * Uses the technical message and leaves out the stack trace.
+     */
     public function __toString(): string
     {
         $class = get_called_class() ?: __CLASS__;

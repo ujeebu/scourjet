@@ -2,7 +2,7 @@
 namespace Taphra;
 
 /*
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 */
 
 /**
@@ -61,6 +61,10 @@ class Security
     /**
      * Strip HTML tags from a value (or array of values).
      *
+     * With $allowedTags the kept tags keep all their attributes (onclick,
+     * href="javascript:..."), so the result is not safe HTML: use
+     * HtmlSanitizer::clean() for that.
+     *
      * @param  mixed    $v           String, or array of strings.
      * @param  string[] $allowedTags Tags to preserve, e.g. ['<b>', '<i>', '<a>'].
      * @return mixed
@@ -74,20 +78,17 @@ class Security
     }
 
     /**
-     * Strip common XSS vectors from an HTML string while preserving safe markup.
+     * Strip a few known XSS patterns with regular expressions.
      *
-     * Removes:
-     *  - <script> blocks
-     *  - Dangerous elements: <iframe>, <object>, <embed>, <form>, <base>,
-     *    <meta>, <link>, <style>
-     *  - Inline event-handler attributes (onclick=, onmouseover=, etc.)
-     *  - javascript:, vbscript:, and data: URI schemes
+     * @deprecated since 1.0. This is NOT a sanitiser and must not be used as
+     * a security control: blocklist regexes are easy to bypass (nested tags,
+     * `jav&#x09;ascript:`, unquoted handlers, entity-encoded text that is
+     * decoded here and becomes markup). It is kept only so existing calls
+     * keep working and may be removed in a later major version.
      *
-     * Recurses into arrays.
-     *
-     * Note: for untrusted rich HTML that must preserve formatting, a dedicated
-     * library such as HTMLPurifier provides stronger guarantees.  Use
-     * sanitize() when HTML output is not needed at all.
+     * Use instead:
+     *  - e() (or Security::sanitize()) when the output must not contain HTML;
+     *  - HtmlSanitizer::clean() when untrusted rich text must keep formatting.
      *
      * @param  mixed $v  String, or array of strings.
      * @return mixed
@@ -161,7 +162,9 @@ class Security
      */
     public static function validateCsrfToken(mixed $token, string $formId = ''): bool
     {
-        if (!Session::isActive() || !is_string($token)) {
+        // The token lives in the session: resume it from the request's cookie
+        // (nothing else may have started it yet). No cookie, no token.
+        if (!is_string($token) || !Session::resume()) {
             return false;
         }
         $stored = Session::get('__csrf_' . ($formId !== '' ? $formId : 'default'));
@@ -200,7 +203,7 @@ class Security
         setcookie($cookieName, $token, [
             'expires'  => $ttl > 0 ? time() + $ttl : 0,
             'path'     => '/',
-            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure'   => \Taphra\Http\SecurityHeadersMiddleware::isHttps($_SERVER),
             'httponly' => false,
             'samesite' => 'Strict',
         ]);

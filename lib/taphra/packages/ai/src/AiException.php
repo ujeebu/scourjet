@@ -1,7 +1,7 @@
 <?php
 namespace Taphra\Ai;
 
-class AiException extends \RuntimeException {}
-class AiRateLimitException extends AiException {}
-class AiToolNotFoundException extends AiException {}
-class AiMaxIterationsException extends AiException {}
+/**
+ * Base class for every error raised by the AI layer.
+ */
+class AiException extends \RuntimeException implements \Taphra\TaphraExceptionInterface {}

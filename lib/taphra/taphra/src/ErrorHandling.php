@@ -86,15 +86,50 @@ class ErrorHandling
             default                                                   => Logger::TYPE_ERROR,
         };
 
-        wa_log((string) $e, $level);
+        TaphraObject::getInstance()->log((string) $e, $level);
+
+        // The error page goes out with the right status even when the app's
+        // relayer shows nothing: 404 for a missing record, the HttpException's
+        // own code, 500 for the rest.
+        $status = self::httpStatusFor($e);
+        if (!headers_sent()) {
+            http_response_code($status);
+            if ($e instanceof \Taphra\Exceptions\MethodNotAllowedException) {
+                header('Allow: ' . $e->allowHeader());
+            }
+        }
 
         $message  = $e instanceof TaphraException ? $e->getUserMessage() : $e->getMessage();
         $debugArr = self::backTrace($e->getTrace());
         $debugArr = array_merge($debugArr, [
-            'errno'  => $e->getCode(),
+            'errno'  => $status !== 500 ? $status : $e->getCode(),
             'errstr' => 'Exception: ' . $message,
         ]);
-        _app_error_relayer($debugArr);
+        if (function_exists('_app_error_relayer')) {
+            _app_error_relayer($debugArr);
+        }
+    }
+
+    /**
+     * The HTTP status an uncaught exception answers with: the code of an
+     * HttpException (401, 403, 404, 405 ...), 404 for
+     * Taphra\Db\RecordNotFoundException (findOrFail() and friends) and for an
+     * unknown controller or action, else 500.
+     */
+    public static function httpStatusFor(\Throwable $e): int
+    {
+        if ($e instanceof \Taphra\Exceptions\HttpException) {
+            $code = (int) $e->getCode();
+            return $code >= 400 && $code < 600 ? $code : 500;
+        }
+        if (is_a($e, 'Taphra\\Db\\RecordNotFoundException')) {
+            return 404;
+        }
+        // The router and FrontController report an unknown URL this way.
+        if ($e instanceof TaphraException && preg_match('/page cannot be found|missing controller class|not found in controller/i', $e->getMessage()) === 1) {
+            return 404;
+        }
+        return 500;
     }
 
     /**
@@ -103,8 +138,13 @@ class ErrorHandling
      */
     public static function handleShutdown(): void
     {
+        // Only a fatal error ends a request here. error_get_last() also returns
+        // the last warning or notice (including ones silenced with @), which
+        // the error handler has already seen; reporting it again as E_ERROR
+        // would turn a finished page into an error page.
         $error = error_get_last();
-        if ($error !== null) {
+        $fatal = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
+        if ($error !== null && in_array($error['type'], $fatal, true)) {
             self::customErrorHandler(E_ERROR, $error['message'], $error['file'], $error['line']);
         }
         TaphraTimer::stop('__request__');

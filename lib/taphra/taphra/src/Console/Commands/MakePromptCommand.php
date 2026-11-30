@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:prompt <name>`
@@ -17,6 +18,9 @@ class MakePromptCommand extends Command
 {
     protected static $defaultName = 'make:prompt';
 
+    /**
+     * Declare the name argument: the prompt name, kebab-case recommended.
+     */
     protected function configure(): void
     {
         $this
@@ -24,6 +28,11 @@ class MakePromptCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Prompt name (kebab-case recommended, e.g. summarise-article)');
     }
 
+    /**
+     * Write app/Prompts/<name>.prompt.php, a file that returns a Prompt with an
+     * example variable, system and user message. Returns INVALID for a name that
+     * is not a slug, and fails when the file exists.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -31,7 +40,11 @@ class MakePromptCommand extends Command
             return Command::FAILURE;
         }
 
-        $name        = $input->getArgument('name');
+        $name        = (string) $input->getArgument('name');
+        if (!GeneratorInput::isSlug($name)) {
+            $output->writeln(GeneratorInput::valueError('prompt name', $name, 'summarise-article (letters, digits, - and _; paths are not allowed)'));
+            return Command::INVALID;
+        }
         $promptPath  = APP_PATH . DIRECTORY_SEPARATOR . 'Prompts';
         $filename    = $promptPath . DIRECTORY_SEPARATOR . "{$name}.prompt.php";
 
@@ -55,7 +68,7 @@ use Taphra\Ai\Prompt;
  *
  * Usage:
  *   \$messages = Prompt::load('{$name}')
- *       ->with(['key' => 'value'])
+ *       ->with(['topic' => 'tides'])
  *       ->toMessages();
  *   AI::provider()->complete(\$messages);
  */
@@ -64,7 +77,7 @@ return new class extends Prompt {
   public function variables(): array {
     return [
       // Declare expected variable names and their descriptions
-      // 'topic' => 'The topic to summarise',
+      'topic' => 'The topic to write about',
     ];
   }
 
@@ -73,12 +86,11 @@ return new class extends Prompt {
   }
 
   public function user(): string {
-    return <<<PROMPT
-// Write your user prompt here.
-// Access variables via: {\$this->get('topic')}
-PROMPT;
+    // {name} placeholders are filled from ->with(['name' => ...]).
+    return 'Write your user prompt here, for example: tell me about {topic}.';
   }
 };
+
 PHP;
 
         file_put_contents($filename, $stub);

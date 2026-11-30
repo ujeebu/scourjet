@@ -968,16 +968,25 @@ final class ReviewWorkflow
     public function clearRows(string $datasetId): int
     {
         $n = $this->rows->deleteAll($datasetId);
+        $cleared = false;
         try {
-            SearchLoop::withLockOf($this->searchLoop, $datasetId, function () use ($datasetId): void {
-                // Patch only stats.rows and the generic keys of the rows that are gone (keeps a fresh `search`).
-                $this->records->patch($datasetId, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, ['rows' => 0, 'generic_keys' => []])]);
-                $this->frontiers->resetFrontier($datasetId);
-                $this->pageCaches->clearPageCache($datasetId);   // under the lock, like the frontier reset
-                // The recorded runs go with their rows: they can no longer be replayed.
+            SearchLoop::withLockOf($this->searchLoop, $datasetId, function () use ($datasetId, &$cleared): void {
+                // Its saved pages and recordings go now, as the privacy notice says of a cleared search (under the lock, like
+                // the frontier reset); the recorded runs go with their rows: they can no longer be replayed.
+                $this->pageCaches->clearPageCache($datasetId);
                 $this->llmLog?->clear($datasetId);
+                $cleared = true;
+                // Patch only stats.rows, the generic keys and the duplicates (DuplicateCheck) of the rows that are gone (keeps a fresh `search`).
+                $this->records->patch($datasetId, static fn(Dataset $d): array => ['stats' => array_diff_key(array_replace($d->stats, ['rows' => 0, 'generic_keys' => []]), [DuplicateCheck::KEY => true])]);
+                $this->frontiers->resetFrontier($datasetId);
             });
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+            // The lock or the record could not be had: the pages and recordings go all the same.
+            if (!$cleared) {
+                $this->pageCaches->clearPageCache($datasetId);
+                $this->llmLog?->clear($datasetId);
+            }
+        }
         return $n;
     }
 

@@ -4,7 +4,9 @@
  * not the user's) is no strict rule: the matcher decides (EntityResolver). "Treat the same name
  * as one row" makes the name column the user's own key, which merges on its own, with a line on
  * the risk; "Let ScourJet decide" puts the default back. Unique ticks in Columns set a key of
- * several columns. Find duplicates previews the stored rows that are one entity and merges them.
+ * several columns. Opened by Review on the workbook's duplicates line (DuplicateCheck), it shows
+ * the stored rows that are one entity ($review, _duplicates_preview) to merge or dismiss, and
+ * then what was done.
  * Included by _details_setup.tpl.php (shares its variables and helpers).
  */
 $schemaNow = array_values((array) ($dataset['schema'] ?? []));
@@ -45,13 +47,18 @@ $sameName = $userKey && $identity !== null && $keyCols === [$identity];
       </form>
     <?php endif ?>
     <?= $savedNote('duplicates-rule', $active ? 'The next run merges the rows found so far that match, then searches.' : 'Applies from the next run, to the rows found so far too.') ?>
-    <div class="dup-find">
-      <p class="hint">Rows found on different sites can turn out to be one entity once more is known about them. Each run merges them first; you can look now.</p>
-      <form method="get" action="/datasets/<?= $hid ?>/duplicates" hx-get="/datasets/<?= $hid ?>/duplicates" hx-target="#dup-preview" hx-swap="innerHTML">
-        <button class="btn ghost sm" type="submit" data-busy="Looking…">Find duplicates</button>
-      </form>
-      <div id="dup-preview" aria-live="polite"></div>
-      <?php if ($saved === 'duplicates'): ?><p class="msg ok" role="status"><?= ($duplicatesMerged ?? 0) === 1 ? 'Merged 1 pair of rows.' : 'Merged ' . (int) ($duplicatesMerged ?? 0) . ' pairs of rows.' ?><?= ($duplicatesSkipped ?? 0) > 0 ? ' ' . (int) $duplicatesSkipped . ((int) $duplicatesSkipped === 1 ? ' pair changed since the preview and was left as it is.' : ' pairs changed since the preview and were left as they are.') : '' ?></p><?php endif ?>
+    <?php if (is_array($review ?? null)): ?>
+    <div class="dup-review" id="dup-review">
+      <?php (static function (string $datasetId, array $plan): void { include __DIR__ . '/_duplicates_preview.tpl.php'; })($datasetId, $review); ?>
     </div>
+    <?php elseif ($saved === 'duplicates'): ?>
+    <div class="dup-review" id="dup-review">
+      <?php if (($duplicatesDismissed ?? null) !== null): $nd = (int) $duplicatesDismissed; ?>
+      <p class="msg ok" role="status"><?= $nd === 1 ? 'Dismissed 1 pair. Its rows stay apart and are not offered again.' : 'Dismissed ' . $nd . ' pairs. Their rows stay apart and are not offered again.' ?></p>
+      <?php else: ?>
+      <p class="msg ok" role="status"><?= ($duplicatesMerged ?? 0) === 1 ? 'Merged 1 pair of rows.' : 'Merged ' . (int) ($duplicatesMerged ?? 0) . ' pairs of rows.' ?><?= ($duplicatesSkipped ?? 0) > 0 ? ' ' . (int) $duplicatesSkipped . ((int) $duplicatesSkipped === 1 ? ' pair changed since the preview and was left as it is.' : ' pairs changed since the preview and were left as they are.') : '' ?></p>
+      <?php endif ?>
+    </div>
+    <?php endif ?>
   </section>
 </div>

@@ -29,6 +29,9 @@ class ProviderLoader
 {
     private static bool $booted = false;
 
+    /** @var list<ServiceProvider> the providers the last boot() ran */
+    private static array $providers = [];
+
     /**
      * Run all discovered providers against $container.
      * Idempotent: subsequent calls are no-ops unless reset() was called first.
@@ -54,7 +57,8 @@ class ProviderLoader
             $provider->boot();
         }
 
-        self::$booted = true;
+        self::$providers = $instances;
+        self::$booted    = true;
     }
 
     /**
@@ -63,7 +67,18 @@ class ProviderLoader
      */
     public static function reset(): void
     {
-        self::$booted = false;
+        self::$booted    = false;
+        self::$providers = [];
+    }
+
+    /**
+     * The providers the container booted, in boot order.
+     *
+     * @return list<ServiceProvider>
+     */
+    public static function providers(): array
+    {
+        return self::$providers;
     }
 
     /**

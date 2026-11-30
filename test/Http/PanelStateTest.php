@@ -10,7 +10,7 @@ use App\Lib\Settings\{ColumnWidths, SettingsStore};
  * The Details panel's state (spec 2.7): POST /settings/ui keeps it for the person (open, width within 320 to 640 px,
  * nothing else), and the workbook renders it at first paint: docked, folded or not, at that width; a first visit is
  * open at the window's own default width. The panel is complementary content (aria-label Details), not a dialog, with
- * its splitter, its rail and its foot's Find duplicates.
+ * its splitter and its rail. No Find duplicates anywhere: the line under the marks line says them after a pass.
  */
 class PanelStateTest extends ScourjetHttpTestCase
 {
@@ -37,7 +37,7 @@ class PanelStateTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('#<button class="circ sm cc-fold" type="button" data-cc-fold aria-controls="cc" aria-expanded="true" aria-label="Fold the command center"#', $page);
         $this->assertStringContainsString('<aside class="sheet" id="details" aria-label="Search views" data-base=', $page);
         $this->assertMatchesRegularExpression('#<aside class="sheet" id="details"[^>]*hidden>#', $page);
-        $this->assertStringNotContainsString('Find duplicates', $page, 'not in the frame (Setup has it)');
+        $this->assertStringNotContainsString('Find duplicates', $page, 'no button: the look after each pass says them (#wb-dupes)');
         $this->assertStringNotContainsString('role="separator"', $page, 'no resize handle: the frame is 400 px');
     }
 

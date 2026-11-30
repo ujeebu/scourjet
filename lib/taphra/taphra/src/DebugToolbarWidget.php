@@ -5,7 +5,7 @@ namespace Taphra;
 MIT License (http://www.opensource.org/licenses/mit-license.php)
 
 --
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the "Software"),
@@ -42,7 +42,9 @@ DEALINGS IN THE SOFTWARE.
  */
 class DebugToolbarWidget extends Widget {
   
+  /** No-op: the toolbar has no work to do after its template renders. */
   public function afterRender(): void {}
 
+  /** No-op: the toolbar has no work to do before its template renders. */
   public function beforeRender(): void {}
 }

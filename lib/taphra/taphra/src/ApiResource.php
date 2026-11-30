@@ -38,9 +38,37 @@ abstract class ApiResource
     /**
      * @param array<string, mixed> $row Raw data row (DataStore row, query result, etc.)
      */
-    public function __construct(array $row)
+    /**
+     * @param array<string, mixed>|object $row  A plain row, a DataStoreRow, or
+     *                                          any object with toArray()
+     */
+    public function __construct(array|object $row)
     {
-        $this->row = $row;
+        $this->row = self::rowToArray($row);
+    }
+
+    /**
+     * A row as a plain array: toArray() when the object has one (DataStoreRow,
+     * a JsonSerializable), else its public properties. An (array) cast of an
+     * object would also expose its private and protected properties under
+     * mangled keys.
+     *
+     * @param  array<string, mixed>|object $row
+     * @return array<string, mixed>
+     */
+    public static function rowToArray(array|object $row): array
+    {
+        if (is_array($row)) {
+            return $row;
+        }
+        if (method_exists($row, 'toArray')) {
+            return (array) $row->toArray();
+        }
+        if ($row instanceof \JsonSerializable) {
+            $data = $row->jsonSerialize();
+            return is_array($data) ? $data : [];
+        }
+        return get_object_vars($row);
     }
 
     // -------------------------------------------------------------------------
@@ -87,10 +115,10 @@ abstract class ApiResource
     /**
      * Instantiate this resource for a single row.
      *
-     * @param  array<string, mixed> $row
+     * @param  array<string, mixed>|object $row  A plain row or a DataStoreRow
      * @return static
      */
-    public static function make(array $row): self
+    public static function make(array|object $row): self
     {
         return new static($row);
     }
@@ -98,8 +126,9 @@ abstract class ApiResource
     /**
      * Transform an iterable of rows using this resource class.
      *
-     * Accepts plain arrays, DataStoreCollection, or any iterable.
-     * Each element is normalised to an array before passing to transform().
+     * Accepts plain arrays, DataStoreCollection, or any iterable. Each element
+     * goes through rowToArray() (a DataStoreRow through its toArray()) before
+     * transform().
      *
      * @param  iterable $rows
      * @return array<int, array<string, mixed>>
@@ -108,8 +137,7 @@ abstract class ApiResource
     {
         $result = [];
         foreach ($rows as $row) {
-            $row      = is_array($row) ? $row : (array) $row;
-            $result[] = (new static($row))->toArray();
+            $result[] = (new static(is_object($row) || is_array($row) ? $row : [$row]))->toArray();
         }
         return $result;
     }

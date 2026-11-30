@@ -68,8 +68,13 @@ final class SelfCheck
     {
         $searchId = $run->summary['search_id'] ?? null;
         if (!is_string($searchId) || $searchId === '' || is_array($run->summary['fill'] ?? null)) { return null; }
+        // A first look is no pass of the run: nothing is adjusted for "the next run" after it (a production search of
+        // 2026-11-29: its look's self-check showed as a run 2 change and stayed after the search was cancelled).
+        if (FirstLook::isPass($run)) { return null; }
         $ds = $this->records->get($run->datasetId);
-        if (($ds->search['id'] ?? null) !== $searchId || (array) ($ds->search['passLog'] ?? []) !== []) { return null; }
+        // After the session's first pass of the run, its first looks aside.
+        $before = array_diff(array_map('strval', array_keys((array) ($ds->search['passLog'] ?? []))), array_map('strval', (array) ($ds->search['sample']['looks'] ?? [])));
+        if (($ds->search['id'] ?? null) !== $searchId || $before !== []) { return null; }
         if (($ds->stats['self_check']['search_id'] ?? null) === $searchId) { return null; }
         $plan = $this->plans->approvedPlan($ds->id);
         if ($plan === null) { return null; }

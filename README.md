@@ -1,7 +1,7 @@
 # ScourJet
 
 Describe the list you need in plain words, "climate tech startups in Germany, with city, founding year and website"
-or "dentists in Casablanca with a phone number", and ScourJet plans the search, reads the web and hands you a
+or "restaurants in Marrakech with a phone number", and ScourJet plans the search, reads the web and hands you a
 verified dataset: a table where every value carries the page it came from, checked before it is kept, and kept fresh
 by running the search again on a schedule and showing what changed.
 

@@ -32,6 +32,8 @@ class CostsController extends AppController
         $nameOf = static fn($d): array => \App\Lib\Harvester\Service\SearchCopy::searchName($d->name, $d->objective);
         $projects = array_map(fn($d) => ['id' => $d->id, 'name' => $nameOf($d)['short'], 'fullName' => $nameOf($d)['full']], $datasets);
         $selected = (string) ($_GET['dataset'] ?? '');
+        // Storage: every search of the workspace, whatever the filter (it scopes the credits only).
+        $storage = self::storage(\App\Lib\Harvester\Service\Usage\StorageMeter::installed()->read($w->id), $datasets, \App\Lib\Clock::now());
         if ($selected !== '') {
             $datasets = array_values(array_filter($datasets, fn($d) => $d->id === $selected));
         }
@@ -54,13 +56,27 @@ class CostsController extends AppController
         $spendOf = SpendRoot::datasets($svc, $spend, $pricing);   // each search's spend as its command center says it
         $aiCredits = static fn(float $usd): ?int => \App\Lib\Account\CostDisplay::aiCreditsAtBalance($usd) ?? \App\Lib\Account\AiCredits::forCurrentAccount($usd);
         $unattributed = 0.0;   // data credits no line names a provider for (earlier runs, a run going on so far)
+        $liveCredits = 0.0;    // the credits of the searches that still exist (a deleted search's rows are gone: not in "a row")
 
         // Each search's figures (SearchUsage), added up: its totals the command center's (SpendSummary), its steps its own.
         // LLM is the AI: the person's own model bill self-hosted (shown in dollars, not metered against the credit cap),
         // credits from the balance hosted; led->monthly is the cap, not a spend.
+        $usages = [];
         foreach ($datasets as $ds) {
             $runs = $svc->runs($ds->id);
             $u = SearchUsage::of($ds, $svc->cost('dataset', $ds->id), $runs, count($svc->rows($ds->id)), $spendOf->of($ds, $runs), $spend, $pricing, $aiCredits, time());
+            $liveCredits += $isHosted ? $u->hostedCredits : $u->dataCredits;
+            $usages[] = $u;
+        }
+        // The searches deleted since still count, as "Deleted search" (their figures and cost lines are kept, no content):
+        // the month's usage stays what it was. Not when the page is scoped to one search.
+        if ($selected === '') {
+            foreach (\App\Lib\Harvester\Service\Usage\DeletedSearches::installed()->of($w->id) as $id => $kept) {
+                $u = SearchUsage::ofDeleted((string) $id, $kept, $svc->cost('dataset', (string) $id), $isHosted, $aiCredits, time());
+                if ($u !== null) { $usages[] = $u; }
+            }
+        }
+        foreach ($usages as $u) {
             $unattributed += $u->unattributed;
             $perDataset[] = $u->entry;
             $usedTotal += $u->dataCredits;
@@ -116,7 +132,7 @@ class CostsController extends AppController
             'usedTotal'      => $usedTotal,
             'monthlyTotal'   => $monthlyTotal,
             // Over the credits shown in the first card (hosted: the AI in credits too).
-            'avgPerRow'      => $totalRows > 0 ? ($isHosted ? (float) $hostedTotal : $usedTotal) / $totalRows : 0.0,
+            'avgPerRow'      => $totalRows > 0 ? $liveCredits / $totalRows : 0.0,
             // Hosted: every search's credits as its row shows them (its lines added up), what is charged only.
             'hostedTotal'    => $isHosted ? $hostedTotal : null,
             'totalRows'      => $totalRows,
@@ -132,7 +148,35 @@ class CostsController extends AppController
             'projects'       => $projects,
             'selected'       => $selected,
             'llmUsd'         => $llmUsd,
+            'storage'        => $storage,
         ]);
+    }
+
+    /**
+     * The Storage tab: the account's figures and one line per search the meter measured that still exists, the biggest
+     * first. Read from what StorageMeter stored (after each run and once a day), never from the disk of the searches.
+     *
+     * @param array<string, \App\Lib\Harvester\Service\Usage\SearchStorage> $measured by search id
+     * @param list<\App\Lib\Harvester\Domain\Dataset> $datasets the workspace's searches
+     * @return array{totals: array<string, int|null>, rows: list<array{id: string, name: string, fullName: string, kept: int, expiring: int, total: int, next: ?int}>, searches: int}
+     */
+    public static function storage(array $measured, array $datasets, int $now): array
+    {
+        $rows = [];
+        $kept = [];
+        foreach ($datasets as $ds) {
+            $m = $measured[$ds->id] ?? null;
+            if ($m === null) { continue; }
+            $kept[] = $m;
+            $name = \App\Lib\Harvester\Service\SearchCopy::searchName($ds->name, $ds->objective);
+            // A date passed since it was measured is due now: it goes at the next sweep or run.
+            $rows[] = ['id' => $ds->id, 'name' => $name['short'], 'fullName' => $name['full'], 'kept' => $m->kept,
+                'expiring' => $m->expiringBytes(), 'total' => $m->total(), 'next' => $m->next !== null ? max($m->next, $now) : null];
+        }
+        usort($rows, static fn(array $a, array $b): int => [$b['total'], $a['name']] <=> [$a['total'], $b['name']]);
+        $totals = \App\Lib\Harvester\Service\Usage\StorageMeter::totals($kept, $now);
+        $totals['next'] = $totals['next'] !== null ? max($totals['next'], $now) : null;
+        return ['totals' => $totals, 'rows' => $rows, 'searches' => count($datasets)];
     }
 
     /**

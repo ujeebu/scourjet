@@ -87,11 +87,11 @@ class PlanCardBrowserTest extends TestCase
             $this->assertTrue($at['setup'] && $at['setupOverTable'] && $at['back'] && $at['backInView'] && $at['proceeded'], $say);
             $this->assertSame(['pill' => 'Run 1 · running', 'run' => 'Run 1', 'ready' => true, 'primaries' => 0,
                 'cmds' => ['Pause', 'Stop', 'Plan', 'Columns', 'Sources']], $at['afterProceed'], $say);
-            // 5. The question first, Proceed off with its reason.
+            // 5. The question first, on its card: its options (the best guess marked), Continue off until one is answered, no Proceed.
             $this->assertTrue($at['qOpened'], $say);
             $this->assertSame(['ScourJet', 'Needs you'], [$at['qWho'], $at['qPill']], $say);
             $this->assertSame(['text' => 'Do you want companies that buy scraping APIs, or that sell them?', 'options' => ['Buyers', 'Sellers'],
-                'proceedDisabled' => true, 'why' => 'Answer the question above first.'], $at['question'], $say);
+                'best' => 'Best guess', 'proceed' => false, 'continueDisabled' => true, 'guesses' => 'Use your best guesses'], $at['question'], $say);
             $this->assertSame(['page' => 0, 'feed' => 0], $at['fits5'], $say);
         }
         $this->assertSame([], $out['pageErrors'] ?? [], 'no script error');

@@ -10,7 +10,7 @@ use Taphra\SqlQuery;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -33,7 +33,7 @@ Taphra (http://www.taphra.com)
  * For key-value backends (Redis) the TTL is passed directly to the store;
  * no table creation is needed.
  */
-class DatabaseSession extends AbstractSession {
+class DatabaseSession extends AbstractSession implements \SessionUpdateTimestampHandlerInterface {
 
   /** @var int DatabaseConnection::ARCHETYPE_* */
   protected $archetype = 0;
@@ -43,6 +43,10 @@ class DatabaseSession extends AbstractSession {
   protected $table     = '';
   /** @var DatabaseConnection|null Active database connection */
   protected $conn      = null;
+  /** @var string databases.yml entry, to reconnect after close() */
+  protected $dbConnection = '';
+  /** @var bool close() ran: open() connects again (a second session_start()) */
+  protected $closed = false;
 
   /**
    * @param  string $dbConnection  Connection name from databases.yml.
@@ -55,6 +59,7 @@ class DatabaseSession extends AbstractSession {
       throw new TaphraException("Could not find '$dbConnection' entry in databases.yml");
     }
 
+    $this->dbConnection = $dbConnection;
     $this->archetype = DatabaseConnection::getArcheTypeByType($dbConfig['type']);
     $this->timeOut   = $timeOut;
 
@@ -81,6 +86,10 @@ class DatabaseSession extends AbstractSession {
    * {@inheritdoc}
    */
   public function open(string $path, string $name): bool {
+    if ($this->closed) {
+      $this->conn   = DatabaseConnection::load($this->dbConnection);
+      $this->closed = false;
+    }
     return true;
   }
 
@@ -90,6 +99,7 @@ class DatabaseSession extends AbstractSession {
   public function close(): bool {
     if ($this->conn !== null) {
       $this->conn->close();
+      $this->closed = true;
     }
     return true;
   }
@@ -174,13 +184,41 @@ class DatabaseSession extends AbstractSession {
    *
    * {@inheritdoc}
    */
-  public function gc(int $maxLifetime): bool {
+  public function gc(int $maxLifetime): int|false {
     if ($this->archetype === DatabaseConnection::ARCHETYPE_RELATIONAL) {
       (new SqlQuery($this->conn))
           ->delete($this->table, new Criteria('expires', '<=', $this->conn->now()))
           ->execute();
     }
-    return true;
+    return 0;
+  }
+
+  // ---------------------------------------------------------------------------
+  // SessionUpdateTimestampHandlerInterface
+  // ---------------------------------------------------------------------------
+
+  /**
+   * With session.use_strict_mode (always on, see Session::applyCookieSettings())
+   * PHP asks this before using a session ID from the cookie: an ID this store
+   * never issued (or one that expired) is refused and a new one is made, so an
+   * attacker cannot plant a session ID they know.
+   */
+  public function validateId(string $sessionId): bool {
+    if ($this->archetype === DatabaseConnection::ARCHETYPE_RELATIONAL) {
+      $row = (new SqlQuery($this->conn))
+          ->select(['id', 'expires'])
+          ->from($this->table)
+          ->where(new Criteria('id', '=', $sessionId))
+          ->fetch(false, false);
+      return !empty($row) && $row['expires'] > date('Y-m-d H:i:s');
+    }
+    $data = $this->conn->findByKey($sessionId);
+    return $data !== null && $data !== false && $data !== '';
+  }
+
+  /** Unchanged data (lazy write): only push the expiry forward. */
+  public function updateTimestamp(string $sessionId, string $data): bool {
+    return $this->write($sessionId, $data);
   }
 
   // ---------------------------------------------------------------------------

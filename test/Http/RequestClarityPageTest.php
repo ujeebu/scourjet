@@ -94,58 +94,106 @@ final class RequestClarityPageTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('data-plan-waits="1"', $page);
 
         $card = $this->card($id);
-        $this->assertStringContainsString('<p class="hint">Three questions first. Nothing has run yet.</p>', $card);
+        $this->assertStringContainsString('<h3 id="pc-title">Before we start</h3>', $card);
+        $this->assertStringContainsString('<p class="hint">Three questions first. Nothing is searched until you answer.</p>', $card);
         $this->assertSame(1, substr_count($card, 'data-pc-questions'), 'one form for all three');
         $this->assertSame(3, substr_count($card, '<fieldset class="pc-qq" data-pc-q>'));
         foreach (['Which condition should count?', 'Unlocked phones only, or carrier deals too?', 'Which retailers count as major?'] as $i => $text) {
             $this->assertStringContainsString('<span class="pc-qmark" aria-hidden="true">' . ($i + 1) . '</span><b dir="auto">' . htmlspecialchars($text, ENT_QUOTES) . '</b>', $card);
         }
-        foreach (['New', 'Refurbished', 'Used', 'Any condition'] as $opt) {
+        // Each its options, the best guess first and marked as such.
+        $this->assertStringContainsString('<label class="pc-opt"><input type="radio" name="answers[counts-1]" value="New"><span dir="auto">New</span><span class="pc-best">Best guess</span></label>', $card);
+        foreach (['Refurbished', 'Used', 'Any condition'] as $opt) {
             $this->assertStringContainsString('<label class="pc-opt"><input type="radio" name="answers[counts-1]" value="' . $opt . '"><span dir="auto">' . $opt . '</span></label>', $card);
         }
+        $this->assertSame(3, substr_count($card, '<span class="pc-best">Best guess</span>'), 'one best guess a question');
         $this->assertStringNotContainsString('value="Open box"', $card, 'at most four options a question');
-        foreach (['counts-1', 'counts-2', 'sources-1'] as $q) {
-            $this->assertStringContainsString('name="other[' . $q . ']" maxlength="200" dir="auto" placeholder="Say what should count"', $card);
+        // And an "Other" box for the person's own words.
+        foreach (['counts-1', 'counts-2', 'scope-1'] as $q) {
+            $this->assertStringContainsString('<label class="pc-opt pc-own"><span class="pc-own-k">Other</span><input type="text" name="other[' . $q . ']" maxlength="200" dir="auto" placeholder="In your own words"', $card);
         }
-        $this->assertSame(3, substr_count($card, '>Something else</label>'));
+        // One primary button that sends the answers, and one that skips them all.
         $this->assertSame(1, substr_count($card, '<button class="btn primary" type="submit" data-busy="Planning…" data-pc-continue>Continue</button>'));
+        $this->assertSame(1, substr_count($card, '<button class="btn ghost" type="submit" name="best_guesses" value="1" data-busy="Planning…" data-pc-guesses>Use your best guesses</button>'));
         $this->assertStringNotContainsString('name="answer"', $card, 'no one-click answer of a single question');
-        $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>', $card);
-        $this->assertStringContainsString('<p class="hint pc-why" id="pc-why">Answer the questions above first.</p>', $card);
-        $this->assertStringContainsString('The plan is made once you answer.', $card);
+        $this->assertStringNotContainsString('form="pc-go"', $card, 'no Proceed before there is a plan: the questions have their own buttons');
+        $this->assertStringNotContainsString('lang=', $card, 'an English request: the page\'s language');
     }
 
     public function test_the_answers_together_plan_the_search(): void
     {
         $id = $this->waiting();
-        $this->htmx('POST', '/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => 'New', 'counts-2' => 'Unlocked', 'sources-1' => 'Any retailer']])->assertOk();
+        $this->htmx('POST', '/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => 'New', 'counts-2' => 'Unlocked', 'scope-1' => 'Any retailer']])->assertOk();
         $this->assertSame([$id], $this->starter->dispatched);
         $ds = $this->svc->getDataset($id);
         $this->assertSame('planning', $ds->search['status']);
         $u = Assignment::fromArray($ds->sources['understanding']);
         $this->assertTrue($u->settled, 'planned with as answered: no reading again');
         $this->assertSame(['Condition: New', 'Lock: Unlocked', 'Retailers: Any retailer'], array_map(static fn(array $x): string => $x['label'] . ': ' . $x['chose'], $u->chosen()));
-        $this->assertStringEndsWith('; New, Unlocked, Outright price', $u->criteria);
+        $this->assertStringEndsWith('; New, Unlocked, Outright price, Any retailer', $u->criteria);
     }
 
     public function test_something_else_in_the_persons_words_wins_over_an_option(): void
     {
         $id = $this->waiting();
         $this->post('/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => 'New', 'counts-2' => 'Unlocked'],
-            'other' => ['counts-1' => 'New or like new with a warranty', 'counts-2' => '', 'sources-1' => 'Apple and the big chains']])->assertRedirect('/datasets/' . $id);
+            'other' => ['counts-1' => 'New or like new with a warranty', 'counts-2' => '', 'scope-1' => 'Apple and the big chains']])->assertRedirect('/datasets/' . $id);
         $u = Assignment::fromArray($this->svc->getDataset($id)->sources['understanding']);
         $this->assertSame(['New or like new with a warranty', 'Unlocked', 'Apple and the big chains'], array_column($u->chosen(), 'chose'));
     }
 
-    public function test_a_question_left_unanswered_changes_nothing(): void
+    public function test_a_question_left_unanswered_keeps_its_best_guess_and_none_answered_changes_nothing(): void
     {
         $id = $this->waiting();
-        $this->post('/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => 'New', 'counts-2' => 'Unlocked']])
-            ->assertRedirect('/datasets/' . $id . '?err=answers_missing');
+        $this->post('/datasets/' . $id . '/search/answer', ['answers' => []])->assertRedirect('/datasets/' . $id . '?err=answers_missing');
         $this->assertSame([], $this->starter->dispatched);
         $this->assertSame('waiting', $this->svc->getDataset($id)->search['status']);
-        $r = $this->htmx('POST', '/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => 'New'], 'other' => ['sources-1' => 'Any']])->assertOk();
-        $this->assertStringContainsString('Answer each question: pick an option, or write what should count.', (string) $r->getHeader('HX-Trigger'));
+        $r = $this->htmx('POST', '/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => ''], 'other' => ['scope-1' => '  ']])->assertOk();
+        $this->assertStringContainsString('Pick an answer, write your own, or use the best guesses.', (string) $r->getHeader('HX-Trigger'));
+        // Two answered, one left: planned, that one with its best guess.
+        $this->post('/datasets/' . $id . '/search/answer', ['answers' => ['counts-1' => 'Used', 'counts-2' => 'Unlocked']])->assertRedirect('/datasets/' . $id);
+        $u = Assignment::fromArray($this->svc->getDataset($id)->sources['understanding']);
+        $this->assertSame(['Condition: Used', 'Lock: Unlocked'], array_map(static fn(array $x): string => $x['label'] . ': ' . $x['chose'], $u->chosen()));
+        $this->assertContains('Retailers: National chains and the maker\'s own store', array_map(static fn(array $x): string => $x['label'] . ': ' . $x['chose'], $u->assumed()));
+    }
+
+    public function test_use_your_best_guesses_skips_them_all(): void
+    {
+        $id = $this->waiting();
+        $this->htmx('POST', '/datasets/' . $id . '/search/answer', ['best_guesses' => '1', 'answers' => ['counts-1' => 'Used']])->assertOk();
+        $this->assertSame([$id], $this->starter->dispatched);
+        $ds = $this->svc->getDataset($id);
+        $this->assertSame('planning', $ds->search['status']);
+        $u = Assignment::fromArray($ds->sources['understanding']);
+        $this->assertTrue($u->settled);
+        $this->assertSame([], $u->chosen(), 'nothing answered, a pick made before the skip included');
+        $this->assertSame(['Condition: New', 'Lock: Unlocked', 'Price: Outright price', 'Retailers: National chains and the maker\'s own store', 'Prices as of: Today', 'Languages: English'],
+            array_map(static fn(array $x): string => $x['label'] . ': ' . $x['chose'], $u->assumed()), 'each planned with its best guess');
+        // A second skip (a double click) changes nothing: held while the search plans (409), never planned twice.
+        $this->htmx('POST', '/datasets/' . $id . '/search/answer', ['best_guesses' => '1'])->assertStatus(409);
+        $this->assertSame([$id], $this->starter->dispatched);
+    }
+
+    public function test_the_card_is_in_the_requests_language(): void
+    {
+        $id = $this->waiting();
+        $this->svc->patchDataset($id, static fn(\App\Lib\Harvester\Domain\Dataset $d): array => ['search' => array_replace($d->search, ['pending' => array_replace($d->search['pending'], ['lang' => 'fr'])])]);
+        $card = $this->card($id);
+        $this->assertStringContainsString(' lang="fr"', $card);
+        $this->assertStringContainsString('<h3 id="pc-title">Avant de commencer</h3>', $card);
+        $this->assertStringContainsString("<p class=\"hint\">Trois questions d\u{2019}abord. Rien n\u{2019}est cherch\u{e9} avant votre r\u{e9}ponse.</p>", $card);
+        $this->assertStringContainsString('<span class="pc-best">Le plus probable</span>', $card);
+        $this->assertStringContainsString('<span class="pc-own-k">Autre réponse</span>', $card);
+        $this->assertStringContainsString('placeholder="Avec vos mots"', $card);
+        $this->assertStringContainsString('data-pc-continue>Continuer</button>', $card);
+        $this->assertStringContainsString('data-pc-guesses>Décidez pour moi</button>', $card);
+        $this->svc->patchDataset($id, static fn(\App\Lib\Harvester\Domain\Dataset $d): array => ['search' => array_replace($d->search, ['pending' => array_replace($d->search['pending'], ['lang' => 'es'])])]);
+        $es = $this->card($id);
+        $this->assertStringContainsString('<h3 id="pc-title">Antes de empezar</h3>', $es);
+        $this->assertStringContainsString('data-pc-guesses>Decide por mí</button>', $es);
+        // A language the catalogs do not hold: the card's words in English (its questions are the reading's, in its own).
+        $this->svc->patchDataset($id, static fn(\App\Lib\Harvester\Domain\Dataset $d): array => ['search' => array_replace($d->search, ['pending' => array_replace($d->search['pending'], ['lang' => 'de'])])]);
+        $this->assertStringContainsString('<h3 id="pc-title">Before we start</h3>', $this->card($id));
     }
 
     public function test_an_old_search_waiting_on_one_question_is_answered_as_before(): void
@@ -157,11 +205,9 @@ final class RequestClarityPageTest extends ScourjetHttpTestCase
             'search' => SearchState::fresh([])->with(['status' => 'waiting', 'pending' => ['step' => 'Understanding the request', 'question' => $q]])->toArray(),
         ]);
         $card = $this->card($ds->id);
-        $this->assertStringContainsString('<p class="hint">One question first. Nothing has run yet.</p>', $card);
-        $this->assertStringContainsString('<input type="hidden" name="answer" value="Stores">', $card);
-        $this->assertStringNotContainsString('data-pc-questions', $card);
-        $this->assertStringContainsString('<p class="hint pc-why" id="pc-why">Answer the question above first.</p>', $card);
-        $this->htmx('POST', '/datasets/' . $ds->id . '/search/answer', ['answer' => 'Stores'])->assertOk();
+        $this->assertStringContainsString('<p class="hint">One question first. Nothing is searched until you answer.</p>', $card);
+        $this->assertStringContainsString('<input type="radio" name="answers[reading]" value="Stores">', $card, 'on the same card as several');
+        $this->htmx('POST', '/datasets/' . $ds->id . '/search/answer', ['answers' => ['reading' => 'Stores']])->assertOk();
         $u = $this->svc->getDataset($ds->id)->sources['understanding'];
         $this->assertSame(['Stores', $q], [$u['answer'], $u['question']], 'kept as it always was');
         $this->assertArrayNotHasKey('settled', $u);
@@ -201,7 +247,7 @@ final class RequestClarityPageTest extends ScourjetHttpTestCase
         $u = Assignment::fromArray($ds->sources['understanding']);
         $this->assertTrue($u->settled);
         $this->assertSame(['Condition', 'Lock', 'Price', 'Retailers'], array_column($u->chosen(), 'label'));
-        $this->assertStringEndsWith('; New, Unlocked, Monthly plan price', $u->criteria);
+        $this->assertStringEndsWith('; New, Unlocked, Monthly plan price, Apple, Best Buy, Amazon, Currys, Argos', $u->criteria);
         $this->assertSame([$this->svc->getPlan($id)->id], [(string) ($ds->stats['plan_card_before']['plan'] ?? '')], 'the card as it was, to mark what the new plan changes');
     }
 

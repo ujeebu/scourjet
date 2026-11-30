@@ -76,6 +76,11 @@ class LocaleMiddleware implements MiddlewareInterface
         }
     }
 
+    /**
+     * Detect the locale, make it the active L10n locale and the request's
+     * "locale" attribute, then (when enabled) remember it in a cookie on the
+     * response.
+     */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $locale = $this->detect($request);
@@ -195,7 +200,7 @@ class LocaleMiddleware implements MiddlewareInterface
      */
     private function isAccepted(string $locale): bool
     {
-        if ($locale === '') {
+        if ($locale === '' || !\Taphra\L10n::isValidLocale($locale)) {
             return false;
         }
         if (empty($this->supported)) {

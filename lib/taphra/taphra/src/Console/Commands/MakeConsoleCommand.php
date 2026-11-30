@@ -6,18 +6,21 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:console <Name>`
  *
- * Generates both a Taphra\Console\Command subclass (modern) in app/Console/
- * and a legacy ConsoleController stub in app/Controllers/ for BC.
+ * Generates a Taphra\Console\Command subclass in app/Console/.
  */
 #[AsCommand(name: 'make:console')]
 class MakeConsoleCommand extends Command
 {
     protected static $defaultName = 'make:console';
 
+    /**
+     * Declare the name argument: the class name, without the Command suffix.
+     */
     protected function configure(): void
     {
         $this
@@ -25,6 +28,11 @@ class MakeConsoleCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Command class name');
     }
 
+    /**
+     * Write app/Console/<Name>Command.php, a Taphra\Console\Command named
+     * app:<kebab-name> (SendEmails gives app:send-emails). The application finds it
+     * there on the next run. Fails when the file already exists.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -32,7 +40,11 @@ class MakeConsoleCommand extends Command
             return Command::FAILURE;
         }
 
-        $name      = ucfirst($input->getArgument('name'));
+        $name      = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $consolePath = APP_PATH . DIRECTORY_SEPARATOR . 'Console';
         $filename  = $consolePath . DIRECTORY_SEPARATOR . "{$name}Command.php";
 
@@ -51,17 +63,11 @@ class MakeConsoleCommand extends Command
 
         $stub = <<<PHP
 <?php
-{$nsDecl}use Taphra\Console\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
+{$nsDecl}use Symfony\Component\Console\Attribute\AsCommand;
+use Taphra\Console\Command;
 
+#[AsCommand(name: 'app:$cmdName', description: 'Describe your command here')]
 class {$name}Command extends Command {
-
-  protected static \$defaultName = 'app:$cmdName';
-
-  protected function configure(): void {
-    \$this->setDescription('Describe your command here');
-  }
 
   protected function handle(): int {
     \$this->info('Hello from {$name}Command!');

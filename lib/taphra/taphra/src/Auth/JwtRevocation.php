@@ -26,7 +26,7 @@ namespace Taphra\Auth;
  */
 class JwtRevocation
 {
-    private const CACHE_PREFIX = '_wa_jwt_revoked_';
+    private const CACHE_PREFIX = 'tphr_jwt_revoked_';
 
     /**
      * Add a token's jti to the revocation list.

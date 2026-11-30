@@ -4,7 +4,6 @@ namespace App\Lib\Harvester\Llm;
 use App\Lib\Harvester\LlmMeter;
 use App\Lib\Harvester\Money\{ActiveSpendGuard, SpendRefused, WorstCost};
 use Taphra\Ai\AI;
-use Taphra\Ai\StructuredOutput;
 
 /**
  * Live implementation. Requires the Taphra AI layer to be configured beforehand
@@ -207,15 +206,16 @@ final class TaphraLlm implements Llm, NamesModels
             $answer = $this->guarded($ticket, fn(): LlmAnswer => $this->answer(new LlmCall($this->role, $model, 'extract', $messages, $schema, $opts, $caller),
                 fn(): LlmAnswer => $this->routed($model, $sent, $effort, function (\Taphra\Ai\ProviderInterface $client, ?string $asked) use ($schema, $messages, $model, $sent, $room, $opts, $reached): LlmAnswer {
                     $reached['model'] = true;
-                    // The model's raw text is kept for a recording, as StructuredOutput got it.
+                    // The model's raw text is kept for a recording, as the client gave it.
                     $raw = new \ArrayObject();
                     try {
                         // A caller's sampling setting (the drafting settings: Planner::DRAFTING) goes to the provider, for a model that
                         // takes one; the model too for a client that pins it (the content check's). A routed call asks its connection's.
                         $settings = self::extractSettings($opts, $room, $model, $this->sendsNamed(), $asked ?? $sent);
                         if ($asked !== null) { $settings['model'] = $asked; }
-                        $out = StructuredOutput::from(new CapturingProvider($client, $raw))->schema($schema)
-                            ->extract($messages, $settings);
+                        // Read as ScourJet reads a structured answer (StructuredAnswers), not against the whole schema.
+                        $reply = (new CapturingProvider($client, $raw))->withOutputSchema($schema)->complete($messages, $settings);
+                        $out = StructuredAnswers::read($reply, $schema);
                     } catch (\Throwable $e) {
                         \App\Lib\Account\AiRefusal::note($e);
                         // An answer the model gave and the layer could not read was billed: its usage is kept. One it declined, or

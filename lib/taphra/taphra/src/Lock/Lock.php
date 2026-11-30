@@ -6,7 +6,7 @@ use Taphra\Config;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -46,14 +46,15 @@ class Lock extends TaphraObject
 
         $key = "$lockName.$driver";
         if (!isset(self::$instances[$key])) {
-            $className           = 'Taphra\\Lock\\' . getInstance()->getInflector()->classify($driver) . 'Lock';
+            $className           = 'Taphra\\Lock\\' . \Taphra\Framework::getInstance()->getInflector()->classify($driver) . 'Lock';
             self::$instances[$key] = new $className($lockName);
         }
         return self::$instances[$key];
     }
 
     /**
-     * Acquire a named lock, blocking until it is available.
+     * Try to acquire a named lock. The file driver does not wait; the database
+     * driver waits up to app.lock.timeout milliseconds (default 0).
      *
      * @param  string                $lockName  Unique lock identifier.
      * @param  LockType|string|false $use       Driver, or false to use the app.yml default.

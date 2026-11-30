@@ -13,11 +13,12 @@ use App\Test\Support\ClarityFixture;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The request's reading gets the request right with the person (the operator, 2026-11-23): it lists its assumptions wherever
- * another reading would change the rows (what counts, which sources, the time window, the place, the languages), asks those
- * of high impact the request leaves open before anything is spent (at most three questions, each up to four options, in the
- * request's language), plans with the others as its best guess, shown on the plan, and its answers and guesses reach both
- * planners and what makes a row count. Every AI answer is a fake.
+ * The request's reading gets the request right with the person (the operator, 2026-11-23 and 2026-11-29): it lists its
+ * assumptions wherever another reading would change the rows (what a named thing is, what counts, the scope, what one row is,
+ * the place, the time window, which details matter), each with its stakes, asks its open ones before anything is searched or
+ * spent (at most three questions, highest stakes first, each up to four options with its best guess first, in the request's
+ * language), plans with the others as its best guess, shown on the plan, and its answers and guesses reach both planners and
+ * what makes a row count. Every AI answer is a fake.
  */
 final class RequestClarityTest extends TestCase
 {
@@ -46,7 +47,7 @@ final class RequestClarityTest extends TestCase
         $this->assertTrue($a->waits(), 'it waits before it plans');
         $this->assertFalse($a->asks(), 'its own reading is sure of the kind: no question of its own');
         $qs = $a->questions();
-        $this->assertSame(['counts-1', 'counts-2', 'sources-1'], array_column($qs, 'id'));
+        $this->assertSame(['counts-1', 'counts-2', 'scope-1'], array_column($qs, 'id'));
         $this->assertSame(['Which condition should count?', 'Unlocked phones only, or carrier deals too?', 'Which retailers count as major?'], array_column($qs, 'text'));
         // Its choice first, then the alternatives: at most four options (the free text "something else" is the card's own).
         $this->assertSame(['New', 'Refurbished', 'Used', 'Any condition'], $qs[0]['options']);
@@ -80,7 +81,7 @@ final class RequestClarityTest extends TestCase
         $this->assertTrue($one(['alternatives' => ['B'], 'question' => 'A or B?'])->waits(), 'what counts, open, with a question and an alternative: asked');
         $this->assertTrue($one(['alternatives' => ['B'], 'impact' => 'low', 'question' => 'A or B?'])->waits(), 'whatever the model says of its impact');
         $this->assertSame('high', $one(['alternatives' => ['B'], 'impact' => 'low', 'question' => 'A or B?'])->assumptions[0]['impact'], 'the rule\'s, kept');
-        $this->assertFalse($one(['alternatives' => ['B'], 'impact' => 'high', 'question' => 'A or B?', 'about' => 'time'])->waits(), 'a kind that is never asked: assumed');
+        $this->assertFalse($one(['alternatives' => ['B'], 'impact' => 'high', 'question' => 'A or B?', 'about' => 'value'])->waits(), 'a kind that is never asked: assumed');
         $this->assertFalse($one(['alternatives' => [], 'question' => 'A?'])->waits(), 'no alternative: nothing to choose');
         $this->assertFalse($one(['alternatives' => ['B'], 'question' => ''])->waits(), 'no question: assumed');
         $this->assertSame([], self::read($base + ['assumptions' => [['about' => 'counts', 'label' => 'Kind', 'chose' => 'Listings', 'alternatives' => ['Ads'], 'impact' => 'high', 'question' => 'Which?']]], 'Listings')->assumptions,
@@ -105,14 +106,15 @@ final class RequestClarityTest extends TestCase
         // The reading is told to write them in the request's language; the search asks them as written.
         $this->assertStringContainsString('Write label, chose, alternatives and question in the request\'s language', AssignmentReader::system());
         foreach (array_keys(Assumptions::kinds()) as $k) { $this->assertStringContainsString('"' . $k . '"', AssignmentReader::system()); }
-        $this->assertSame(['unit', 'counts', 'scope', 'sources', 'time', 'place', 'languages', 'value'], AssignmentReader::schema()['properties']['assumptions']['items']['properties']['about']['enum']);
+        $this->assertSame(['name', 'counts', 'scope', 'unit', 'place', 'time', 'details', 'sources', 'languages', 'value'], AssignmentReader::schema()['properties']['assumptions']['items']['properties']['about']['enum']);
+        $this->assertSame(['high', 'medium', 'low'], AssignmentReader::schema()['properties']['assumptions']['items']['properties']['stakes']['enum'], 'the stakes are the reading\'s say');
         $this->assertArrayNotHasKey('impact', AssignmentReader::schema()['properties']['assumptions']['items']['properties'], 'the impact is the search\'s rule, never asked of the model');
         $fr = ['named' => [], 'lookups' => [], 'kind' => 'offre de prix', 'criteria' => 'chez un grand distributeur', 'confidence' => 'medium', 'reason' => 'x',
             'assumptions' => [['about' => 'counts', 'label' => 'État', 'chose' => 'Neuf', 'alternatives' => ['Reconditionné', 'Occasion'], 'impact' => 'high', 'question' => 'Quel état doit compter ?']]];
         $a = self::read($fr, 'Prix de l\'iPhone 17 Pro chez les grands distributeurs français, avec le prix et l\'état');
         $this->assertSame([['id' => 'counts-1', 'text' => 'Quel état doit compter ?', 'options' => ['Neuf', 'Reconditionné', 'Occasion']]], $a->questions());
-        // A request that names no condition plans with new as its best guess, in its language too (Impact::settled).
-        $this->assertSame([], self::read($fr, 'Prix de l\'iPhone 17 Pro chez les grands distributeurs français')->questions());
+        // A request that names no condition is asked it too: what counts is the person's to say.
+        $this->assertSame(['Quel état doit compter ?'], array_column(self::read($fr, 'Prix de l\'iPhone 17 Pro chez les grands distributeurs français')->questions(), 'text'));
     }
 
     public function test_the_reading_prompt_names_no_use_case(): void
@@ -136,7 +138,7 @@ final class RequestClarityTest extends TestCase
         $this->assertSame($qs, Assignment::pendingQuestions($p));
         $this->assertSame([['id' => Assignment::READING, 'text' => 'Which?', 'options' => ['A', 'B']]], Assignment::pendingQuestions($one), 'an old search\'s one question');
         // Answers by id or in the questions' order; blanks left out, each one line of at most 200 characters.
-        $this->assertSame(['counts-1' => 'New', 'sources-1' => 'Apple, Best Buy'], Assignment::answersFor($p, ['sources-1' => " Apple,\n Best Buy ", 'counts-1' => 'New', 'counts-2' => ' ']));
+        $this->assertSame(['counts-1' => 'New', 'scope-1' => 'Apple, Best Buy'], Assignment::answersFor($p, ['scope-1' => " Apple,\n Best Buy ", 'counts-1' => 'New', 'counts-2' => ' ']));
         $this->assertSame(['counts-1' => 'Used', 'counts-2' => 'Unlocked'], Assignment::answersFor($p, ['Used', 'Unlocked']));
         $this->assertSame([Assignment::READING => 'A'], Assignment::answersFor($one, ['A']));
         $this->assertSame(200, mb_strlen(Assignment::answersFor($one, [str_repeat('x', 300)])[Assignment::READING]));
@@ -144,13 +146,13 @@ final class RequestClarityTest extends TestCase
 
     public function test_answers_about_assumptions_settle_the_reading_and_plan_with_no_reading_again(): void
     {
-        $answered = self::read()->answered(['counts-1' => 'New', 'counts-2' => 'Unlocked', 'sources-1' => 'Apple, Best Buy, Amazon, Currys, Argos']);
+        $answered = self::read()->answered(['counts-1' => 'New', 'counts-2' => 'Unlocked', 'scope-1' => 'Apple, Best Buy, Amazon, Currys, Argos']);
         $this->assertTrue($answered->settled);
         $this->assertFalse($answered->waits(), 'nothing is asked again');
         $this->assertSame(['Condition', 'Lock', 'Retailers'], array_column($answered->chosen(), 'label'));
         $this->assertSame(['New', 'Refurbished', 'Used', 'Any condition'], Assumptions::options($answered->chosen()[0]), 'the choice first, its alternatives kept');
-        $this->assertSame('the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price', $answered->criteria,
-            'what counts reaches what makes a row count: new, unlocked, outright');
+        $this->assertSame('the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price, Apple, Best Buy, Amazon, Currys, Argos', $answered->criteria,
+            'what counts reaches what makes a row count: new, unlocked, outright, the retailers chosen');
         // Planned with it: no AI reading, nothing asked, no longer settled once planned.
         $llm = new FakeLlm();
         $planned = (new Understander(new AssignmentReader($llm, 'm')))->understand(self::REQUEST, Assignment::fromArray($answered->toArray()));
@@ -183,10 +185,10 @@ final class RequestClarityTest extends TestCase
 
     public function test_a_changed_choice_is_folded_in_once_and_a_replan_never_asks_it_again(): void
     {
-        $a = self::read()->answered(['counts-1' => 'New', 'counts-2' => 'Unlocked', 'sources-1' => 'Any retailer']);
+        $a = self::read()->answered(['counts-1' => 'New', 'counts-2' => 'Unlocked', 'scope-1' => 'Any retailer']);
         $b = Assignment::fromArray($a->choosing('counts-1', 'Refurbished')->toArray());
         $this->assertTrue($b->settled);
-        $this->assertSame('the iPhone 17 Pro 256 GB offered by a major US or UK retailer; Refurbished, Unlocked, Outright price', $b->criteria, 'the old choice is gone, not added to');
+        $this->assertSame('the iPhone 17 Pro 256 GB offered by a major US or UK retailer; Refurbished, Unlocked, Outright price, Any retailer', $b->criteria, 'the old choice is gone, not added to');
         $this->assertSame(['Refurbished', 'New', 'Used', 'Any condition'], Assumptions::options($b->chosen()[0]));
         // Planned again with a change of the request (a fresh reading): the person's choices are told and kept, never asked again.
         $llm = (new FakeLlm())->pushExtract(self::READING);
@@ -211,15 +213,15 @@ final class RequestClarityTest extends TestCase
 
     public function test_the_choices_reach_v2s_source_plan_v1s_planner_and_the_setup(): void
     {
-        $a = self::read()->answered(['counts-1' => 'New', 'counts-2' => 'Unlocked', 'sources-1' => 'Apple, Best Buy, Amazon, Currys, Argos']);
+        $a = self::read()->answered(['counts-1' => 'New', 'counts-2' => 'Unlocked', 'scope-1' => 'Apple, Best Buy, Amazon, Currys, Argos']);
         $settled = 'SETTLED WITH THE PERSON (plan by these, as if the request said them): Condition: New (the person\'s choice); every row must meet it; '
             . 'Lock: Unlocked (the person\'s choice); every row must meet it; Price: Outright price (assumed: the best guess, shown on the plan); every row must meet it; '
-            . 'Retailers: Apple, Best Buy, Amazon, Currys, Argos (the person\'s choice); Prices as of: Today (assumed: the best guess, shown on the plan); '
+            . 'Retailers: Apple, Best Buy, Amazon, Currys, Argos (the person\'s choice); every row must meet it; Prices as of: Today (assumed: the best guess, shown on the plan); '
             . 'Languages: English (assumed: the best guess, shown on the plan)';
         $k = UjeebuKnowledge::installed();
         $v2 = SourcePlanPrompt::messages(self::dataset($a), new Arsenal($k, ToolCatalog::installed($k)), [], 8)[1]['content'];
         $this->assertStringContainsString($settled, $v2);
-        $this->assertStringContainsString('in scope: the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price', $v2);
+        $this->assertStringContainsString('in scope: the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price, Apple, Best Buy, Amazon, Currys, Argos', $v2);
         $llm = (new FakeLlm())->pushExtract(['seed_queries' => ['iPhone 17 Pro 256GB price'], 'steps' => [], 'escalation_ladder' => []]);
         (new PlannerPlanDrafter(new Planner($llm, 'm')))->draft(self::dataset($a));
         $this->assertStringContainsString($settled . '.', $llm->promptText(0), 'v1\'s planner');
@@ -229,7 +231,7 @@ final class RequestClarityTest extends TestCase
         $this->assertStringContainsString('"choices":["Condition: New (the person\'s choice); every row must meet it"', $synth->lastUserMessage());
         // The row checks read what makes a row count: the engine's contract carries it as its qualifier.
         $contract = \App\Lib\Engine\Contract\JobContract::fromAssignment($a, [], 'US, UK', ['en'], 50);
-        $this->assertSame(['the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price'], $contract->qualifiers);
+        $this->assertSame(['the iPhone 17 Pro 256 GB offered by a major US or UK retailer; New, Unlocked, Outright price, Apple, Best Buy, Amazon, Currys, Argos'], $contract->qualifiers);
     }
 
     public function test_a_reading_without_choices_leaves_every_prompt_as_it_was(): void

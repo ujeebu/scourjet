@@ -17,21 +17,30 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Examples:
  *   php taphra db:seed                      # run DatabaseSeeder
  *   php taphra db:seed --class=UserSeeder   # run a specific seeder
- *   php taphra db:seed --fresh              # drop+migrate first, then seed
+ *   php taphra db:seed --fresh              # migrate:reset first, then seed
  */
 #[AsCommand(name: 'db:seed')]
 class DbSeedCommand extends Command
 {
     protected static $defaultName = 'db:seed';
 
+    /**
+     * Declare the --class option (default DatabaseSeeder) and the --fresh flag.
+     */
     protected function configure(): void
     {
         $this
             ->setDescription('Seed the database with records from app/Seeds/')
             ->addOption('class', null, InputOption::VALUE_OPTIONAL, 'Seeder class to run', 'DatabaseSeeder')
-            ->addOption('fresh', null, InputOption::VALUE_NONE, 'Drop all tables and re-run all migrations before seeding');
+            ->addOption('fresh', null, InputOption::VALUE_NONE, 'Roll back every migration and run them all again (migrate:reset) before seeding');
     }
 
+    /**
+     * Run one seeder class with the console as its output. The class is looked up
+     * as given, then in the app's Seeds namespace, then after loading every file in
+     * app/Seeds/. With --fresh, migrate:reset runs first, and seeding stops when it
+     * fails.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -39,11 +48,15 @@ class DbSeedCommand extends Command
             return Command::FAILURE;
         }
 
-        // --fresh: re-run migrate first
+        // --fresh: migrate:reset first (every migration down, then all up).
         if ($input->getOption('fresh')) {
-            $output->writeln('<comment>Dropping tables and re-running migrations...</comment>');
-            $migrate = $this->getApplication()->find('migrate');
-            $migrate->run(new \Symfony\Component\Console\Input\ArrayInput(['--fresh' => true]), $output);
+            $output->writeln('<comment>Rolling back every migration and running them all again...</comment>');
+            $reset = $this->getApplication()?->find('migrate:reset');
+            $code  = $reset ? $reset->run(new \Symfony\Component\Console\Input\ArrayInput([]), $output) : Command::FAILURE;
+            if ($code !== Command::SUCCESS) {
+                $output->writeln('<error>migrate:reset failed; nothing was seeded.</error>');
+                return Command::FAILURE;
+            }
             $output->writeln('');
         }
 

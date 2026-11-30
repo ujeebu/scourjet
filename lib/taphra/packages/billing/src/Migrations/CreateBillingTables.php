@@ -10,6 +10,10 @@ namespace Taphra\Billing\Migrations;
  */
 class CreateBillingTables
 {
+    /**
+     * Create billing_customers and billing_subscriptions. A table that already
+     * exists is skipped, so running it again is safe.
+     */
     public function up(\Taphra\SchemaBuilder $schema): void
     {
         // ── billing_customers ─────────────────────────────────────────────────
@@ -44,6 +48,7 @@ class CreateBillingTables
         }
     }
 
+    /** Drop both billing tables (subscriptions first), when they exist. */
     public function down(\Taphra\SchemaBuilder $schema): void
     {
         $schema->dropIfExists('billing_subscriptions');

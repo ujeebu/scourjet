@@ -9,6 +9,7 @@ use Psr\Log\AbstractLogger;
  */
 class Psr3NullLogger extends AbstractLogger
 {
+    /** Discard the message. */
     public function log(mixed $level, string|\Stringable $message, array $context = []): void
     {
         // intentionally empty

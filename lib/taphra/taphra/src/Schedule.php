@@ -1,16 +1,20 @@
 <?php
 namespace Taphra;
 
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Schedule DSL — define recurring tasks in app/Console/Kernel.php:
+ * Schedule DSL: define recurring tasks in app/Console/Kernel.php, as plain
+ * calls or in the schedule() method of a Kernel class (see loadKernel()):
  *
  *   Schedule::command('queue:work')->everyMinute();
  *   Schedule::call(fn() => ...)->daily()->at('08:00');
  *   Schedule::command('send:digest')->weekdays()->at('09:00');
  *
  * Tasks run via `php taphra schedule:run` (intended as a 1-minute cron).
+ * A task that throws is logged (category "Schedule") and reported; the
+ * other due tasks still run, and schedule:run exits non-zero.
  */
 class Schedule
 {
@@ -20,6 +24,13 @@ class Schedule
     /** @var ScheduledTask[] */
     private $tasks = [];
 
+    /** @var array<int, array{task: string, message: string, exception: \Throwable}> Failures of the last runDue(). */
+    private $failures = [];
+
+    /** @var bool Whether loadKernel() has run for this schedule. */
+    private $kernelLoaded = false;
+
+    /** The process-wide schedule that Schedule::command() and Schedule::call() add to. */
     public static function getInstance(): self
     {
         if (self::$instance === null) {
@@ -58,177 +69,111 @@ class Schedule
 
     /**
      * Run all tasks that are due at this moment.
-     * Returns the number of tasks that ran.
+     *
+     * A task that throws does not stop the run: the error is logged, written
+     * to $output and kept for getFailures(), and the next due task runs.
+     * Returns the number of due tasks that were started, failed ones included.
      */
     public function runDue(?OutputInterface $output = null): int
     {
-        // Load app Kernel if it exists
-        if (defined('APP_PATH')) {
-            $kernelFile = APP_PATH . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Kernel.php';
-            if (file_exists($kernelFile)) {
-                require_once $kernelFile;
-            }
-        }
+        $this->loadKernel();
 
+        $this->failures = [];
         $ran = 0;
         $now = new \DateTime();
 
         foreach ($this->tasks as $task) {
-            if ($task->isDue($now)) {
-                $task->run($output);
+            try {
+                if (!$task->isDue($now)) {
+                    continue;
+                }
                 $ran++;
+                $task->run($output);
+            } catch (\Throwable $e) {
+                $this->recordFailure($task, $e, $output);
             }
         }
 
         return $ran;
     }
-}
-
-/**
- * A single scheduled task with a cron expression.
- */
-class ScheduledTask
-{
-    /** @var string */
-    private $name;
-
-    /** @var callable|null */
-    private $callback;
-
-    /** @var string minute hour dom month dow */
-    private $expression = '* * * * *';
-
-    /** @var string|null override time for at() */
-    private $atTime = null;
-
-    public function __construct(string $name, ?callable $callback)
-    {
-        $this->name     = $name;
-        $this->callback = $callback;
-    }
-
-    // ---- Frequency methods ----
-
-    public function everyMinute(): self   { $this->expression = '* * * * *';    return $this; }
-    public function everyFiveMinutes(): self { $this->expression = '*/5 * * * *'; return $this; }
-    public function everyTenMinutes(): self  { $this->expression = '*/10 * * * *'; return $this; }
-    public function hourly(): self        { $this->expression = '0 * * * *';    return $this; }
-    public function daily(): self         { $this->expression = '0 0 * * *';    return $this; }
-    public function weekly(): self        { $this->expression = '0 0 * * 0';    return $this; }
-    public function monthly(): self       { $this->expression = '0 0 1 * *';    return $this; }
-    public function weekdays(): self      { $this->expression = '0 0 * * 1-5';  return $this; }
-    public function weekends(): self      { $this->expression = '0 0 * * 6,0';  return $this; }
-    public function cron(string $expression): self { $this->expression = $expression; return $this; }
 
     /**
-     * Set the time for daily/weekly/monthly tasks: at('08:00').
+     * Define the app's tasks from APP_PATH/Console/Kernel.php, once per
+     * schedule. runDue() calls it; so does schedule:list.
+     *
+     * The file is either a plain list of Schedule:: calls, which run when it
+     * is included, or it declares a Kernel class (APP_NAMESPACE\Console\Kernel,
+     * or Kernel in an app without a namespace) whose schedule() method defines
+     * the tasks. schedule() may be static; when it takes a parameter, it gets
+     * this Schedule.
      */
-    public function at(string $time): self
+    public function loadKernel(): void
     {
-        [$h, $m] = explode(':', $time) + [0, '0'];
-        $parts = explode(' ', $this->expression);
-        $parts[0] = (int) $m;
-        $parts[1] = (int) $h;
-        $this->expression = implode(' ', $parts);
-        return $this;
-    }
-
-    // ---- Execution ----
-
-    public function isDue(\DateTime $now): bool
-    {
-        return $this->matchesCron($this->expression, $now);
-    }
-
-    public function run(?OutputInterface $output = null): void
-    {
-        if ($this->callback !== null) {
-            ($this->callback)();
-            if ($output) {
-                $output->writeln('[schedule] Ran callable: ' . $this->name);
-            }
-        } else {
-            // Run as a shell command via taphra binary
-            if (defined('APP_PATH')) {
-                $bin = APP_PATH . '/../taphra';
-                $cmd = PHP_BINARY . ' ' . escapeshellarg($bin) . ' ' . $this->name;
-            } else {
-                $cmd = PHP_BINARY . ' taphra ' . $this->name;
-            }
-            passthru($cmd);
-            if ($output) {
-                $output->writeln('[schedule] Ran: ' . $this->name);
-            }
+        if ($this->kernelLoaded || !defined('APP_PATH')) {
+            return;
         }
-    }
+        $this->kernelLoaded = true;
 
-    public function toArray(): array
-    {
-        return [
-            'name'       => $this->name,
-            'expression' => $this->expression,
-            'next'       => $this->nextRun(),
-        ];
-    }
+        $file = APP_PATH . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Kernel.php';
+        if (!is_file($file)) {
+            return;
+        }
+        require_once $file;   // a no-op when the autoloader has already included it
 
-    private function nextRun(): string
-    {
-        // Simple: show cron expression and leave next-run calculation to an external tool
-        return '(cron: ' . $this->expression . ')';
+        $ns      = defined('APP_NAMESPACE') ? trim((string) APP_NAMESPACE, '\\') : '';
+        $classes = $ns !== '' ? [$ns . '\\Console\\Kernel', 'Kernel'] : ['Kernel'];
+        $real    = realpath($file);
+        foreach ($classes as $class) {
+            if (!class_exists($class, false) || !method_exists($class, 'schedule')) {
+                continue;
+            }
+            // Only the class this file declares, never another class called Kernel.
+            if ((new \ReflectionClass($class))->getFileName() !== $real) {
+                continue;
+            }
+            $method = new \ReflectionMethod($class, 'schedule');
+            $method->invokeArgs(
+                $method->isStatic() ? null : new $class(),
+                $method->getNumberOfParameters() > 0 ? [$this] : []
+            );
+            return;
+        }
     }
 
     /**
-     * Minimal cron expression matcher.
-     * Supports: asterisk, N, step (every N), N-M range, N,M list.
+     * The tasks that failed during the last runDue(), in the order they ran.
+     * 'task' is ScheduledTask::describe(), 'message' the exception class and message.
+     *
+     * @return array<int, array{task: string, message: string, exception: \Throwable}>
      */
-    private function matchesCron(string $expression, \DateTime $now): bool
+    public function getFailures(): array
     {
-        $parts = explode(' ', trim($expression));
-        if (count($parts) !== 5) {
-            return false;
-        }
-
-        $fields = [
-            $now->format('i') + 0, // minute  (no leading zero)
-            $now->format('G'),     // hour
-            $now->format('j'),     // day of month
-            $now->format('n'),     // month
-            $now->format('w'),     // day of week (0=Sun)
-        ];
-
-        foreach ($parts as $i => $part) {
-            if (!$this->fieldMatches($part, (int) $fields[$i])) {
-                return false;
-            }
-        }
-
-        return true;
+        return $this->failures;
     }
 
-    private function fieldMatches(string $part, int $value): bool
+    /**
+     * Keep a failed task for getFailures(), log it as an error under the
+     * "Schedule" category and write it to $output. A logger failure is
+     * swallowed so the remaining tasks still run.
+     */
+    private function recordFailure(ScheduledTask $task, \Throwable $e, ?OutputInterface $output): void
     {
-        if ($part === '*') {
-            return true;
+        $label   = $task->describe();
+        $message = get_class($e) . ': ' . $e->getMessage();
+        $this->failures[] = ['task' => $label, 'message' => $message, 'exception' => $e];
+
+        try {
+            Logger::entry(
+                "Scheduled task $label failed: $message in {$e->getFile()}:{$e->getLine()}",
+                Logger::TYPE_ERROR,
+                'Schedule'
+            );
+        } catch (\Throwable) {
+            // A logger that cannot write must not stop the remaining tasks.
         }
 
-        // */n
-        if (strpos($part, '*/') === 0) {
-            $step = (int) substr($part, 2);
-            return $step > 0 && ($value % $step) === 0;
+        if ($output) {
+            $output->writeln('<error>[schedule] Failed: ' . OutputFormatter::escape("$label: $message") . '</error>');
         }
-
-        // n-m
-        if (strpos($part, '-') !== false) {
-            [$from, $to] = explode('-', $part);
-            return $value >= (int) $from && $value <= (int) $to;
-        }
-
-        // n,m,...
-        if (strpos($part, ',') !== false) {
-            $allowed = array_map('intval', explode(',', $part));
-            return in_array($value, $allowed, true);
-        }
-
-        return (int) $part === $value;
     }
 }

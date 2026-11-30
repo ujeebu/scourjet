@@ -227,10 +227,10 @@ class DatasetController extends AppController
     // ── Workbook actions ──────────────────────────────────────────────────────
 
     /** The search controls behind /datasets/{id}/search/{action}. Anything else is a 404. */
-    private const SEARCH_ACTIONS = ['pause', 'resume', 'stop', 'approve', 'finish', 'find-more', 'retry', 'repeat-weekly', 'fill', 'later', 'answer', 'skip-look'];
+    private const SEARCH_ACTIONS = ['pause', 'resume', 'stop', 'approve', 'finish', 'find-more', 'retry', 'repeat-weekly', 'fill', 'later', 'answer', 'skip-look', 'look'];
 
     /** The actions that start a pass, and so are held back once the monthly LLM budget is spent. */
-    private const STARTS_A_PASS = ['resume', 'approve', 'find-more', 'retry', 'fill', 'answer', 'skip-look'];
+    private const STARTS_A_PASS = ['resume', 'approve', 'find-more', 'retry', 'fill', 'answer', 'skip-look', 'look'];
 
     /** The search actions that never wait for a change on its way (InFlight): Stop is the way out, Later changes nothing. */
     private const NEVER_WAITS = ['stop', 'later'];
@@ -292,27 +292,33 @@ class DatasetController extends AppController
     private bool $answerRefused = false;
 
     /**
-     * The answers to the questions a search waits with, together (the plan card's questions: answers[id] an option, other[id] the
-     * person's own words, which win over it): every question answered, else answers_missing and nothing changes. A form for
-     * questions the search no longer waits on changes nothing. A refusal of the content check is said on the card, as for one
-     * answer, with the words typed kept in their boxes (PolicyFlash, read once).
+     * The answers to the questions a search waits with, together (the question card: answers[id] an option, other[id] the
+     * person's own words, which win over it). A question left unanswered is planned with its best guess; none answered at all
+     * is answers_missing and nothing changes. "Use your best guesses" (best_guesses) skips them all: each planned with its best
+     * guess (RunService::skipQuestions). A form for questions the search no longer waits on changes nothing. A refusal of the
+     * content check is said on the card, as for one answer, with the words typed kept in their boxes (PolicyFlash, read once).
      * @return string an error code for datasetError, '' when it went through
      */
     private function answerQuestions(\App\Lib\Harvester\Service\RunService $svc, string $id): string
     {
         $pending = (array) ($svc->getDataset($id)->search['pending'] ?? []);
+        $asked = \App\Lib\Harvester\Understanding\Assignment::pendingQuestions($pending);
+        if ($asked === []) { return ''; }   // it waits on no question now (a stale form, a double click)
+        if (!empty($_POST['best_guesses'])) {
+            $svc->skipQuestions($id);
+            return '';
+        }
         $picked = is_array($_POST['answers'] ?? null) ? $_POST['answers'] : [];
         $typed = is_array($_POST['other'] ?? null) ? $_POST['other'] : [];
         $answers = [];
         $own = [];
-        foreach (\App\Lib\Harvester\Understanding\Assignment::pendingQuestions($pending) as $q) {
+        foreach ($asked as $q) {
             $o = is_scalar($typed[$q['id']] ?? null) ? trim((string) $typed[$q['id']]) : '';
             $p = is_scalar($picked[$q['id']] ?? null) ? trim((string) $picked[$q['id']]) : '';
             if ($o !== '') { $own[$q['id']] = mb_substr($o, 0, 200); }
-            if ($o === '' && $p === '') { return 'answers_missing'; }
-            $answers[$q['id']] = $o !== '' ? $o : $p;
+            if ($o !== '' || $p !== '') { $answers[$q['id']] = $o !== '' ? $o : $p; }
         }
-        if ($answers === []) { return ''; }   // it waits on no question now (a stale form, a double click)
+        if ($answers === []) { return 'answers_missing'; }
         try {
             $svc->answerQuestions($id, $answers);
         } catch (\App\Lib\Harvester\Policy\ContentRefused | \App\Lib\Harvester\Policy\PolicyUnavailable | \App\Lib\Harvester\Service\AiActionRefused $e) {
@@ -334,7 +340,7 @@ class DatasetController extends AppController
         if ($action === 'later') {
             return '';   // the fill prompt is dismissed: the new column stays empty
         }
-        if ($action === 'answer' && (is_array($_POST['answers'] ?? null) || is_array($_POST['other'] ?? null))) {
+        if ($action === 'answer' && (is_array($_POST['answers'] ?? null) || is_array($_POST['other'] ?? null) || !empty($_POST['best_guesses']))) {
             return $this->answerQuestions($svc, $id);
         }
         if ($action === 'answer') {
@@ -381,6 +387,11 @@ class DatasetController extends AppController
             $action = 'resume';
         }
         $loop = $svc->searchLoop() ?? throw new \RuntimeException('No search loop');
+        if ($action === 'look') {
+            // The plan card's "Look first" (FirstLook): a small pass before the run, approving nothing; refused when the account
+            // cannot cover it now.
+            return $loop->lookFirst($id) === null ? 'look_funds' : '';
+        }
         // The plan-ready card's checkbox: whether this workspace's next searches start right away
         // when they cost less than the limit (also in Settings).
         if ($action === 'approve' && !empty($_POST['start_right_away_shown'])) {
@@ -1441,9 +1452,10 @@ class DatasetController extends AppController
         if (isset($post['plateau_tolerance_pct']) && is_scalar($post['plateau_tolerance_pct'])) {
             $budget['plateau_tolerance_pct'] = max(1, min(100, (int) $post['plateau_tolerance_pct']));
         }
-        // Freshness of saved pages (days): a page saved more recently is read from the copy.
+        // Freshness of saved pages (days): a page saved more recently is read from the copy. Hosted, at most the days after
+        // which a saved page is deleted (PageRetention).
         if (isset($post['cache_ttl_days']) && is_scalar($post['cache_ttl_days'])) {
-            $budget['cache_ttl_days'] = max(1, min(365, (int) $post['cache_ttl_days']));
+            $budget['cache_ttl_days'] = max(1, min(self::pageRetention()->maxSetting(), (int) $post['cache_ttl_days']));
         }
         // The run's time limit ("Time limit": a whole number in minutes or hours, from a minute to 72 hours). Saved only when it
         // differs from what the form showed, so a search that set none keeps the default (TimeLimit) when the form is saved untouched.
@@ -1532,6 +1544,12 @@ class DatasetController extends AppController
             ];
         }
         return $a;
+    }
+
+    /** How long saved pages are reused and kept (harvester.yml cache). */
+    private static function pageRetention(): \App\Lib\Harvester\Read\PageRetention
+    {
+        return \App\Lib\Harvester\Read\PageRetention::fromConfig(\App\Lib\Harvester\Service\RunQueries::loadConfig());
     }
 
     /**
@@ -1943,22 +1961,33 @@ class DatasetController extends AppController
     }
 
     /**
-     * GET /datasets/{id}/duplicates: Setup's "Find duplicates" preview. The stored rows that are
-     * one entity, as a dry run (RunService::rematch): nothing changes. The list offers to merge them.
+     * GET /datasets/{id}/details/setup?review=duplicates: Setup opened at Duplicates by Review on the workbook's line
+     * (DuplicateCheck). The stored rows that are one entity, as a dry run made now (RunService::rematch): nothing changes, and
+     * the list offers to merge them or to dismiss them. What it found is the look's from now on, so the line says the same
+     * (sent with it, out of band).
      */
-    public function duplicates(string $id): string
+    private function duplicatesReview(\App\Lib\Harvester\Service\RunService $svc, string $id): string
     {
-        $svc = RunServiceProvider::resolve();
-        $this->requireDataset($svc, $id);
-        http_response_code(200);
-        return (string) $this->renderPartial('_duplicates_preview', ['datasetId' => $id, 'plan' => $svc->rematch($id, true)], false);
+        $rev = $svc->rowRev($id);
+        $plan = $svc->rematch($id, true);
+        $svc->duplicateCheck()->keep($id, array_map(static fn(array $m): array => [(string) $m['keep'], (string) $m['merged']], $plan['merges']), $rev, true);
+        return $this->setupPane($svc, $id, ['review' => $plan]) . $this->dupesLine($svc, $id);
+    }
+
+    /** The workbook's duplicates line (#wb-dupes) as it stands, out of band: an answer from the Setup pane puts it back. */
+    private function dupesLine(\App\Lib\Harvester\Service\RunService $svc, string $id): string
+    {
+        $wb = (new Workbook($svc))->snapshot($id)['state'];
+        return (string) $this->renderPartial('_state', ['wb' => $wb, 'region' => 'dupes', 'forceOob' => true], false);
     }
 
     /**
-     * POST /datasets/{id}/duplicates: merge exactly the pairs the preview listed (`pairs[]` =
-     * "keep:merged"), each re-validated against a fresh plan; a stale pair is skipped
-     * (RunService::mergeDuplicatePairs; marks decide which row of a pair survives). Answers the Setup pane with how many
-     * rows were merged; without JS, back to the open sheet.
+     * POST /datasets/{id}/duplicates: the answer to the pairs Review listed (`pairs[]` = "keep:merged"). Merge (the default):
+     * exactly those pairs, each re-validated against a fresh plan; a stale pair is skipped (RunService::mergeDuplicatePairs;
+     * marks decide which row of a pair survives). `answer=dismiss`: those pairs are kept apart for good, never offered or merged
+     * again (DuplicateCheck::dismiss). Either way the workbook's line goes until a later pass finds others. Answers the Setup
+     * pane with what was done, the line out of band and, after a merge, the grid told to catch up (sj:rows-changed); without
+     * JS, back to the open sheet.
      */
     public function mergeDuplicates(string $id): string
     {
@@ -1976,12 +2005,20 @@ class DatasetController extends AppController
             $parts = explode(':', is_scalar($p) ? (string) $p : '', 2);
             if (count($parts) === 2 && preg_match('/^[A-Za-z0-9_-]+$/', $parts[0]) === 1 && preg_match('/^[A-Za-z0-9_-]+$/', $parts[1]) === 1) { $pairs[] = $parts; }
         }
-        $done = $svc->mergeDuplicatePairs($id, $pairs);
+        $checks = $svc->duplicateCheck();
+        if (($_POST['answer'] ?? '') === 'dismiss') {
+            $extra = ['saved' => 'duplicates', 'duplicatesDismissed' => $checks->dismiss($id, $pairs)];
+        } else {
+            $done = $svc->mergeDuplicatePairs($id, $pairs);
+            $checks->merged($id);
+            $extra = ['saved' => 'duplicates', 'duplicatesMerged' => count($done['merges']), 'duplicatesSkipped' => (int) ($done['skipped'] ?? 0)];
+            if ($done['merges'] !== []) { $this->header('HX-Trigger', 'sj:rows-changed'); }
+        }
         if (!$this->isHtmx()) {
             return $this->redirectTo('/datasets/' . rawurlencode($id) . '#details=setup');
         }
         http_response_code(200);
-        return $this->setupPane($svc, $id, ['saved' => 'duplicates', 'duplicatesMerged' => count($done['merges']), 'duplicatesSkipped' => (int) ($done['skipped'] ?? 0)]);
+        return $this->setupPane($svc, $id, $extra) . $this->dupesLine($svc, $id);
     }
 
     /** The duplicate-key preview sentence for a dedup key spec. */
@@ -2230,6 +2267,7 @@ class DatasetController extends AppController
         }
         try { $svc->reapStaleRuns($id); } catch (\RuntimeException $e) {}
         http_response_code(200);
+        if ($tab === 'setup' && ($_GET['review'] ?? '') === 'duplicates') { return $this->duplicatesReview($svc, $id); }
         return $this->detailsPane($svc, $id, $tab);
     }
 
@@ -2368,8 +2406,12 @@ class DatasetController extends AppController
             'typed'     => (array) ($extra['typed'] ?? []),
             'duplicatesMerged' => (int) ($extra['duplicatesMerged'] ?? 0),
             'duplicatesSkipped' => (int) ($extra['duplicatesSkipped'] ?? 0),
+            'duplicatesDismissed' => isset($extra['duplicatesDismissed']) ? (int) $extra['duplicatesDismissed'] : null,
+            // Review's dry run (duplicatesReview), shown at Duplicates with its merge and Dismiss; null otherwise.
+            'review'    => is_array($extra['review'] ?? null) ? $extra['review'] : null,
             'dedupLine' => $this->dedupLine($svc, $id, array_values(array_filter(array_map('strval', $ds->dedupKey)))),
             'cacheTtl'  => $svc->pageCacheTtlDays(),
+            'cacheTtlMax' => self::pageRetention()->maxSetting(),
             // An array, so the view layer passes it as it is (top-level strings arrive escaped).
             'startOver' => ($so = (new Workbook($svc))->startOverConfirm($id)) !== null ? ['confirm' => $so] : null,
             // What a refresh is expected to cost, said by the schedule before it is set (the parked refresh_core; null: off).

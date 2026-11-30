@@ -34,11 +34,13 @@ class QueryLog
         self::$enabled = true;
     }
 
+    /** Stop recording queries. Queries already recorded stay until reset(). */
     public static function disable(): void
     {
         self::$enabled = false;
     }
 
+    /** True while queries are being recorded. */
     public static function isEnabled(): bool
     {
         return self::$enabled;

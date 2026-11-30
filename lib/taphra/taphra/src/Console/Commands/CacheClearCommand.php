@@ -11,36 +11,41 @@ use Taphra\Cache\Cache;
 /**
  * `php taphra cache:clear [--tag=tagname]`
  *
- * Clears the application cache. Wraps Utils clearcache with tag support.
+ * Clears the application cache and the compiled PHP config and lang files.
+ * The cache backends keep no tags, so --tag is refused: nothing is cleared and
+ * the command fails, instead of clearing everything.
  */
 #[AsCommand(name: 'cache:clear')]
 class CacheClearCommand extends Command
 {
     protected static $defaultName = 'cache:clear';
 
+    /**
+     * Declare the --tag option.
+     */
     protected function configure(): void
     {
         $this
             ->setDescription('Clear the application cache')
-            ->addOption('tag', 't', InputOption::VALUE_OPTIONAL, 'Clear only cache entries with this tag');
+            ->addOption('tag', 't', InputOption::VALUE_OPTIONAL, 'Clear only the entries with this tag (refused: the cache backends keep no tags)');
     }
 
+    /**
+     * Clear the cache backend, then the compiled PHP config and lang files.
+     * With --tag nothing is cleared and the command returns FAILURE, because no
+     * cache backend keeps tags. Also returns FAILURE when the backend throws.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $tag = $input->getOption('tag');
+        if ($input->getOption('tag') !== null || $input->hasParameterOption(['--tag', '-t'], true)) {
+            $output->writeln('<error>cache:clear --tag is not supported: the cache backends keep no tags. Nothing was cleared.</error>');
+            $output->writeln('Run <info>php taphra cache:clear</info> without --tag to clear the whole cache.');
+            return Command::FAILURE;
+        }
 
         try {
             $cacher = Cache::getInstance();
-
-            if ($tag !== null) {
-                // Tag-aware clear: iterate and delete matching keys
-                // Falls back to full clear if backend doesn't support tags
-                $output->writeln("<info>Clearing cache entries with tag: $tag</info>");
-                // Tag support is backend-specific; clear full cache as safe fallback
-                $cacher->clear();
-            } else {
-                $cacher->clear();
-            }
+            $cacher->clear();
 
             // Also clear the PHP-array config cache (opcache-friendly config files)
             $this->clearPhpConfigCache($output);
@@ -54,21 +59,21 @@ class CacheClearCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * Delete the cached config (ConfigManager::clearCache()) and the PHP files in
+     * APP_TMP_PATH/lang_cache, and print how many were removed. Does nothing when
+     * APP_TMP_PATH is not defined.
+     */
     private function clearPhpConfigCache(OutputInterface $output): void
     {
         if (!defined('APP_TMP_PATH')) {
             return;
         }
-        $count = 0;
-        foreach (['config_cache', 'lang_cache'] as $subdir) {
-            $dir = APP_TMP_PATH . DIRECTORY_SEPARATOR . $subdir;
-            if (!is_dir($dir)) {
-                continue;
-            }
-            foreach (glob($dir . DIRECTORY_SEPARATOR . '*.php') ?: [] as $file) {
-                if (@unlink($file)) {
-                    $count++;
-                }
+        $count = \Taphra\ConfigManager::clearCache();
+        $dir   = APP_TMP_PATH . DIRECTORY_SEPARATOR . 'lang_cache';
+        foreach (is_dir($dir) ? (glob($dir . DIRECTORY_SEPARATOR . '*.php') ?: []) : [] as $file) {
+            if (@unlink($file)) {
+                $count++;
             }
         }
         if ($count > 0) {

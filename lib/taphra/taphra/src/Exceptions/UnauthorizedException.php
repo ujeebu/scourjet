@@ -11,6 +11,9 @@ namespace Taphra\Exceptions;
  */
 class UnauthorizedException extends HttpException
 {
+    /**
+     * Create a 401 exception. $previous is the error that caused it, if any.
+     */
     public function __construct(string $message = 'Authentication required.', ?\Throwable $previous = null)
     {
         parent::__construct(401, $message, $previous);

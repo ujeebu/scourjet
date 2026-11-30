@@ -6,7 +6,7 @@ use Taphra\Db\DbException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -157,9 +157,8 @@ class MongodbConnection extends DbObject implements DocConnectionInterface, Reco
     public function find($conditions, $object, $links = [], $limit = 0, $offset = 0, $orderField = false, $order = false)
     {
         $this->_assertConnected();
-        $this->lastFind = serialize(['conditions' => $conditions, 'object' => $object, 'links' => $links]);
-
         $filter  = $this->parseConditions($conditions);
+        $this->lastFind = serialize(['conditions' => $conditions, 'object' => $object, 'links' => $links]);
         $options = [];
 
         if ($limit)      $options['limit'] = (int)$limit;
@@ -236,16 +235,19 @@ class MongodbConnection extends DbObject implements DocConnectionInterface, Reco
     /**
      * Update documents matching conditions using $set.
      *
+     * Empty conditions are refused: this never updates every document.
+     *
      * @param array               $data
      * @param Criteria|array|null $conditions
      * @param string              $object
      * @param array               $links
      * @return \MongoDB\UpdateResult
+     * @throws DbException  On empty conditions, or ones parseConditions() cannot translate.
      */
     public function update($data, $conditions, $object, $links = [])
     {
         $this->_assertConnected();
-        $filter     = $this->parseConditions($conditions);
+        $filter     = $this->writeFilter($conditions, 'update', $object);
         $collection = $this->db->selectCollection($object);
         return $collection->updateMany($filter, ['$set' => $data]);
     }
@@ -253,38 +255,97 @@ class MongodbConnection extends DbObject implements DocConnectionInterface, Reco
     /**
      * Delete documents matching conditions.
      *
+     * Empty conditions are refused: this never deletes every document.
+     *
      * @param Criteria|array|null $conditions
      * @param string              $object
      * @return \MongoDB\DeleteResult
+     * @throws DbException  On empty conditions, or ones parseConditions() cannot translate.
      */
     public function delete($conditions, $object)
     {
         $this->_assertConnected();
-        $filter     = $this->parseConditions($conditions);
+        $filter     = $this->writeFilter($conditions, 'delete', $object);
         $collection = $this->db->selectCollection($object);
         return $collection->deleteMany($filter);
     }
 
     /**
+     * The filter for an update or delete: parseConditions(), refusing a
+     * filter that would match every document.
+     *
+     * @throws DbException
+     */
+    protected function writeFilter($conditions, string $operation, $object): array
+    {
+        $filter = $this->parseConditions($conditions);
+        if ($filter === []) {
+            throw new DbException(
+                'Refusing to ' . $operation . ' every document',
+                "MongoDB: refusing to $operation every document of '$object': give a condition"
+                . " (use getRawDatabase() to act on a whole collection)"
+            );
+        }
+        return $filter;
+    }
+
+    /**
      * Translate a Criteria object or associative array into a MongoDB filter array.
+     *
+     * Empty conditions give [] (every document). A field => value array is
+     * used as the filter as it is; integer-keyed entries must be Criteria
+     * objects, which are added with $and. Anything that cannot be translated
+     * (a SQL string, a raw SQL expression, an operator MongoDB has no match
+     * for) throws, so it can never turn into an empty or wrong filter.
      *
      * @param Criteria|array|null $conditions
      * @return array
+     * @throws DbException
      */
     public function parseConditions($conditions)
     {
         if (!$conditions) return [];
 
         if (is_array($conditions)) {
-            // Simple field => value map
-            return $conditions;
+            $filter = [];
+            $and    = [];
+            foreach ($conditions as $field => $value) {
+                if (is_int($field)) {
+                    if (!$value instanceof Criteria) {
+                        throw self::untranslatable('an array entry without a field name: ' . get_debug_type($value));
+                    }
+                    $sub = $this->_criteriaToMongoFilter($value);
+                    if ($sub !== []) {
+                        $and[] = $sub;
+                    }
+                } else {
+                    // Simple field => value map
+                    $filter[$field] = $value;
+                }
+            }
+            if ($and === []) {
+                return $filter;
+            }
+            if ($filter !== []) {
+                array_unshift($and, $filter);
+            }
+            return count($and) === 1 ? $and[0] : ['$and' => $and];
         }
 
         if ($conditions instanceof Criteria) {
             return $this->_criteriaToMongoFilter($conditions);
         }
 
-        return [];
+        throw self::untranslatable(is_string($conditions) ? "the SQL string condition '$conditions'" : get_debug_type($conditions));
+    }
+
+    /** The error for a condition that has no MongoDB filter. */
+    private static function untranslatable(string $what): DbException
+    {
+        return new DbException(
+            'Invalid MongoDB condition',
+            "MongoDB conditions must be a Criteria or a field => value array; cannot translate $what"
+        );
     }
 
     /**
@@ -334,17 +395,29 @@ class MongodbConnection extends DbObject implements DocConnectionInterface, Reco
      * @param string $operator
      * @param mixed  $value
      * @return array|null
+     * @throws DbException  For a raw SQL expression (empty operator), a SQL
+     *                      value, or an operator MongoDB has no match for.
      */
     protected function _conditionToMongo($field, $operator, $value)
     {
-        $op = strtoupper(trim((string)$operator));
+        $op = strtoupper(trim(preg_replace('/\s+/', ' ', (string)$operator)));
+
+        if (!is_string($field) || $field === '') {
+            throw self::untranslatable('a condition on ' . get_debug_type($field));
+        }
+        if ($op === '') {
+            throw self::untranslatable("the raw SQL expression '$field'");
+        }
+        if ($value instanceof SqlRawExpr || $value instanceof SqlQuery) {
+            throw self::untranslatable("a SQL value for '$field'");
+        }
 
         switch ($op) {
-            case '':
             case '=':
             case '==':
                 return [$field => $value];
             case '!=':
+            case '<>':
                 return [$field => ['$ne' => $value]];
             case '>':
                 return [$field => ['$gt' => $value]];
@@ -370,13 +443,13 @@ class MongodbConnection extends DbObject implements DocConnectionInterface, Reco
             case 'IS NOT NULL':
                 return [$field => ['$ne' => null]];
             case 'BETWEEN':
-                $range = is_array($value) ? $value : explode(',', (string)$value, 2);
+                $range = is_array($value) ? array_values($value) : explode(',', (string)$value, 2);
                 if (isset($range[0], $range[1])) {
                     return [$field => ['$gte' => $range[0], '$lte' => $range[1]]];
                 }
-                return null;
+                throw self::untranslatable("BETWEEN on '$field' without two bounds");
             default:
-                return [$field => $value];
+                throw self::untranslatable("the operator '$operator' on '$field'");
         }
     }
 

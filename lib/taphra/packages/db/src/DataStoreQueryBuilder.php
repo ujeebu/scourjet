@@ -2,12 +2,15 @@
 namespace Taphra;
 
 use Taphra\Db\DataStoreException;
+use Taphra\Db\DbException;
 
 /**
  * Fluent query builder for DataStore.
  *
- * Returned by DataStore::query(). Chain conditions and execute with get(),
- * paginate(), exists(), or the aggregate methods.
+ * Returned by $dataStore->query() (an instance method) and by static builder
+ * calls on a DataStore class such as UserDataStore::where(...). Chain
+ * conditions and execute with get(), paginate(), exists(), or the aggregate
+ * methods.
  *
  * Usage:
  *   $ds->query()
@@ -48,6 +51,12 @@ class DataStoreQueryBuilder
     /** @var string|null  Raw SELECT expression */
     private $selectRawExpr = null;
 
+    /** @var array<int, array{0: string, 1: array}>  Raw WHERE fragments with '?' bindings */
+    private array $rawWheres = [];
+
+    /** @var array<int, array{0: string, 1: array}>  Raw ORDER BY fragments with '?' bindings */
+    private array $rawOrders = [];
+
     /**
      * Filter names to bypass.  Empty = none bypassed.
      * When $unfilteredAll is true, every filter is skipped.
@@ -60,6 +69,13 @@ class DataStoreQueryBuilder
 
     /** @var bool  Guard against applying filters more than once. */
     private bool $filtersApplied = false;
+
+    /**
+     * WHERE conditions after the DataStore's beforeFind() hook (SoftDeletes
+     * adds "deleted_at IS NULL" there), computed once per builder so count()
+     * and get() agree. ['ok' => bool, 'conditions' => mixed]
+     */
+    private ?array $hooked = null;
 
     /**
      * Extra ORDER BY expressions from orderByJson().
@@ -178,10 +194,10 @@ class DataStoreQueryBuilder
      * Filter rows that have at least one related record:
      *
      *   // Posts that have any comment:
-     *   PostDataStore::query()->whereHas('comments', 'post_id')->get();
+     *   PostDataStore::whereHas('comments', 'post_id')->get();
      *
      *   // Posts with at least one approved comment (raw extra condition):
-     *   PostDataStore::query()->whereHas('comments', 'post_id', 'approved = 1')->get();
+     *   PostDataStore::whereHas('comments', 'post_id', 'approved = 1')->get();
      *
      * @param  string $relatedTable     Table to check for related rows.
      * @param  string $foreignKey       FK column on the related table pointing to this table's PK.
@@ -217,10 +233,10 @@ class DataStoreQueryBuilder
      * Filter rows by the number of related records:
      *
      *   // Users with more than 5 orders:
-     *   UserDataStore::query()->whereHasCount('orders', 'user_id', '>', 5)->get();
+     *   UserDataStore::whereHasCount('orders', 'user_id', '>', 5)->get();
      *
      *   // Posts with no comments:
-     *   PostDataStore::query()->whereHasCount('comments', 'post_id', '=', 0)->get();
+     *   (new PostDataStore())->query()->whereHasCount('comments', 'post_id', '=', 0)->get();
      *
      * @param  string $relatedTable  Table to count rows in.
      * @param  string $foreignKey    FK column on the related table.
@@ -251,11 +267,26 @@ class DataStoreQueryBuilder
         return $this;
     }
 
+    /**
+     * Record a condition for where() and orWhere(). $argc is the number of
+     * arguments the caller passed: a Criteria (its values are bound), one
+     * argument (a raw SQL expression, trusted code only), two (field = value)
+     * or three (field, operator, value). The operator is checked now; the field
+     * is quoted and the value bound when the query is built.
+     *
+     * @throws \Taphra\Db\DbException  On an operator that is not allowed.
+     */
     private function addWhere(string $connector, mixed $field, mixed $op, mixed $value, int $argc): self
     {
+        if ($field instanceof Criteria) {
+            // A Criteria is rendered with bound values when the query is built.
+            $this->wheres[] = ['connector' => $connector, 'criteria' => $field];
+            return $this;
+        }
+
         if ($argc === 1) {
-            // Raw expression
-            $this->wheres[] = ['connector' => $connector, 'raw' => $field];
+            // Raw expression (trusted code only)
+            $this->wheres[] = ['connector' => $connector, 'raw' => (string) $field];
             return $this;
         }
 
@@ -264,6 +295,9 @@ class DataStoreQueryBuilder
             $value = $op;
             $op    = '=';
         }
+
+        // Reject an operator that is not a comparison operator up front.
+        DatabaseConnection::normalizeOperator($op);
 
         $this->wheres[] = [
             'connector' => $connector,
@@ -322,10 +356,8 @@ class DataStoreQueryBuilder
      */
     public function jsonContains(string $column, string $path, mixed $value): self
     {
-        $this->wheres[] = [
-            'connector' => 'AND',
-            'raw'       => $this->buildJsonExtractSql($column, $path, '=', $value, 'contains'),
-        ];
+        [$sql, $bindings] = $this->buildJsonExtractSql($column, $path, '=', $value, 'contains');
+        $this->wheres[] = ['connector' => 'AND', 'raw' => $sql, 'bindings' => $bindings];
         return $this;
     }
 
@@ -346,10 +378,8 @@ class DataStoreQueryBuilder
     {
         $allowedOps = ['=', '!=', '<>', '<', '>', '<=', '>='];
         $op = in_array($op, $allowedOps, true) ? $op : '=';
-        $this->wheres[] = [
-            'connector' => 'AND',
-            'raw'       => $this->buildJsonExtractSql($column, $path, $op, $value, 'path'),
-        ];
+        [$sql, $bindings] = $this->buildJsonExtractSql($column, $path, $op, $value, 'path');
+        $this->wheres[] = ['connector' => 'AND', 'raw' => $sql, 'bindings' => $bindings];
         return $this;
     }
 
@@ -397,106 +427,151 @@ class DataStoreQueryBuilder
     }
 
     /**
-     * Build the driver-specific JSON extraction SQL for WHERE clauses.
+     * Split and validate a dot-notation JSON path. Each segment must be
+     * [A-Za-z0-9_]; an all-digit segment is an array index.
      *
+     * @return string[]
+     * @throws DataStoreException on an invalid path
      * @internal
      */
-    private function buildJsonExtractSql(string $column, string $path, string $op, mixed $value, string $mode): string
+    private function jsonPathSegments(string $path): array
     {
-        $conn   = $this->getConnection();
-        $typeId = $conn->getTypeId();
+        $segments = explode('.', $path);
+        foreach ($segments as $seg) {
+            if (!preg_match('/^[A-Za-z0-9_]+$/', $seg)) {
+                throw new DataStoreException(
+                    "Invalid JSON path '{$path}': segments may only contain letters, digits and _ (dot-separated)."
+                );
+            }
+        }
+        return $segments;
+    }
 
-        $escaped = is_int($value) || is_float($value)
-            ? (string) $value
-            : "'" . $conn->escapeValue((string) $value) . "'";
+    /** '$.a.b[0]' (MySQL / SQLite / MSSQL path syntax) from validated segments. @internal */
+    private function jsonDollarPath(array $segments): string
+    {
+        $out = '$';
+        foreach ($segments as $seg) {
+            $out .= ctype_digit($seg) ? '[' . $seg . ']' : '.' . $seg;
+        }
+        return $out;
+    }
 
-        $jsonPath = '$.' . $path;
+    /** '{a,b,0}' (PostgreSQL text[] path) from validated segments. @internal */
+    private function jsonPgPath(array $segments): string
+    {
+        return '{' . implode(',', $segments) . '}';
+    }
+
+    /** Quoted, validated JSON column reference. @internal */
+    private function jsonColumn(string $column): string
+    {
+        if (!DatabaseConnection::isValidIdentifier($column)) {
+            throw new DataStoreException("Invalid JSON column name '{$column}'.");
+        }
+        return $this->quoteIdentifier($column);
+    }
+
+    /**
+     * Build the driver-specific JSON extraction SQL for WHERE clauses.
+     * The column and path are validated; the value is bound.
+     *
+     * @return array{0: string, 1: array}  [sql, bindings]
+     * @internal
+     */
+    private function buildJsonExtractSql(string $column, string $path, string $op, mixed $value, string $mode): array
+    {
+        $typeId   = $this->getConnection()->getTypeId();
+        $segments = $this->jsonPathSegments($path);
+        $col      = $this->jsonColumn($column);
+        $numeric  = is_int($value) || is_float($value);
 
         switch ($typeId) {
             case \Taphra\DatabaseConnection::CONNTYPE_MYSQL:
+                $jsonPath = $this->jsonDollarPath($segments);
                 if ($mode === 'contains') {
-                    $jsonVal = is_int($value) || is_float($value) ? (string) $value : '"' . $value . '"';
-                    return "JSON_CONTAINS(`{$column}`, '" . $conn->escapeValue($jsonVal) . "', " . "'" . $jsonPath . "')";
+                    return ["JSON_CONTAINS({$col}, ?, '{$jsonPath}')", [json_encode($value)]];
                 }
-                return "JSON_UNQUOTE(JSON_EXTRACT(`{$column}`, '{$jsonPath}')) {$op} {$escaped}";
+                return ["JSON_UNQUOTE(JSON_EXTRACT({$col}, '{$jsonPath}')) {$op} ?", [$value]];
 
             case \Taphra\DatabaseConnection::CONNTYPE_POSTGRES:
-                $parts = explode('.', $path);
-                $pgPath = implode("'->'", $parts);
-                return "\"{$column}\"->>'$pgPath' {$op} " . ($escaped === $escaped ? $escaped : $escaped);
+                $expr = "{$col} #>> '" . $this->jsonPgPath($segments) . "'";
+                if ($numeric) {
+                    return ["({$expr})::numeric {$op} ?", [$value]];
+                }
+                return ["{$expr} {$op} ?", [is_bool($value) ? ($value ? 'true' : 'false') : $value]];
 
             case \Taphra\DatabaseConnection::CONNTYPE_SQLITE:
-                return "json_extract({$column}, '{$jsonPath}') {$op} {$escaped}";
+                return ["json_extract({$col}, '" . $this->jsonDollarPath($segments) . "') {$op} ?", [$value]];
 
             case \Taphra\DatabaseConnection::CONNTYPE_MSSQL:
-                return "JSON_VALUE([{$column}], '{$jsonPath}') {$op} {$escaped}";
+                return ["JSON_VALUE({$col}, '" . $this->jsonDollarPath($segments) . "') {$op} ?", [$value]];
 
             default:
-                return "JSON_EXTRACT({$column}, '{$jsonPath}') {$op} {$escaped}";
+                return ["JSON_EXTRACT({$col}, '" . $this->jsonDollarPath($segments) . "') {$op} ?", [$value]];
         }
     }
 
     /**
-     * Build the driver-specific JSON key-exists SQL.
+     * Build the driver-specific JSON key-exists SQL (column and path validated).
      *
      * @internal
      */
     private function buildJsonHasSql(string $column, string $path): string
     {
-        $conn   = $this->getConnection();
-        $typeId = $conn->getTypeId();
-        $jsonPath = '$.' . $path;
+        $typeId   = $this->getConnection()->getTypeId();
+        $segments = $this->jsonPathSegments($path);
+        $col      = $this->jsonColumn($column);
+        $jsonPath = $this->jsonDollarPath($segments);
 
         switch ($typeId) {
             case \Taphra\DatabaseConnection::CONNTYPE_MYSQL:
-                return "JSON_CONTAINS_PATH(`{$column}`, 'one', '{$jsonPath}')";
+                return "JSON_CONTAINS_PATH({$col}, 'one', '{$jsonPath}')";
 
             case \Taphra\DatabaseConnection::CONNTYPE_POSTGRES:
-                // For nested paths use jsonb_path_exists; for top-level use ?
-                if (strpos($path, '.') === false) {
-                    return "\"{$column}\" ? '{$path}'";
-                }
-                return "jsonb_path_exists(\"{$column}\"::jsonb, '{$jsonPath}')";
+                // #> returns SQL NULL only when the path is absent (a JSON null is 'null').
+                // The ? operator is avoided: PDO would read it as a placeholder.
+                return "({$col} #> '" . $this->jsonPgPath($segments) . "') IS NOT NULL";
 
             case \Taphra\DatabaseConnection::CONNTYPE_SQLITE:
-                return "json_extract({$column}, '{$jsonPath}') IS NOT NULL";
+                return "json_type({$col}, '{$jsonPath}') IS NOT NULL";
 
             case \Taphra\DatabaseConnection::CONNTYPE_MSSQL:
-                return "JSON_PATH_EXISTS([{$column}], '{$jsonPath}') = 1";
+                return "JSON_PATH_EXISTS({$col}, '{$jsonPath}') = 1";
 
             default:
-                return "JSON_CONTAINS_PATH({$column}, 'one', '{$jsonPath}')";
+                return "JSON_CONTAINS_PATH({$col}, 'one', '{$jsonPath}')";
         }
     }
 
     /**
      * Build just the extraction expression (without the comparison) for ORDER BY.
+     * Column and path are validated.
      *
      * @internal
      */
     private function buildJsonExtractExpr(string $column, string $path): string
     {
-        $conn   = $this->getConnection();
-        $typeId = $conn->getTypeId();
-        $jsonPath = '$.' . $path;
+        $typeId   = $this->getConnection()->getTypeId();
+        $segments = $this->jsonPathSegments($path);
+        $col      = $this->jsonColumn($column);
+        $jsonPath = $this->jsonDollarPath($segments);
 
         switch ($typeId) {
             case \Taphra\DatabaseConnection::CONNTYPE_MYSQL:
-                return "JSON_UNQUOTE(JSON_EXTRACT(`{$column}`, '{$jsonPath}'))";
+                return "JSON_UNQUOTE(JSON_EXTRACT({$col}, '{$jsonPath}'))";
 
             case \Taphra\DatabaseConnection::CONNTYPE_POSTGRES:
-                $parts  = explode('.', $path);
-                $pgPath = implode("'->'", $parts);
-                return "\"{$column}\"->>'$pgPath'";
+                return "{$col} #>> '" . $this->jsonPgPath($segments) . "'";
 
             case \Taphra\DatabaseConnection::CONNTYPE_SQLITE:
-                return "json_extract({$column}, '{$jsonPath}')";
+                return "json_extract({$col}, '{$jsonPath}')";
 
             case \Taphra\DatabaseConnection::CONNTYPE_MSSQL:
-                return "JSON_VALUE([{$column}], '{$jsonPath}')";
+                return "JSON_VALUE({$col}, '{$jsonPath}')";
 
             default:
-                return "JSON_EXTRACT({$column}, '{$jsonPath}')";
+                return "JSON_EXTRACT({$col}, '{$jsonPath}')";
         }
     }
 
@@ -504,18 +579,27 @@ class DataStoreQueryBuilder
     // Ordering / paging
     // -------------------------------------------------------------------------
 
+    /**
+     * ORDER BY a column (table.column allowed). The column name is validated
+     * and quoted; use orderByRaw() for expressions.
+     *
+     * @throws DataStoreException when $field is not a column name
+     */
     public function orderBy(string $field, string $dir = 'ASC'): self
     {
-        $this->orderBys[] = ['field' => $field, 'dir' => strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC'];
+        $this->assertColumn($field, 'orderBy');
+        $this->orderBys[] = ['field' => $field, 'dir' => strtoupper(trim($dir)) === 'DESC' ? 'DESC' : 'ASC'];
         return $this;
     }
 
+    /** Return at most $n rows; 0, the default, means no limit. */
     public function limit(int $n): self
     {
         $this->limitVal = max(0, $n);
         return $this;
     }
 
+    /** Skip the first $n rows. */
     public function offset(int $n): self
     {
         $this->offsetVal = max(0, $n);
@@ -526,10 +610,74 @@ class DataStoreQueryBuilder
     // Grouping
     // -------------------------------------------------------------------------
 
+    /**
+     * GROUP BY one or more columns ('status' or 'status, user_id'; table.column
+     * allowed). Names are validated and quoted.
+     *
+     * @throws DataStoreException when a name is not a column name
+     */
     public function groupBy(string $field): self
     {
+        foreach (explode(',', $field) as $f) {
+            $this->assertColumn(trim($f), 'groupBy');
+        }
         $this->groupByField = $field;
         return $this;
+    }
+
+    /**
+     * WHERE (col1 op ? OR col2 op ? ...) — the same bound value compared
+     * against several columns, ORed together and ANDed with the rest.
+     *
+     *   ->whereAny(['name', 'email'], 'LIKE', '%ali%')
+     *
+     * @param string[] $columns
+     */
+    public function whereAny(array $columns, string $op, mixed $value): self
+    {
+        $op    = DatabaseConnection::normalizeOperator($op);
+        $parts = [];
+        $binds = [];
+        foreach ($columns as $col) {
+            $this->assertColumn((string) $col, 'whereAny');
+            $parts[] = $this->quoteIdentifier((string) $col) . " {$op} ?";
+            $binds[] = $value;
+        }
+        if (!empty($parts)) {
+            $this->wheres[] = ['connector' => 'AND', 'raw' => '(' . implode(' OR ', $parts) . ')', 'bindings' => $binds];
+        }
+        return $this;
+    }
+
+    /**
+     * Case-insensitive-agnostic "contains" search: (col1 LIKE ? OR ...) with
+     * the term's % and _ (and [ on MSSQL) matched literally on every driver.
+     *
+     * @param string[] $columns
+     */
+    public function whereContains(array $columns, string $term): self
+    {
+        $pattern = '%' . self::escapeLike($term) . '%';
+        $parts   = [];
+        $binds   = [];
+        foreach ($columns as $col) {
+            $this->assertColumn((string) $col, 'whereContains');
+            $parts[] = $this->quoteIdentifier((string) $col) . " LIKE ? ESCAPE '!'";
+            $binds[] = $pattern;
+        }
+        if (!empty($parts)) {
+            $this->wheres[] = ['connector' => 'AND', 'raw' => '(' . implode(' OR ', $parts) . ')', 'bindings' => $binds];
+        }
+        return $this;
+    }
+
+    /**
+     * Escape LIKE wildcards with '!' (pair with ESCAPE '!'). '!' needs no
+     * escaping inside a string literal on any supported driver, unlike '\'.
+     */
+    public static function escapeLike(string $term): string
+    {
+        return str_replace(['!', '%', '_', '['], ['!!', '!%', '!_', '!['], $term);
     }
 
     /**
@@ -538,6 +686,27 @@ class DataStoreQueryBuilder
     public function having(string $rawExpression): self
     {
         $this->havingExpr = $rawExpression;
+        return $this;
+    }
+
+    /**
+     * Raw WHERE fragment with '?' bindings (ANDed with the other conditions).
+     * Values are bound as prepared-statement parameters, never interpolated.
+     * Forces the prepared-statement (complex) execution path.
+     */
+    public function whereRaw(string $sql, array $bindings = []): self
+    {
+        $this->rawWheres[] = [$sql, $bindings];
+        return $this;
+    }
+
+    /**
+     * Raw ORDER BY fragment with '?' bindings, appended after orderBy() entries.
+     * e.g. orderByRaw("ts_rank(search, plainto_tsquery('english', ?)) DESC", [$term])
+     */
+    public function orderByRaw(string $sql, array $bindings = []): self
+    {
+        $this->rawOrders[] = [$sql, $bindings];
         return $this;
     }
 
@@ -596,22 +765,30 @@ class DataStoreQueryBuilder
 
     /**
      * Execute and return all matching rows as a DataStoreCollection.
+     *
+     * Raw, grouped and JSON-ordered queries run as one SELECT of their own
+     * but give the same result as the others: rows through the DataStore's
+     * afterFind() (casts, DataStoreRow objects) in a collection of its class.
      */
     public function get(): DataStoreCollection
     {
         $this->applyFilters();
 
-        if ($this->groupByField !== null || $this->havingExpr !== null || $this->selectRawExpr !== null || !empty($this->jsonOrderBys)) {
-            return new DataStoreCollection($this->executeComplex());
+        if ($this->groupByField !== null || $this->havingExpr !== null || $this->selectRawExpr !== null
+            || !empty($this->jsonOrderBys) || !empty($this->rawWheres) || !empty($this->rawOrders)) {
+            $rows = $this->executeComplex();
+            return $this->dataStore->finishFind($this->hookedConditions()['conditions'], $rows);
         }
 
-        $whereStr    = $this->buildWhereString();
-        $conditions  = $whereStr !== '' ? $whereStr : [];
+        $hooked = $this->hookedConditions();
+        if (!$hooked['ok']) {
+            return new DataStoreCollection([], get_class($this->dataStore));
+        }
         $orderField  = $this->buildOrderField();
         $orderDir    = $this->buildOrderDir();
 
-        return $this->dataStore->find(
-            $conditions,
+        return $this->dataStore->findPrepared(
+            $hooked['conditions'],
             $this->limitVal,
             $this->offsetVal,
             $orderField,
@@ -629,6 +806,8 @@ class DataStoreQueryBuilder
     {
         $perPage = max(1, $perPage);
         $page    = max(1, $page);
+        // Keep the offset an int: a huge ?page would otherwise overflow to float.
+        $page    = min($page, intdiv(PHP_INT_MAX, $perPage));
         $total   = $this->count();
         $offset  = ($page - 1) * $perPage;
 
@@ -685,32 +864,70 @@ class DataStoreQueryBuilder
     // Aggregates
     // -------------------------------------------------------------------------
 
-    /** COUNT(*) */
+    /**
+     * COUNT(*): the number of rows get() would return without limit() and
+     * offset(). On a grouped query (groupBy() or having()) that is the
+     * number of groups, so paginate() totals count groups too.
+     */
     public function count(): int
     {
         $this->applyFilters();
+        if ($this->groupByField !== null || $this->havingExpr !== null) {
+            return $this->countGroups();
+        }
         return (int) $this->aggregate('COUNT', '*');
     }
 
-    /** SUM(column) */
+    /**
+     * Number of rows a grouped query returns: the query (same SELECT, WHERE,
+     * GROUP BY and HAVING, without ORDER BY or LIMIT) counted as a derived
+     * table. Its values stay bound.
+     */
+    private function countGroups(): int
+    {
+        $select = $this->selectRawExpr !== null ? $this->selectRawExpr : '*';
+        $st     = $this->buildSqlQuery($select, false, false)->toString();
+        $sql    = is_array($st) ? ($st['sqlWithParams'] ?? $st['sql'] ?? '') : (string) $st;
+        $values = is_array($st) ? array_values($st['values'] ?? []) : [];
+        $row    = $this->getConnection()->query('SELECT COUNT(*) AS _agg FROM (' . $sql . ') _grouped', false, false, $values);
+        return (int) (is_array($row) ? ($row['_agg'] ?? 0) : 0);
+    }
+
+    /**
+     * SUM(column) over the matching rows.
+     *
+     * @throws DbException  On a grouped query (groupBy() or having()).
+     */
     public function sum(string $column)
     {
         return $this->aggregate('SUM', $column);
     }
 
-    /** AVG(column) */
+    /**
+     * AVG(column) over the matching rows.
+     *
+     * @throws DbException  On a grouped query (groupBy() or having()).
+     */
     public function avg(string $column)
     {
         return $this->aggregate('AVG', $column);
     }
 
-    /** MIN(column) */
+    /**
+     * MIN(column) over the matching rows.
+     *
+     * @throws DbException  On a grouped query (groupBy() or having()).
+     */
     public function min(string $column)
     {
         return $this->aggregate('MIN', $column);
     }
 
-    /** MAX(column) */
+    /**
+     * MAX(column) over the matching rows.
+     *
+     * @throws DbException  On a grouped query (groupBy() or having()).
+     */
     public function max(string $column)
     {
         return $this->aggregate('MAX', $column);
@@ -752,6 +969,22 @@ class DataStoreQueryBuilder
         return $this->buildSqlQuery($select)->toSqlString();
     }
 
+    /**
+     * The SELECT statement with '?' placeholders and its bindings, for running
+     * it (or embedding it as a bound sub-query) without inlining values.
+     *
+     * @return array{sql: string, bindings: array}
+     */
+    public function toSqlWithBindings(): array
+    {
+        $select = $this->selectRawExpr !== null ? $this->selectRawExpr : '*';
+        $st     = $this->buildSqlQuery($select)->toString();
+        if (is_array($st)) {
+            return ['sql' => $st['sqlWithParams'] ?? $st['sql'] ?? '', 'bindings' => array_values($st['values'] ?? [])];
+        }
+        return ['sql' => (string) $st, 'bindings' => []];
+    }
+
     // -------------------------------------------------------------------------
     // Internal helpers
     // -------------------------------------------------------------------------
@@ -787,25 +1020,30 @@ class DataStoreQueryBuilder
     /**
      * Build a SqlQuery for the complex path (aggregates / groupBy / having / selectRaw).
      *
-     * WHERE conditions are forwarded as a pre-rendered Criteria expression so
-     * that all the escaping and operator logic already in buildWhereString() is
-     * reused.  Everything else (groupBy, having, orderBy, limit/offset) is
+     * WHERE conditions are forwarded as one bound fragment (buildWhere()):
+     * SQL with '?' placeholders plus the values to bind.  Everything else (groupBy, having, orderBy, limit/offset) is
      * handled by SqlQuery's own fluent API, which delegates quoting and
      * driver-specific syntax to the active SQL adapter.
      *
-     * @param  string $select  The SELECT expression (e.g. "*", "COUNT(*) AS _agg")
+     * @param  string $select          The SELECT expression (e.g. "*", "COUNT(*) AS _agg")
+     * @param  bool   $withOrderAndPage  false leaves out ORDER BY, LIMIT and OFFSET
      * @return SqlQuery
      */
-    private function buildSqlQuery(string $select = '*'): SqlQuery
+    private function buildSqlQuery(string $select = '*', bool $forAggregate = false, bool $withOrderAndPage = true): SqlQuery
     {
         $q = (new SqlQuery($this->getConnection()))
                  ->select($select)
                  ->from($this->dataStore->objectName);
 
-        // WHERE — pass pre-rendered SQL as a raw Criteria expression
-        $whereStr = $this->buildWhereString();
-        if ($whereStr !== '') {
-            $q->where(new Criteria($whereStr, '', ''));
+        // WHERE — one bound fragment (sql + bindings), after beforeFind()
+        $hooked = $this->hookedConditions();
+        if (!$hooked['ok']) {
+            $q->where('1 = 0');
+        } elseif (!empty($hooked['conditions'])) {
+            $q->where($hooked['conditions']);
+        }
+        foreach ($this->rawWheres as [$sql, $bindings]) {
+            $q->whereRaw($sql, $bindings);
         }
 
         // GROUP BY
@@ -813,9 +1051,19 @@ class DataStoreQueryBuilder
             $q->groupBy($this->groupByField);
         }
 
+        if ($forAggregate && $this->groupByField === null && $this->havingExpr === null) {
+            // A plain aggregate (COUNT/SUM/...) ignores ORDER BY and LIMIT; an
+            // ORDER BY on a non-aggregated column is an error on PostgreSQL.
+            return $q;
+        }
+
         // HAVING — SqlQuery::having() accepts a raw string via toCriteriaObject()
         if ($this->havingExpr !== null) {
             $q->having($this->havingExpr);
+        }
+
+        if (!$withOrderAndPage) {
+            return $q;
         }
 
         // ORDER BY — regular columns
@@ -824,16 +1072,18 @@ class DataStoreQueryBuilder
         }
         // ORDER BY — JSON expressions (appended as raw ORDER BY strings via SqlRawFragment)
         foreach ($this->jsonOrderBys as $rawOrder) {
-            // Append raw ORDER BY expression; SqlQuery::orderBy() expects a column name,
-            // so we use a raw fragment approach via selectRaw-style injection on the order list.
-            // Pass the raw expression directly as the "field"; it will not be quoted since
-            // it contains parentheses (the adapter's quoteColumnRef() passes expressions through).
-            $q->orderBy($rawOrder, '');
+            // Built from a validated column and path (see buildJsonExtractExpr()).
+            $q->orderByRaw($rawOrder);
+        }
+        foreach ($this->rawOrders as [$sql, $bindings]) {
+            $q->orderByRaw($sql, $bindings);
         }
 
         // LIMIT / OFFSET
         if ($this->limitVal > 0) {
             $q->limit($this->limitVal, $this->offsetVal);
+        } elseif ($this->offsetVal > 0) {
+            $q->offset($this->offsetVal);
         }
 
         return $q;
@@ -841,11 +1091,29 @@ class DataStoreQueryBuilder
 
     /**
      * Run an aggregate SQL function and return the scalar result.
+     *
+     * SUM, AVG, MIN and MAX refuse a grouped query (groupBy() or having()):
+     * it has one value per group, and returning one of them would be a
+     * silently wrong number.
+     *
+     * @throws DbException  On a grouped query, for any function but COUNT.
      */
     private function aggregate(string $fn, string $column)
     {
-        $col    = $column === '*' ? '*' : $column;
-        $result = $this->buildSqlQuery("$fn($col) AS _agg")->fetch(false, false);
+        $this->applyFilters();
+        if ($fn !== 'COUNT' && ($this->groupByField !== null || $this->havingExpr !== null)) {
+            $method = strtolower($fn);
+            throw new DbException(
+                "$method() cannot run on a grouped query (groupBy() or having()): it has one value per group."
+                . " Select the aggregate with selectRaw(), e.g. selectRaw('category, $fn(amount) AS total'),"
+                . " and read one value per group with get()."
+            );
+        }
+        if ($column !== '*') {
+            $this->assertColumn($column, strtolower($fn));
+        }
+        $col    = $column === '*' ? '*' : $this->quoteIdentifier($column);
+        $result = $this->buildSqlQuery("$fn($col) AS _agg", true)->fetch(false, false);
         return isset($result['_agg']) ? $result['_agg'] : 0;
     }
 
@@ -860,55 +1128,116 @@ class DataStoreQueryBuilder
     }
 
     /**
-     * Build the WHERE clause string from accumulated conditions.
-     * Values are escaped via the connection's escapeValue().
+     * Build the WHERE clause from accumulated conditions as SQL with '?'
+     * placeholders plus the values to bind. No value is ever written into
+     * the SQL text.
+     *
+     * @return array{sql: string, bindings: array}
      */
-    private function buildWhereString(): string
+    private function buildWhere(): array
     {
         if (empty($this->wheres)) {
-            return '';
+            return ['sql' => '', 'bindings' => []];
         }
 
-        $conn  = $this->getConnection();
-        $parts = [];
+        $parts    = [];
+        $bindings = [];
 
         foreach ($this->wheres as $i => $w) {
-            if (isset($w['raw'])) {
-                $sql = (string) $w['raw'];
+            if (isset($w['criteria'])) {
+                $r   = $this->getConnection()->criteriaToParams($w['criteria']);
+                if ($r['sql'] === '') {
+                    continue;
+                }
+                $sql = '(' . $r['sql'] . ')';
+                foreach ($r['values'] as $b) { $bindings[] = $b; }
+            } elseif (isset($w['raw'])) {
+                $sql = '(' . (string) $w['raw'] . ')';
+                foreach ($w['bindings'] ?? [] as $b) { $bindings[] = $b; }
             } else {
                 $field = $this->quoteIdentifier((string) $w['field']);
-                $op    = strtoupper((string) $w['op']);
+                $op    = strtoupper(trim(preg_replace('/\s+/', ' ', (string) $w['op'])));
                 $val   = $w['value'];
 
-                if ($op === 'IS NULL' || $op === 'IS NOT NULL') {
-                    $sql = "$field $op";
-                } elseif ($val === null) {
-                    $sql = "$field IS NULL";
-                } elseif ($op === 'IN_SUBQUERY' || $op === 'NOT_IN_SUBQUERY') {
-                    $opStr  = $op === 'IN_SUBQUERY' ? 'IN' : 'NOT IN';
-                    $subSql = ($val instanceof DataStoreQueryBuilder) ? $val->toSql() : (string) $val;
-                    $sql    = "$field $opStr ($subSql)";
-                } elseif ($op === 'IN' || $op === 'NOT IN') {
-                    $list = implode(', ', array_map(function ($v) use ($conn) {
-                        return "'" . $conn->escapeValue((string) $v) . "'";
-                    }, (array) $val));
-                    $sql = "$field $op ($list)";
-                } elseif (is_int($val) || is_float($val)) {
-                    $sql = "$field $op $val";
+                if ($op === 'IN_SUBQUERY' || $op === 'NOT_IN_SUBQUERY') {
+                    $opStr = $op === 'IN_SUBQUERY' ? 'IN' : 'NOT IN';
+                    if ($val instanceof DataStoreQueryBuilder) {
+                        $sub = $val->toSqlWithBindings();
+                        $sql = "$field $opStr (" . $sub['sql'] . ")";
+                        foreach ($sub['bindings'] as $b) { $bindings[] = $b; }
+                    } else {
+                        throw new DataStoreException('whereInSubquery() needs a DataStoreQueryBuilder.');
+                    }
                 } else {
-                    $escaped = $conn->escapeValue((string) $val);
-                    $sql     = "$field $op '$escaped'";
+                    $op = DatabaseConnection::normalizeOperator($op);
+                    if (is_array($val) && ($op === '=' || $op === '==')) {
+                        $op = 'IN';
+                    } elseif (is_array($val) && ($op === '!=' || $op === '<>')) {
+                        $op = 'NOT IN';
+                    }
+                    if ($op === 'IS NULL' || $op === 'IS NOT NULL') {
+                        $sql = "$field $op";
+                    } elseif ($val === null) {
+                        $sql = in_array($op, ['!=', '<>', 'IS NOT'], true) ? "$field IS NOT NULL" : "$field IS NULL";
+                    } elseif ($op === 'IN' || $op === 'NOT IN') {
+                        $list = array_values((array) $val);
+                        if (empty($list)) {
+                            $sql = $op === 'IN' ? '1 = 0' : '1 = 1';
+                        } else {
+                            $sql = "$field $op (" . implode(', ', array_fill(0, count($list), '?')) . ")";
+                            foreach ($list as $v) { $bindings[] = $v; }
+                        }
+                    } elseif ($op === 'BETWEEN' || $op === 'NOT BETWEEN') {
+                        if (!is_array($val) || count($val) !== 2) {
+                            throw new DataStoreException("$op needs an array of two values.");
+                        }
+                        $sql = "$field $op ? AND ?";
+                        foreach (array_values($val) as $v) { $bindings[] = $v; }
+                    } elseif ($op === '') {
+                        throw new DataStoreException('where() needs an operator when a value is given.');
+                    } else {
+                        $sql        = "$field $op ?";
+                        $bindings[] = $val;
+                    }
                 }
             }
 
-            if ($i > 0) {
-                $parts[] = $w['connector'] . ' ' . $sql;
+            if (!empty($parts)) {
+                $parts[] = ($w['connector'] === 'OR' ? 'OR' : 'AND') . ' ' . $sql;
             } else {
                 $parts[] = $sql;
             }
         }
 
-        return implode(' ', $parts);
+        return ['sql' => implode(' ', $parts), 'bindings' => $bindings];
+    }
+
+    /**
+     * The builder's WHERE conditions passed once through the DataStore's
+     * beforeFind() hook. The WHERE fragment is rebuilt on every call, because
+     * a sub-query builder (whereInSubquery()) can change after this builder
+     * used it; beforeFind() runs again only when the fragment changed, so
+     * count() + get() (paginate) and repeated get() calls (chunk) see the
+     * same conditions and the hook's one-shot flags (withTrashed(),
+     * onlyTrashed()) apply to the whole query.
+     */
+    private function hookedConditions(): array
+    {
+        $where = $this->buildWhere();
+        if ($this->hooked === null || $this->hooked['where'] !== $where) {
+            $conditions = $where['sql'] !== '' ? $this->whereCriteria($where) : [];
+            $ok         = $this->dataStore->beforeFind($conditions);
+            $this->hooked = ['ok' => (bool) $ok, 'conditions' => $conditions, 'where' => $where];
+        }
+        return $this->hooked;
+    }
+
+    /** One Criteria entry carrying the whole bound WHERE fragment. */
+    private function whereCriteria(array $where): Criteria
+    {
+        $c = new Criteria();
+        $c->add(new SqlRawFragment($where['sql'], $where['bindings']), '', '');
+        return $c;
     }
 
     /** Build the ORDER BY field string for DataStore::find(). */
@@ -920,10 +1249,11 @@ class DataStoreQueryBuilder
         if (count($this->orderBys) === 1) {
             return $this->orderBys[0]['field'];
         }
-        // Multiple: combine as "field1 DIR1, field2 DIR2" — passed as the field arg
+        // Multiple: "field1 DIR1, field2 DIR2" — validated names; SqlQuery
+        // quotes each one.
         $parts = [];
         foreach ($this->orderBys as $ob) {
-            $parts[] = $this->quoteIdentifier($ob['field']) . ' ' . $ob['dir'];
+            $parts[] = $ob['field'] . ' ' . $ob['dir'];
         }
         return implode(', ', $parts);
     }
@@ -938,11 +1268,22 @@ class DataStoreQueryBuilder
         return '';
     }
 
+    /** Throw a DataStoreException unless $name is a column name (table.column allowed). */
+    private function assertColumn(string $name, string $method): void
+    {
+        if (!DatabaseConnection::isValidIdentifier($name)) {
+            throw new DataStoreException(
+                "{$method}(): invalid column name '{$name}' (letters, digits, _ and table.column only; use the *Raw() methods for expressions)."
+            );
+        }
+    }
+
     /**
-     * Wrap an identifier (table/column name) in the quote characters
-     * appropriate for the active database type.
-     * Falls back to backticks when no connection is available (e.g. toSql()
-     * called without an active DataStore connection).
+     * Wrap an identifier (table or column name, table.column allowed) in the
+     * quote characters of the DataStore's database type, through its
+     * connection. Falls back to backticks, with quote characters removed, when
+     * no connection is available (e.g. toSql() called without an active
+     * DataStore connection).
      */
     private function quoteIdentifier(string $id): string
     {
@@ -954,7 +1295,10 @@ class DataStoreQueryBuilder
                 // fall through to backtick default
             }
         }
-        return '`' . str_replace(['`', '"', '[', ']'], '', $id) . '`';
+        return implode('.', array_map(
+            fn($p) => '`' . str_replace(['`', '"', '[', ']'], '', $p) . '`',
+            explode('.', $id)
+        ));
     }
 
     /**

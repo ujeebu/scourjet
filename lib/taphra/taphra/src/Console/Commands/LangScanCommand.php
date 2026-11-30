@@ -31,6 +31,10 @@ class LangScanCommand extends Command
 {
     protected static $defaultName = 'lang:scan';
 
+    /**
+     * Declare the optional locale, the --path option (default: app/) and the
+     * --orphans flag.
+     */
     protected function configure(): void
     {
         $this
@@ -55,6 +59,12 @@ class LangScanCommand extends Command
             );
     }
 
+    /**
+     * Compare the literal translation keys used under the scan root with the
+     * catalog of the locale (app.locale by default) and list the missing keys and,
+     * with --orphans, the catalog keys no source uses. Returns FAILURE only when
+     * keys are missing; orphans alone are a success.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $locale   = (string) ($input->getArgument('locale') ?: L10n::locale());
@@ -103,14 +113,14 @@ class LangScanCommand extends Command
 
         // ── Report ────────────────────────────────────────────────────────────
         if (empty($missing) && empty($orphaned)) {
-            $output->writeln('<info>✓ Catalog is complete — no missing keys.</info>');
+            $output->writeln('<info>✓ Catalog is complete, no missing keys.</info>');
             return Command::SUCCESS;
         }
 
         if (!empty($missing)) {
             sort($missing);
             $output->writeln(
-                sprintf('<comment>Missing keys (%d) — add these to %s.yml:</comment>', count($missing), $locale)
+                sprintf('<comment>Missing keys (%d), add these to %s.yml:</comment>', count($missing), $locale)
             );
             foreach ($missing as $key) {
                 $output->writeln("  <fg=red>✗</> {$key}");
@@ -121,7 +131,7 @@ class LangScanCommand extends Command
         if (!empty($orphaned)) {
             sort($orphaned);
             $output->writeln(
-                sprintf('<comment>Orphaned keys (%d) — found in catalog but not in source:</comment>', count($orphaned))
+                sprintf('<comment>Orphaned keys (%d), in the catalog but not in the source:</comment>', count($orphaned))
             );
             foreach ($orphaned as $key) {
                 $output->writeln("  <fg=yellow>?</> {$key}");

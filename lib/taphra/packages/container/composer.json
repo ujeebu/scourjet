@@ -1,12 +1,18 @@
 {
     "name": "taphra/container",
     "description": "PSR-11 service container and ServiceProvider base class for Taphra.",
-    "keywords": ["container", "ioc", "dependency-injection", "service-provider", "psr-11"],
+    "keywords": [
+        "container",
+        "ioc",
+        "dependency-injection",
+        "service-provider",
+        "psr-11"
+    ],
     "type": "library",
     "version": "1.0.0",
     "license": "MIT",
     "require": {
-        "php": ">=8.2",
+        "php": "^8.2",
         "psr/container": "^2.0"
     },
     "autoload": {
@@ -14,5 +20,16 @@
             "Taphra\\": "src/"
         }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "homepage": "https://taphra.dev",
+    "authors": [
+        {
+            "name": "Prodacity LLC",
+            "homepage": "https://taphra.dev"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/taphra/taphra/issues",
+        "source": "https://github.com/taphra/taphra"
+    }
 }

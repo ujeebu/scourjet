@@ -8,8 +8,10 @@ namespace App\Lib\Harvester\Understanding;
  * states ("competitors" of "Name", kept for display), a one-line fact per named thing with the page
  * it came from, how sure the reading is and why, and, when it is unsure, the one question the
  * search waits with and the user's answer; and its assumptions (Assumptions): each choice it made where another reading
- * would change the rows, those of high impact the request leaves open asked before the search plans (questions(): at
- * most Assumptions::maxQuestions with its own question), the others planned with and shown on the plan card.
+ * would change the rows, its open ones asked before anything is searched, looked up or spent, highest stakes first
+ * (questions(): at most Assumptions::maxQuestions with its own question), the others planned with and shown on the plan card;
+ * why it asks nothing when the request leaves nothing to guess (clear); and the names it looks up once the person answered
+ * (lookupAfter), never before.
  *
  * Stored on the search as sources.understanding (toArray) and in the plan body; a search without
  * it is drafted as before.
@@ -74,6 +76,16 @@ final class Assignment
          * @var ?list<string>
          */
         public readonly ?array $rowPlaces = null,
+        /** Why the reading asks nothing: the request leaves nothing to guess (the reading's words), '' when it asks. */
+        public readonly string $clear = '',
+        /**
+         * The names the reading needs looked up and that wait for the person's answers (no web search before them): looked up
+         * after the answers, those the answers left unclear only (unclear()). [] once looked up, or when there is none.
+         * @var list<string>
+         */
+        public readonly array $lookupAfter = [],
+        /** The language the request is written in, as the reading says it (a two-letter code), '' when it does not: its questions' card's. */
+        public readonly string $language = '',
     ) {}
 
     /** How a reading's [] row places are stored: the rows may be anywhere (array_filter would drop an empty list). */
@@ -151,16 +163,6 @@ final class Assignment
             if ($l !== '' && mb_strpos(trim($p), $l) > 0) { return true; }
         }
         return false;
-    }
-
-    /**
-     * True when the phrase states a relation whose rows are of the kind its subject is ("similar to", "alternatives",
-     * "competitors of": relation_words.json same_kind), whether or not relation_direction is on: its subject is then an
-     * example of what the rows are (Impact::examples).
-     */
-    public static function sameKind(string $phrase): bool
-    {
-        return self::headIn($phrase, self::list(self::SAME_KIND));
     }
 
     /**
@@ -394,8 +396,9 @@ final class Assignment
 
     /**
      * The questions the search waits on before it plans, in the order they are asked: the reading's own question when it asks
-     * (asks(), id READING), then each assumption it asks (Assumptions: high impact, not settled), at most
-     * Assumptions::maxQuestions in all. [] when it asks nothing.
+     * (asks(), id READING), then each assumption it asks in its place (Understander::assumptions: high impact, highest stakes
+     * first, not settled), at most Assumptions::maxQuestions in all. Each question's first option is the reading's best guess.
+     * [] when it asks nothing.
      *
      * @return list<array{id: string, text: string, options: list<string>}>
      */
@@ -405,10 +408,46 @@ final class Assignment
         if ($this->asks()) {
             $out[] = ['id' => self::READING, 'text' => (string) $this->question['text'], 'options' => array_slice(array_map('strval', $this->question['options']), 0, self::MAX_OPTIONS)];
         }
-        foreach ($this->assumptions as $x) {
-            if (!empty($x['ask']) && count($out) < Assumptions::maxQuestions() && trim((string) ($x['question'] ?? '')) !== '') { $out[] = Assumptions::question($x); }
+        $asked = array_values(array_filter($this->assumptions, static fn(array $x): bool => !empty($x['ask']) && trim((string) ($x['question'] ?? '')) !== ''));
+        usort($asked, static fn(array $a, array $b): int => (int) $a['ask'] <=> (int) $b['ask']);
+        foreach ($asked as $x) {
+            if (count($out) < Assumptions::maxQuestions()) { $out[] = Assumptions::question($x); }
         }
         return $out;
+    }
+
+    /**
+     * The names to look up now the person has answered (lookupAfter): those the answers left unclear. A name is clear once the
+     * person answered the question about what it is: an assumption about a named thing (its label or question names it) they
+     * chose. With "Use your best guesses" none is answered, so each is looked up.
+     *
+     * @return list<string>
+     */
+    public function unclear(): array
+    {
+        $said = [];
+        foreach ($this->assumptions as $x) {
+            if (($x['by'] ?? 'guess') === 'person' && ($x['about'] ?? '') === 'name') { $said[] = (string) $x['label'] . ' ' . (string) ($x['question'] ?? ''); }
+        }
+        return array_values(array_filter($this->lookupAfter, static function (string $n) use ($said): bool {
+            foreach ($said as $t) { if (mb_stripos($t, $n) !== false) { return false; } }
+            return true;
+        }));
+    }
+
+    /**
+     * True when the person's answers change what a named thing is from the reading's guess (an assumption about a named thing
+     * they chose otherwise than its best guess): the reading is made again with their answers before the search plans, so what
+     * one row is follows them.
+     */
+    public function renamed(): bool
+    {
+        foreach ($this->assumptions as $x) {
+            if (($x['by'] ?? 'guess') !== 'person' || ($x['about'] ?? '') !== 'name') { continue; }
+            $guess = trim((string) ($x['guess'] ?? ''));
+            if ($guess !== '' && mb_strtolower($guess) !== mb_strtolower(trim((string) $x['chose']))) { return true; }
+        }
+        return false;
     }
 
     /** The search waits before it plans: the reading asks one question or more (questions()). */
@@ -570,7 +609,8 @@ final class Assignment
     {
         $alts = array_values(array_filter([(string) $x['chose'], ...array_map('strval', (array) ($x['alternatives'] ?? []))],
             static fn(string $o): bool => mb_strtolower($o) !== mb_strtolower($choice)));
-        return ['chose' => $choice, 'by' => 'person', 'ask' => null, 'alternatives' => array_slice($alts, 0, Assumptions::maxAlternatives())] + $x;
+        return ['chose' => $choice, 'by' => 'person', 'ask' => null, 'guess' => ($x['by'] ?? 'guess') === 'person' ? (string) ($x['guess'] ?? '') : (string) $x['chose'],
+            'alternatives' => array_slice($alts, 0, Assumptions::maxAlternatives())] + $x;
     }
 
     /** The reading with its choices about what counts folded into what makes a row count (Assumptions::fold), from its own words. */
@@ -646,6 +686,7 @@ final class Assignment
             'edited' => $this->edited ?: null, 'direction' => $this->direction,
             'assumptions' => $this->assumptions, 'settled' => $this->settled ?: null, 'folded' => $this->folded,
             'row_places' => $this->rowPlaces === [] ? self::ROWS_ANYWHERE : $this->rowPlaces,
+            'clear' => $this->clear, 'lookup_after' => $this->lookupAfter, 'language' => $this->language,
         ], static fn($v) => $v !== null && $v !== '' && $v !== []);
     }
 
@@ -698,6 +739,9 @@ final class Assignment
                 is_array($a['row_places'] ?? null) => $list($a['row_places'], 10, 80),
                 default => null,
             },
+            $t($a['clear'] ?? ''), $list($a['lookup_after'] ?? [], Understander::MAX_LOOKUPS),
+            is_string($a['language'] ?? null) && preg_match('/^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?$/', trim($a['language'])) === 1
+                ? \App\Lib\Harvester\Language\LanguageGuess::primary($a['language']) : '',
         );
     }
 

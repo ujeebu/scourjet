@@ -9,6 +9,14 @@ namespace Taphra\Ai\Builder;
  */
 readonly class BuildPlan
 {
+    /**
+     * A plan as the model wrote it; see fromArray().
+     *
+     * @param array<int, array<string, mixed>> $files         Files to write in order: path, type, description
+     * @param array<int, array<string, mixed>> $routes        Routes to add: method, path, description
+     * @param array<int, string>               $commandsAfter Commands to run after the files are written
+     * @param array<int, string>               $outOfScope    Steps left to the user
+     */
     public function __construct(
         public string $summary,
         public array  $files,
@@ -17,6 +25,10 @@ readonly class BuildPlan
         public array  $outOfScope
     ) {}
 
+    /**
+     * The plan from the decoded structured answer (snake_case keys commands_after and
+     * out_of_scope). Missing keys become empty.
+     */
     public static function fromArray(array $data): self
     {
         return new self(

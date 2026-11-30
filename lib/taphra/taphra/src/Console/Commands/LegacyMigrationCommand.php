@@ -20,6 +20,9 @@ class LegacyMigrationCommand extends Command
 {
     protected static $defaultName = 'migration';
 
+    /**
+     * Declare the sub-command, its arguments and the --dry-run option.
+     */
     protected function configure(): void
     {
         $this
@@ -30,6 +33,10 @@ class LegacyMigrationCommand extends Command
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Show which migrations would run without executing them');
     }
 
+    /**
+     * Pass the sub-command and its arguments to Migration::console() and print what
+     * it echoed and returned. Returns FAILURE only when it throws an exception.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $args = array_filter(

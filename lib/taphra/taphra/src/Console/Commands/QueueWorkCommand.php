@@ -45,6 +45,10 @@ class QueueWorkCommand extends Command
     /** @var bool  Set to true by SIGTERM/SIGINT signal handlers. */
     private $shouldStop = false;
 
+    /**
+     * Declare the optional queue name and the --connection, --sleep, --tries and
+     * --concurrency options.
+     */
     protected function configure(): void
     {
         $this
@@ -56,6 +60,13 @@ class QueueWorkCommand extends Command
             ->addOption('concurrency',  null, InputOption::VALUE_OPTIONAL, 'Number of parallel worker processes (requires pcntl)', '1');
     }
 
+    /**
+     * Work the queue (app.queue.defaultQueue by default) until SIGTERM or SIGINT.
+     * With --concurrency=N and pcntl, N-1 child workers are forked first, and the
+     * parent waits for them after its own loop ends. Returns FAILURE when a
+     * worker could not connect to the queue (that worker stops at once) or a
+     * child worker exited with an error.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $queueName   = $input->getArgument('queue')
@@ -80,24 +91,26 @@ class QueueWorkCommand extends Command
                     if ($pid === 0) {
                         // Child process — run the loop then exit.
                         $this->shouldStop = false;
-                        $this->runLoop($queueName, $connection, $sleep, $maxTries, $output, $i);
-                        exit(0);
+                        $ok = $this->runLoop($queueName, $connection, $sleep, $maxTries, $output, $i);
+                        exit($ok ? 0 : 1);
                     }
                 }
             }
         }
 
         // Parent (or only process) runs worker 0.
-        $this->runLoop($queueName, $connection, $sleep, $maxTries, $output, 0);
+        $ok = $this->runLoop($queueName, $connection, $sleep, $maxTries, $output, 0);
 
         // Parent waits for all children before returning.
         if ($concurrency > 1 && function_exists('pcntl_wait')) {
             while (pcntl_wait($status) > 0) {
-                // keep waiting until all children have exited
+                if (pcntl_wifexited($status) && pcntl_wexitstatus($status) !== 0) {
+                    $ok = false;
+                }
             }
         }
 
-        return Command::SUCCESS;
+        return $ok ? Command::SUCCESS : Command::FAILURE;
     }
 
     // -------------------------------------------------------------------------
@@ -105,12 +118,16 @@ class QueueWorkCommand extends Command
     // -------------------------------------------------------------------------
 
     /**
+     * Pull and run jobs until SIGTERM or SIGINT, retrying failed jobs with
+     * backoff up to $maxTries attempts.
+     *
      * @param string          $queueName   Channel name (e.g. 'default', 'emails')
      * @param string          $connection  queue.yml connection name
      * @param int             $sleep       Seconds to wait / BRPOP timeout
      * @param int             $maxTries    Max attempts per job
      * @param OutputInterface $output
      * @param int             $workerId    0 = parent / only worker
+     * @return bool  false when the queue connection could not be opened, true after a normal stop.
      */
     private function runLoop(
         string          $queueName,
@@ -119,7 +136,7 @@ class QueueWorkCommand extends Command
         int             $maxTries,
         OutputInterface $output,
         int             $workerId
-    ): void {
+    ): bool {
         // Register signal handlers in this process (child or parent).
         if (function_exists('pcntl_signal')) {
             pcntl_signal(SIGTERM, function () { $this->shouldStop = true; });
@@ -127,14 +144,14 @@ class QueueWorkCommand extends Command
         }
 
         $prefix = $workerId > 0 ? "[w{$workerId}] " : '';
-        $output->writeln("<info>{$prefix}Worker started — queue: {$queueName}, connection: {$connection}</info>");
+        $output->writeln("<info>{$prefix}Worker started. Queue: {$queueName}, connection: {$connection}</info>");
 
         // Each worker process gets its own Queue connection.
         try {
             $queue = Queue::connection($connection);
         } catch (\Throwable $e) {
             $output->writeln("<error>{$prefix}Cannot connect to queue '{$connection}': " . $e->getMessage() . '</error>');
-            return;
+            return false;
         }
 
         // In-process attempt counter: jobId → attempt count.
@@ -156,7 +173,7 @@ class QueueWorkCommand extends Command
                 }
 
                 $jobId = (string) $job->getId();
-                $msg   = json_decode((string) $job->getData(), true);
+                $msg   = Queue::decodeJob($job->getData());
 
                 if (!is_array($msg) || !isset($msg['type']) || $msg['type'] !== 'job') {
                     $output->writeln("<comment>{$prefix}Skipping unrecognised job payload (id={$jobId}).</comment>");
@@ -165,7 +182,7 @@ class QueueWorkCommand extends Command
                 }
 
                 if (!isset($msg['method'])) {
-                    $output->writeln("<error>{$prefix}Job missing 'method' (id={$jobId}) — deleting.</error>");
+                    $output->writeln("<error>{$prefix}Job missing 'method' (id={$jobId}), deleting it.</error>");
                     $job->delete();
                     continue;
                 }
@@ -174,10 +191,17 @@ class QueueWorkCommand extends Command
                 $attempt          = $attempts[$jobId];
 
                 try {
-                    $params = $msg['params'] ?? [];
-                    $result = isset($msg['class']) && $msg['class']
-                        ? call_user_func_array([$msg['class'], $msg['method']], $params)
-                        : call_user_func_array($msg['method'], $params);
+                    $callable = Queue::resolveJobCallable($msg);
+                } catch (\Throwable $e) {
+                    $output->writeln("<error>{$prefix}Job refused (id={$jobId}): " . $e->getMessage() . ' Deleting.</error>');
+                    $job->delete();
+                    unset($attempts[$jobId]);
+                    continue;
+                }
+
+                try {
+                    $params = isset($msg['params']) && is_array($msg['params']) ? array_values($msg['params']) : [];
+                    $result = call_user_func_array($callable, $params);
 
                     if ($result === false) {
                         throw new \RuntimeException('Job handler returned false.');
@@ -219,5 +243,6 @@ class QueueWorkCommand extends Command
         }
 
         $output->writeln("<info>{$prefix}Worker stopped gracefully.</info>");
+        return true;
     }
 }

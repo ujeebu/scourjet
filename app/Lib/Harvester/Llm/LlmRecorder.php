@@ -328,6 +328,32 @@ final class LlmRecorder implements RunTape, TimeMarks
         return array_values(array_unique($out));
     }
 
+    /**
+     * The retention sweep's part (Service\Retention\RetentionSweep, daily, whether or not a run starts): every recording last
+     * written more than $retentionDays ago is deleted, and a search's folder left empty with it. $dryRun: only counted.
+     *
+     * @param list<string> $skip the searches whose folders are not looked at
+     * @return array{files: int, bytes: int} what was deleted (or would be)
+     */
+    public static function deleteExpired(string $dir, int $retentionDays, int $now, bool $dryRun = false, array $skip = []): array
+    {
+        $dir = rtrim($dir, '/');
+        $cut = $now - max(1, $retentionDays) * 86400;
+        $out = ['files' => 0, 'bytes' => 0];
+        $skip = array_flip($skip);
+        foreach (glob($dir . '/*', GLOB_ONLYDIR) ?: [] as $d) {
+            if (preg_match('/^[A-Za-z0-9_-]{1,64}$/', basename($d)) !== 1 || is_link($d) || isset($skip[basename($d)])) { continue; }
+            foreach (glob($d . '/*.jsonl.gz') ?: [] as $f) {
+                $at = @filemtime($f);
+                if ($at === false || $at >= $cut) { continue; }
+                $size = (int) @filesize($f);
+                if ($dryRun || @unlink($f)) { $out['files']++; $out['bytes'] += $size; }
+            }
+            if (!$dryRun && (scandir($d) ?: []) === ['.', '..']) { @rmdir($d); }
+        }
+        return $out;
+    }
+
     /** Deletes recordings past the retention, then the oldest past the total cap. @return int files deleted */
     public static function prune(string $dir, int $retentionDays, int $maxTotalBytes, ?int $now = null): int
     {

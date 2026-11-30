@@ -3,7 +3,11 @@
  * Taphra global helper functions.
  *
  * Automatically loaded via composer.json autoload.files.
- * Every function is guarded with function_exists() so app code can override any of them.
+ * Every function is guarded with function_exists() so an app or another
+ * library can define its own first (symfony/var-dumper's dump() and dd(),
+ * for example). Each one calls Taphra\Helpers (config() is Config::get(),
+ * __() is L10n::tr()), which the framework itself uses, so its behaviour
+ * does not depend on which global functions won.
  */
 
 // ── Output escaping ───────────────────────────────────────────────────────────
@@ -12,7 +16,10 @@ if (!function_exists('e')) {
     /**
      * HTML-escape a value for safe output in templates.
      *
-     * Strings are passed through htmlspecialchars(). Arrays and objects are
+     * Strings are passed through htmlspecialchars(). A SafeString is returned
+     * as is (trusted markup). A top-level view variable is already escaped by
+     * the View, and e() recognises it and does not escape it a second time,
+     * so `<?= e($title) ?>` prints it once. Other arrays and objects are
      * JSON-encoded first so they are still useful in debug output.
      *
      *   <?= e($user['name']) ?>
@@ -24,10 +31,7 @@ if (!function_exists('e')) {
      */
     function e($value, string $encoding = 'UTF-8'): string
     {
-        if (is_array($value) || is_object($value)) {
-            $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        }
-        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, $encoding);
+        return \Taphra\Helpers::e($value, $encoding);
     }
 }
 
@@ -43,12 +47,7 @@ if (!function_exists('pr')) {
      */
     function pr($value, bool $return = false)
     {
-        $out = '<pre>' . htmlspecialchars(print_r($value, true), ENT_QUOTES, 'UTF-8') . '</pre>';
-        if ($return) {
-            return $out;
-        }
-        echo $out;
-        return null;
+        return \Taphra\Helpers::pr($value, $return);
     }
 }
 
@@ -60,11 +59,7 @@ if (!function_exists('vd')) {
      */
     function vd(...$vars): void
     {
-        echo '<pre>';
-        foreach ($vars as $var) {
-            var_dump($var);
-        }
-        echo '</pre>';
+        \Taphra\Helpers::vd(...$vars);
     }
 }
 
@@ -79,27 +74,7 @@ if (!function_exists('dump')) {
      */
     function dump(...$vars): void
     {
-        $style = implode(';', [
-            'background:#1e1e1e',
-            'color:#d4d4d4',
-            'padding:12px 16px',
-            'margin:6px 0',
-            'border-radius:4px',
-            'font-family:monospace',
-            'font-size:13px',
-            'white-space:pre',
-            'overflow:auto',
-            'z-index:9999',
-            'display:block',
-            'text-align:left',
-        ]);
-
-        foreach ($vars as $var) {
-            ob_start();
-            var_dump($var);
-            $raw = ob_get_clean();
-            echo '<pre style="' . $style . '">' . htmlspecialchars($raw, ENT_QUOTES, 'UTF-8') . '</pre>';
-        }
+        \Taphra\Helpers::dump(...$vars);
     }
 }
 
@@ -115,8 +90,7 @@ if (!function_exists('dd')) {
      */
     function dd(...$vars): void
     {
-        dump(...$vars);
-        exit(1);
+        \Taphra\Helpers::dd(...$vars);
     }
 }
 
@@ -139,10 +113,7 @@ if (!function_exists('old')) {
      */
     function old(string $key, $default = ''): string
     {
-        if (isset($_SESSION['_wa_old'][$key])) {
-            return e($_SESSION['_wa_old'][$key]);
-        }
-        return e((string) $default);
+        return \Taphra\Helpers::old($key, $default);
     }
 }
 
@@ -168,11 +139,7 @@ if (!function_exists('error')) {
      */
     function error(string $field, string $wrap = '%s'): string
     {
-        $msg = \Taphra\Http\ErrorBag::getCurrent()->first($field);
-        if ($msg === '') {
-            return '';
-        }
-        return $wrap === '%s' ? $msg : sprintf($wrap, $msg);
+        return \Taphra\Helpers::error($field, $wrap);
     }
 }
 
@@ -223,8 +190,10 @@ if (!function_exists('url')) {
     /**
      * Generate an absolute URL.
      *
-     * Base URL is read from config('app.base_url') or inferred from $_SERVER.
-     * Returns just the base URL when $path is empty.
+     * Base URL is read from config('app.base_url'). Outside production it
+     * falls back to the request's Host header; in production base_url is
+     * required (a ConfigurationException otherwise), because the Host header
+     * is chosen by the client. Returns just the base URL when $path is empty.
      *
      *   url()                → https://example.com
      *   url('/users/42')     → https://example.com/users/42
@@ -235,18 +204,7 @@ if (!function_exists('url')) {
      */
     function url(string $path = ''): string
     {
-        $base = rtrim(\Taphra\Config::get('app.base_url', ''), '/');
-
-        if ($base === '' && isset($_SERVER['HTTP_HOST'])) {
-            $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $base   = $scheme . '://' . $_SERVER['HTTP_HOST'];
-        }
-
-        if ($path === '') {
-            return $base;
-        }
-
-        return $base . '/' . ltrim($path, '/');
+        return \Taphra\Helpers::url($path);
     }
 }
 
@@ -265,11 +223,7 @@ if (!function_exists('asset')) {
      */
     function asset(string $path): string
     {
-        $base = rtrim(\Taphra\Config::get('app.asset_url', ''), '/');
-        if ($base === '') {
-            $base = url();
-        }
-        return $base . '/' . ltrim($path, '/');
+        return \Taphra\Helpers::asset($path);
     }
 }
 
@@ -295,18 +249,7 @@ if (!function_exists('classes')) {
      */
     function classes(array $map): string
     {
-        $out = [];
-        foreach ($map as $class => $condition) {
-            if (is_int($class)) {
-                // Positional entry: the value itself is the class name (always included)
-                if (is_string($condition) && $condition !== '') {
-                    $out[] = $condition;
-                }
-            } elseif ($condition) {
-                $out[] = $class;
-            }
-        }
-        return implode(' ', $out);
+        return \Taphra\Helpers::classes($map);
     }
 }
 
@@ -326,6 +269,6 @@ if (!function_exists('when')) {
      */
     function when(bool $condition, $value, $else = ''): string
     {
-        return $condition ? (string) $value : (string) $else;
+        return \Taphra\Helpers::when($condition, $value, $else);
     }
 }

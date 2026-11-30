@@ -24,6 +24,11 @@ class SqlRawExpr
     /** @var string The raw SQL fragment to embed verbatim. */
     public $sql;
 
+    /**
+     * Wrap a SQL fragment.
+     *
+     * @param string $sql  Raw SQL, emitted as is: never build it from user input.
+     */
     public function __construct(string $sql)
     {
         $this->sql = $sql;

@@ -1,8 +1,8 @@
 <?php
 /**
- * Setup, Duplicates: the preview "Find duplicates" shows (RunService::rematch as a dry run).
- * Each pair is two stored rows the resolver now finds to be one entity, with what matched; the
- * form merges them all. Nothing has changed yet.
+ * Setup, Duplicates: the pairs Review on the workbook's duplicates line shows (RunService::rematch as a dry run, made when
+ * it opens). Each pair is two stored rows the resolver now finds to be one entity, with what matched; the form merges them
+ * all, or dismisses them all (answer=dismiss: they stay apart and are never offered again). Nothing has changed yet.
  *
  * Vars: $datasetId (HTML-escaped by the view layer), $plan (the dry run's result).
  */
@@ -31,7 +31,10 @@ $keys   = static fn(array $keys): array => array_values(array_unique(array_map(s
   <?php if (count($merges) > count($shown)): ?><p class="hint">And <?= count($merges) - count($shown) ?> more.</p><?php endif ?>
   <form class="sform" method="post" action="/datasets/<?= $hid ?>/duplicates" hx-post="/datasets/<?= $hid ?>/duplicates" hx-target="#details-pane" hx-swap="innerHTML">
     <?php foreach ($merges as $m): ?><input type="hidden" name="pairs[]" value="<?= $h($m['keep'] . ':' . $m['merged']) ?>"><?php endforeach ?>
-    <div class="factions"><button class="btn sm" type="submit" data-busy="Merging…">Merge <?= count($merges) === 1 ? 'this pair' : 'these ' . count($merges) . ' pairs' ?></button></div>
-    <p class="hint">Every value is kept. A row you restored stays the one shown.</p>
+    <div class="factions">
+      <button class="btn sm" type="submit" name="answer" value="merge" data-busy="Merging…">Merge <?= count($merges) === 1 ? 'this pair' : 'these ' . count($merges) . ' pairs' ?></button>
+      <button class="btn ghost sm" type="submit" name="answer" value="dismiss" data-busy="Dismissing…">Dismiss</button>
+    </div>
+    <p class="hint">Merging keeps every value, and a row you restored stays the one shown. Dismissed rows stay apart for good.</p>
   </form>
 <?php endif ?>

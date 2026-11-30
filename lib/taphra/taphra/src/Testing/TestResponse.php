@@ -25,6 +25,9 @@ class TestResponse
     private ResponseInterface $response;
     private string $body;
 
+    /**
+     * Wrap a response. The body is read once here, so assertions can read it again.
+     */
     public function __construct(ResponseInterface $response)
     {
         $this->response = $response;
@@ -38,16 +41,25 @@ class TestResponse
         return $this->response->getStatusCode();
     }
 
+    /**
+     * The response body as a string.
+     */
     public function getBody(): string
     {
         return $this->body;
     }
 
+    /**
+     * All values of a header joined with commas, or '' when the response has no such header.
+     */
     public function getHeader(string $name): string
     {
         return $this->response->getHeaderLine($name);
     }
 
+    /**
+     * The wrapped PSR-7 response, for checks the helpers here do not cover.
+     */
     public function getPsr7Response(): ResponseInterface
     {
         return $this->response;
@@ -81,41 +93,65 @@ class TestResponse
         return $this;
     }
 
+    /**
+     * Assert the status is 200 OK.
+     */
     public function assertOk(): static
     {
         return $this->assertStatus(200);
     }
 
+    /**
+     * Assert the status is 201 Created.
+     */
     public function assertCreated(): static
     {
         return $this->assertStatus(201);
     }
 
+    /**
+     * Assert the status is 204 No Content.
+     */
     public function assertNoContent(): static
     {
         return $this->assertStatus(204);
     }
 
+    /**
+     * Assert the status is 404 Not Found.
+     */
     public function assertNotFound(): static
     {
         return $this->assertStatus(404);
     }
 
+    /**
+     * Assert the status is 401 Unauthorized.
+     */
     public function assertUnauthorized(): static
     {
         return $this->assertStatus(401);
     }
 
+    /**
+     * Assert the status is 403 Forbidden.
+     */
     public function assertForbidden(): static
     {
         return $this->assertStatus(403);
     }
 
+    /**
+     * Assert the status is 422 Unprocessable Entity (failed validation).
+     */
     public function assertUnprocessable(): static
     {
         return $this->assertStatus(422);
     }
 
+    /**
+     * Assert the status is a server error (500 to 599).
+     */
     public function assertServerError(): static
     {
         Assert::assertGreaterThanOrEqual(500, $this->getStatus(), 'Expected a 5xx status code');
@@ -123,6 +159,9 @@ class TestResponse
         return $this;
     }
 
+    /**
+     * Assert the status is a success (200 to 299).
+     */
     public function assertSuccessful(): static
     {
         Assert::assertGreaterThanOrEqual(200, $this->getStatus(), 'Expected a 2xx status code');
@@ -130,6 +169,10 @@ class TestResponse
         return $this;
     }
 
+    /**
+     * Assert the status is a redirect (300 to 399) and, when $location is given,
+     * that the Location header equals it exactly.
+     */
     public function assertRedirect(?string $location = null): static
     {
         Assert::assertGreaterThanOrEqual(300, $this->getStatus(), 'Expected a 3xx redirect');
@@ -148,18 +191,27 @@ class TestResponse
         return $this;
     }
 
+    /**
+     * Assert the body does not contain $text (case-sensitive).
+     */
     public function assertDontSee(string $text): static
     {
         Assert::assertStringNotContainsString($text, $this->body);
         return $this;
     }
 
+    /**
+     * Assert the body is exactly $expected.
+     */
     public function assertBodyEquals(string $expected): static
     {
         Assert::assertSame($expected, $this->body);
         return $this;
     }
 
+    /**
+     * Assert the body is empty. A body of "0" also passes (PHPUnit's assertEmpty).
+     */
     public function assertBodyEmpty(): static
     {
         Assert::assertEmpty($this->body);
@@ -184,6 +236,9 @@ class TestResponse
         return $this;
     }
 
+    /**
+     * Assert the response does not have the header $name.
+     */
     public function assertHeaderMissing(string $name): static
     {
         Assert::assertFalse(
@@ -234,6 +289,10 @@ class TestResponse
         return $this;
     }
 
+    /**
+     * Assert the body is JSON with a top-level key $key. Dot notation is not
+     * supported here; use assertJsonPath() for nested keys.
+     */
     public function assertJsonHasKey(string $key): static
     {
         $data = $this->json();

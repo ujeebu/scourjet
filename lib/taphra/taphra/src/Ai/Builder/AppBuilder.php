@@ -14,24 +14,27 @@ use Symfony\Component\Process\Process;
 /**
  * Orchestrates the two-phase AI app building process:
  *
- *   Phase 1 — Plan:    One structured-output call produces a BuildPlan
+ *   Phase 1, Plan:    One structured-output call produces a BuildPlan
  *                      (the "code graph") listing all files and routes.
  *
- *   Phase 2 — Execute: AgentLoop uses file/command tools to generate every
+ *   Phase 2, Execute: AgentLoop uses file/command tools to generate every
  *                      file in the plan, run migrations, and confirm done.
  *
  * Features:
  *   - Post-build validation (php -l) with self-correction loop
- *   - Build receipts for rollback
+ *   - Build receipts for rollback, saved after every change so a build that
+ *     fails half way can still be undone with ai:rollback
+ *   - Every file write and every command outside the allow-list goes
+ *     through a confirmation callback (see the tools in Builder/Tools)
  *   - Tool-call streaming via onToolCall callback
  *   - Context trimming for long iterate sessions
- *   - Migration rollback on execute() failure
  */
 class AppBuilder
 {
     private AgentLoop          $agent;
     private CreateFileTool     $createTool;
     private UpdateFileTool     $updateTool;
+    private RunCommandTool     $commandTool;
     private TokenTrackingProvider $trackingProvider;
     private TokenTracker       $tracker;
     private string             $projectRoot;
@@ -48,29 +51,56 @@ class AppBuilder
     /** @var callable|null  fn(string $toolName, array $params, mixed $result): void */
     private $onToolCall = null;
 
-    /** Reset agent history when total tokens exceed this threshold */
+    /** Reset agent history when the tokens used in the current context exceed this threshold */
     private const CONTEXT_TRIM_THRESHOLD = 80_000;
 
+    /** Tracker total when the agent's current context began (see trimContext()). */
+    private int $contextStartTokens = 0;
+
+    /**
+     * @param callable|null $confirmFn         fn(string $message): bool. Asked before every file
+     *                                         write, including the files make:* generators create.
+     *                                         Also used for commands when $commandConfirmFn
+     *                                         is null. Null denies every write and every command
+     *                                         outside the allow-list.
+     * @param string[]      $extraSafe         Extra command prefixes that may run without asking.
+     * @param string[]      $extraConfirm      Kept for backward compatibility (no effect: every
+     *                                         command outside the allow-list asks).
+     * @param array         $providerOptions   Options passed with every model call, e.g. ['model' => 'gpt-4o'].
+     * @param callable|null $commandConfirmFn  fn(string $message): bool. Asked before commands
+     *                                         that are not on the allow-list.
+     */
     public function __construct(
         ProviderInterface $provider,
         TokenTracker      $tracker,
         string            $projectRoot,
-        ?callable          $confirmFn    = null,
-        array             $extraSafe    = [],
-        array             $extraConfirm = []
+        ?callable          $confirmFn        = null,
+        array             $extraSafe        = [],
+        array             $extraConfirm     = [],
+        array             $providerOptions  = [],
+        ?callable          $commandConfirmFn = null
     ) {
         $this->projectRoot      = $projectRoot;
         $this->tracker          = $tracker;
-        $this->trackingProvider = new TokenTrackingProvider($provider, $tracker);
+        $this->trackingProvider = new TokenTrackingProvider($provider, $tracker, $providerOptions);
         $this->createTool       = new CreateFileTool($projectRoot, $confirmFn);
-        $this->updateTool       = new UpdateFileTool($projectRoot);
+        $this->updateTool       = new UpdateFileTool($projectRoot, $confirmFn);
+        $this->commandTool      = new RunCommandTool(
+            $projectRoot,
+            $commandConfirmFn ?? $confirmFn,
+            $extraSafe,
+            $extraConfirm,
+            RunCommandTool::DEFAULT_TIMEOUT,
+            // Generators write files: they get the file-write approval, and none means no.
+            $confirmFn ?? static fn(string $message): bool => false
+        );
 
         $this->agent = new AgentLoop($this->trackingProvider, maxIterations: 30);
         $this->agent->registerTool($this->createTool);
         $this->agent->registerTool($this->updateTool);
         $this->agent->registerTool(new ReadFileTool($projectRoot));
         $this->agent->registerTool(new ListFilesTool($projectRoot));
-        $this->agent->registerTool(new RunCommandTool($projectRoot, $confirmFn, $extraSafe, $extraConfirm));
+        $this->agent->registerTool($this->commandTool);
     }
 
     // ── Callbacks ─────────────────────────────────────────────────────────────
@@ -81,7 +111,7 @@ class AppBuilder
     }
 
     /**
-     * Fired after every tool call — use for live streaming output.
+     * Fired after every tool call; use for live streaming output.
      * Signature: fn(string $toolName, array $params, mixed $result): void
      */
     public function onToolCall(callable $cb): void
@@ -148,9 +178,9 @@ class AppBuilder
 
     public function execute(BuildPlan $plan, string $description): array
     {
-        // Start receipt and snapshot migration state
-        $this->receipt = BuildReceipt::begin($description);
-        $migrationsBefore = BuildReceipt::readMigrationIds($this->projectRoot);
+        // Start the receipt and save it before anything is written, so a
+        // crash at any point leaves a receipt that ai:rollback can use.
+        $this->startReceipt(BuildReceipt::begin($description, 'ai:build'));
 
         $fileList = implode("\n", array_map(
             fn($f) => "  - {$f['path']} ({$f['type']}): {$f['description']}",
@@ -178,15 +208,16 @@ PROMPT;
 
         try {
             $result = $this->agent->run($messages);
+            $this->collectFileTracking();
+            $result = $this->selfCorrect($result);
         } catch (\Throwable $e) {
-            // Rollback migrations that ran before the failure
-            $this->rollbackNewMigrations($migrationsBefore);
+            // Keep everything recorded so far; ai:rollback can undo it.
+            $this->collectFileTracking();
+            $this->finaliseReceipt(BuildReceipt::STATUS_FAILED);
             throw $e;
         }
 
-        $this->collectFileTracking();
-        $result = $this->selfCorrect($result);
-        $this->finaliseReceipt($migrationsBefore);
+        $this->finaliseReceipt(BuildReceipt::STATUS_COMPLETE);
 
         return $result;
     }
@@ -195,15 +226,29 @@ PROMPT;
 
     public function iterate(string $request): array
     {
-        // Context trim: when history gets large, reset and re-inject state
-        if ($this->tracker->total() > self::CONTEXT_TRIM_THRESHOLD) {
-            $this->trimContext($request);
-            return $this->processIterateResult();
+        if ($this->receipt === null) {
+            $this->startReceipt(BuildReceipt::begin($request, 'ai:build'));
+        } elseif ($this->receipt->status !== BuildReceipt::STATUS_IN_PROGRESS) {
+            $this->receipt->markStatus(BuildReceipt::STATUS_IN_PROGRESS);
         }
 
-        $result = $this->agent->run($request);
-        $this->collectFileTracking();
-        return $this->selfCorrect($result);
+        try {
+            // Context trim: when the current context gets large, reset and re-inject state
+            if ($this->tracker->total() - $this->contextStartTokens > self::CONTEXT_TRIM_THRESHOLD) {
+                $result = $this->trimContext($request);
+            } else {
+                $result = $this->agent->run($request);
+            }
+            $this->collectFileTracking();
+            $result = $this->selfCorrect($result);
+        } catch (\Throwable $e) {
+            $this->collectFileTracking();
+            $this->finaliseReceipt(BuildReceipt::STATUS_FAILED);
+            throw $e;
+        }
+
+        $this->finaliseReceipt(BuildReceipt::STATUS_COMPLETE);
+        return $result;
     }
 
     /**
@@ -212,7 +257,7 @@ PROMPT;
      */
     public function continueFromReceipt(BuildReceipt $receipt): void
     {
-        $this->receipt      = $receipt;
+        $this->startReceipt($receipt);
         $this->filesCreated = $receipt->filesCreated;
 
         // Warm up the agent with session context
@@ -254,6 +299,14 @@ PROMPT;
         return $errors;
     }
 
+    /** Mark the session receipt complete if a session is still open. */
+    public function close(): void
+    {
+        if ($this->receipt !== null && $this->receipt->status === BuildReceipt::STATUS_IN_PROGRESS) {
+            $this->finaliseReceipt(BuildReceipt::STATUS_COMPLETE);
+        }
+    }
+
     // ── Receipt access ────────────────────────────────────────────────────────
 
     public function receipt(): ?BuildReceipt
@@ -269,32 +322,48 @@ PROMPT;
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
-    private function collectFileTracking(): void
+    /** Attach a receipt to every tool that changes the project and save it now. */
+    private function startReceipt(BuildReceipt $receipt): void
     {
-        $this->filesCreated = array_merge($this->filesCreated, $this->createTool->createdFiles());
-        // UpdateFileTool patched files are not added to filesCreated (they're existing files)
+        $this->receipt = $receipt;
+        if ($receipt->status !== BuildReceipt::STATUS_IN_PROGRESS) {
+            $receipt->status = BuildReceipt::STATUS_IN_PROGRESS;
+        }
+        $receipt->autosaveTo($this->projectRoot);
+
+        $this->createTool->trackWith($receipt);
+        $this->updateTool->trackWith($receipt);
+        $this->commandTool->trackWith($receipt);
     }
 
-    private function finaliseReceipt(array $migrationsBefore): void
+    /** Files written in this session (created, overwritten or patched), for validation and display. */
+    private function collectFileTracking(): void
+    {
+        $this->filesCreated = array_values(array_unique(array_merge(
+            $this->filesCreated,
+            $this->createTool->writtenFiles(),
+            array_column($this->updateTool->patchedFiles(), 'path')
+        )));
+    }
+
+    /**
+     * Record the migrations run so far and set the receipt's status, which saves it. Does
+     * nothing without a receipt.
+     */
+    private function finaliseReceipt(string $status): void
     {
         if ($this->receipt === null) {
             return;
         }
-
-        // Merge created/overwritten from CreateFileTool
-        $this->receipt->filesCreated    = array_values(array_unique($this->filesCreated));
-        $this->receipt->filesOverwritten = $this->createTool->overwrittenFiles();
-        $this->receipt->filesPatched     = $this->updateTool->patchedFiles();
-
-        // Detect which migrations ran during this build
-        $migrationsAfter = BuildReceipt::readMigrationIds($this->projectRoot);
-        $this->receipt->migrationsRun = array_values(
-            array_diff($migrationsAfter, $migrationsBefore)
-        );
-
-        $this->receipt->save($this->projectRoot);
+        $this->receipt->refreshMigrations($this->projectRoot);
+        $this->receipt->markStatus($status);
     }
 
+    /**
+     * Run php -l on the files written so far and, while there are syntax errors, ask the agent
+     * to fix them, up to $maxAttempts rounds. The errors go to the onValidationError callback
+     * first. Returns the agent's last answer ($lastResult when nothing needed fixing).
+     */
     private function selfCorrect(array $lastResult, int $maxAttempts = 2): array
     {
         for ($i = 0; $i < $maxAttempts; $i++) {
@@ -306,7 +375,7 @@ PROMPT;
                 ($this->onValidationError)($errors);
             }
             $msg = "Validation found syntax errors in files you just wrote. "
-                 . "Fix them now — do not add new features, just fix the syntax:\n\n"
+                 . "Fix them now; do not add new features, just fix the syntax:\n\n"
                  . implode("\n\n", $errors);
             $lastResult = $this->agent->run($msg);
             $this->collectFileTracking();
@@ -314,7 +383,13 @@ PROMPT;
         return $lastResult;
     }
 
-    private function trimContext(string $request): void
+    /**
+     * Restart the agent on a fresh history: the system prompt with the current project state,
+     * and a short note of the files written so far that ends with $request, so the agent
+     * carries out the request in this run. Returns the agent's answer. Tokens are counted
+     * from here on, so the next trim comes only when this new context grows past the threshold.
+     */
+    private function trimContext(string $request): array
     {
         $files   = array_unique($this->filesCreated);
         $excerpt = implode(', ', array_slice($files, -15));
@@ -323,41 +398,11 @@ PROMPT;
                  . "Current project state is in the system prompt above. "
                  . "Continue with: {$request}";
 
+        $this->contextStartTokens = $this->tracker->total();
         $this->agent->reset();
-        $this->agent->run([
+        return $this->agent->run([
             ['role' => 'system', 'content' => TaphraSkill::prompt($this->projectRoot)],
             ['role' => 'user',   'content' => $summary],
         ]);
-    }
-
-    private function processIterateResult(): array
-    {
-        // After trimContext(), run the next request on a fresh context
-        // The last run was the trim/warm-up — results are in agent history
-        $this->collectFileTracking();
-        return ['content' => '(context trimmed and refreshed — ready to continue)'];
-    }
-
-    private function rollbackNewMigrations(array $migrationsBefore): void
-    {
-        $migrationsAfter = BuildReceipt::readMigrationIds($this->projectRoot);
-        $ran             = array_diff($migrationsAfter, $migrationsBefore);
-
-        if (empty($ran)) {
-            return;
-        }
-
-        // Roll back to the state we had before this build
-        $taphra = $this->projectRoot . '/taphra';
-        if (!file_exists($taphra)) {
-            return;
-        }
-
-        $before   = array_filter($migrationsBefore, 'strlen');
-        $targetId = empty($before) ? 'reset' : (string) max(array_map('intval', $before));
-        $args     = [PHP_BINARY, $taphra, 'migrate:down', $targetId];
-
-        $p = new Process($args, $this->projectRoot, null, null, 60);
-        $p->run();
     }
 }

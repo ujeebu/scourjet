@@ -9,7 +9,7 @@ use Taphra\Logger;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -64,7 +64,7 @@ class Cache extends TaphraObject
      */
     static protected function init(): void
     {
-        self::$appCacheRules = getInstance()->getConfigManager('cache');
+        self::$appCacheRules = \Taphra\Framework::getInstance()->getConfigManager('cache');
     }
 
     /**
@@ -130,8 +130,7 @@ class Cache extends TaphraObject
                     $driver = new APCCacher();
                     self::$instance = new static($driver);
                 } else {
-                    $logger = &Logger::getInstance();
-                    $logger->write('APCu is not installed', Logger::TYPE_WARNING, 'Cache');
+                    Logger::entry('APCu is not installed', Logger::TYPE_WARNING, 'Cache');
                 }
                 break;
 
@@ -141,8 +140,7 @@ class Cache extends TaphraObject
                     $driver   = new MemcacheCacher($settings);
                     self::$instance = new static($driver);
                 } else {
-                    $logger = &Logger::getInstance();
-                    $logger->write('Memcache extension not installed', Logger::TYPE_WARNING, 'Cache');
+                    Logger::entry('Memcache extension not installed', Logger::TYPE_WARNING, 'Cache');
                 }
                 break;
 
@@ -227,14 +225,15 @@ class Cache extends TaphraObject
     /**
      * Store the output of a controller action in the cache.
      *
-     * @param  string     $output      The rendered output to cache.
+     * @param  string|array $output    The rendered output to cache (FrontController
+     *                                 stores the body with its status and headers).
      * @param  CacheRules $cacheRules  TTL and invalidation event subscriptions.
      * @param  string     $controller
      * @param  string     $action
      * @param  mixed      $params
      * @return bool
      */
-    public function cacheAction(string $output, CacheRules $cacheRules, string $controller, string $action, mixed $params = false): bool
+    public function cacheAction(string|array $output, CacheRules $cacheRules, string $controller, string $action, mixed $params = false): bool
     {
         $hash = $this->getActionHash($controller, $action, $params);
         return $this->cacheObject($hash, $output, $cacheRules);
@@ -484,6 +483,18 @@ class Cache extends TaphraObject
     public function write(string $key, mixed $value, int $ttl = 0): bool
     {
         return (bool) $this->cacheDriver->write($key, $value, $ttl);
+    }
+
+    /**
+     * Store a value only when the key holds none, in one atomic step on the
+     * built-in drivers (see AddIfAbsentInterface).
+     *
+     * @param  int  $ttl  Seconds until expiry; 0 = no expiry.
+     * @return bool       true when this call stored the value.
+     */
+    public function add(string $key, mixed $value, int $ttl = 0): bool
+    {
+        return $this->cacheDriver->add($key, $value, $ttl);
     }
 
     /**

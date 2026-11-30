@@ -11,8 +11,14 @@ namespace Taphra\Billing\DataStore;
  */
 class BillingSubscriptionDataStore extends \Taphra\DataStore
 {
-    public string $objectName = 'billing_subscriptions';
-    public string $connection = 'main';
+    public $objectName = 'billing_subscriptions';
+    public $connection = 'main';
+
+    /** Without a connection name, Billing::connection() (billing.yml, else the app's default). */
+    public function __construct(string $connection = '', string $objectName = '')
+    {
+        parent::__construct($connection !== '' ? $connection : \Taphra\Billing\Billing::connection(), $objectName);
+    }
 
     /**
      * All subscriptions belonging to a billing_customers.id.

@@ -10,7 +10,7 @@ Python dependencies, which are downloaded at install time and not stored here, i
 
 Taphra framework
   lib/taphra/
-  Copyright (c) 2026 Prodacity LLC. MIT License (lib/taphra/LICENSE).
+  Copyright (c) 2019-2026 Prodacity LLC. MIT License (lib/taphra/LICENSE).
 
 Public Suffix List
   app/Config/engine/public_suffix_list.dat

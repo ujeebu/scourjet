@@ -8,7 +8,7 @@ use Taphra\RestController;
 class AppRestController extends RestController
 {
     /** The live stream, written for nginx and Cloudflare in front (Production\EventStream). */
-    public function sse(\Generator|callable $source): never
+    protected function sse(\Generator|\Closure $source): never
     {
         \App\Lib\Production\EventStream::send($source);
         exit(0);

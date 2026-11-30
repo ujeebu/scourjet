@@ -50,13 +50,34 @@ class RestController extends Controller
     }
 
     /**
+     * The headers collected so far for this request, without clearing them
+     * (the action cache stores them with the output).
+     *
+     * @return array<string, string>
+     */
+    public static function pendingHeaders(): array
+    {
+        return self::$pendingHeaders;
+    }
+
+    /**
+     * Emit a response header the way an action does: in the collector for
+     * the PSR-7 response and through the native header() for web SAPI. Used
+     * to send a cached response's headers again.
+     */
+    public static function emitHeader(string $name, string $value): void
+    {
+        self::$pendingHeaders[$name] = $value;
+        header($name . ': ' . $value);
+    }
+
+    /**
      * Emit a response header, buffering it in the static collector for PSR-7
      * propagation and also calling the native header() for web SAPI.
      */
     protected function header(string $name, string $value): void
     {
-        self::$pendingHeaders[$name] = $value;
-        header($name . ': ' . $value);
+        self::emitHeader($name, $value);
     }
     /**
      * Emit a JSON response.
@@ -105,11 +126,11 @@ class RestController extends Controller
      * Emit a single ApiResource as a JSON response.
      *
      * @param  string $resourceClass  Fully-qualified ApiResource subclass name
-     * @param  array  $row            Raw data row to transform
+     * @param  array|object $row      A raw row or a DataStoreRow (read through its toArray())
      * @param  int    $status         HTTP status code (default 200)
      * @return string
      */
-    public function resource(string $resourceClass, array $row, int $status = 200): string
+    public function resource(string $resourceClass, array|object $row, int $status = 200): string
     {
         /** @var ApiResource $resource */
         $resource = new $resourceClass($row);

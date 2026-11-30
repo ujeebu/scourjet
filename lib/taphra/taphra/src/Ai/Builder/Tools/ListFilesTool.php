@@ -2,23 +2,44 @@
 namespace Taphra\Ai\Builder\Tools;
 
 use Taphra\Ai\AiTool;
+use Taphra\Ai\Builder\ProjectSandbox;
+use Taphra\Ai\Builder\SandboxViolation;
 
 /**
  * Lists files in a project directory so the agent can understand the current
  * project structure before generating new code.
+ *
+ * The directory must be inside the project after symbolic links are
+ * followed (see ProjectSandbox). Symbolic links are listed by name but
+ * never followed into, and .git, .env files and vendor/ are skipped.
  */
 class ListFilesTool extends AiTool
 {
-    private string $projectRoot;
+    /** Most entries returned in one listing. */
+    private const MAX_ENTRIES = 2000;
 
+    private const SKIP_DIRS = ['.git', 'vendor', 'node_modules'];
+
+    private string         $projectRoot;
+    private ProjectSandbox $sandbox;
+
+    /**
+     * List directories under $projectRoot only (see ProjectSandbox).
+     */
     public function __construct(string $projectRoot)
     {
-        $this->projectRoot = rtrim(realpath($projectRoot) ?: $projectRoot, '/\\');
+        $this->sandbox     = new ProjectSandbox($projectRoot);
+        $this->projectRoot = $this->sandbox->root();
     }
 
+    /** The tool name the model calls: list_files. */
     public function name(): string        { return 'list_files'; }
-    public function description(): string { return 'List files in a project directory. Pass an empty string or "." to list the app/ directory tree.'; }
+    /** What the model is told the tool does. */
+    public function description(): string { return 'List files in a project directory. Pass an empty string or "app" to list the app/ directory tree.'; }
 
+    /**
+     * Takes the relative directory; empty means app/.
+     */
     public function inputSchema(): array
     {
         return [
@@ -30,32 +51,67 @@ class ListFilesTool extends AiTool
         ];
     }
 
+    /**
+     * The files under the directory, recursively, as sorted project-relative paths:
+     * ['directory' => ..., 'files' => [...]], plus 'truncated' => true after 2000 entries.
+     * Secrets, .git, vendor/ and node_modules/ are left out. Problems come back as
+     * ['error' => ...].
+     *
+     * @return array<string, mixed>
+     */
     public function execute(array $params): mixed
     {
-        $relDir   = ltrim($params['directory'] ?: 'app', '/\\');
-        $fullPath = $this->projectRoot . DIRECTORY_SEPARATOR . $relDir;
-
-        $real = realpath($fullPath);
-        if ($real === false || !str_starts_with($real, $this->projectRoot)) {
-            return ['error' => "Directory not found: $relDir"];
+        $dir = trim((string) ($params['directory'] ?? ''));
+        if ($dir === '' || $dir === '.') {
+            $dir = 'app';
         }
 
-        if (!is_dir($real)) {
-            return ['error' => "Not a directory: $relDir"];
+        try {
+            [$rel, $full] = $this->sandbox->resolveForRead($dir);
+        } catch (SandboxViolation $e) {
+            return ['error' => $e->getMessage()];
         }
 
-        $files = [];
-        $iter  = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($real, \FilesystemIterator::SKIP_DOTS)
+        if (!file_exists($full)) {
+            return ['error' => "Directory not found: {$rel}"];
+        }
+        if (!is_dir($full)) {
+            return ['error' => "Not a directory: {$rel}"];
+        }
+
+        $prefix = $rel === '' ? '' : $rel . '/';
+        $files  = [];
+        $more   = false;
+
+        $filter = new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator($full, \FilesystemIterator::SKIP_DOTS),
+            static function (\SplFileInfo $f): bool {
+                $name = $f->getFilename();
+                if ($f->isDir() && !$f->isLink() && in_array(ProjectSandbox::canonical($name), self::SKIP_DIRS, true)) {
+                    return false;
+                }
+                return !ProjectSandbox::isSecretName($name);
+            }
         );
+        $iter = new \RecursiveIteratorIterator($filter);
 
         foreach ($iter as $file) {
-            if ($file->isFile()) {
-                $files[] = str_replace($this->projectRoot . DIRECTORY_SEPARATOR, '', $file->getPathname());
+            /** @var \SplFileInfo $file */
+            if ($file->isLink() || $file->isFile()) {
+                if (count($files) >= self::MAX_ENTRIES) {
+                    $more = true;
+                    break;
+                }
+                $sub     = substr($file->getPathname(), strlen($full) + 1);
+                $files[] = $prefix . str_replace(DIRECTORY_SEPARATOR, '/', $sub);
             }
         }
 
         sort($files);
-        return ['directory' => $relDir, 'files' => $files];
+        $result = ['directory' => $rel === '' ? '.' : $rel, 'files' => $files];
+        if ($more) {
+            $result['truncated'] = true;
+        }
+        return $result;
     }
 }

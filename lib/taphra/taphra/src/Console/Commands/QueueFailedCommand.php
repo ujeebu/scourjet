@@ -17,11 +17,18 @@ class QueueFailedCommand extends Command
 {
     protected static $defaultName = 'queue:failed';
 
+    /**
+     * Set the command description.
+     */
     protected function configure(): void
     {
         $this->setDescription('List failed queue jobs');
     }
 
+    /**
+     * Listing failed jobs is not implemented: this only prints how to create a
+     * failed_jobs table, and always succeeds.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->writeln('<comment>Failed jobs list requires a failed_jobs table.</comment>');

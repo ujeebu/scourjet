@@ -6,7 +6,7 @@ use Taphra\Logger;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 class MemcacheCacher extends AbstractCacher {
@@ -38,23 +38,17 @@ class MemcacheCacher extends AbstractCacher {
     $this->port = $server[$serverKeys[$ind]]['port'];
     $this->host = $server[$serverKeys[$ind]]['host'];
 
-    $this->memcache =  new Memcache();
+    $this->memcache =  new \Memcache();
 
     //Connect
     if (!$this->memcache->connect($this->host,$this->port)) {
-      Logger::getInstance()->write("can't connect to memcache server $this->host on port:$this->port",
-                                    Logger::TYPE_WARNING,'Logging'
-                                  );
+      Logger::entry("can't connect to memcache server $this->host on port:$this->port",
+                    Logger::TYPE_WARNING, 'Cache');
     }
   }
 
   /**
-   *
-   * @param mixed $key
-   * @param mixed $value
-   * @param mixed $ttl
-   * @return boolean
-   * @throws Exception
+   * Cache key for $name: its md5, prefixed with "APP_HANDLE." when that is defined.
    */
   public function genKey(mixed $name): string
   {
@@ -62,6 +56,16 @@ class MemcacheCacher extends AbstractCacher {
     return $prefix . md5($name);
   }
 
+  /**
+   * Store a serialised value for $ttl seconds (0 = no expiry; Memcache reads
+   * a TTL over 30 days as a Unix timestamp).
+   *
+   * @param mixed $key
+   * @param mixed $value
+   * @param mixed $ttl
+   * @return boolean
+   * @throws TaphraException When the server does not accept the value.
+   */
   public function write(mixed $key, mixed $value, mixed $ttl = 0): bool {
     if ($this->memcache->set($this->genKey($key),serialize($value),0,$ttl)) return true;
     throw new TaphraException("Could not set value for '$key' in MemCache on host $this->host");
@@ -82,20 +86,32 @@ class MemcacheCacher extends AbstractCacher {
       $found = true;
     else
       $found = false;
-    return unserialize($val, ['allowed_classes' => false]);
+    return $found && is_string($val) ? self::unserializeValue($val) : false;
   }
 
   /**
+   * Atomic add (see AddIfAbsentInterface): Memcache::add() stores only when
+   * the key is free. It also answers false when the server cannot be
+   * reached, so a false means "not claimed", never "claimed".
+   */
+  public function add(string $key, mixed $value, int $ttl = 0): bool {
+    return $this->memcache->add($this->genKey($key), serialize($value), 0, $ttl) === true;
+  }
+
+  /**
+   * Delete one key. A key that is not cached counts as deleted (PSR-16:
+   * true); false only when the key is still there after the delete.
    *
    * @param mixed $key
    * @return boolean
-   * @throws Exception
    */
   public function delete(mixed $key): bool {
-    if (!$this->memcache->delete($this->genKey($key))) {
-      throw new \Exception("Could not delete value for '$key' in MemCache on host $this->host");
+    $k = $this->genKey($key);
+    if ($this->memcache->delete($k)) {
+      return true;
     }
-    return true;
+    // Memcache::delete() is false for a missing key too: tell the two apart.
+    return $this->memcache->get($k) === false;
   }
 
   /**
@@ -112,6 +128,12 @@ class MemcacheCacher extends AbstractCacher {
     return $this->memcache->flush();
   }
 
+  /**
+   * Forward any other method call to the underlying \Memcache object
+   * (getStats(), increment() ...).
+   *
+   * @throws TaphraException When \Memcache has no such method.
+   */
   public function __call(string $name, array $arguments): mixed {
     if (is_callable(array($this->memcache,$name))) {
       return call_user_func_array(array($this->memcache,$name),$arguments);

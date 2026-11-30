@@ -171,24 +171,24 @@ final class UnderstandFirstFlowTest extends TestCase
     {
         putenv(Strictness::FEATURES_ENV . '=understand_first');
         $svc = $this->service();
-        $unsure = self::CONFIDENT;
-        $unsure['confidence'] = 'low';
-        $unsure['readings'] = ['web scraping APIs only', 'also proxy providers', 'also no-code scraping tools'];
-        // Readings of different kinds of rows: the question the found name does not settle.
-        $unsure['reading_kinds'] = ['web scraping API', 'proxy provider', 'no-code scraping tool'];
-        $unsure['question'] = ['text' => 'Competitors of Ujeebu (a web scraping API): which should count?',
-            'options' => ['Web scraping APIs only', 'Also proxy providers', 'Also no-code scraping tools']];
-        $this->llm->pushExtract(['lookups' => ['Ujeebu'], 'kind' => 'competitor', 'confidence' => 'low', 'reason' => 'unknown name', 'named' => [], 'criteria' => ''])
-            ->pushExtract($unsure);
+        $unsure = ['lookups' => ['Ujeebu'], 'kind' => 'competitor', 'confidence' => 'low', 'reason' => 'unknown name', 'named' => [['name' => 'Ujeebu', 'known' => false]],
+            'criteria' => '', 'relation' => 'competitors', 'subject' => 'Ujeebu',
+            'readings' => ['web scraping APIs only', 'also proxy providers', 'also no-code scraping tools'],
+            'reading_kinds' => ['web scraping API', 'proxy provider', 'no-code scraping tool'],
+            'question' => ['text' => 'Competitors of Ujeebu: which should count?', 'options' => ['Web scraping APIs only', 'Also proxy providers', 'Also no-code scraping tools']]];
+        $this->llm->pushExtract($unsure);
         $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Ujeebu competitors', null, [], [], false);
 
         $state = $this->state($svc, $ds->id);
         $this->assertSame('waiting', $state->status);
-        $this->assertSame(['text' => 'Competitors of Ujeebu (a web scraping API): which should count?',
+        $this->assertSame(['text' => 'Competitors of Ujeebu: which should count?',
             'options' => ['Web scraping APIs only', 'Also proxy providers', 'Also no-code scraping tools']], $state->pending['question']);
         $this->assertSame([], $this->synth->calls, 'nothing drafted');
         $this->assertNull($svc->getPlan($ds->id), 'no plan, no pass');
         $this->assertSame(0, $state->passes);
+        $this->assertSame([], $this->lookup->asked, 'nothing looked up before the answer');
+        $this->assertEqualsWithDelta(0.0, $state->credits, 0.001, 'no credit spent before the answer');
+        $this->assertCount(1, $this->llm->calls, 'one AI reading, no web');
 
         // "Go ahead" is no answer: the question stays.
         $svc->searchLoop()->approve($ds->id);
@@ -203,9 +203,10 @@ final class UnderstandFirstFlowTest extends TestCase
         $this->llm->pushExtract($answered);
         $this->assertTrue($svc->answerQuestion($ds->id, 'Also proxy providers'));
 
-        $this->assertCount(3, $this->llm->calls);
-        $this->assertSame(['Ujeebu'], $this->lookup->asked, 'no second lookup');
-        $this->assertStringContainsString('THE USER ANSWERED: Also proxy providers', $this->llm->promptText(2));
+        $this->assertCount(2, $this->llm->calls, 'read again once, with the answer and what was looked up');
+        $this->assertSame(['Ujeebu'], $this->lookup->asked, 'the name the answer left unclear is looked up after it');
+        $this->assertStringContainsString('THE USER ANSWERED: Also proxy providers', $this->llm->promptText(1));
+        $this->assertStringContainsString('FACTS (looked up on the web', $this->llm->promptText(1));
         $fresh = $svc->getDataset($ds->id);
         $this->assertSame('web scraping API or proxy provider', $fresh->sources['entity_type']);
         $this->assertSame('Also proxy providers', $fresh->sources['understanding']['answer']);

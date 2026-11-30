@@ -66,7 +66,7 @@ const look = `(() => { const cc = document.getElementById('cc'), r = cc.getBound
     you: [...feed.querySelectorAll('.cc-you')].map(e => e.textContent.replace(/^You( asked)?: /, '').trim()),
     runs: [...feed.querySelectorAll('.cc-run')].map(b => b.querySelector('.cc-run-h').textContent.replace(/\\s+/g, ' ').trim()),
     lines: [...feed.querySelectorAll('.cc-run.live [data-cc-lines] li')].map(l => l.textContent),
-    question: !!feed.querySelector('#plan-card .pc-q, #plan-card [data-pc-answer]'), planCard: !!feed.querySelector('#plan-card'),
+    question: !!feed.querySelector('#plan-card [data-pc-questions]'), planCard: !!feed.querySelector('#plan-card'),
     prompt: vis(document.getElementById('cmp-text')), promptInView: (t => { const b = t.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1; })(document.getElementById('cmp-text')),
     hint: (document.getElementById('cmp-hint') || {}).textContent, table: vis(document.getElementById('wb')), tableBtn: vis(cc.querySelector('[data-cc-table]')),
     sheetOpen: !sheet.hidden, sheetLeft: Math.round(sr.left), sheetInFrame: !sheet.hidden && cc.contains(sheet), sheetTab: (sheet.querySelector('[role=tab][aria-selected=true]') || {}).textContent || null,

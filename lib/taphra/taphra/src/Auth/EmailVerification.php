@@ -32,7 +32,7 @@ namespace Taphra\Auth;
  */
 class EmailVerification
 {
-    private const CACHE_PREFIX = '_wa_email_verify_';
+    private const CACHE_PREFIX = 'tphr_email_verify_';
 
     /**
      * Generate a secure random verification token and cache its hash.
@@ -85,6 +85,11 @@ class EmailVerification
         Services::cache()->delete(self::cacheKey($email));
     }
 
+    /**
+     * Cache key for an email's verification token. The address is trimmed and
+     * lowercased, so case and spaces do not matter, and hashed so it is not
+     * stored in plain text in the cache.
+     */
     private static function cacheKey(string $email): string
     {
         return self::CACHE_PREFIX . hash('sha256', strtolower(trim($email)));

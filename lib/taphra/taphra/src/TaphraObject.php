@@ -3,7 +3,7 @@ namespace Taphra;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -65,6 +65,10 @@ class TaphraObject
      */
     public function log(mixed $msg, string $type = Logger::TYPE_MESSAGE, string $category = ''): bool
     {
+        // Below app.logging.level (notice outside development): not written.
+        if (!Logger::shouldLog($type)) {
+            return true;
+        }
         $logger = Logger::getInstance();
         $msg    = $logger->prepare($msg, $type, $category);
         return $logger->write($msg);

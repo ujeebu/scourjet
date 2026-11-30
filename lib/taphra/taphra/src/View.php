@@ -6,7 +6,7 @@ use Taphra\Cache\CacheRules;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -14,9 +14,21 @@ Taphra (http://www.taphra.com)
  * MVC view layer.
  *
  * Renders template files (.tpl.php) and layout files (.lyt.php).
- * Helpers are injected as instance properties (e.g. `$this->tagHelper` for TagHelper).
- * View variables from the controller are automatically escaped via htmlspecialchars
- * (strings only; arrays and objects pass through untouched).
+ * Helpers are injected as local variables (e.g. `$html` for HtmlHelper).
+ *
+ * ## Escaping rules
+ *
+ * - Every top-level string variable is HTML-escaped once before the template
+ *   runs, so `<?= $title ?>` is safe. A SafeString passes through raw.
+ * - Strings inside arrays and objects (`$post['title']`, `$row->name`) are
+ *   NOT escaped implicitly: echo them with `e()`.
+ * - `e()`, `SafeString::escape()` and the HtmlHelper/HtmlElement builders
+ *   recognise a value the view already escaped and do not escape it again,
+ *   so `<?= e($title) ?>` and `$html->text('title', $title)` print it once.
+ *   (Calling htmlspecialchars() directly on such a variable escapes it a
+ *   second time: use e().)
+ * - Escaping is for HTML text and quoted attributes only. For JavaScript,
+ *   URLs or CSS use json_encode(), rawurlencode() or a dedicated encoder.
  *
  * ## Usage in a controller
  *
@@ -62,6 +74,13 @@ class View extends TaphraObject {
   public $viewTitle       = '';
   public $viewCharSet     = '';
   public $viewLang        = '';
+
+  /** @var array<string, true> Strings this view escaped, for escape-once checks. */
+  private static $autoEscaped = array();
+  /** @var int Nesting depth of render() calls. */
+  private static $renderDepth = 0;
+  /** Upper bound on remembered escaped strings (memory guard for long workers). */
+  const AUTO_ESCAPED_LIMIT = 10000;
 
   // Block buffering state
   public $blocksCursor    = array();
@@ -156,6 +175,11 @@ class View extends TaphraObject {
    */
   public function render(string $viewFile, array $params = [], bool $return = false, bool $globalScope = false) {
 
+    if (self::$renderDepth === 0 && !$globalScope) {
+      // A new top-level render: forget strings escaped by an earlier one.
+      self::$autoEscaped = array();
+    }
+
     if ($globalScope) {
       foreach ($params as $k => $v) {
         $this->$k = $v;
@@ -163,9 +187,10 @@ class View extends TaphraObject {
     } else {
       foreach ($params as $k => $v) {
         $this->viewVars[$k] = $v;
-        // XSS protection: escape scalar strings; SafeString objects and non-strings pass through raw.
-        if (is_string($v) && !($v instanceof SafeString)) {
-          $$k = htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        // XSS protection: escape top-level strings once; SafeString objects and
+        // non-strings pass through raw (see the class docblock).
+        if (is_string($v)) {
+          $$k = self::escapeAndRemember($v);
         } else {
           $$k = $v;
         }
@@ -177,7 +202,7 @@ class View extends TaphraObject {
     if ($this->helpers) {
       $ns = defined('APP_NAMESPACE') ? APP_NAMESPACE : '';
       foreach ($this->helpers as $helper) {
-        $helperVar   = getInstance()->getInflector()->variable($helper);
+        $helperVar   = self::helperVariableName($helper);
         $helperClass = ucfirst($helper);
         $resolved    = false;
         // 1. Prefer app-namespaced helper (e.g. Admin\Helpers\Html).
@@ -215,15 +240,57 @@ class View extends TaphraObject {
     }
 
     ob_start();
-    $found = require($viewFile);
+    self::$renderDepth++;
+    try {
+      $found = require($viewFile);
+    } finally {
+      self::$renderDepth--;
+      $content = ob_get_contents();
+      ob_end_clean();
+    }
     if ($found === false) throw new TaphraException("Could not find renderable file $viewFile");
-    $content = ob_get_contents();
-    ob_end_clean();
 
     if ($return)
       return $content;
     else
       echo $content;
+  }
+
+  /**
+   * The template variable name for a helper: 'HtmlHelper' or 'html' gives
+   * 'html', 'FormBuilderHelper' gives 'formBuilder', 'App\Helpers\UiHelper'
+   * gives 'ui'.
+   */
+  public static function helperVariableName(string $helper): string {
+    $pos  = strrpos($helper, '\\');
+    $name = $pos === false ? $helper : substr($helper, $pos + 1);
+    if (strlen($name) > 6 && substr($name, -6) === 'Helper') {
+      $name = substr($name, 0, -6);
+    }
+    $name = str_replace(' ', '', ucwords(str_replace(array('_', '-'), ' ', $name)));
+    return lcfirst($name);
+  }
+
+  /**
+   * HTML-escape $value and remember the result, so that e() and the HTML
+   * helpers know not to escape it a second time.
+   */
+  public static function escapeAndRemember(string $value): string {
+    $escaped = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    if ($escaped !== $value && count(self::$autoEscaped) < self::AUTO_ESCAPED_LIMIT) {
+      self::$autoEscaped[$escaped] = true;
+    }
+    return $escaped;
+  }
+
+  /**
+   * True when $value is a string the current render already HTML-escaped.
+   *
+   * Such a string holds no raw `<`, `>`, quotes or stray `&`, so printing it
+   * as is can never inject markup.
+   */
+  public static function isAutoEscaped(mixed $value): bool {
+    return is_string($value) && isset(self::$autoEscaped[$value]);
   }
 
   /**

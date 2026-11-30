@@ -26,8 +26,8 @@ class MssqlAdapter extends MysqlAdapter
      */
     protected function quoteIdentifier(string $name): string
     {
-        // Already quoted
-        if (substr($name, 0, 1) === '[') {
+        // Already a single, well-formed bracket-quoted identifier
+        if (preg_match('/^\[(?:[^\]]|\]\])*\]$/', $name)) {
             return $name;
         }
         return '[' . str_replace(']', ']]', $name) . ']';
@@ -43,6 +43,8 @@ class MssqlAdapter extends MysqlAdapter
      */
     protected function _formLimitStatement($limit, $offset)
     {
+        $limit  = max(0, (int) $limit);
+        $offset = max(0, (int) $offset);
         if (!$limit) {
             return '';
         }
@@ -55,47 +57,32 @@ class MssqlAdapter extends MysqlAdapter
     }
 
     /**
-     * @param \Taphra\SqlQuery $queryObj
-     * @return array{sqlWithParams: string, values: array}
+     * No LIMIT keyword on SQL Server. With an offset: OFFSET ... ROWS FETCH
+     * NEXT ... ROWS ONLY, which needs an ORDER BY (ORDER BY (SELECT NULL)
+     * when the query has none). Without one: '' (TOP n is injected instead).
+     * An offset alone becomes OFFSET ... ROWS.
      */
-    public function getSelectStatement(&$queryObj)
+    protected function limitClause(\Taphra\SqlQuery $queryObj, bool $hasOrder): string
     {
-        // Delegate to parent (MysqlAdapter), then inject TOP n if needed
-        $result = parent::getSelectStatement($queryObj);
-
-        $limit  = $queryObj->getLimit();
-        $offset = $queryObj->getOffset();
-
-        if ($limit && !$offset) {
-            // Replace "SELECT " (with optional DISTINCT/SQL_CALC_FOUND_ROWS) with "SELECT TOP n "
-            $result['sqlWithParams'] = preg_replace(
-                '/^(SELECT\s+(?:(?:SQL_CALC_FOUND_ROWS|DISTINCT)\s+)*)/i',
-                '$1TOP ' . (int)$limit . ' ',
-                $result['sqlWithParams'], 1
-            );
+        $limit  = max(0, (int) $queryObj->getLimit());
+        $offset = max(0, (int) $queryObj->getOffset());
+        if (!$offset) {
+            return '';
         }
-
-        return $result;
+        $order = $hasOrder ? '' : ' ORDER BY (SELECT NULL)';
+        return $order . ' OFFSET ' . $offset . ' ROWS' . ($limit ? ' FETCH NEXT ' . $limit . ' ROWS ONLY' : '');
     }
 
     /**
-     * Embedded (string) SELECT for MSSQL — TOP n injection on embedded variant.
-     * @param mixed $queryObj
-     * @return string
+     * SELECT [DISTINCT] [TOP n]: TOP carries the limit when there is no
+     * offset (with an offset, limitClause() writes OFFSET / FETCH NEXT).
      */
-    public function getSelectStatementEmbedded(&$queryObj): string
+    protected function selectKeyword(\Taphra\SqlQuery $queryObj): string
     {
-        $sql    = parent::getSelectStatementEmbedded($queryObj);
-        $limit  = $queryObj->getLimit();
-        $offset = $queryObj->getOffset();
-        if ($limit && !$offset) {
-            $sql = preg_replace(
-                '/^(SELECT\s+(?:(?:SQL_CALC_FOUND_ROWS|DISTINCT)\s+)*)/i',
-                '$1TOP ' . (int)$limit . ' ',
-                $sql, 1
-            );
-        }
-        return $sql;
+        $kw     = $queryObj->getDistinct() ? 'SELECT DISTINCT' : 'SELECT';
+        $limit  = max(0, (int) $queryObj->getLimit());
+        $offset = max(0, (int) $queryObj->getOffset());
+        return ($limit && !$offset) ? $kw . ' TOP ' . $limit : $kw;
     }
 
     /**
@@ -105,26 +92,6 @@ class MssqlAdapter extends MysqlAdapter
     public function getSelectDBStatement($databaseName)
     {
         return 'USE ' . $this->quoteIdentifier($databaseName);
-    }
-
-    /**
-     * Override conditionToString to use square-bracket-quoted identifiers.
-     *
-     * @param string $field
-     * @param string $operator
-     * @param mixed  $value
-     * @return string
-     */
-    public function conditionToString($field, $operator, $value)
-    {
-        if ($field && strpos($field, '.') !== false) {
-            $parts = explode('.', $field, 2);
-            $field = $this->quoteIdentifier($parts[0]) . '.' . $this->quoteIdentifier($parts[1]);
-        } elseif ($field) {
-            $field = $this->quoteIdentifier($field);
-        }
-
-        return "$field $operator $value";
     }
 
     /**
@@ -144,7 +111,7 @@ class MssqlAdapter extends MysqlAdapter
         $fieldList    = $valueList = false;
         $multiple     = false;
 
-        $qt = $this->quoteIdentifier($table);
+        $qt = $this->quoteTable($table);
         $sql = "INSERT INTO {$qt} ";
 
         $fields       = false;
@@ -158,7 +125,7 @@ class MssqlAdapter extends MysqlAdapter
             $formattedValueList = [];
             foreach ($data as $row) {
                 $formattedValueList[] = '(' . implode(',', array_fill(0, $numFields, '?')) . ')';
-                $valueList = array_merge($valueList, array_values($row));
+                $valueList = array_merge($valueList, $this->normaliseRow($row));
             }
             $valueSqlPart = implode(',', $formattedValueList);
         } elseif (isset($data[0]) && is_array($data[0])) {
@@ -169,18 +136,18 @@ class MssqlAdapter extends MysqlAdapter
             $formattedValueList = [];
             foreach ($data as $row) {
                 $formattedValueList[] = '(' . implode(',', array_fill(0, $numFields, '?')) . ')';
-                $valueList = array_merge($valueList, array_values($row));
+                $valueList = array_merge($valueList, $this->normaliseRow($row));
             }
-            $qFields      = array_map([$this, 'quoteIdentifier'], $fieldList);
+            $qFields      = array_map([$this, 'quoteDataColumn'], $fieldList);
             $fields       = '(' . implode(',', $qFields) . ')';
             $valueSqlPart = implode(',', $formattedValueList);
         } elseif (!isset($data[0])) {
-            $valueList    = array_values($data);
-            $qFields      = array_map([$this, 'quoteIdentifier'], array_keys($data));
+            $valueList    = $this->normaliseRow($data);
+            $qFields      = array_map([$this, 'quoteDataColumn'], array_keys($data));
             $fields       = '(' . implode(',', $qFields) . ')';
             $valueSqlPart = '(' . implode(',', array_fill(0, count($data), '?')) . ')';
         } else {
-            $valueList    = $data;
+            $valueList    = array_map([$this, 'normaliseValue'], $data);
             $valueSqlPart = '(' . implode(',', array_fill(0, count($data), '?')) . ')';
         }
 
@@ -189,7 +156,7 @@ class MssqlAdapter extends MysqlAdapter
             $ret['sqlWithParams'] = $sql . ' VALUES ' . $valueSqlPart . ($addendum ? ' ' . $addendum : '');
             $ret['values']        = $valueList;
         } else {
-            throw new \Taphra\TaphraException('database Error', 'No values to insert');
+            throw new DbException('Database Error', 'No values to insert');
         }
 
         return $ret;
@@ -207,30 +174,33 @@ class MssqlAdapter extends MysqlAdapter
      * @param string[] $updateColumns
      * @return array{sqlWithParams: string, values: array}
      */
-    public function getUpsertStatement($table, array $data, array $conflictColumns, array $updateColumns) {
-        $qt      = $this->quoteIdentifier($table);
+    public function getUpsertStatement($table, array $data, array $conflictColumns, array $updateColumns, ?string $conflictWhere = null) {
+        if ($conflictWhere !== null) {
+            throw new \Taphra\Db\DbException('MSSQL MERGE has no partial-index conflict target (onConflictWhere).');
+        }
+        $qt      = $this->quoteTable($table);
         $cols    = array_keys($data);
-        $values  = array_values($data);
+        $values  = $this->normaliseRow($data);
 
         // USING (SELECT ? AS [col], ...) AS source ([col], ...)
-        $sourceCols   = implode(', ', array_map(function ($c) { return '? AS ' . $this->quoteIdentifier($c); }, $cols));
-        $sourceAlias  = implode(', ', array_map([$this, 'quoteIdentifier'], $cols));
+        $sourceCols   = implode(', ', array_map(function ($c) { return '? AS ' . $this->quoteDataColumn($c); }, $cols));
+        $sourceAlias  = implode(', ', array_map([$this, 'quoteDataColumn'], $cols));
 
         // ON target.[id] = source.[id] AND ...
         $onParts = array_map(function ($c) {
-            $qc = $this->quoteIdentifier($c);
+            $qc = $this->quoteDataColumn($c);
             return "target.{$qc} = source.{$qc}";
         }, $conflictColumns);
 
         // WHEN MATCHED THEN UPDATE SET target.[col] = source.[col], ...
         $updateParts = array_map(function ($c) {
-            $qc = $this->quoteIdentifier($c);
+            $qc = $this->quoteDataColumn($c);
             return "target.{$qc} = source.{$qc}";
         }, $updateColumns);
 
         // WHEN NOT MATCHED THEN INSERT ([cols]) VALUES (source.[col], ...)
-        $insertCols   = implode(', ', array_map([$this, 'quoteIdentifier'], $cols));
-        $insertVals   = implode(', ', array_map(function ($c) { return 'source.' . $this->quoteIdentifier($c); }, $cols));
+        $insertCols   = implode(', ', array_map([$this, 'quoteDataColumn'], $cols));
+        $insertVals   = implode(', ', array_map(function ($c) { return 'source.' . $this->quoteDataColumn($c); }, $cols));
 
         $sql = "MERGE INTO {$qt} AS target"
              . " USING (SELECT {$sourceCols}) AS source ({$sourceAlias})"
@@ -250,24 +220,10 @@ class MssqlAdapter extends MysqlAdapter
         return 'GETDATE()';
     }
 
-    /**
-     * MSSQL does not use the RECURSIVE keyword — recursion is implied by
-     * the UNION ALL structure inside the CTE body itself.
-     *
-     * @param  \Taphra\SqlQuery $queryObj
-     * @return string
-     */
-    protected function buildCteClause(\Taphra\SqlQuery $queryObj): string
+    /** MSSQL does not use RECURSIVE: recursion is implied by the CTE body. */
+    protected function cteKeyword(bool $recursive): string
     {
-        $ctes = $queryObj->getCtes();
-        if (empty($ctes)) {
-            return '';
-        }
-        $parts = [];
-        foreach ($ctes as $cte) {
-            $parts[] = $this->quoteIdentifier($cte['name']) . ' AS (' . $cte['query']->toSqlString() . ')';
-        }
-        return 'WITH ' . implode(', ', $parts);
+        return 'WITH';
     }
 
     /**
@@ -299,33 +255,34 @@ class MssqlAdapter extends MysqlAdapter
     {
         $ret = ['sql' => '', 'fields' => '', 'values' => ''];
         $sr  = $this->selector2Params($selector);
-        $qt  = $this->quoteIdentifier($table);
+        $qt  = $this->quoteTable($table);
         $sql = "UPDATE {$qt} SET ";
 
         if (isset($data[0])) {
             if (isset($data[0][0])) {
-                throw new \Taphra\TaphraException('Could not find fields to update in supplied data');
+                throw new DbException('Database Error', 'Could not find fields to update in supplied data');
             }
             $valueList  = [];
             $lastRow    = null;
             foreach ($data as $row) {
-                $valueList[] = array_values($row);
+                $valueList[] = $this->normaliseRow($row);
                 $lastRow = $row;
             }
             $updateLine = [];
             foreach ($lastRow as $k => $v) {
-                $updateLine[] = $this->quoteIdentifier($k) . '=?';
+                $updateLine[] = $this->quoteDataColumn($k) . '=?';
             }
             $ret['sqlWithParams'] = $sql . implode(',', $updateLine) . ' WHERE ' . $sr['sql'];
             $ret['values']        = $valueList;  // multi-row: where values appended per-execution
+            $ret['multi']  = true;  // one value-list per row
             return $ret;
         }
 
         $updateLine = [];
         $valueList  = [];
         foreach ($data as $k => $v) {
-            $updateLine[] = $this->quoteIdentifier($k) . '=?';
-            $valueList[]  = $v;
+            $updateLine[] = $this->quoteDataColumn($k) . '=?';
+            $valueList[]  = $this->normaliseValue($v);
         }
         $ret['sqlWithParams'] = $sql . implode(',', $updateLine) . ' WHERE ' . $sr['sql'];
         $ret['values']        = array_merge($valueList, $sr['values']);
@@ -341,6 +298,6 @@ class MssqlAdapter extends MysqlAdapter
     public function getDeleteStatement($table, $selector)
     {
         $sr = $this->selector2Params($selector);
-        return ['sqlWithParams' => 'DELETE FROM ' . $this->quoteIdentifier($table) . ' WHERE ' . $sr['sql'], 'values' => $sr['values']];
+        return ['sqlWithParams' => 'DELETE FROM ' . $this->quoteTable($table) . ' WHERE ' . $sr['sql'], 'values' => $sr['values']];
     }
 }

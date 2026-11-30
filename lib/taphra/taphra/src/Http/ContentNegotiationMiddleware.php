@@ -23,6 +23,11 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 class ContentNegotiationMiddleware implements MiddlewareInterface
 {
+    /**
+     * Set the 'preferred_format' attribute and pass the request on; a JSON
+     * client's response gets Content-Type: application/json when the handler
+     * set none.
+     */
     public function process(
         ServerRequestInterface $request,
         RequestHandlerInterface $handler
@@ -41,6 +46,11 @@ class ContentNegotiationMiddleware implements MiddlewareInterface
         return $response;
     }
 
+    /**
+     * 'json' or 'html' for a lower-cased Accept header: the media types are
+     * tried by q value, highest first, and the first of application/json,
+     * text/html, text/* or *\/* decides. Anything else gives 'html'.
+     */
     private function negotiate(string $accept): string
     {
         if ($accept === '') {

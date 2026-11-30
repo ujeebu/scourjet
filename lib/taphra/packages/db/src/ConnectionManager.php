@@ -6,17 +6,22 @@ use Taphra\Db\DbException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 class ConnectionManager extends DbObject {
 
   protected $connection = false;
 
+  /**
+   * Wrap a connection; calls to methods the manager does not define go to it
+   * (see __call()).
+   */
   public function __construct(DatabaseConnection $connection) {
     $this->connection = $connection;
   }
 
+  /** The wrapped connection. */
   function getConnection() {
     return $this->connection;
   }

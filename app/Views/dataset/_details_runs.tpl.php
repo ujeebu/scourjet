@@ -22,7 +22,7 @@ $href = '/datasets/' . rawurlencode($datasetId) . '?pass=';
         <?php foreach ($g['passes'] as $p): ?>
           <a class="pass" href="<?= $h($href . rawurlencode($p['id'])) ?>">
             <span class="t">
-              <b>Run <?= (int) $p['n'] ?><?= $p['date'] !== '' ? ' · ' . $h($p['date']) : '' ?></b>
+              <b><?= $h(\App\Lib\Harvester\Service\FirstLook::runName((int) $p['n'])) ?><?= $p['date'] !== '' ? ' · ' . $h($p['date']) : '' ?></b>
               <small><?= $h($p['end']) ?></small>
             </span>
             <span class="time">+<?= number_format((int) $p['rows']) ?><?= $p['spend'] !== '' ? ' · ' . $h($p['spend']) : '' ?><?= $p['seconds'] !== null ? ' · ' . $h($dur($p['seconds'])) : '' ?></span>

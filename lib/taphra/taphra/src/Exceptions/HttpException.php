@@ -12,13 +12,20 @@ namespace Taphra\Exceptions;
  * Prefer the named subclasses when they exist:
  *   UnauthorizedException (401), ForbiddenException (403), NotFoundException (404)
  */
-class HttpException extends \RuntimeException
+class HttpException extends \RuntimeException implements \Taphra\TaphraExceptionInterface
 {
+    /**
+     * Create an exception whose code is the HTTP status. An empty $message is
+     * replaced by the standard text for that status (see defaultMessage()).
+     */
     public function __construct(int $status, string $message = '', ?\Throwable $previous = null)
     {
         parent::__construct($message ?: self::defaultMessage($status), $status, $previous);
     }
 
+    /**
+     * Standard reason phrase for common statuses; any other status gives 'HTTP Error'.
+     */
     private static function defaultMessage(int $status): string
     {
         return match ($status) {

@@ -79,7 +79,10 @@ class DatabaseStateBackend implements MigrationStateBackendInterface
             return [];
         }
 
-        return array_map('intval', array_column($rows, 'id'));
+        $ids = array_map('intval', array_column($rows, 'id'));
+        sort($ids, SORT_NUMERIC); // physical row order is not migration order: a down must walk ids descending
+
+        return $ids;
     }
 
     /**

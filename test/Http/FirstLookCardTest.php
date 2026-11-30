@@ -10,11 +10,12 @@ use App\Lib\Harvester\Service\{AssistantProvider, FirstLook, RunDispatcher, RunE
 use App\Test\Support\{CommittedSwitches, FakePolicyLlm, FirstLookStates};
 
 /**
- * The plan card's first look (Service\FirstLook), as the page serves it: while the look runs the card is read only, says "Taking
- * a first look…" with a spinner and its limits, keeps Proceed off with its reason and offers Skip the look; once it ended its rows
- * show under "A first look" with what it spent, each with ✎ and Cut as in the table (ids of their own), at most ten; a mark or a
- * note on one puts it back there too; Skip the look lets the run go on and the card leaves the feed; a sure reading's card has no
- * look; one the account cannot cover says so. Fakes only.
+ * The plan card's first look (Service\FirstLook), as the page serves it: the card of a new search's first run offers "Look first"
+ * beside Proceed (secondary, its limits said), and nothing runs until the person takes it; while it runs the card is read only, says
+ * "Taking a first look…" with a spinner and its limits, keeps Proceed off with its reason and offers Skip the look, and the feed names
+ * its pass "First look", never a run; once it ended its rows show under "A first look" with what it spent, each with ✎ and Cut as in
+ * the table (ids of their own), at most ten; a mark or a note on one puts it back there too; Skip the look lets the run go on and
+ * the card leaves the feed; a look the account cannot cover is refused, said, and the card stays as it was. Fakes only.
  */
 final class FirstLookCardTest extends ScourjetHttpTestCase
 {
@@ -72,7 +73,9 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $id = FirstLookStates::looking($this->tmpDir);
         $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
         $this->assertStringContainsString('data-plan-waits="look"', $page, 'the page knows a look runs (the feed comes again when it ends)');
-        $this->assertMatchesRegularExpression('#<b>Run 1</b> <span>first look · 3 new rows so far#', $page, 'the feed names the look\'s run');
+        $this->assertMatchesRegularExpression('#<b>First look</b> <span>running · 3 new rows so far#', $page, 'the feed names the look, never as a run');
+        $this->assertStringNotContainsString('Run 1', $page, 'nor anywhere else');
+        $this->assertStringNotContainsString('Run 2', $page);
         $this->assertMatchesRegularExpression('#<div class="cc-said cc-plan"><span class="cc-who">The plan for the run</span><section class="plancard" id="plan-card" aria-labelledby="pc-title" data-plan-card>#', $page,
             'the card shows, read only');
 
@@ -80,7 +83,7 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('<h3 id="pc-title">Before the run</h3>', $feed, 'the look is no run of its own');
         $this->assertStringContainsString('<p class="hint">Nothing more runs until you proceed.</p>', $feed);
         $this->assertStringContainsString('<section class="pc-look" aria-labelledby="pc-look-t" aria-busy="true" data-pc-look="running">', $feed);
-        $this->assertStringContainsString('<p class="pc-look-wait" role="status"><span class="spin" aria-hidden="true"></span><span>Taking a first look… <span class="hint">Up to 10 rows and 100 credits.</span></span></p>', $feed);
+        $this->assertStringContainsString('<p class="pc-look-wait" role="status"><span class="spin" aria-hidden="true"></span><span>Taking a first look… <span class="hint">Up to 10 rows, 100 credits and $0.05 of AI.</span></span></p>', $feed);
         $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>', $feed);
         $this->assertStringContainsString('<p class="hint pc-why" id="pc-why">Proceed opens once the first look ends.</p>', $feed);
         $this->assertStringContainsString('<form class="inline" method="post" action="/datasets/' . $id . '/search/skip-look" hx-post="/datasets/' . $id . '/search/skip-look" hx-target="#wb-state" hx-swap="outerHTML" data-pc-skip-look><button class="btn ghost" type="submit" data-busy="Starting…">Skip the look</button></form>', $feed);
@@ -101,7 +104,7 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $s = $this->state($id);
         $this->assertSame(['state' => FirstLook::SKIPPED], $s->sample);
         $this->assertStringNotContainsString('id="plan-card"', $this->feed($id), 'no card waits');
-        $this->assertMatchesRegularExpression('#<b>Run 1</b> <span>first look · 3 new rows so far#', $this->feed($id), 'its pass started as the look and says so; the run goes on after it');
+        $this->assertMatchesRegularExpression('#<b>First look</b> <span>running · 3 new rows so far#', $this->feed($id), 'its pass started as the look and says so; the run goes on after it');
     }
 
     public function test_once_the_look_ended_its_rows_show_with_cut_and_a_note_as_in_the_table_and_proceed_is_on(): void
@@ -123,7 +126,10 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('<button type="button" title="Cut" aria-label="Cut" aria-pressed="false" hx-post="/datasets/' . $id . '/rows/mark" hx-vals=\'{&quot;ids[]&quot;:&quot;' . $row->id . '&quot;,&quot;mark&quot;:&quot;cut&quot;}\' hx-target="#wb-state" hx-swap="outerHTML">✕</button>', $feed);
         $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>', $feed);
         $this->assertStringNotContainsString('Skip the look', $feed);
+        $this->assertStringNotContainsString('data-pc-look-first', $feed, 'one look a session');
         $this->assertStringContainsString('data-editable', $feed, 'its lines change as on any card before a run');
+        $this->assertMatchesRegularExpression('#<b>First look</b> <span>done · 12 rows#', $feed, 'its block in the feed');
+        $this->assertStringNotContainsString('Run 2', $this->get('/datasets/' . $id)->getBody(), 'no run 2 anywhere: the run after it is run 1');
 
         // The page: the same rows in the table, under their own ids.
         $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
@@ -157,24 +163,74 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $this->assertSame(['About the row "Parseur" (parseur.com): Reads documents, not the web'], $notes, 'a steering note naming the row, as from the table');
     }
 
-    public function test_a_sure_reading_has_no_look_and_proceeds_as_before(): void
+    public function test_the_card_offers_look_first_beside_proceed_and_takes_it_only_when_asked(): void
     {
-        $id = FirstLookStates::sure($this->tmpDir);
+        $id = FirstLookStates::offered($this->tmpDir);
         $this->assertSame([], RunServiceProvider::resolve()->runs($id), 'nothing ran');
         $feed = $this->feed($id);
         $this->assertStringContainsString('<h3 id="pc-title">Before we start</h3>', $feed);
-        $this->assertStringNotContainsString('first look', $feed);
-        $this->assertStringNotContainsString('pc-look', $feed);
-        $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>', $feed);
-        $this->assertStringContainsString('You chose', $feed);
+        $this->assertStringNotContainsString('pc-look"', $feed, 'no look section');
+        $this->assertStringContainsString('<form class="inline" method="post" action="/datasets/' . $id . '/search/look" hx-post="/datasets/' . $id . '/search/look" hx-target="#wb-state" hx-swap="outerHTML" data-pc-look-first><button class="btn ghost" type="submit" data-busy="Starting…" aria-describedby="pc-look-lim">Look first</button></form>', $feed,
+            'secondary, beside Proceed');
+        $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>', $feed, 'Proceed stays primary');
+        $this->assertSame(1, substr_count($feed, 'btn primary'));
+        $this->assertStringContainsString('<p class="hint pc-why" id="pc-look-lim">Look first: up to 10 rows, 100 credits and $0.05 of AI.</p>', $feed);
+        $this->assertNull(RunServiceProvider::resolve()->approvedPlan($id)->approvedAt);
+
+        $out = $this->htmx('POST', '/datasets/' . $id . '/search/look')->assertOk()->getBody();
+        $this->assertStringContainsString('data-plan-waits="look"', $out);
+        $this->assertTrue(FirstLook::running($this->state($id)));
+        $this->assertSame(FirstLook::CYCLE, RunServiceProvider::resolve()->runs($id)[0]->cycle);
+        $this->assertNull(RunServiceProvider::resolve()->approvedPlan($id)->approvedAt, 'taking the look approves nothing');
+        $this->htmx('POST', '/datasets/' . $id . '/search/look')->assertOk();
+        $this->assertCount(1, RunServiceProvider::resolve()->runs($id), 'a second click takes no second look');
     }
 
-    public function test_an_account_that_cannot_cover_the_look_is_told_and_proceeds_as_before(): void
+    public function test_the_card_states_the_looks_bound_in_its_cost_words_on_either_edition(): void
+    {
+        $id = FirstLookStates::offered($this->tmpDir);
+        $svc = RunServiceProvider::resolve();
+        // Hosted: one credit figure, its page credits and its AI cap at the account's rate.
+        $hosted = static fn(): \App\Lib\Harvester\Service\Spend\SpendPricing => new \App\Lib\Harvester\Service\Spend\SpendPricing(true,
+            new \App\Lib\Account\Balance(30000, 'Plan', pricePerCreditUsd: 0.0002, aiMargin: 0.5));
+        $look = (new \App\Lib\Harvester\Service\Workbook($svc, $hosted))->snapshot($id)['state']['look'];
+        $this->assertSame([FirstLook::OFFERED, 'Up to 10 rows and 600 credits.', 'Look first: up to 10 rows and 600 credits.'], [$look['state'], $look['limits'], $look['offer']]);
+        // Self-hosted: its credits and its AI in dollars.
+        $self = static fn(): \App\Lib\Harvester\Service\Spend\SpendPricing => new \App\Lib\Harvester\Service\Spend\SpendPricing(false, null);
+        $this->assertSame('Look first: up to 10 rows, 100 credits and $0.05 of AI.', (new \App\Lib\Harvester\Service\Workbook($svc, $self))->snapshot($id)['state']['look']['offer']);
+    }
+
+    public function test_a_look_the_account_cannot_cover_is_refused_said_and_the_card_stays(): void
     {
         $id = FirstLookStates::funds($this->tmpDir);
+        $out = $this->htmx('POST', '/datasets/' . $id . '/search/look')->assertOk();
+        $this->assertStringContainsString('The credits left do not cover a first look. Proceed works as before.', (string) $out->getHeader('HX-Trigger'));
+        $this->assertSame([], RunServiceProvider::resolve()->runs($id));
         $feed = $this->feed($id);
-        $this->assertStringContainsString('<p class="msg info" role="status" data-pc-look="none">No first look: the credits left do not cover its 100 credits.</p>', $feed);
-        $this->assertStringContainsString('<h3 id="pc-title">Before we start</h3>', $feed);
+        $this->assertStringContainsString('data-pc-look-first', $feed, 'the card as it was');
         $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>', $feed);
+    }
+
+    public function test_cancel_while_the_look_runs_and_after_it_leaves_nothing_going(): void
+    {
+        // The row-kind net asks the AI as a stopped pass ends: these fakes have none.
+        putenv(\App\Lib\Harvester\Parked::OFF_ENV . '=kind_net');
+        foreach (['looking' => FirstLookStates::looking($this->tmpDir . '/a'), 'shown' => FirstLookStates::shown($this->tmpDir . '/b', 0, true)] as $when => $id) {
+            RunServiceProvider::set(RunServiceFactory::fileBacked($this->tmpDir . ($when === 'looking' ? '/a' : '/b'), $this->ai, null,
+                new class implements RunDispatcher { public function dispatch(string $runId): void {} }, new FileCancellationStore($this->tmpDir . '/cancel-' . $when)));
+            $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
+            $this->assertStringContainsString('data-cmd="cancel"', $page, $when . ': Cancel, as before any run');
+            $out = $this->htmx('POST', '/datasets/' . $id . '/search/stop')->assertOk()->getBody();
+            $this->assertStringContainsString('data-status="done" data-plan-waits="0"', $out, $when);
+            $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
+            $this->assertStringNotContainsString('id="plan-card"', $page, $when . ': no card');
+            $this->assertMatchesRegularExpression('#<a class="running"[^>]*aria-label="0 running[^"]*" hidden>#', $page, $when . ': no "1 running"');
+            $this->assertStringNotContainsString('class="cc-run live"', $page, $when . ': no run block going');
+            $this->assertMatchesRegularExpression('#<div id="wb-adjusted" class="msg info act" role="status" hidden>#', $page, $when . ': no change for a next run');
+            $this->assertMatchesRegularExpression('#<section id="wb-ready"[^>]* hidden#', $page, $when . ': no plan-ready line');
+            $this->assertStringNotContainsString('Run 2', $page, $when);
+            $this->assertStringNotContainsString('aria-busy="true"', $page, $when);
+            $this->assertSame('done', $this->state($id)->status);
+        }
     }
 }

@@ -13,6 +13,9 @@ namespace Taphra\Exceptions;
  */
 class ForbiddenException extends HttpException
 {
+    /**
+     * Create a 403 exception. $previous is the error that caused it, if any.
+     */
     public function __construct(string $message = 'This action is unauthorized.', ?\Throwable $previous = null)
     {
         parent::__construct(403, $message, $previous);

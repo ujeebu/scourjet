@@ -132,12 +132,14 @@ try {
 
     // 5. A question first.
     await go(question);
-    o.qOpened = await after(`!!document.querySelector('#cc-feed #plan-card .pc-q') && !window.sjDetails.isOpen()`);
+    o.qOpened = await after(`!!document.querySelector('#cc-feed #plan-card [data-pc-questions]') && !window.sjDetails.isOpen()`);
     o.qWho = await js(text('#cc-feed .cc-plan .cc-who'));
     o.qPill = await js(text('#cc-pill'));
-    o.question = await js(`(() => { const p = document.querySelector('#plan-card .pc-go .btn.primary');
-      return { text: document.getElementById('pc-q-text').textContent.replace('?', '').trim(), options: [...document.querySelectorAll('.pc-q-opts button')].map(b => b.textContent.trim()),
-        proceedDisabled: p.disabled, why: document.getElementById('pc-why').textContent.trim() }; })()`);
+    o.question = await js(`(() => { const c = document.querySelector('#plan-card [data-pc-continue]');
+      return { text: document.querySelector('#plan-card .pc-qq legend b').textContent.trim(),
+        options: [...document.querySelectorAll('#plan-card .pc-q-opts .pc-opt:not(.pc-own) > span[dir]')].map(b => b.textContent.trim()),
+        best: document.querySelector('#plan-card .pc-best').textContent, proceed: !!document.querySelector('#plan-card .pc-go'),
+        continueDisabled: c.disabled, guesses: document.querySelector('#plan-card [data-pc-guesses]').textContent.trim() }; })()`);
     o.fits5 = await js(`({ page: document.documentElement.scrollWidth - document.documentElement.clientWidth, feed: (p => p.scrollWidth - p.clientWidth)(document.getElementById('cc-feed')) })`);
     await shot(`${name}-6-question`);
   }

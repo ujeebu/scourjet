@@ -18,6 +18,9 @@ class MakeMigrationCommand extends Command
 {
     protected static $defaultName = 'make:migration';
 
+    /**
+     * Declare the description words, which become the migration class name.
+     */
     protected function configure(): void
     {
         $this
@@ -25,6 +28,11 @@ class MakeMigrationCommand extends Command
             ->addArgument('description', InputArgument::IS_ARRAY, 'Migration description (becomes the class name)', []);
     }
 
+    /**
+     * Create a migration file with Migration::console() ('create' plus the
+     * description) and print its output. Fails when no description is given or
+     * the call throws an exception.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $description = $input->getArgument('description');

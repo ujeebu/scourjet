@@ -3,7 +3,7 @@ namespace Taphra\Logger;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -29,8 +29,15 @@ class FileLogger extends AbstractLogger {
    * @param string $logName Log file name (without extension).
    */
   private function __construct(string $logName) {
-    $filename = APP_PATH . SEP . "tmp" . SEP . "Log" . SEP . $logName . ".log";
-    $this->fp = fopen($filename, "a+");
+    $dir = (defined('APP_TMP_PATH') ? APP_TMP_PATH : APP_PATH . SEP . "tmp") . SEP . "Log";
+    // A fresh app may not have its log folder yet (app/tmp is not committed).
+    if (!is_dir($dir)) {
+      @mkdir($dir, 0775, true);
+    }
+    $fp = @fopen($dir . SEP . $logName . ".log", "a+");
+    // write() returns false when the log cannot be opened, instead of a
+    // warning breaking the page.
+    $this->fp = $fp === false ? null : $fp;
   }
 
   /**

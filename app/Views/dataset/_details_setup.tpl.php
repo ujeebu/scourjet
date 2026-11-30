@@ -13,7 +13,8 @@
  * $plan (?PlanVersion::toArray()), $hasRuns, $active, $limits (the search's limits, the
  * fallback for budget keys it hasn't saved), $errors (field => message), $saved (the group just
  * saved), $editing (the group whose form stays open: the one an error came back to),
- * $duplicatesMerged, $duplicatesSkipped (pairs Find duplicates just merged, or skipped as stale),
+ * $review (Review's dry run of the duplicates, shown at Duplicates: RunService::rematch, or null),
+ * $duplicatesMerged, $duplicatesSkipped, $duplicatesDismissed (pairs Review just merged, skipped as stale, or dismissed: null when none was),
  * $routingRoles (the install's routing: each role's connections in order), $startOver (null, or ['confirm' => Start over's confirm text] when it is offered).
  * Top-level string vars ($datasetId, $saved, $editing) arrive HTML-escaped from the view layer.
  */

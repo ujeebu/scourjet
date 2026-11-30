@@ -18,6 +18,11 @@ namespace Taphra\Console;
  */
 class PostInstallScript
 {
+    /**
+     * Copy .env.example to .env when .env is missing, write a new APP_SECRET_KEY
+     * (replacing any existing one), and create Log and Filecache in each existing
+     * <folder>/tmp next to vendor/. Then print how to start the app.
+     */
     public static function run(\Composer\Script\Event $event): void
     {
         $io      = $event->getIO();
@@ -37,14 +42,8 @@ class PostInstallScript
 
         // 2. Generate APP_SECRET_KEY
         $key     = bin2hex(random_bytes(32));
-        $content = file_exists($envFile) ? file_get_contents($envFile) : '';
-
-        if (strpos($content, 'APP_SECRET_KEY') === false) {
-            $content .= "\nAPP_SECRET_KEY=$key\n";
-        } else {
-            $content = preg_replace('/^APP_SECRET_KEY=.*/m', "APP_SECRET_KEY=$key", $content);
-        }
-        file_put_contents($envFile, $content);
+        $content = file_exists($envFile) ? (string) file_get_contents($envFile) : '';
+        file_put_contents($envFile, PostInstall::withSecretKey($content, $key));
         $io->write('  ✓ APP_SECRET_KEY generated');
 
         // 3. Create tmp directories

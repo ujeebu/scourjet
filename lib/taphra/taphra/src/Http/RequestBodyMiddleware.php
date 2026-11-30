@@ -1,6 +1,8 @@
 <?php
 namespace Taphra\Http;
 
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7Server\ServerRequestCreator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -12,10 +14,12 @@ use Psr\Http\Server\RequestHandlerInterface;
  * Parses the incoming request body into a structured array and attaches it
  * as the PSR-7 parsed body, based on Content-Type:
  *
- *   application/json           → json_decode() into array
+ *   application/json           → json_decode() into array (an object or
+ *                                 array only; a scalar JSON body is left unparsed)
  *   application/x-www-form-urlencoded → parse_str() into array
  *   multipart/form-data        → $_POST + $_FILES already parsed by PHP;
- *                                 re-attaches them from server params so the
+ *                                 re-attaches them (the files as
+ *                                 UploadedFileInterface objects) so the
  *                                 request is self-contained
  *
  * Requests that already have a parsed body set are passed through unchanged.
@@ -27,6 +31,12 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 class RequestBodyMiddleware implements MiddlewareInterface
 {
+    /**
+     * Attach the parsed body (and, for multipart, the uploaded files unless
+     * the request already has some) by Content-Type, then pass the request
+     * on. Invalid JSON and a scalar or null JSON value are left unparsed
+     * without an error response.
+     */
     public function process(
         ServerRequestInterface $request,
         RequestHandlerInterface $handler
@@ -41,7 +51,7 @@ class RequestBodyMiddleware implements MiddlewareInterface
         if (strpos($contentType, 'application/json') !== false) {
             $raw     = (string) $request->getBody();
             $decoded = json_decode($raw, true);
-            if (json_last_error() === JSON_ERROR_NONE && $decoded !== null) {
+            if (is_array($decoded)) {
                 $request = $request->withParsedBody($decoded);
             }
         } elseif (strpos($contentType, 'application/x-www-form-urlencoded') !== false) {
@@ -58,11 +68,27 @@ class RequestBodyMiddleware implements MiddlewareInterface
             if (!empty($post)) {
                 $request = $request->withParsedBody($post);
             }
-            if (!empty($files)) {
-                $request = $request->withUploadedFiles($files);
+            if (!empty($files) && $request->getUploadedFiles() === []) {
+                $request = $request->withUploadedFiles(self::uploadedFiles($files));
             }
         }
 
         return $handler->handle($request);
+    }
+
+    /**
+     * $_FILES as PSR-7 UploadedFileInterface objects, nested fields
+     * (photos[], doc[a][b]) included, built the way ServerRequestFactory
+     * builds them.
+     *
+     * @param  array<string, mixed> $files
+     * @return array<string, mixed>
+     */
+    private static function uploadedFiles(array $files): array
+    {
+        $factory = new Psr17Factory();
+        return (new ServerRequestCreator($factory, $factory, $factory, $factory))
+            ->fromArrays(['REQUEST_METHOD' => 'POST'], [], [], [], null, $files)
+            ->getUploadedFiles();
     }
 }

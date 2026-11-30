@@ -5,14 +5,13 @@ use Symfony\Component\Console\Application as SymfonyApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Taphra\Console\Commands\LegacyMigrationCommand;
-use Taphra\Console\Commands\LegacyLaunchCommand;
-use Taphra\Console\Commands\LegacyUtilsCommand;
 use Taphra\Console\Commands\TinkerCommand;
 use Taphra\Console\Commands\ServeCommand;
 use Taphra\Console\Commands\KeyGenerateCommand;
 use Taphra\Console\Commands\CacheClearCommand;
 use Taphra\Console\Commands\RouteListCommand;
 use Taphra\Console\Commands\MigrateCommand;
+use Taphra\Console\Commands\MigrateActionCommand;
 use Taphra\Console\Commands\QueueWorkCommand;
 use Taphra\Console\Commands\QueueFailedCommand;
 use Taphra\Console\Commands\ScheduleRunCommand;
@@ -54,13 +53,43 @@ use Taphra\Console\Commands\MakeHandlerCommand;
 
 class Application extends SymfonyApplication
 {
-    const VERSION = '3.0.0';
+    const VERSION = '1.0.0';
 
+    /**
+     * Register the built-in commands, then the app's commands from app/Console/,
+     * then the commands of the service providers.
+     */
     public function __construct()
     {
         parent::__construct('Taphra', self::VERSION);
         $this->registerBuiltinCommands();
         $this->discoverAppCommands();
+        $this->registerProviderCommands();
+    }
+
+    /**
+     * Boot the service providers and add the commands they declare
+     * (ServiceProvider::commands(), the billing:* commands for example).
+     * The container gets this application as 'console'. A provider that fails
+     * to boot is reported, and the built-in commands stay usable.
+     */
+    private function registerProviderCommands(): void
+    {
+        if (!class_exists(\Taphra\Framework::class)) {
+            return;
+        }
+        try {
+            $container = \Taphra\Framework::getInstance()->getContainer();
+            if (!$container->has('console')) {
+                $container->instance('console', $this);
+            }
+            foreach (\Taphra\ProviderLoader::providers() as $provider) {
+                $commands = array_filter($provider->commands(), static fn($c) => $c instanceof \Symfony\Component\Console\Command\Command);
+                $this->addNamedCommands(array_values($commands));
+            }
+        } catch (\Throwable $e) {
+            fwrite(STDERR, 'A service provider failed to boot: ' . $e->getMessage() . PHP_EOL);
+        }
     }
 
     /**
@@ -71,13 +100,15 @@ class Application extends SymfonyApplication
         return new static();
     }
 
+    /**
+     * Add the commands that ship with the framework, and the taphra/dev commands
+     * when that package is installed.
+     */
     private function registerBuiltinCommands(): void
     {
-        $this->addCommands([
+        $this->addNamedCommands([
             // Legacy wrappers (BC)
             new LegacyMigrationCommand(),
-            new LegacyLaunchCommand(),
-            new LegacyUtilsCommand(),
 
             // Modern commands
             new TinkerCommand(),
@@ -86,6 +117,7 @@ class Application extends SymfonyApplication
             new CacheClearCommand(),
             new RouteListCommand(),
             new MigrateCommand(),
+            ...MigrateActionCommand::all(),
             new QueueWorkCommand(),
             new QueueFailedCommand(),
             new ScheduleRunCommand(),
@@ -164,12 +196,50 @@ class Application extends SymfonyApplication
         $devCommands = [
             'Taphra\\Dev\\Commands\\UpgradePrepCommand',
             'Taphra\\Dev\\Commands\\UpgradeCheckCommand',
-            'Taphra\\Dev\\Commands\\SkillSyncCommand',
         ];
 
         foreach ($devCommands as $class) {
             if (class_exists($class)) {
-                $this->add(new $class());
+                $this->addNamedCommands([new $class()]);
+            }
+        }
+    }
+
+    /**
+     * Add commands, naming the ones written for older Symfony Console versions.
+     *
+     * Symfony Console 7 no longer reads the static $defaultName and
+     * $defaultDescription properties, and refuses a command without a name.
+     * Commands that still declare them (app commands made by an older
+     * make:console, for example) get their name and description from them.
+     *
+     * @param list<\Symfony\Component\Console\Command\Command> $commands
+     */
+    private function addNamedCommands(array $commands): void
+    {
+        foreach ($commands as $command) {
+            self::applyLegacyName($command);
+        }
+        $this->addCommands($commands);
+    }
+
+    /**
+     * Copy a static $defaultName / $defaultDescription onto a command that has
+     * no name or description of its own.
+     */
+    public static function applyLegacyName(\Symfony\Component\Console\Command\Command $command): void
+    {
+        $class = new \ReflectionClass($command);
+        if ((string) $command->getName() === '' && $class->hasProperty('defaultName')) {
+            $prop = $class->getProperty('defaultName');
+            if ($prop->isStatic() && is_string($name = $prop->getValue()) && $name !== '') {
+                $command->setName($name);
+            }
+        }
+        if ($command->getDescription() === '' && $class->hasProperty('defaultDescription')) {
+            $prop = $class->getProperty('defaultDescription');
+            if ($prop->isStatic() && is_string($desc = $prop->getValue()) && $desc !== '') {
+                $command->setDescription($desc);
             }
         }
     }
@@ -213,7 +283,7 @@ class Application extends SymfonyApplication
             }
 
             if ($resolvedClass !== null) {
-                $this->add(new $resolvedClass());
+                $this->addNamedCommands([new $resolvedClass()]);
             }
         }
     }

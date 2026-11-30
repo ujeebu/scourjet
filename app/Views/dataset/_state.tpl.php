@@ -7,6 +7,7 @@
  *   cutn     #wb-cut-n  the row count on the Cut filter (wb-filters.js counts the rows on the page into it)
  *   zero     #wb-zero   the zero-results card that replaces the grid (_state/zero)
  *   marks    #wb-marks  under the toolbar, the person's latest mark and its Undo, or what marks are for (_state/marks)
+ *   dupes    #wb-dupes  under it, the rows the look after the last pass found may be duplicates, with Review; hidden when none (_state/dupes)
  *   adjusted #wb-adjusted the planner's steer note after pass 1, with Undo and OK (dismissed for good)
  *   ready    #wb-ready  the plan-ready card: what the search will do and cost, Proceed / Edit setup / Cancel
  *   leave    #wb-leave  "You can leave this page" while a search plans or runs, empty otherwise (_state/leave)
@@ -207,6 +208,7 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
 <?php endif ?>
 <?php if ($all || $region === 'zero'): (static function (array $wb, \Closure $h, string $oob, string $cause, \Closure $action, string $findMore): void { include __DIR__ . '/_state/zero.tpl.php'; })($wb, $h, $oob, $cause, $action, $findMore); endif ?>
 <?php if ($all || $region === 'marks'): (static function (array $wb, \Closure $h, string $oob): void { include __DIR__ . '/_state/marks.tpl.php'; })($wb, $h, $oob); endif ?>
+<?php if ($all || $region === 'dupes'): (static function (array $wb, \Closure $h, string $oob): void { include __DIR__ . '/_state/dupes.tpl.php'; })($wb, $h, $oob); endif ?>
 <?php if ($all || $region === 'ready'):
   // The plan-ready line above the grid: the plan waits for its OK, what the first run is expected to take, and the plan
   // card in Details, where each line changes and Proceed is (spec 6.1, the plan card: the view keeps one orange action).
@@ -256,7 +258,9 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
   // The command center's buttons (spec 6.4), for the state the search is in: before the first run Advanced setup and
   // Cancel; while it runs Pause, Stop and the views; when done Find more and the views (Export is the table's). A form posts the same
   // form as the header's button did, with the same target and confirm; a view opens over the table. All free: no AI.
-  $planWaitsNow = $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) && ((int) ($wb['passes'] ?? 0) === 0 || !empty($wb['looked']));
+  // Before the run (its first look running included: it is no run of its own), Cancel cancels the plan, whatever stage it is at.
+  $planWaitsNow = ($status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) && ((int) ($wb['passes'] ?? 0) === 0 || !empty($wb['looked'])))
+      || ($wb['look']['state'] ?? null) === \App\Lib\Harvester\Service\FirstLook::RUNNING;
   $cmdForm = static function (string $name, string $cmd, string $label, string $busyLabel, string $confirm = '') use ($id, $h): string {
       $url = '/datasets/' . $id . '/search/' . $name;
       return '<form class="inline" method="post" action="' . $h($url) . '" hx-post="' . $h($url) . '" hx-target="#wb-state" hx-swap="outerHTML"' . $confirm . '>'

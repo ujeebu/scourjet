@@ -5,7 +5,7 @@ use Taphra\TaphraObject;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -20,7 +20,7 @@ Taphra (http://www.taphra.com)
  *
  * The method signatures match PHP's `SessionHandlerInterface`.
  */
-abstract class AbstractSession extends TaphraObject {
+abstract class AbstractSession extends TaphraObject implements \SessionHandlerInterface {
 
   /**
    * Open the session storage backend.
@@ -70,8 +70,8 @@ abstract class AbstractSession extends TaphraObject {
    * Garbage-collect expired sessions.
    *
    * @param  int  $maxLifetime  Maximum session lifetime in seconds (provided by PHP).
-   * @return bool
+   * @return int|false  Number of sessions removed (0 when unknown), false on failure.
    */
-  abstract public function gc(int $maxLifetime): bool;
+  abstract public function gc(int $maxLifetime): int|false;
 
 }

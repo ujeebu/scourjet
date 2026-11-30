@@ -40,6 +40,17 @@ class ColumnDefinition
     /** @var string */
     private $comment = '';
 
+    /** @var string|null  Raw SQL expression for GENERATED ALWAYS AS (...) STORED */
+    private $generatedExpr = null;
+
+    /**
+     * Describe one column; TableBlueprint creates these.
+     *
+     * @param string $type   Internal type token (VARCHAR, AUTOINCREMENT_PK, ...),
+     *                       turned into the driver's SQL type by _mapType().
+     * @param array  $attrs  Type attributes: length, precision and scale, values
+     *                       (ENUM) or dimensions (VECTOR).
+     */
     public function __construct($name, $type, array $attrs = [])
     {
         $this->name  = $name;
@@ -47,12 +58,18 @@ class ColumnDefinition
         $this->attrs = $attrs;
     }
 
+    /** Allow NULL in this column (columns are NOT NULL by default). */
     public function nullable()
     {
         $this->nullable = true;
         return $this;
     }
 
+    /**
+     * Set the column's DEFAULT. The value is rendered as a SQL literal (see
+     * _renderDefault()): a string is always quoted, so SQL expressions such as
+     * CURRENT_TIMESTAMP cannot be given here.
+     */
     public function default($value)
     {
         $this->default    = $value;
@@ -60,12 +77,17 @@ class ColumnDefinition
         return $this;
     }
 
+    /** Add a UNIQUE constraint on this column. */
     public function unique()
     {
         $this->unique = true;
         return $this;
     }
 
+    /**
+     * Add an index on this column (inline in MySQL's CREATE TABLE, a separate
+     * CREATE INDEX on the other drivers).
+     */
     public function index()
     {
         $this->index = true;
@@ -101,13 +123,36 @@ class ColumnDefinition
         return $this;
     }
 
+    /**
+     * Make this a stored generated column: GENERATED ALWAYS AS (<expr>) STORED
+     * (PostgreSQL 12+, MySQL 5.7+, SQLite 3.31+) or AS (<expr>) PERSISTED (MSSQL).
+     * The expression is raw SQL and is never quoted. Generated columns are
+     * read-only: DataStore skips them on insert/update.
+     */
+    public function generatedAs(string $expression)
+    {
+        $this->generatedExpr = $expression;
+        return $this;
+    }
+
+    /** True for a generated column (see generatedAs()). */
+    public function isGenerated(): bool { return $this->generatedExpr !== null; }
+
+    /** The column name. */
     public function getName()    { return $this->name; }
+    /** The internal type token, before it is mapped to a driver's SQL type. */
     public function getType()    { return $this->type; }
+    /** True when unique() was called. */
     public function isUnique()   { return $this->unique; }
+    /** True when index() was called. */
     public function isIndexed()  { return $this->index; }
+    /** True when primary() was called; id() columns are primary keys through their type. */
     public function isPrimary()  { return $this->primary; }
+    /** True when nullable() was called. */
     public function isNullable() { return $this->nullable; }
+    /** True when default() was called, even with null. */
     public function hasDefaultValue() { return $this->hasDefault; }
+    /** The value given to default(), as is (null when none was set). */
     public function getDefaultValue() { return $this->default; }
 
     /**
@@ -126,14 +171,15 @@ class ColumnDefinition
      * Return the SQL literal representation of this column's default value,
      * or null when no default has been set.
      *
+     * @param int|null $typeId DatabaseConnection::CONNTYPE_* (booleans render TRUE/FALSE on Postgres)
      * @return string|null
      */
-    public function getDefaultSQL()
+    public function getDefaultSQL($typeId = null)
     {
         if (!$this->hasDefault) {
             return null;
         }
-        return $this->_renderDefault($this->default);
+        return $this->_renderDefault($this->default, $typeId);
     }
 
     /**
@@ -153,6 +199,13 @@ class ColumnDefinition
 
         $def = "$q $sqlT";
 
+        if ($this->generatedExpr !== null) {
+            if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
+                return "$q AS ({$this->generatedExpr}) PERSISTED";
+            }
+            return "$def GENERATED ALWAYS AS ({$this->generatedExpr}) STORED";
+        }
+
         if (!$this->nullable && $this->type !== 'AUTOINCREMENT_PK') {
             $def .= ' NOT NULL';
         } elseif ($this->nullable) {
@@ -160,7 +213,7 @@ class ColumnDefinition
         }
 
         if ($this->hasDefault) {
-            $def .= ' DEFAULT ' . $this->_renderDefault($this->default);
+            $def .= ' DEFAULT ' . $this->_renderDefault($this->default, $typeId);
         }
 
         if ($this->primary && $this->type !== 'AUTOINCREMENT_PK') {
@@ -175,25 +228,46 @@ class ColumnDefinition
         return $def;
     }
 
-    private function _renderDefault($val)
+    /**
+     * Render a default value as a SQL literal for the driver: NULL, 1 or 0 for
+     * a boolean (TRUE or FALSE on PostgreSQL), a number as it is, anything else
+     * as a quoted string. MySQL, and an unknown driver, also escape backslashes.
+     */
+    private function _renderDefault($val, $typeId = null)
     {
         if ($val === null)   return 'NULL';
-        if (is_bool($val))  return $val ? '1' : '0';
+        if (is_bool($val)) {
+            // Postgres BOOLEAN rejects integer defaults ("DEFAULT 1" is a type error).
+            if ($typeId === DatabaseConnection::CONNTYPE_POSTGRES) return $val ? 'TRUE' : 'FALSE';
+            return $val ? '1' : '0';
+        }
         if (is_int($val) || is_float($val)) return (string)$val;
-        return "'" . addslashes((string)$val) . "'";
+        // Standard SQL doubles the quote; MySQL also treats \ as an escape.
+        $str = str_replace("\0", '', (string) $val);
+        if ($typeId === DatabaseConnection::CONNTYPE_MYSQL || $typeId === null) {
+            $str = str_replace('\\', '\\\\', $str);
+        }
+        return "'" . str_replace("'", "''", $str) . "'";
     }
 
+    /** Quote a column name for the driver, doubling any quote character in it. */
     private function _quoteCol($name, $typeId)
     {
         if ($typeId === DatabaseConnection::CONNTYPE_POSTGRES || $typeId === DatabaseConnection::CONNTYPE_SQLITE) {
-            return '"' . addslashes($name) . '"';
+            return '"' . str_replace('"', '""', (string) $name) . '"';
         }
         if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
             return '[' . str_replace(']', ']]', $name) . ']';
         }
-        return '`' . addslashes($name) . '`';
+        return '`' . str_replace('`', '``', (string) $name) . '`';
     }
 
+    /**
+     * The driver's SQL type for an internal type token, using the column's
+     * length, precision, scale, values or dimensions attributes. The length,
+     * precision and scale are put in the SQL as given. An unknown token is
+     * returned unchanged.
+     */
     private function _mapType($type, $typeId)
     {
         $pg     = ($typeId === DatabaseConnection::CONNTYPE_POSTGRES);
@@ -282,6 +356,11 @@ class ColumnDefinition
                 if ($sqlite) return 'TEXT'; // SQLite stores JSON as TEXT
                 if ($mssql)  return 'NVARCHAR(MAX)';
                 return 'JSON';
+
+            case 'TSVECTOR':
+                if ($pg)    return 'TSVECTOR';
+                if ($mssql) return 'NVARCHAR(MAX)';
+                return 'TEXT'; // MySQL / SQLite: no native full-text vector type
 
             case 'JSONB':
                 if ($pg)     return 'JSONB';

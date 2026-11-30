@@ -801,8 +801,8 @@ final class Workbook
         $ready = $this->ready($ds, $s, $spend, $summary, $runs, $count);
         // While a plan waits with the card's estimate, the strip's estimate line says the card's price (one estimator).
         if (is_array($ready['estimate'] ?? null)) { $spend['next'] = SpendCopy::nextLabel($summary->nextRun) . $ready['estimate']['about']; }
-        // The search's first look (FirstLook) as the plan card shows it: running (the card's estimate for the run after it),
-        // its rows once it ended, or why there is none; null when there is nothing to show.
+        // The search's first look (FirstLook) as the plan card shows it: offered, running (the card's estimate for the run after
+        // it), or its rows once it ended; null when there is nothing to show.
         $spendOf = static function (array $ids) use ($summary): string {
             $f = null;
             foreach ($ids as $id) { if (isset($summary->runs[$id])) { $f = $f === null ? $summary->runs[$id] : $f->plus($summary->runs[$id]); } }
@@ -810,6 +810,11 @@ final class Workbook
         };
         $look = FirstLook::view($s, $rows, $columns, self::hidden($ds), $spendOf,
             fn(array $p): array => $this->readyFor($ds, $s, $p, $spend, $summary, $runs, $count));
+        // Offered or running, the card states the look's bound in its cost words (FirstLook::limitsSaid, at this render's price).
+        if ($look !== null && in_array($look['state'], [FirstLook::OFFERED, FirstLook::RUNNING], true)) {
+            $look['limits'] = FirstLook::limitsSaid($pricing);
+            $look['offer'] = FirstLook::offerSaid($pricing);
+        }
 
         $step = $status === 'planning' ? SearchCopy::planStep($s?->planner['stage'] ?? null) : null;
         $updatedTs = (string) ($lastEvent['ts'] ?? '');
@@ -928,9 +933,12 @@ final class Workbook
             'notesWaiting' => count(array_filter($notes, static fn(array $n): bool => $n['run'] === null)),
             // The person's latest mark while it can be undone, or how its Undo went (Marks\MarkUndo): the line under the toolbar.
             'lastMark'   => $this->svc->markUndo()->latest($ds),
+            // The rows the look after the last pass found may be duplicates, still there (DuplicateCheck): the line under it.
+            'dupes'      => DuplicateCheck::count($ds, $rows),
         ];
         $vm['signature'] = md5(json_encode([$status, $vm['queued'], $step['n'] ?? 0, $vm['stopReason'], $vm['error'], $vm['pending'], $look['state'] ?? null, $passes, $vm['credits'], $zero, $vm['weekly'], $cut, $vm['weakest'],
             $vm['perRow'], $spend['signature'], $spend['next'], $ready['estimate'] ?? null, $vm['adjusted'], $passStart, $vm['slotsBusy'], $runNo, array_map(static fn(array $n): array => [$n['id'], $n['run']], $notes),
+            $vm['dupes'],
             // The run's time limit the plan card says (changed in Setup, the card in the feed follows).
             TimeLimit::ofBudget($ds->budget),
             // The open proposals, once there are any (a frame then puts the card back when one comes or goes).

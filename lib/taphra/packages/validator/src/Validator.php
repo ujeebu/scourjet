@@ -38,13 +38,43 @@ namespace Taphra;
  *   standalone, register a resolver before validating:
  *
  *   Validator::setDatabaseResolver(function(string $connection) {
- *       return MyApp\\DB::connection($connection); // returns an object with query(sql, bindings)
+ *       return new PDO('sqlite:app.db'); // or any object with query(sql, bindings)
  *   });
  *
- *   If no resolver is registered, the unique rule passes silently.
+ *   The resolver may return a PDO, a Taphra DatabaseConnection, or any object
+ *   with query(string $sql, array $bindings): array that returns rows with a
+ *   `cnt` column. Without a resolver the unique rule throws a LogicException:
+ *   a uniqueness check that cannot run never reports success.
+ *
+ * ── Rule semantics ────────────────────────────────────────────────────────────
+ *
+ *   min / max   numbers (int or float values, or numeric strings on a field that
+ *               also has the integer or numeric rule) compare by value; strings
+ *               compare by character count; arrays compare by element count.
+ *   url         http, https and ftp URLs only; list other schemes explicitly,
+ *               e.g. url:https or url:http,https,mailto.
+ *   arrays      fail every rule that expects a single value (email, url, in,
+ *               regex, ...); required, min, max, confirmed and custom rules
+ *               receive the array.
+ *   unknown     a rule name that is neither built in nor registered with
+ *               extend() throws an InvalidArgumentException.
  */
 class Validator
 {
+    /** Rule names handled by the validator itself (custom rules come from extend()). */
+    private const BUILT_IN_RULES = [
+        'required', 'nullable', 'sometimes', 'email', 'integer', 'numeric', 'boolean',
+        'string', 'url', 'alpha', 'alpha_num', 'json', 'date', 'min', 'max', 'min_digits',
+        'max_digits', 'in', 'not_in', 'regex', 'confirmed', 'starts_with', 'ends_with',
+        'unique', 'phone', 'domain',
+    ];
+
+    /** Rules that accept an array value (everything else expects a single value). */
+    private const ARRAY_RULES = ['min', 'max', 'confirmed'];
+
+    /** URL schemes the url rule accepts when no scheme list is given. */
+    private const DEFAULT_URL_SCHEMES = ['http', 'https', 'ftp'];
+
     /** @var array<string, mixed> Input data being validated */
     private $data;
 
@@ -139,13 +169,32 @@ class Validator
             $ruleList = is_array($ruleSet) ? $ruleSet : explode('|', $ruleSet);
             $value    = $this->data[$field] ?? null;
 
+            // Parse every rule up front so a misspelt or unregistered rule
+            // throws even when the field is empty and the rule would be skipped.
+            $parsed = [];
             foreach ($ruleList as $ruleStr) {
-                $ruleStr = trim($ruleStr);
+                $ruleStr = trim((string) $ruleStr);
                 if ($ruleStr === '') {
                     continue;
                 }
+                $parsed[] = $this->parseRule($ruleStr);
+            }
+            foreach ($parsed as [$ruleName]) {
+                if (!in_array($ruleName, self::BUILT_IN_RULES, true) && !isset(self::$customRules[$ruleName])) {
+                    throw new \InvalidArgumentException(
+                        "Unknown validation rule '{$ruleName}' on field '{$field}'. "
+                        . 'Register it with Validator::extend() or fix the rule name.'
+                    );
+                }
+            }
+            $numericField = false;
+            foreach ($parsed as [$ruleName]) {
+                if ($ruleName === 'integer' || $ruleName === 'numeric') {
+                    $numericField = true;
+                }
+            }
 
-                [$ruleName, $params] = $this->parseRule($ruleStr);
+            foreach ($parsed as [$ruleName, $params]) {
 
                 // 'nullable': if field is null/empty, skip all subsequent rules
                 if ($ruleName === 'nullable') {
@@ -176,7 +225,7 @@ class Validator
                     continue;
                 }
 
-                $passed = $this->applyRule($ruleName, $field, $value, $params);
+                $passed = $this->applyRule($ruleName, $field, $value, $params, $numericField);
                 if (!$passed) {
                     $this->addError($field, $ruleName, $params);
                 }
@@ -186,12 +235,18 @@ class Validator
         return $this;
     }
 
+    /**
+     * Whether every rule passed; runs validate() first if it has not run.
+     *
+     * @throws \InvalidArgumentException When a rule name is unknown (see validate()).
+     */
     public function passes(): bool
     {
         $this->validate();
         return empty($this->errors);
     }
 
+    /** Whether at least one rule failed; the opposite of passes(). */
     public function fails(): bool
     {
         return !$this->passes();
@@ -228,8 +283,26 @@ class Validator
         return $present;
     }
 
-    private function applyRule(string $rule, string $field, $value, array $params): bool
+    /**
+     * Check one rule against a present, non-empty value. A custom rule gets
+     * the raw value; a built-in single-value rule fails for an array or
+     * object. $numericField makes min/max compare the number itself rather
+     * than the string length.
+     *
+     * @param list<string> $params the rule's comma-separated arguments
+     */
+    private function applyRule(string $rule, string $field, $value, array $params, bool $numericField = false): bool
     {
+        // Custom rules registered via extend() receive the raw value, arrays included.
+        if (!in_array($rule, self::BUILT_IN_RULES, true)) {
+            return (bool) (self::$customRules[$rule])($field, $value, $params, $this->data);
+        }
+
+        // A list or object never satisfies a rule that expects a single value.
+        if (!is_scalar($value) && !in_array($rule, self::ARRAY_RULES, true)) {
+            return false;
+        }
+
         switch ($rule) {
             case 'email':
                 return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
@@ -240,11 +313,15 @@ class Validator
             case 'numeric':
                 return is_numeric($value);
 
+            case 'string':
+                // Text only: a JSON number, boolean or list is not text, even when min/max would accept its size.
+                return is_string($value);
+
             case 'boolean':
                 return in_array($value, [true, false, 0, 1, '0', '1', 'true', 'false'], true);
 
             case 'url':
-                return filter_var($value, FILTER_VALIDATE_URL) !== false;
+                return $this->isAllowedUrl((string) $value, $params);
 
             case 'alpha':
                 return ctype_alpha((string) $value);
@@ -260,12 +337,10 @@ class Validator
                 return strtotime((string) $value) !== false;
 
             case 'min':
-                $min = (float) ($params[0] ?? 0);
-                return is_numeric($value) ? ((float) $value >= $min) : (mb_strlen((string) $value) >= $min);
+                return $this->measure($value, $numericField) >= (float) ($params[0] ?? 0);
 
             case 'max':
-                $max = (float) ($params[0] ?? PHP_INT_MAX);
-                return is_numeric($value) ? ((float) $value <= $max) : (mb_strlen((string) $value) <= $max);
+                return $this->measure($value, $numericField) <= (float) ($params[0] ?? PHP_INT_MAX);
 
             case 'min_digits':
                 return mb_strlen(preg_replace('/\D/', '', (string) $value)) >= (int) ($params[0] ?? 0);
@@ -306,52 +381,155 @@ class Validator
 
             case 'domain':
                 return (bool) preg_match('/^((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,6}$/', (string) $value);
-
-            default:
-                // Custom rules registered via extend()
-                if (isset(self::$customRules[$rule])) {
-                    return (bool) (self::$customRules[$rule])($field, $value, $params, $this->data);
-                }
-                return true; // Unknown rule: pass silently
         }
+
+        return false;
+    }
+
+    /**
+     * The size min and max compare against: the element count of an array,
+     * the value of a number (an int or float, or a numeric string on a field
+     * that also has the integer or numeric rule), else the character count.
+     */
+    private function measure($value, bool $numericField): float
+    {
+        if (is_array($value)) {
+            return (float) count($value);
+        }
+        if (is_int($value) || is_float($value)) {
+            return (float) $value;
+        }
+        if ($numericField && is_numeric($value)) {
+            return (float) $value;
+        }
+        return (float) mb_strlen((string) $value);
+    }
+
+    /**
+     * True when $value is a well-formed URL whose scheme is in $schemes
+     * (http, https and ftp when the rule lists none). Blocks javascript:,
+     * data:, vbscript: and any other scheme not asked for.
+     *
+     * @param string[] $schemes
+     */
+    private function isAllowedUrl(string $value, array $schemes): bool
+    {
+        if (filter_var($value, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+        $scheme = parse_url($value, PHP_URL_SCHEME);
+        if (!is_string($scheme) || $scheme === '') {
+            return false;
+        }
+        $allowed = array_values(array_filter(array_map(
+            static fn($s) => strtolower(trim((string) $s)),
+            $schemes
+        ), static fn($s) => $s !== ''));
+        if ($allowed === []) {
+            $allowed = self::DEFAULT_URL_SCHEMES;
+        }
+        return in_array(strtolower($scheme), $allowed, true);
     }
 
     /**
      * unique:connection,table,column[,exceptColumn,exceptValue]
      *
-     * Requires a database resolver registered via setDatabaseResolver().
-     * Passes silently if no resolver is available (safe standalone default).
+     * Requires a database resolver registered via setDatabaseResolver() (the
+     * framework registers one). Throws when the rule is malformed or no
+     * resolver exists; database errors propagate.
      */
     private function applyUnique(string $field, $value, array $params): bool
     {
-        if (self::$databaseResolver === null) {
+        if (self::$databaseResolver === null && class_exists('Taphra\\PackageWiring')) {
             \Taphra\PackageWiring::applyTo(self::class);
         }
-        if (self::$databaseResolver === null || count($params) < 3) {
-            return true;
+        if (count($params) < 3) {
+            throw new \InvalidArgumentException(
+                "The unique rule on field '{$field}' needs connection,table,column[,except_column,except_value]."
+            );
+        }
+        if (self::$databaseResolver === null) {
+            throw new \LogicException(
+                "The unique rule on field '{$field}' needs a database resolver: call Validator::setDatabaseResolver()."
+            );
         }
 
-        [$connection, $table, $column] = $params;
-        $exceptColumn = $params[3] ?? null;
+        [$connection, $table, $column] = array_map('trim', array_slice($params, 0, 3));
+        $exceptColumn = isset($params[3]) ? trim($params[3]) : null;
         $exceptValue  = $params[4] ?? null;
 
-        try {
-            $db  = (self::$databaseResolver)($connection);
-            $sql = "SELECT COUNT(*) AS cnt FROM `{$table}` WHERE `{$column}` = ?";
-            $bindings = [$value];
-            if ($exceptColumn !== null && $exceptValue !== null) {
-                $sql       .= " AND `{$exceptColumn}` != ?";
-                $bindings[] = $exceptValue;
-            }
-            $res = $db->query($sql, $bindings);
-            if ($res && isset($res[0]['cnt'])) {
-                return ((int) $res[0]['cnt']) === 0;
-            }
-        } catch (\Exception $e) {
-            // DB unavailable — pass
+        self::assertIdentifier($table, true);
+        self::assertIdentifier($column, false);
+        if ($exceptColumn !== null) {
+            self::assertIdentifier($exceptColumn, false);
         }
 
-        return true;
+        $db    = (self::$databaseResolver)($connection);
+        $quote = self::identifierQuoter($db);
+
+        $sql      = 'SELECT COUNT(*) AS cnt FROM ' . $quote($table) . ' WHERE ' . $quote($column) . ' = ?';
+        $bindings = [$value];
+        if ($exceptColumn !== null && $exceptValue !== null) {
+            $sql       .= ' AND ' . $quote($exceptColumn) . ' != ?';
+            $bindings[] = $exceptValue;
+        }
+
+        if ($db instanceof \PDO) {
+            $st = $db->prepare($sql);
+            $st->execute($bindings);
+            $rows = $st->fetchAll(\PDO::FETCH_ASSOC);
+        } elseif (method_exists($db, 'queryStatement')) {
+            // Taphra DatabaseConnection: query()'s second argument is not the
+            // bindings, so use the prepared-statement entry point directly.
+            $rows = $db->queryStatement(['sqlWithParams' => $sql, 'values' => $bindings], true, false);
+        } else {
+            $rows = $db->query($sql, $bindings);
+        }
+
+        $first = is_array($rows) ? reset($rows) : false;
+        if (is_array($first)) {
+            $count = $first['cnt'] ?? $first['CNT'] ?? reset($first);
+            if (is_numeric($count)) {
+                return ((int) $count) === 0;
+            }
+        }
+        throw new \UnexpectedValueException(
+            "The unique rule on field '{$field}' could not read a row count from the database resolver."
+        );
+    }
+
+    /** Table names may be schema-qualified (schema.table); columns may not. */
+    private static function assertIdentifier(string $name, bool $allowSchema): void
+    {
+        $part = '[A-Za-z_][A-Za-z0-9_]*';
+        $re   = $allowSchema ? "/^{$part}(\\.{$part})?$/" : "/^{$part}$/";
+        if (!preg_match($re, $name)) {
+            throw new \InvalidArgumentException("Invalid identifier '{$name}' in unique rule.");
+        }
+    }
+
+    /**
+     * How to quote identifiers for $db: its own quoteIdentifier() when it has
+     * one, the PDO driver's style for a PDO, else MySQL backticks.
+     */
+    private static function identifierQuoter($db): callable
+    {
+        if (is_object($db) && method_exists($db, 'quoteIdentifier')) {
+            return static fn(string $name): string => (string) $db->quoteIdentifier($name);
+        }
+        $open = $close = '`';
+        if ($db instanceof \PDO) {
+            $driver = (string) $db->getAttribute(\PDO::ATTR_DRIVER_NAME);
+            if ($driver === 'pgsql' || $driver === 'sqlite') {
+                $open = $close = '"';
+            } elseif ($driver === 'sqlsrv' || $driver === 'dblib' || $driver === 'odbc') {
+                [$open, $close] = ['[', ']'];
+            }
+        }
+        return static fn(string $name): string => implode('.', array_map(
+            static fn(string $p): string => $open . $p . $close,
+            explode('.', $name)
+        ));
     }
 
     // -------------------------------------------------------------------------
@@ -369,6 +547,13 @@ class Validator
         return [$name, explode(',', $argStr)];
     }
 
+    /**
+     * Add the message for a failed rule: the built-in text, else the custom
+     * message from extend() with :field and :param0, :param1 ... filled in,
+     * else a generic "is invalid". Messages are not HTML-escaped.
+     *
+     * @param list<string> $params
+     */
     private function addError(string $field, string $rule, array $params): void
     {
         switch ($rule) {
@@ -381,6 +566,7 @@ class Validator
             case 'alpha_num':   $this->errors[$field][] = "The {$field} may only contain letters and numbers."; return;
             case 'json':        $this->errors[$field][] = "The {$field} must be a valid JSON string."; return;
             case 'date':        $this->errors[$field][] = "The {$field} must be a valid date."; return;
+            case 'string':      $this->errors[$field][] = "The {$field} must be text."; return;
             case 'min':         $this->errors[$field][] = "The {$field} must be at least " . ($params[0] ?? '?') . "."; return;
             case 'max':         $this->errors[$field][] = "The {$field} may not be greater than " . ($params[0] ?? '?') . "."; return;
             case 'min_digits':  $this->errors[$field][] = "The {$field} must have at least " . ($params[0] ?? '?') . " digits."; return;

@@ -15,10 +15,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Understand the assignment first (understand_first): the request is read before it is drafted,
- * the named things it depends on are looked up, what one row is is a kind of thing (never a
- * relation), and an unsure reading asks one question. All with stubbed answers: no AI call, no
- * search, no page read.
+ * Understand the assignment first (understand_first): the request is read before it is drafted, with
+ * the AI alone; its questions come before anything is searched or looked up, and the named things it
+ * depends on are looked up once they are answered (or at once when it asks nothing); what one row is is
+ * a kind of thing (never a relation). All with stubbed answers: no AI call, no search, no page read.
  */
 final class UnderstandFirstTest extends TestCase
 {
@@ -182,20 +182,56 @@ final class UnderstandFirstTest extends TestCase
 
     // ── Unsure readings ask one question ───────────────────────────────────
 
-    public function test_an_ambiguous_reading_asks_one_question_with_its_options(): void
+    public function test_an_ambiguous_reading_asks_its_question_before_any_lookup(): void
     {
-        $unsure = self::UJEEBU_SECOND + [];
-        $unsure['confidence'] = 'low';
+        $unsure = self::UJEEBU_FIRST;
         $unsure['readings'] = ['web scraping APIs only', 'also proxy providers', 'also no-code scraping tools'];
-        // Readings of different kinds of rows: a question the lookup does not settle.
         $unsure['reading_kinds'] = ['web scraping API', 'proxy provider', 'no-code scraping tool'];
-        $unsure['question'] = ['text' => 'Competitors of Ujeebu (a web scraping API): which should count?',
+        $unsure['question'] = ['text' => 'Competitors of Ujeebu: which should count?',
             'options' => ['Web scraping APIs only', 'Also proxy providers', 'Also no-code scraping tools']];
-        $llm = (new FakeLlm())->pushExtract(self::UJEEBU_FIRST)->pushExtract($unsure);
-        $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => self::lookup(['Ujeebu' => self::ujeebuEvidence()])))
-            ->understand('Ujeebu competitors', null, ['credit_room' => 3000]);
+        $lookup = self::lookup(['Ujeebu' => self::ujeebuEvidence()]);
+        $llm = (new FakeLlm())->pushExtract($unsure);
+        $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => $lookup))->understand('Ujeebu competitors', null, ['credit_room' => 3000]);
         $this->assertTrue($a->asks());
         $this->assertSame(['Web scraping APIs only', 'Also proxy providers', 'Also no-code scraping tools'], $a->question['options']);
+        $this->assertSame([], $lookup->asked, 'nothing is looked up before the answer');
+        $this->assertSame(['Ujeebu'], $a->lookupAfter);
+        $this->assertCount(1, $llm->calls);
+        $this->assertSame(0.0, $a->cost['credits']);
+    }
+
+    public function test_a_name_it_does_not_know_is_asked_first_and_looked_up_only_if_the_answers_leave_it_unclear(): void
+    {
+        $first = self::UJEEBU_FIRST + ['assumptions' => [['about' => 'name', 'label' => 'Ujeebu', 'chose' => 'A web scraping API',
+            'alternatives' => ['A proxy provider', 'A data marketplace'], 'question' => 'What is Ujeebu?', 'stakes' => 'high']]];
+        $lookup = self::lookup(['Ujeebu' => self::ujeebuEvidence()]);
+        $llm = (new FakeLlm())->pushExtract($first)->pushExtract(self::UJEEBU_SECOND);
+        $u = new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => $lookup);
+        $a = $u->understand('Ujeebu competitors', null, ['credit_room' => 3000]);
+        $this->assertSame([['id' => 'name-1', 'text' => 'What is Ujeebu?', 'options' => ['A web scraping API', 'A proxy provider', 'A data marketplace']]], $a->questions());
+        $this->assertSame([], $lookup->asked, 'asked, never looked up first');
+
+        // Answered with the best guess: the name is clear, nothing is looked up, and the reading is planned with as it is.
+        $planned = $u->understand('Ujeebu competitors', Assignment::fromArray($a->answered(['name-1' => 'A web scraping API'])->toArray()), ['credit_room' => 3000]);
+        $this->assertSame([], $lookup->asked);
+        $this->assertCount(1, $llm->calls, 'no reading again');
+        $this->assertSame(['Ujeebu: A web scraping API'], array_map(static fn(array $x): string => $x['label'] . ': ' . $x['chose'], $planned->chosen()));
+
+        // Answered otherwise: no lookup either (the person said what it is), the request read again with the answer (AI only).
+        $other = $u->understand('Ujeebu competitors', Assignment::fromArray($a->answered(['name-1' => 'A proxy provider'])->toArray()), ['credit_room' => 3000]);
+        $this->assertSame([], $lookup->asked);
+        $this->assertCount(2, $llm->calls, 'read again with the person\'s answer');
+        $this->assertStringContainsString("- Ujeebu: A proxy provider", $llm->promptText(1));
+        $this->assertFalse($other->waits(), 'nothing is asked again');
+
+        // "Use your best guesses": the name is still unclear, so it is looked up, then read again with what was found.
+        $llm2 = (new FakeLlm())->pushExtract($first)->pushExtract(self::UJEEBU_SECOND);
+        $u2 = new Understander(new AssignmentReader($llm2, 'm'), static fn(): NameLookup => $lookup);
+        $guessed = $u2->understand('Ujeebu competitors', Assignment::fromArray($u2->understand('Ujeebu competitors', null, ['credit_room' => 3000])->answered([])->toArray()), ['credit_room' => 3000]);
+        $this->assertSame(['Ujeebu'], $lookup->asked, 'looked up once the questions were skipped');
+        $this->assertSame('web scraping API', $guessed->kind);
+        $this->assertSame(30.0, $guessed->cost['credits']);
+        $this->assertFalse($guessed->waits());
     }
 
     // ── A name its own lookup found is never a question (the live lookups of 2026-11-16) ──
@@ -241,7 +277,7 @@ final class UnderstandFirstTest extends TestCase
         $lookup = self::lookup(array_combine($names, array_map(static fn(string $n): array => self::recorded($n), $names)));
         $llm = (new FakeLlm())->pushExtract($first)->pushExtract($second);
         $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => $lookup))->understand($request, null, ['credit_room' => 3000]);
-        $this->assertSame($names, $lookup->asked, 'the names the reading asked for were looked up');
+        $this->assertSame($names, $lookup->asked, 'its first reading asked nothing: the names it asked for were looked up at once');
         $this->assertFalse($a->asks(), 'its lookup found ' . implode(', ', $names) . ': nothing to ask');
         $this->assertNull($a->question);
         $this->assertSame('medium', $a->confidence, 'what it assumed stays to be confirmed on the plan');
@@ -250,7 +286,7 @@ final class UnderstandFirstTest extends TestCase
         $this->assertSame($second['kind'], $a->kind);
     }
 
-    public function test_a_found_name_whose_reading_states_no_kind_is_read_once_more_and_asks_only_if_it_still_cannot(): void
+    public function test_a_found_name_whose_reading_states_no_kind_is_read_once_more_and_never_asks_after_a_lookup(): void
     {
         // The phase 4 re-run (2026-11-16): with Ujeebu's own site in its facts, the reading still gave the relation as the kind
         // and asked; the question dropped, the search was drafted as without understand_first. Now it is read once more.
@@ -266,48 +302,34 @@ final class UnderstandFirstTest extends TestCase
         $this->assertSame('web scraping API', $a->kind);
         $this->assertSame(3, $a->cost['ai_calls']);
 
-        // Read again, still no kind: the search cannot be drafted from one, and its question stays.
+        // Read again, still no kind: questions come before anything is spent, never after a lookup; the search is drafted from
+        // the request alone (PlanWorkflow drafts from a reading only when it is usable).
         $llm = (new FakeLlm())->pushExtract(self::UJEEBU_FIRST)->pushExtract($relationOnly)->pushExtract($relationOnly);
         $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => self::lookup(['Ujeebu' => self::recorded('Ujeebu')])))
             ->understand('Ujeebu competitors', null, ['credit_room' => 3000]);
-        $this->assertTrue($a->asks());
-        $this->assertSame('What is Ujeebu?', $a->question['text']);
+        $this->assertFalse($a->waits());
+        $this->assertFalse($a->usable());
     }
 
-    public function test_a_name_its_lookup_did_not_find_still_asks(): void
+    public function test_after_a_lookup_nothing_is_asked_whatever_it_found(): void
     {
-        // The search found pages that never name it (or none): the name stays unknown, and the unsure reading asks.
+        // Pages that never name it, none at all, or two things of one name: what was found is planned with, nothing asked again.
         $notIt = ['name' => 'Ujeebu', 'results' => [['title' => 'Web scraping tools compared', 'url' => 'https://tools.example/scraping', 'description' => 'Ten tools.']],
             'own_site' => null, 'page' => '', 'credits' => 5.0, 'reads' => 0];
-        foreach ([$notIt, ['name' => 'Ujeebu', 'results' => [], 'own_site' => null, 'page' => '', 'credits' => 5.0, 'reads' => 0]] as $evidence) {
-            $second = ['named' => [['name' => 'Ujeebu', 'known' => false]], 'lookups' => [], 'kind' => 'competitor', 'criteria' => 'competes with Ujeebu',
-                'relation' => 'competitors', 'subject' => 'Ujeebu', 'confidence' => 'low', 'reason' => 'Ujeebu is still unknown.',
-                'question' => ['text' => 'What is Ujeebu?', 'options' => ['A software company', 'A retailer']]];
+        $second = ['named' => [['name' => 'Ujeebu', 'known' => false]], 'lookups' => [], 'kind' => 'web scraping API', 'criteria' => 'competes with Ujeebu',
+            'relation' => 'competitors', 'subject' => 'Ujeebu', 'confidence' => 'low', 'reason' => 'Ujeebu is still unknown.', 'ambiguous' => ['Ujeebu'],
+            'question' => ['text' => 'What is Ujeebu?', 'options' => ['A software company', 'A retailer']]];
+        foreach ([$notIt, ['name' => 'Ujeebu', 'results' => [], 'own_site' => null, 'page' => '', 'credits' => 5.0, 'reads' => 0], self::recorded('Ujeebu')] as $evidence) {
             $llm = (new FakeLlm())->pushExtract(self::UJEEBU_FIRST)->pushExtract($second);
             $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => self::lookup(['Ujeebu' => $evidence])))
                 ->understand('Ujeebu competitors', null, ['credit_room' => 3000]);
-            $this->assertTrue($a->asks(), count($evidence['results']) . ' results');
+            $this->assertFalse($a->waits(), count($evidence['results']) . ' results');
+            $this->assertSame('web scraping API', $a->kind);
         }
     }
 
-    public function test_a_name_the_lookup_shows_as_different_kinds_of_things_still_asks(): void
+    public function test_a_name_is_found_when_a_result_or_its_own_site_names_it(): void
     {
-        // Two things of one name in the facts (the reading says so): which one decides the kind of row.
-        $second = self::UJEEBU_SECOND + ['ambiguous' => ['Ujeebu']];
-        $second['confidence'] = 'low';
-        $second['question'] = ['text' => 'Which Ujeebu?', 'options' => ['The web scraping API', 'The design studio']];
-        $llm = (new FakeLlm())->pushExtract(self::UJEEBU_FIRST)->pushExtract($second);
-        $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => self::lookup(['Ujeebu' => self::recorded('Ujeebu')])))
-            ->understand('Ujeebu competitors', null, ['credit_room' => 3000]);
-        $this->assertTrue($a->asks());
-        $this->assertSame(['ujeebu'], array_map('mb_strtolower', Understander::ambiguous($second, ['Ujeebu'])));
-    }
-
-    public function test_readings_of_one_kind_of_row_are_told_from_readings_of_different_kinds(): void
-    {
-        $this->assertFalse(Understander::kindsDiffer(['reading_kinds' => ['iPhone 17 Pro 256GB price listing', 'iPhone 17 Pro 256GB price listings']]));
-        $this->assertTrue(Understander::kindsDiffer(['reading_kinds' => ['web scraping API', 'proxy provider']]));
-        $this->assertFalse(Understander::kindsDiffer(['readings' => ['a', 'b']]), 'no kinds said: none told apart');
         $this->assertTrue(Understander::allFound(['iPhone 17 Pro', 'US retailers'], [self::recorded('iPhone 17 Pro'), self::recorded('US retailers')]));
         $this->assertTrue(Understander::allFound(['Ujeebu'], [self::recorded('Ujeebu')]), 'its own site on top');
         $this->assertFalse(Understander::allFound(['Ujeebu'], [['name' => 'Ujeebu', 'results' => [], 'own_site' => null]]));
@@ -367,7 +389,7 @@ final class UnderstandFirstTest extends TestCase
         yield 'not found by titles' => [self::snippetOnlyEvidence(), [], 'Its lookup found iPhone 17 Pro 256 GB.'];
         // Found, but its readings name different kinds of rows (the store keeps no reading_kinds, so either may have held it).
         yield 'readings of different kinds' => [self::recorded('iPhone 17 Pro'), ['reading_kinds' => ['upfront price listing', 'carrier payment plan', 'retailer']],
-            "A price's basis is the price rule's to settle"];
+            'Its lookup found iPhone 17 Pro 256 GB.'];
     }
 
     #[DataProvider('heldQuestionPaths')]
@@ -389,16 +411,15 @@ final class UnderstandFirstTest extends TestCase
 
     public function test_a_price_basis_question_stays_on_a_request_that_names_a_recurring_price(): void
     {
-        // The request asks for monthly prices: which ones is the user's to say.
+        // The request asks for monthly prices: which ones is the user's to say, asked before anything is looked up.
         $request = 'Collect the monthly plan prices of the iPhone 17 Pro 256 GB at US carriers, with carrier, monthly price and link';
         $q = ['text' => 'Which prices?', 'options' => ['Upfront purchase prices only', 'Monthly payment plans from carriers included']];
-        $first = self::IPHONE_FIRST;
-        $second = self::heldReading(['reading_kinds' => ['upfront price listing', 'carrier payment plan']]);
-        $second['question'] = $q;
-        $llm = (new FakeLlm())->pushExtract($first)->pushExtract($second);
-        $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => self::lookup(['iPhone 17 Pro 256 GB' => ['name' => 'iPhone 17 Pro 256 GB'] + self::recorded('iPhone 17 Pro')])))
-            ->understand($request, null, ['credit_room' => 3000]);
+        $first = self::IPHONE_FIRST + ['question' => $q, 'readings' => ['upfront prices', 'monthly plans'], 'reading_kinds' => ['upfront price listing', 'carrier payment plan']];
+        $lookup = self::lookup([]);
+        $llm = (new FakeLlm())->pushExtract($first);
+        $a = (new Understander(new AssignmentReader($llm, 'm'), static fn(): NameLookup => $lookup))->understand($request, null, ['credit_room' => 3000]);
         $this->assertTrue($a->asks());
+        $this->assertSame([], $lookup->asked);
         $this->assertTrue(Understander::asksPriceBasis($q, $request));
         // A period's word about something else on a request that names no price is no question about a price's basis.
         $this->assertFalse(Understander::asksPriceBasis(['text' => 'Which apps?', 'options' => ['Apps with over 1M monthly active users', 'All apps']], 'Note-taking apps with their users'));

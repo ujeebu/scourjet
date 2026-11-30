@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:seeder <Name>`
@@ -21,6 +22,9 @@ class MakeSeederCommand extends Command
 {
     protected static $defaultName = 'make:seeder';
 
+    /**
+     * Declare the name argument: the resource name, without the Seeder suffix.
+     */
     protected function configure(): void
     {
         $this
@@ -28,6 +32,10 @@ class MakeSeederCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Resource name (e.g. User → UserSeeder)');
     }
 
+    /**
+     * Write app/Seeds/<Name>Seeder.php and print the db:seed command that runs it.
+     * Fails when the file exists; an invalid name returns INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH')) {
@@ -35,7 +43,11 @@ class MakeSeederCommand extends Command
             return Command::FAILURE;
         }
 
-        $name      = ucfirst($input->getArgument('name'));
+        $name      = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $className = $name . 'Seeder';
         $dir       = APP_PATH . DIRECTORY_SEPARATOR . 'Seeds';
         $file      = $dir . DIRECTORY_SEPARATOR . $className . '.php';
@@ -58,9 +70,15 @@ class MakeSeederCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * Source of the new seeder: a run() with a commented example that uses
+     * <Name>Factory.
+     *
+     * @param string $ns  App namespace; '' writes a class without namespace.
+     */
     private function stub(string $name, string $className, string $ns = ''): string
     {
-        $factoryClass = $name . 'Factory';
+        $factoryClass = ($ns ? '\\' . $ns . '\\Factories\\' : '') . $name . 'Factory';
         $nsDecl       = $ns ? "namespace {$ns}\\Seeds;\n\n" : '';
 
         return <<<PHP

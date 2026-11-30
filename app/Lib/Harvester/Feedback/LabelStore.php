@@ -111,6 +111,60 @@ final class LabelStore
         return $n;
     }
 
+    /**
+     * Deleted searches' marks go with them, their history too (the one change that is not an append): every line of those
+     * datasets is taken out of the workspace's file, or of every workspace's when $workspace is null (searches whose
+     * workspace is no longer known), rewritten in place under the file's lock, so an append waiting on it lands after. What
+     * the marks taught the host knowledge stays (workspace knowledge). $dryRun: only counted.
+     *
+     * @param list<string> $datasetIds
+     * @return int the lines removed (or that would be)
+     */
+    public function forgetDatasets(?string $workspace, array $datasetIds, bool $dryRun = false): int
+    {
+        $ids = array_flip(array_filter(array_map('strval', $datasetIds), static fn(string $id): bool => $id !== ''));
+        if ($ids === []) { return 0; }
+        $gone = static function (string $line) use ($ids): bool {
+            $l = json_decode($line, true);
+            return is_array($l) && isset($ids[(string) ($l['dataset'] ?? '')]);
+        };
+        if ($this->dir === null) {
+            $n = 0;
+            foreach ($workspace !== null ? [self::safe($workspace)] : array_keys($this->memory) as $w) {
+                $before = $this->memory[$w] ?? [];
+                $kept = array_values(array_filter($before, static fn(array $l): bool => !isset($ids[(string) ($l['dataset'] ?? '')])));
+                $n += count($before) - count($kept);
+                if (!$dryRun && $before !== []) { $this->memory[$w] = $kept; }
+            }
+            return $n;
+        }
+        $files = $workspace !== null ? [$this->file($workspace)] : (glob($this->dir . '/*.jsonl') ?: []);
+        $n = 0;
+        foreach ($files as $file) {
+            if (!is_file($file) || is_link($file)) { continue; }
+            $h = @fopen($file, $dryRun ? 'rb' : 'r+b');
+            if ($h === false) { continue; }
+            try {
+                if (!flock($h, $dryRun ? LOCK_SH : LOCK_EX)) { continue; }
+                $lines = [];
+                while (($line = fgets($h)) !== false) { $lines[] = $line; }
+                $kept = array_values(array_filter($lines, static fn(string $line): bool => !$gone($line)));
+                $removed = count($lines) - count($kept);
+                $n += $removed;
+                if ($dryRun || $removed === 0) { continue; }
+                $data = implode('', $kept);
+                if (!rewind($h) || !ftruncate($h, 0) || fwrite($h, $data) !== strlen($data)) {
+                    throw new \RuntimeException('Could not rewrite the label store ' . basename($file));
+                }
+                fflush($h);
+            } finally {
+                flock($h, LOCK_UN);
+                fclose($h);
+            }
+        }
+        return $n;
+    }
+
     /** What a label marks: a row, or one cell of it. */
     public static function key(array $label): string
     {

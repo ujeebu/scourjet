@@ -41,6 +41,7 @@ abstract class ServiceProvider
     /** @var Container The application container. */
     protected Container $app;
 
+    /** ProviderLoader passes the application container, available as $this->app. */
     public function __construct(Container $container)
     {
         $this->app = $container;
@@ -57,4 +58,16 @@ abstract class ServiceProvider
      * Safe to resolve cross-provider dependencies here.
      */
     public function boot(): void {}
+
+    /**
+     * Console commands this provider adds to `php taphra` (Symfony Console
+     * Command objects). The console asks every booted provider for them, so
+     * a package's commands need no other registration.
+     *
+     * @return list<object>
+     */
+    public function commands(): array
+    {
+        return [];
+    }
 }

@@ -202,7 +202,7 @@ final class RunServiceFactory
             // of the install; hosted, of the workspace, with only how hosts' pages are fetched shared by all (KnowledgeScope).
             knowledge:           $scope,
             // The pages each search reads, saved on this server so none is paid for twice.
-            pageCache:           new PageCacheService($storageDir . '/cache', $global->cacheTtlDays(), $global->cacheMaxMb(), $global->cacheMaxTotalMb()),
+            pageCache:           new PageCacheService($storageDir . '/cache', $global->cacheTtlDays(), $global->cacheMaxMb(), $global->cacheMaxTotalMb(), $global->cacheDeleteAfterDays()),
             config:              $global,
             settings:            new SettingsStore($storageDir),
             searchStarter:       $searchStarter ?? ($resolvedDispatcher instanceof SpawnRunDispatcher
@@ -226,6 +226,11 @@ final class RunServiceFactory
                 ? new SpawnPassEndDispatcher(dirname(__DIR__, 4) . '/bin/scourjet-pass-end.php', $storageDir) : null),
             // Refresh sessions' snapshots, tapes, change sets and value history (the parked refresh_core).
             refreshDir:          $storageDir . '/refresh',
+            // Each search's storage, measured again once a pass of it ends (Usage, Storage).
+            storageMeter:        \App\Lib\Harvester\Service\Usage\StorageMeter::inStorage($storageDir, $global),
+            // Delete removes every file of the search (the privacy notice), keeping its usage as numbers for Usage.
+            purge:               new Retention\SearchPurge($storageDir),
+            deletedSearches:     new \App\Lib\Harvester\Service\Usage\DeletedSearches($storageDir),
         );
     }
 
@@ -330,6 +335,9 @@ final class RunServiceFactory
         ?ChangeInterpreter $changeInterpreter = null,
         ?\App\Lib\Harvester\Assist\AnswerPrompt $answerPrompt = null,
         ?string $refreshDir = null,
+        ?\App\Lib\Harvester\Service\Usage\StorageMeter $storageMeter = null,
+        ?Retention\SearchPurge $purge = null,
+        ?\App\Lib\Harvester\Service\Usage\DeletedSearches $deletedSearches = null,
     ): RunService {
         // SearchLoop and the in-process starter drive the service they are part of, so they reach
         // it through this resolver, bound once the service exists (below).
@@ -342,7 +350,7 @@ final class RunServiceFactory
         $knowledge     ??= KnowledgeScope::single($hostKnowledge ?? new HostKnowledge(null));
         $hostKnowledge   = $knowledge->perWorkspace() ? new HostKnowledge(null) : $knowledge->of('default');
         $pageCache     ??= new PageCacheService();
-        $loop    = $lockDir !== null ? new SearchLoop($service, $lockDir, $credits, $slots, $settings, $money) : null;
+        $loop    = $lockDir !== null ? new SearchLoop($service, $lockDir, $credits, $slots, $settings, $money, $storageMeter) : null;
         // Every change of a search's state reaches the notifications: one that asked for a decision
         // the search no longer waits on resolves itself (NotificationService::searchChanged).
         $records = new DatasetRecords($templates, $datasets, $rows, $runs, $lockDir, $notifier !== null ? $notifier->searchChanged(...) : null);
@@ -352,7 +360,8 @@ final class RunServiceFactory
         $ledger  = new BudgetLedger($costRepo, $runs, $journal);
         $front   = new FrontierService($frontiers ?? new FileFrontierRepository(null), $records);
         $rowSvc  = new Rows($rows, $runs, $records, $front);
-        $budget  = $settings !== null ? new LlmBudget($records, $ledger, $settings, null, LlmBudget::policySpend()) : null;
+        $budget  = $settings !== null ? new LlmBudget($records, $ledger, $settings, null, LlmBudget::policySpend(),
+            $deletedSearches !== null ? $deletedSearches->ids(...) : null) : null;
         // Each planning step's AI, charged to the search when the step is done (hosted its own debit; self-hosted its line).
         $planningCharge = new PlanningCharge($records, $ledger, new \App\Lib\Edition\ByEdition\ActionDebitsByEdition(planning: true), $money);
         $planner = new PlanWorkflow($templates, $records, $plans, $runs,
@@ -385,9 +394,13 @@ final class RunServiceFactory
         // bell says them (in-app only).
         $refresh = $refreshDir !== null ? new \App\Lib\Harvester\Refresh\RefreshSessions(new \App\Lib\Harvester\Refresh\RefreshStore($refreshDir), $records, $rowSvc,
             $notifier !== null ? static function (\App\Lib\Harvester\Domain\Dataset $ds, string $title, string $line) use ($notifier): void { $notifier->notice($ds->toArray(), $title, $line); } : null) : null;
+        // A deleted search's usage, kept as numbers before its files go (Usage, the month's AI budget).
+        $beforeDelete = $deletedSearches !== null
+            ? static function (\App\Lib\Harvester\Domain\Dataset $ds, array $dsRuns) use ($service, $deletedSearches): void { $deletedSearches->keep($service(), $ds, $dsRuns); }
+            : null;
         $coordinator = new RunCoordinator($records, $rowSvc, $planner, $review, $journal, $ledger, $front, $pageCache, $knowledge,
             $runs, $runEvents, $executor, $dispatcher, $cancellation, $costRepo, $scorer, $classifier, $notifier, $loop, $relevance, $check, $llmLog, $labels, $money,
-            $aiTallyDir !== null ? new \App\Lib\Harvester\Service\Pass\PassAiTally($aiTallyDir) : null, $passEnds, $refresh);
+            $aiTallyDir !== null ? new \App\Lib\Harvester\Service\Pass\PassAiTally($aiTallyDir) : null, $passEnds, $refresh, $purge, $beforeDelete);
         // A change to the plan read in the person's words: with the planning before the first pass, an action after it.
         $changes = $changeInterpreter !== null ? new ChangeReader($records, $planner, $actions, $changeInterpreter) : null;
         // A question about the search, answered as an action of its own (kind answer).

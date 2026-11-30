@@ -145,6 +145,67 @@ final class SearchUsage
     }
 
     /**
+     * A search deleted since, as Usage still counts it (DeletedSearches): "Deleted search", no link, the figures it had when
+     * it was deleted, and its cost lines (kept, with no content) in the page's lists and this month's spend. A search
+     * deleted before its figures were kept is read from its lines alone (its data credits, its AI). Null when it spent
+     * nothing.
+     *
+     * @param array<string, mixed> $kept DeletedSearches::of()'s line for it
+     * @param \Closure(float): ?int $aiCredits hosted: AI dollars as the account's credits, null without a price
+     */
+    public static function ofDeleted(string $id, array $kept, CostLedger $led, bool $hosted, \Closure $aiCredits, int $now): ?self
+    {
+        $u = is_array($kept['usage'] ?? null) ? $kept['usage'] : null;
+        $notCharged = array_flip(array_map('strval', (array) ($u['notCharged'] ?? [])));
+        $lines = [];
+        $charged = [];
+        $data = 0.0; $aiLedger = 0.0;
+        foreach ($led->entries as $entry) {
+            $e = $entry instanceof CostEntry ? $entry->toArray() : (array) $entry;
+            $e['datasetName'] = DeletedSearches::NAME;
+            $lines[] = $e;
+            if (!isset($notCharged[(string) ($e['id'] ?? '')])) { $charged[] = $e; }
+            if (($e['provider'] ?? '') !== 'LLM') { $data += (float) ($e['credits'] ?? 0); }
+            elseif (!BudgetLedger::isAbsorbedOp((string) ($e['op'] ?? ''))) { $aiLedger += (float) ($e['credits'] ?? 0); }
+        }
+        if ($u === null) {
+            // Only its lines: its data credits and its AI as they say them.
+            $aiUsd = $aiLedger / 1000.0;
+            $hostedCredits = $hosted ? (int) round($data) + (int) ($aiUsd > 0 ? ($aiCredits($aiUsd) ?? 0) : 0) : 0;
+            $u = ['entry' => ['used' => $data, 'shown' => $hosted ? $hostedCredits : $data, 'llm' => $aiUsd, 'perRow' => '', 'lines' => []],
+                'dataCredits' => $data, 'aiUsd' => $aiUsd, 'hostedCredits' => $hostedCredits, 'providers' => self::providers($led),
+                'unattributed' => 0.0, 'runCounts' => ['run' => 0, 'complete' => 0, 'live' => 0, 'limit' => 0]];
+        }
+        $entry = (array) ($u['entry'] ?? []);
+        if ((float) ($entry['shown'] ?? $entry['used'] ?? 0) <= 0.0 && (float) ($entry['llm'] ?? 0) <= 0.0 && $data <= 0.0 && $aiLedger <= 0.0) { return null; }
+        $runs = array_replace(['run' => 0, 'complete' => 0, 'live' => 0, 'limit' => 0], array_map('intval', (array) ($u['runCounts'] ?? [])));
+        $runs['live'] = 0;
+        return new self(
+            [
+                'perRow'   => (string) ($entry['perRow'] ?? ''),
+                'name'     => DeletedSearches::NAME,
+                'fullName' => DeletedSearches::NAME,
+                'id'       => $id,
+                'deleted'  => true,
+                'used'     => (float) ($entry['used'] ?? 0),
+                'shown'    => $entry['shown'] ?? $entry['used'] ?? 0,
+                'monthly'  => (float) self::spentThisMonth($hosted ? $charged : $lines, $now),
+                'llm'      => (float) ($entry['llm'] ?? 0),
+                'lines'    => array_values(array_filter((array) ($entry['lines'] ?? []), 'is_array')),
+            ],
+            (float) ($u['dataCredits'] ?? 0),
+            (float) ($u['aiUsd'] ?? 0),
+            (int) ($u['hostedCredits'] ?? 0),
+            0.0,
+            0,
+            array_map('floatval', (array) ($u['providers'] ?? [])),
+            $lines,
+            $runs,
+            (float) ($u['unattributed'] ?? 0),
+        );
+    }
+
+    /**
      * The run going on, what it spent beyond what its lines hold yet (its events: SpendSummary rule 4), on a line of its
      * own ("Run 3 so far, no breakdown yet"): hosted in credits, self-hosted its page credits and AI dollars. Null when none.
      *

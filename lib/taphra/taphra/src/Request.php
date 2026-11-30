@@ -6,7 +6,7 @@ use Taphra\Cache\CacheRules;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -342,26 +342,110 @@ class Request
     // ── Client properties ─────────────────────────────────────────────────────
 
     /**
-     * Return the best available client IP address.
+     * The client's IP address.
      *
-     * Checks `HTTP_CLIENT_IP`, then `HTTP_X_FORWARDED_FOR` (for reverse-proxy
-     * setups), then falls back to `REMOTE_ADDR`.
-     *
-     * **Security note:** `HTTP_CLIENT_IP` and `HTTP_X_FORWARDED_FOR` are
-     * user-controlled headers.  Trust them only when your infrastructure
-     * guarantees they are set by a trusted proxy.
+     * This is REMOTE_ADDR, the address the connection came from. Headers a
+     * client can set (X-Forwarded-For, Client-IP) are only used when that
+     * address is one of the proxies listed in app.trusted_proxies (IPs or CIDR
+     * ranges, for example [127.0.0.1, 10.0.0.0/8]): the client is then the last
+     * address in X-Forwarded-For that is not itself a trusted proxy.
      *
      * @return string  IPv4 or IPv6 address, or '0.0.0.0' as a fallback.
      */
-    public static function clientIP(): string
+    public static function clientIP(?array $server = null): string
     {
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            return $_SERVER['HTTP_CLIENT_IP'];
+        if ($server !== null) {
+            return self::clientIpFrom($server);
         }
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            return $_SERVER['HTTP_X_FORWARDED_FOR'];
+        $remote = (string) static::server('REMOTE_ADDR', '0.0.0.0');
+        $proxies = Config::get('app.trusted_proxies', []);
+        $proxies = is_array($proxies) ? array_values(array_map('strval', $proxies)) : (is_string($proxies) && $proxies !== '' ? [$proxies] : []);
+        if ($proxies === [] || !self::ipInRanges($remote, $proxies)) {
+            return $remote;
         }
-        return (string) static::server('REMOTE_ADDR', '0.0.0.0');
+
+        $forwarded = (string) static::server('HTTP_X_FORWARDED_FOR', '');
+        return self::fromForwardedHops($forwarded, $proxies, $remote);
+    }
+
+    /** clientIP() for a server-params array (a PSR-7 request's getServerParams()). */
+    public static function clientIpFrom(array $server): string
+    {
+        $remote  = !empty($server['REMOTE_ADDR']) ? (string) $server['REMOTE_ADDR'] : '0.0.0.0';
+        $proxies = Config::get('app.trusted_proxies', []);
+        $proxies = is_array($proxies) ? array_values(array_map('strval', $proxies)) : (is_string($proxies) && $proxies !== '' ? [$proxies] : []);
+        if ($proxies === [] || !self::ipInRanges($remote, $proxies)) {
+            return $remote;
+        }
+        return self::fromForwardedHops((string) ($server['HTTP_X_FORWARDED_FOR'] ?? ''), $proxies, $remote);
+    }
+
+    /** The right-most X-Forwarded-For address that is not a trusted proxy. */
+    private static function fromForwardedHops(string $forwarded, array $proxies, string $remote): string
+    {
+        $hops      = array_values(array_filter(array_map('trim', explode(',', $forwarded)), static fn (string $ip): bool => filter_var($ip, FILTER_VALIDATE_IP) !== false));
+        for ($i = count($hops) - 1; $i >= 0; $i--) {
+            if (!self::ipInRanges($hops[$i], $proxies)) {
+                return $hops[$i];
+            }
+        }
+        return $hops[0] ?? $remote;
+    }
+
+    /**
+     * Whether $ip is one of $ranges (single addresses or CIDR ranges, IPv4 or IPv6).
+     *
+     * @param list<string> $ranges
+     */
+    public static function ipInRanges(string $ip, array $ranges): bool
+    {
+        $packed = @inet_pton($ip);
+        if ($packed === false) {
+            return false;
+        }
+        foreach ($ranges as $range) {
+            [$net, $bits] = array_pad(explode('/', trim($range), 2), 2, null);
+            $netPacked = @inet_pton((string) $net);
+            if ($netPacked === false || strlen($netPacked) !== strlen($packed)) {
+                continue;
+            }
+            $bits = $bits === null ? strlen($packed) * 8 : max(0, min(strlen($packed) * 8, (int) $bits));
+            $bytes = intdiv($bits, 8);
+            if (substr($packed, 0, $bytes) !== substr($netPacked, 0, $bytes)) {
+                continue;
+            }
+            $rest = $bits % 8;
+            if ($rest === 0) {
+                return true;
+            }
+            $mask = (0xFF << (8 - $rest)) & 0xFF;
+            if ((ord($packed[$bytes]) & $mask) === (ord($netPacked[$bytes]) & $mask)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a Content-Type header names JSON: application/json, or an
+     * application/*+json type such as application/problem+json. Parameters
+     * (charset) are ignored; a JSON name inside another type's parameters
+     * ("text/plain; x=application/json") does not count.
+     */
+    public static function isJsonContentType(string $contentType): bool
+    {
+        $type = strtolower(trim(explode(';', $contentType, 2)[0]));
+        return $type === 'application/json'
+            || (str_starts_with($type, 'application/') && str_ends_with($type, '+json'));
+    }
+
+    /**
+     * Forget the per-request state (the parsed URL and browser properties),
+     * for long-running workers that serve many requests in one process.
+     */
+    public static function reset(): void
+    {
+        self::$instance = false;
     }
 
     /**
@@ -398,7 +482,9 @@ class Request
             self::createInstance();
         }
 
-        if (!self::$instance->browserProperties && empty($_SERVER['argc'])) {
+        // get_browser() warns (and the dev error page turns that into a 500)
+        // when php.ini has no browscap file, which is the default; skip it then.
+        if (!self::$instance->browserProperties && empty($_SERVER['argc']) && (string) ini_get('browscap') !== '') {
             $props = Cache::getInstance()->getCachedFunctionOutput(
                 'get_browser',
                 false,
@@ -570,138 +656,5 @@ class Request
                     "Request::from() source must be 'get', 'post', or 'input'; got '$source'"
                 );
         }
-    }
-}
-
-/**
- * A typed, read-only view over a single input source ($_GET, $_POST, or merged).
- *
- * Returned by Request::from('get') / from('post') / from('input').
- * Provides the same type-casting methods as Request but scoped to one source.
- */
-readonly class RequestBag
-{
-    /** @var array<string, mixed> */
-    private readonly array $data;
-
-    /**
-     * @param array<string, mixed> $data  Snapshot of the source superglobal.
-     */
-    public function __construct(array $data)
-    {
-        $this->data = $data;
-    }
-
-    /**
-     * Return the raw value for $name, or $default when absent.
-     *
-     * @param  string $name
-     * @param  mixed  $default
-     * @return mixed
-     */
-    public function get(string $name, mixed $default = null): mixed
-    {
-        return isset($this->data[$name]) ? $this->data[$name] : $default;
-    }
-
-    /**
-     * Return the value cast to int, or $default when absent.
-     *
-     * @param  string $name
-     * @param  int    $default
-     * @return int
-     */
-    public function int(string $name, int $default = 0): int
-    {
-        $val = $this->get($name);
-        return $val !== null ? (int) $val : $default;
-    }
-
-    /**
-     * Return the value cast to float, or $default when absent.
-     *
-     * @param  string $name
-     * @param  float  $default
-     * @return float
-     */
-    public function float(string $name, float $default = 0.0): float
-    {
-        $val = $this->get($name);
-        return $val !== null ? (float) $val : $default;
-    }
-
-    /**
-     * Return the value trimmed to string, or $default when absent.
-     *
-     * @param  string $name
-     * @param  string $default
-     * @return string
-     */
-    public function str(string $name, string $default = ''): string
-    {
-        $val = $this->get($name);
-        return $val !== null ? trim((string) $val) : $default;
-    }
-
-    /**
-     * Return the value cast to bool, or $default when absent.
-     *
-     * Truthy: '1', 'true', 'on', 'yes' (case-insensitive).
-     *
-     * @param  string $name
-     * @param  bool   $default
-     * @return bool
-     */
-    public function bool(string $name, bool $default = false): bool
-    {
-        $val = $this->get($name);
-        if ($val === null) {
-            return $default;
-        }
-        return filter_var($val, FILTER_VALIDATE_BOOLEAN);
-    }
-
-    /**
-     * Return the value as array, or $default when absent or not an array.
-     *
-     * Scalar values are wrapped in a single-element array.
-     *
-     * @param  string $name
-     * @param  array  $default
-     * @return array
-     */
-    public function array(string $name, array $default = []): array
-    {
-        $val = $this->get($name);
-        if ($val === null) {
-            return $default;
-        }
-        return is_array($val) ? $val : [$val];
-    }
-
-    /**
-     * Return only the listed keys, missing keys filled with null.
-     *
-     * @param  string[] $keys
-     * @return array<string, mixed>
-     */
-    public function only(array $keys): array
-    {
-        $result = [];
-        foreach ($keys as $key) {
-            $result[$key] = $this->get($key);
-        }
-        return $result;
-    }
-
-    /**
-     * Return all values except the listed keys.
-     *
-     * @param  string[] $keys
-     * @return array<string, mixed>
-     */
-    public function except(array $keys): array
-    {
-        return array_diff_key($this->data, array_flip($keys));
     }
 }

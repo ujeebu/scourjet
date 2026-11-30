@@ -15,7 +15,7 @@ use Taphra\Db\DataStoreException;
  *         ->map(fn($u) => ['id' => $u['id'], 'name' => $u['name']])
  *         ->each(fn($u) => sendEmail($u));
  */
-class DataStoreCollection implements \Countable, \IteratorAggregate
+class DataStoreCollection implements \Countable, \IteratorAggregate, \JsonSerializable
 {
     /** @var array */
     private $items;
@@ -119,9 +119,26 @@ class DataStoreCollection implements \Countable, \IteratorAggregate
     }
 
     /** JSON-encode the collection. */
-    public function toJson(): string
+    public function toJson(int $flags = 0): string
     {
-        return (string) json_encode(array_values($this->items));
+        return (string) json_encode($this, $flags);
+    }
+
+    /**
+     * The rows as a JSON list of objects: json_encode($collection) and
+     * toJson() give the same text (a plain object with no public properties
+     * used to encode as {}).
+     *
+     * @return list<mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        return array_map(static function ($item) {
+            if ($item instanceof DataStoreRow) {
+                return $item->toArray();
+            }
+            return $item instanceof \JsonSerializable ? $item->jsonSerialize() : $item;
+        }, array_values($this->items));
     }
 
     /** Return true when the collection has no items. */
@@ -214,7 +231,10 @@ class DataStoreCollection implements \Countable, \IteratorAggregate
         $rightField = $strip($rightRef);
 
         // Resolve the related DataStore class.
-        $relatedClass = str_replace(' ', '', ucwords(str_replace('_', ' ', $className))) . 'DataStore';
+        $relatedClass = $link['class'] ?? null;
+        if ($relatedClass === null) {
+            $relatedClass = str_replace(' ', '', ucwords(str_replace('_', ' ', $className))) . 'DataStore';
+        }
         if (!class_exists($relatedClass)) {
             return;
         }

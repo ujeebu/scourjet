@@ -8,6 +8,7 @@ namespace Taphra\Billing\Results;
  */
 readonly class SubscriptionResult
 {
+    /** Build a subscription record; see each property for what it holds. */
     public function __construct(
         /** Provider-assigned subscription ID (e.g. "sub_xxx"). */
         public string $id,
@@ -43,22 +44,34 @@ readonly class SubscriptionResult
         public array $raw = [],
     ) {}
 
+    /** True while the subscription grants access: status active or trialing. */
     public function isActive(): bool
     {
         return in_array($this->status, ['active', 'trialing'], true);
     }
 
+    /** True when the status is trialing or the trial end is still in the future. */
     public function onTrial(): bool
     {
         return $this->status === 'trialing'
             || ($this->trialEnd !== null && $this->trialEnd > time());
     }
 
+    /**
+     * True once the subscription has ended (status canceled). A subscription set
+     * to cancel at period end is still active until then.
+     */
     public function isCanceled(): bool
     {
         return $this->status === 'canceled';
     }
 
+    /**
+     * The normalised fields as an array (timestamps or null); the raw provider
+     * response is left out.
+     *
+     * @return array<string, int|string|null>
+     */
     public function toArray(): array
     {
         return [

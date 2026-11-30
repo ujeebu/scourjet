@@ -25,6 +25,10 @@ use Taphra\TaphraException;
  *   wa:queue:{name}          — LIST of pending job IDs (LPUSH to enqueue, BRPOP to dequeue)
  *   wa:queue:payloads        — HASH of id → serialised payload (for requeue and getById)
  *
+ * The payload sits in a JSON envelope under `data`, stored with QueuePayload:
+ * a string as it is, an array or other value as marked JSON that pull()
+ * decodes again.
+ *
  * ## Why a separate payloads hash?
  *
  * BRPOP atomically removes the job ID from the list. The payload hash lets
@@ -86,7 +90,7 @@ class RedisQueue extends AbstractQueue
         $payload = json_encode([
             'id'    => $id,
             'queue' => $queueName,
-            'data'  => $msgOrJob->getData(),
+            'data'  => QueuePayload::encode($msgOrJob->getData()),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $this->client->hset('wa:queue:payloads', $id, $payload);
@@ -99,27 +103,33 @@ class RedisQueue extends AbstractQueue
      * Pop the next job from the queue.
      *
      * Blocks until a job arrives or $timeout expires. With $timeout = null,
-     * blocks forever (standard worker behaviour). With $timeout = 0, returns
-     * immediately if the queue is empty.
+     * blocks forever (standard worker behaviour). With $timeout = 0 (or less),
+     * does a non-blocking RPOP and returns at once when the queue is empty.
      *
-     * No `sleep()` — Redis BRPOP wakes the worker the instant a job is pushed.
+     * No `sleep()`: Redis BRPOP wakes the worker the instant a job is pushed.
      *
      * @param  string   $queueName
      * @param  int|null $timeout   Seconds; null = block indefinitely; 0 = non-blocking
-     * @return QueueJobOrMessage|false
+     * @return QueueJobOrMessage|null  null when the timeout expired or the job's payload is gone
      */
     public function pull(string $queueName, ?int $timeout = null): ?QueueJobOrMessage
     {
-        // BRPOP timeout: 0 means block forever in Redis
-        $blockFor = $timeout === null ? 0 : $timeout;
-        $result   = $this->client->brpop(["wa:queue:{$queueName}"], $blockFor);
-
-        if ($result === null) {
-            return null; // timeout expired
+        if ($timeout !== null && $timeout <= 0) {
+            // BRPOP with 0 would block forever: pop without waiting instead.
+            $id = $this->client->rpop("wa:queue:{$queueName}");
+            if ($id === null) {
+                return null; // queue empty
+            }
+        } else {
+            // BRPOP timeout: 0 means block forever in Redis
+            $result = $this->client->brpop(["wa:queue:{$queueName}"], $timeout ?? 0);
+            if ($result === null) {
+                return null; // timeout expired
+            }
+            // $result = [list_key, popped_value]
+            $id = $result[1];
         }
 
-        // $result = [list_key, popped_value]
-        $id      = $result[1];
         $payload = $this->client->hget('wa:queue:payloads', $id);
 
         if ($payload === null) {
@@ -127,8 +137,7 @@ class RedisQueue extends AbstractQueue
             return null;
         }
 
-        $decoded = json_decode($payload, true);
-        $data    = is_array($decoded) ? ($decoded['data'] ?? $payload) : $payload;
+        $data = $this->payloadData($payload);
 
         return new QueueJobOrMessage($this, $data, $id);
     }
@@ -137,7 +146,7 @@ class RedisQueue extends AbstractQueue
      * Retrieve a job by its UUID for inspection or manual requeue.
      *
      * @param  string $jobId  UUID returned by push()
-     * @return QueueJobOrMessage|false
+     * @return QueueJobOrMessage|null  null when no payload is stored under that id
      */
     public function getJobById(string $jobId): ?QueueJobOrMessage
     {
@@ -145,8 +154,7 @@ class RedisQueue extends AbstractQueue
         if ($payload === null) {
             return null;
         }
-        $decoded = json_decode($payload, true);
-        $data    = is_array($decoded) ? ($decoded['data'] ?? $payload) : $payload;
+        $data = $this->payloadData($payload);
         return new QueueJobOrMessage($this, $data, $jobId);
     }
 
@@ -197,6 +205,21 @@ class RedisQueue extends AbstractQueue
     // -------------------------------------------------------------------------
     // Internal
     // -------------------------------------------------------------------------
+
+    /**
+     * The payload pushed for a job, from its stored envelope.
+     *
+     * Jobs pushed before QueuePayload existed kept arrays as JSON inside the
+     * envelope; decode() returns those as they are.
+     */
+    private function payloadData(string $stored): mixed
+    {
+        $decoded = json_decode($stored, true);
+        if (!is_array($decoded) || !array_key_exists('data', $decoded)) {
+            return $stored;
+        }
+        return QueuePayload::decode($decoded['data']);
+    }
 
     /** Generate a v4-style UUID. */
     private function uuid(): string

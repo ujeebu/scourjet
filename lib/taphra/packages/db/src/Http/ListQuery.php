@@ -146,23 +146,17 @@ class ListQuery
             $qb->where($field, $value);
         }
 
-        // Search — LIKE '%q%' OR'd across searchable columns
-        $search = isset($_GET['search']) ? trim((string) $_GET['search']) : '';
+        // Search — LIKE '%q%' OR'd across searchable columns. The term is bound
+        // and its % / _ wildcards match literally (ESCAPE '!').
+        $search = self::queryString('search');
         if ($search !== '' && !empty($this->searchColumns)) {
-            // Escape the search term for a LIKE expression
-            $escaped = $this->escapeLike($dataStore, $search);
-            $parts   = [];
-            foreach ($this->searchColumns as $col) {
-                $parts[] = '`' . str_replace('`', '', $col) . "` LIKE '%{$escaped}%'";
-            }
-            // Pass as a single raw OR expression
-            $qb->where(implode(' OR ', $parts));
+            $qb->whereContains($this->searchColumns, $search);
         }
 
         // Sort — validate against the allowlist before applying
         if (!empty($this->sortableColumns)) {
-            $reqSort = isset($_GET['sort']) ? (string) $_GET['sort'] : '';
-            $reqDir  = isset($_GET['dir'])  ? strtolower((string) $_GET['dir']) : '';
+            $reqSort = self::queryString('sort');
+            $reqDir  = strtolower(self::queryString('dir'));
 
             $col = in_array($reqSort, $this->sortableColumns, true) ? $reqSort : $this->defaultSort;
             $dir = in_array($reqDir, ['asc', 'desc'], true) ? strtoupper($reqDir) : $this->defaultDir;
@@ -186,36 +180,14 @@ class ListQuery
      */
     public function paginate(DataStore $dataStore, int $perPage = 20): PaginatedResult
     {
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $page = DataStore::pageFromRequest();
         return $this->apply($dataStore)->paginate($perPage, $page);
     }
 
-    // ── Internal ─────────────────────────────────────────────────────────────
-
-    /**
-     * Escape a search term for safe use inside a LIKE expression.
-     *
-     * Uses the DataStore connection's escapeValue() when available; falls back
-     * to a manual escape of the three LIKE meta-characters (%, _, \).
-     *
-     * @param  DataStore $dataStore
-     * @param  string    $value
-     * @return string
-     */
-    private function escapeLike(DataStore $dataStore, string $value): string
+    /** A trimmed string query parameter; arrays (?x[]=) and absent values give ''. */
+    private static function queryString(string $name): string
     {
-        // Escape LIKE wildcards first so they are treated as literals
-        $value = str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $value);
-
-        // Let the connection escape remaining special characters (quotes, etc.)
-        if ($dataStore->connectionManager) {
-            try {
-                return $dataStore->connectionManager->getConnection()->escapeValue($value);
-            } catch (\Throwable $e) {
-                // fall through
-            }
-        }
-
-        return addslashes($value);
+        $v = $_GET[$name] ?? '';
+        return is_scalar($v) ? trim((string) $v) : '';
     }
 }

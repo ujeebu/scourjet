@@ -13,8 +13,11 @@ use Psr\Container\ContainerInterface;
  *
  * ## Handler resolution
  *
- * Convention: GetActiveUsersQuery → App\QueryHandlers\GetActiveUsersQueryHandler
- * (or App\Handlers\GetActiveUsersHandler if no QueryHandlers namespace is set)
+ * Convention, after setHandlerNamespace('App\QueryHandlers'):
+ * GetActiveUsersQuery → App\QueryHandlers\GetActiveUsersQueryHandler
+ * (`php taphra make:handler GetActiveUsers --query` writes that class).
+ * When no such class exists, APP_NAMESPACE\Handlers\GetActiveUsersHandler is
+ * tried, with or without setHandlerNamespace().
  *
  * ## Usage
  *
@@ -29,6 +32,9 @@ use Psr\Container\ContainerInterface;
  */
 class QueryBus extends CommandBus
 {
+    /**
+     * Create a query bus. The container is used the same way as in CommandBus.
+     */
     public function __construct(?ContainerInterface $container = null)
     {
         parent::__construct($container);

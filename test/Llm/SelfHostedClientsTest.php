@@ -191,9 +191,11 @@ final class SelfHostedClientsTest extends TestCase
             'anthropic' => ['api_key' => 'a', 'model' => 'claude-haiku-5-5']]);
         $clients = new ProviderClients(false);
         $config = new \ReflectionProperty(AbstractProvider::class, 'config');
-        $this->assertSame(['api_key' => 'k', 'model' => 'oa-fast'], $config->getValue($clients->for(new OpenAiProvider([]))));
+        // The AI layer's configuration, and the API each client shapes its requests for where Taphra 1.0 would pick another
+        // (Chat Completions; a structured answer through the forced tool).
+        $this->assertSame(['api_key' => 'k', 'model' => 'oa-fast', 'api' => 'chat'], $config->getValue($clients->for(new OpenAiProvider([]))));
         $this->assertSame(['base_url' => 'http://x:11434', 'model' => 'm'], $config->getValue($clients->for(new OllamaProvider([]))));
-        $this->assertSame(['api_key' => 'a', 'model' => 'claude-haiku-5-5'], $config->getValue($clients->for(new AnthropicProvider([]))));
+        $this->assertSame(['api_key' => 'a', 'model' => 'claude-haiku-5-5', 'structured_output' => 'tool'], $config->getValue($clients->for(new AnthropicProvider([]))));
     }
 
     public function test_provider_clients_swap_taphras_exact_classes_by_edition(): void

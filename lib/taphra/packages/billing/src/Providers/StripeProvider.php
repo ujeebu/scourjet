@@ -21,11 +21,15 @@ use Taphra\Billing\Results\WebhookEvent;
  *   webhook_secret     — whsec_xxx for signature verification (required for webhooks)
  *   api_version        — Stripe API date version (default: 2024-06-20)
  *   timeout            — cURL timeout in seconds (default: 30)
+ *   webhook_tolerance  — max age of a webhook timestamp in seconds (default: 300)
  */
 class StripeProvider extends AbstractBillingProvider
 {
     private const API_BASE    = 'https://api.stripe.com/v1';
     private const API_VERSION = '2024-06-20';
+
+    /** Most pages of 100 that listPaymentMethods() reads. */
+    private const PAYMENT_METHOD_PAGES = 10;
 
     // ── Identity ──────────────────────────────────────────────────────────────
 
@@ -54,12 +58,18 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydrateCustomer($response);
     }
 
+    /** Fetch a Stripe customer by id (cus_...). */
     public function getCustomer(string $customerId): CustomerResult
     {
         $response = $this->stripeGet('/customers/' . rawurlencode($customerId));
         return $this->hydrateCustomer($response);
     }
 
+    /**
+     * Update a Stripe customer's email, name and metadata. Empty email or name
+     * values are left out, so they cannot be used to clear a field; metadata keys
+     * are merged into the existing metadata.
+     */
     public function updateCustomer(string $customerId, array $data): CustomerResult
     {
         $params = array_filter([
@@ -77,6 +87,7 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydrateCustomer($response);
     }
 
+    /** Delete a Stripe customer. Returns Stripe's `deleted` flag. */
     public function deleteCustomer(string $customerId): bool
     {
         $response = $this->stripeDelete('/customers/' . rawurlencode($customerId));
@@ -112,23 +123,41 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydrateSubscription($response);
     }
 
+    /** Fetch a Stripe subscription by id (sub_...). */
     public function getSubscription(string $subscriptionId): SubscriptionResult
     {
         $response = $this->stripeGet('/subscriptions/' . rawurlencode($subscriptionId));
         return $this->hydrateSubscription($response);
     }
 
+    /**
+     * Change the plan, quantity or proration behaviour of a subscription.
+     *
+     * A plan or quantity change applies to the first subscription item, so it
+     * costs an extra request to read that item's id first (Stripe adds an item
+     * sent without an id as a new one).
+     *
+     * @throws BillingException  With provider code subscription_item_not_found
+     *                           when a plan or quantity change is asked for and
+     *                           the subscription has no item.
+     */
     public function updateSubscription(string $subscriptionId, array $data): SubscriptionResult
     {
         $params = [];
 
-        if (!empty($data['plan_id'])) {
-            // Stripe requires updating items array — fetch existing item ID first
+        if (!empty($data['plan_id']) || isset($data['quantity'])) {
+            // Stripe changes an existing item only when given its id: fetch it first.
             $current = $this->stripeGet('/subscriptions/' . rawurlencode($subscriptionId));
             $itemId  = $current['items']['data'][0]['id'] ?? null;
-            if ($itemId) {
-                $params["items[0][id]"]    = $itemId;
-                $params["items[0][price]"] = $data['plan_id'];
+            if (!$itemId) {
+                throw new BillingException(
+                    "Subscription $subscriptionId has no item to change the plan or quantity of",
+                    'subscription_item_not_found'
+                );
+            }
+            $params['items[0][id]'] = $itemId;
+            if (!empty($data['plan_id'])) {
+                $params['items[0][price]'] = $data['plan_id'];
             }
         }
         if (isset($data['quantity'])) {
@@ -142,6 +171,10 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydrateSubscription($response);
     }
 
+    /**
+     * Cancel a subscription: at the end of the current period (the subscription
+     * stays active until then) or, with $atPeriodEnd false, right away.
+     */
     public function cancelSubscription(string $subscriptionId, bool $atPeriodEnd = true): SubscriptionResult
     {
         if ($atPeriodEnd) {
@@ -156,6 +189,10 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydrateSubscription($response);
     }
 
+    /**
+     * Undo a cancellation at period end by clearing `cancel_at_period_end`.
+     * A subscription that is already canceled cannot be resumed.
+     */
     public function resumeSubscription(string $subscriptionId): SubscriptionResult
     {
         $response = $this->stripePost('/subscriptions/' . rawurlencode($subscriptionId), [
@@ -198,6 +235,13 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydrateCharge($response);
     }
 
+    /**
+     * Refund a payment intent, fully or by $amount (smallest currency unit).
+     *
+     * $chargeId is the payment intent id (pi_...) that charge() returns. The
+     * payment intent is fetched again after the refund, so the result describes
+     * the payment, not the refund.
+     */
     public function refund(string $chargeId, ?int $amount = null): ChargeResult
     {
         $params = ['payment_intent' => $chargeId];
@@ -222,6 +266,10 @@ class StripeProvider extends AbstractBillingProvider
         return $this->hydratePaymentMethod($response, $customerId);
     }
 
+    /**
+     * Detach a payment method from its customer. True when Stripe returned the
+     * payment method.
+     */
     public function detachPaymentMethod(string $paymentMethodId): bool
     {
         $response = $this->stripePost(
@@ -231,12 +279,35 @@ class StripeProvider extends AbstractBillingProvider
         return isset($response['id']);
     }
 
+    /**
+     * The customer's card payment methods, with the invoice default marked.
+     *
+     * Only cards are listed. Stripe's pages of 100 are followed until the last
+     * one, up to PAYMENT_METHOD_PAGES pages (1,000 cards); a customer with more
+     * gets the first 1,000. Costs one request per page plus one for the
+     * customer, to find the default payment method.
+     *
+     * @return PaymentMethodResult[]
+     */
     public function listPaymentMethods(string $customerId): array
     {
-        $response = $this->stripeGet('/payment_methods', [
+        $methods = [];
+        $query   = [
             'customer' => $customerId,
             'type'     => 'card',
-        ]);
+            'limit'    => 100,
+        ];
+        for ($page = 0; $page < self::PAYMENT_METHOD_PAGES; $page++) {
+            $response = $this->stripeGet('/payment_methods', $query);
+            $data     = $response['data'] ?? [];
+            array_push($methods, ...$data);
+
+            $last = end($data);
+            if (empty($response['has_more']) || !is_array($last) || empty($last['id'])) {
+                break;
+            }
+            $query['starting_after'] = $last['id'];
+        }
 
         // Determine the default payment method
         $customer  = $this->stripeGet('/customers/' . rawurlencode($customerId));
@@ -244,10 +315,11 @@ class StripeProvider extends AbstractBillingProvider
 
         return array_map(
             fn($pm) => $this->hydratePaymentMethod($pm, $customerId, $pm['id'] === $defaultId),
-            $response['data'] ?? []
+            $methods
         );
     }
 
+    /** Make a payment method the customer's default for invoices and subscriptions. */
     public function setDefaultPaymentMethod(string $customerId, string $paymentMethodId): CustomerResult
     {
         $response = $this->stripePost('/customers/' . rawurlencode($customerId), [
@@ -258,6 +330,21 @@ class StripeProvider extends AbstractBillingProvider
 
     // ── Webhooks ──────────────────────────────────────────────────────────────
 
+    /**
+     * Verify and parse a Stripe webhook.
+     *
+     * The Stripe-Signature header must carry a timestamp within the tolerance
+     * (300 seconds by default, `webhook_tolerance` in the config) and at
+     * least one v1 signature that matches the payload; Stripe sends one v1
+     * per active signing secret while a secret is being rolled.
+     *
+     * Each event id is accepted once: a second delivery of the same event
+     * within the tolerance window throws BillingException with the provider
+     * code `webhook_replayed`. See setWebhookCache() for where ids are kept.
+     *
+     * @throws BillingException  On a missing secret, a bad or stale signature,
+     *                           invalid JSON, a missing event id or a replay.
+     */
     public function parseWebhook(string $payload, string $signature): WebhookEvent
     {
         $secret = $this->cfg('webhook_secret', '');
@@ -265,13 +352,25 @@ class StripeProvider extends AbstractBillingProvider
             throw new BillingException('Stripe webhook_secret is not configured', 'provider_not_configured');
         }
 
-        if (!$this->verifyStripeSignature($payload, $signature, $secret)) {
+        if (!$this->verifyStripeSignature($payload, $signature, (string) $secret)) {
             throw BillingException::webhookSignatureInvalid();
         }
 
         $event = json_decode($payload, true);
         if (!is_array($event)) {
             throw new BillingException('Webhook payload is not valid JSON');
+        }
+
+        $eventId = $event['id'] ?? '';
+        if (!is_string($eventId) || $eventId === '') {
+            throw new BillingException('Webhook payload has no event id', 'webhook_invalid');
+        }
+
+        // The window in which a captured request still passes the timestamp
+        // check runs from (t - tolerance) to (t + tolerance), so remember the
+        // id for twice the tolerance, plus a minute for clock drift.
+        if (!$this->claimWebhookEvent($eventId, 2 * $this->webhookTolerance() + 60)) {
+            throw BillingException::webhookReplayed($eventId);
         }
 
         return $this->hydrateWebhookEvent($event);
@@ -289,6 +388,12 @@ class StripeProvider extends AbstractBillingProvider
         return $session['url'] ?? '';
     }
 
+    /**
+     * Create a Stripe Checkout session in subscription mode and return its URL.
+     *
+     * Options: success_url, cancel_url, quantity (default 1), trial_days and
+     * metadata (set on the subscription). Returns '' when Stripe sends no URL.
+     */
     public function checkoutUrl(string $customerId, string $planId, array $options = []): string
     {
         $params = [
@@ -326,6 +431,10 @@ class StripeProvider extends AbstractBillingProvider
         );
     }
 
+    /**
+     * Build a SubscriptionResult from a Stripe subscription object. The plan is
+     * the price (or legacy plan) of the first subscription item.
+     */
     private function hydrateSubscription(array $data): SubscriptionResult
     {
         $item   = $data['items']['data'][0] ?? [];
@@ -345,6 +454,10 @@ class StripeProvider extends AbstractBillingProvider
         );
     }
 
+    /**
+     * Map a Stripe subscription status to the normalised set: incomplete_expired
+     * becomes incomplete, unpaid becomes past_due, and unknown values pass through.
+     */
     private function normalizeSubscriptionStatus(string $stripeStatus): string
     {
         return match ($stripeStatus) {
@@ -360,6 +473,7 @@ class StripeProvider extends AbstractBillingProvider
         };
     }
 
+    /** Build a ChargeResult from a Stripe payment intent (or charge) object. */
     private function hydrateCharge(array $data): ChargeResult
     {
         return new ChargeResult(
@@ -375,6 +489,11 @@ class StripeProvider extends AbstractBillingProvider
         );
     }
 
+    /**
+     * Map a payment intent status to the normalised set: the requires_* and
+     * processing states become pending, canceled becomes failed, and unknown
+     * values pass through.
+     */
     private function normalizeChargeStatus(string $stripeStatus): string
     {
         return match ($stripeStatus) {
@@ -388,6 +507,10 @@ class StripeProvider extends AbstractBillingProvider
         };
     }
 
+    /**
+     * Build a PaymentMethodResult from a Stripe payment method object. Card fields
+     * are empty or 0 for other types.
+     */
     private function hydratePaymentMethod(array $data, string $customerId, bool $isDefault = false): PaymentMethodResult
     {
         $card = $data['card'] ?? [];
@@ -406,6 +529,11 @@ class StripeProvider extends AbstractBillingProvider
         );
     }
 
+    /**
+     * Build a WebhookEvent from a decoded Stripe event. The event's data object is
+     * hydrated when the type maps to a subscription, charge or payment method
+     * event; for any other type the object is null.
+     */
     private function hydrateWebhookEvent(array $event): WebhookEvent
     {
         $providerType = $event['type'] ?? '';
@@ -437,6 +565,10 @@ class StripeProvider extends AbstractBillingProvider
         );
     }
 
+    /**
+     * Map a Stripe event type to its billing.* name; unmapped types become
+     * billing.unknown.
+     */
     private function normalizeEventType(string $stripeType): string
     {
         return match ($stripeType) {
@@ -466,16 +598,19 @@ class StripeProvider extends AbstractBillingProvider
         return $this->httpGet($url, $this->stripeHeaders());
     }
 
+    /** POST form-encoded parameters to a Stripe API path (e.g. "/customers"). */
     private function stripePost(string $path, array $body): array
     {
         return $this->httpPostForm(self::API_BASE . $path, $body, $this->stripeHeaders());
     }
 
+    /** Send a DELETE to a Stripe API path. */
     private function stripeDelete(string $path): array
     {
         return $this->httpDelete(self::API_BASE . $path, $this->stripeHeaders());
     }
 
+    /** Authentication, API version and content type headers for every Stripe request. */
     private function stripeHeaders(): array
     {
         $key     = $this->cfg('secret_key', '');
@@ -494,29 +629,50 @@ class StripeProvider extends AbstractBillingProvider
      */
     private function verifyStripeSignature(string $payload, string $sigHeader, string $secret): bool
     {
-        // Stripe-Signature: t=1234567890,v1=abc123,...
-        $parts = [];
+        // Stripe-Signature: t=1234567890,v1=abc123[,v1=def456][,v0=...]
+        $timestamp  = '';
+        $signatures = [];
         foreach (explode(',', $sigHeader) as $part) {
-            [$k, $v] = array_pad(explode('=', $part, 2), 2, '');
-            $parts[$k] = $v;
+            [$k, $v] = array_pad(explode('=', trim($part), 2), 2, '');
+            if ($k === 't') {
+                $timestamp = $v;
+            } elseif ($k === 'v1' && $v !== '') {
+                $signatures[] = $v;
+            }
         }
 
-        $timestamp = $parts['t']  ?? '';
-        $v1Sig     = $parts['v1'] ?? '';
-
-        if (!$timestamp || !$v1Sig) {
+        if ($timestamp === '' || !ctype_digit($timestamp) || $signatures === []) {
             return false;
         }
 
-        // Reject timestamps older than 5 minutes (replay protection)
-        if (abs(time() - (int) $timestamp) > 300) {
+        // Reject timestamps outside the tolerance (replay protection)
+        if (abs(time() - (int) $timestamp) > $this->webhookTolerance()) {
             return false;
         }
 
         $expected = hash_hmac('sha256', "$timestamp.$payload", $secret);
-        return hash_equals($expected, $v1Sig);
+        $matched  = false;
+        foreach ($signatures as $candidate) {
+            // Compare every candidate so the time taken does not depend on which one matched.
+            $matched = hash_equals($expected, $candidate) || $matched;
+        }
+        return $matched;
     }
 
+    /** Seconds a webhook timestamp may differ from the server clock. */
+    private function webhookTolerance(): int
+    {
+        $tolerance = (int) $this->cfg('webhook_tolerance', 300);
+        return $tolerance > 0 ? $tolerance : 300;
+    }
+
+    /**
+     * Turn a Stripe error response into a BillingException. Card errors use
+     * BillingException::cardDeclined() with the decline code; others carry
+     * Stripe's error code (or type) and the HTTP status as the exception code.
+     *
+     * @throws BillingException
+     */
     protected function handleErrorResponse(int $status, array $data): never
     {
         $error   = $data['error'] ?? [];

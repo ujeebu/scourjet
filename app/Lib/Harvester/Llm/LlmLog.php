@@ -34,14 +34,28 @@ final class LlmLog
         return $this->record ? LlmRecorder::open($this->dir, $datasetId, $runId, $this->maxBytesPerRun, $this->retentionDays, $this->maxTotalBytes) : null;
     }
 
-    /** Removes every recording of a dataset (its runs cannot be replayed after). */
+    /** Days a recording is kept after its last write (llm.retention_days). */
+    public function retentionDays(): int
+    {
+        return $this->retentionDays;
+    }
+
+    /**
+     * Removes every recording of a dataset (its runs cannot be replayed after): its folder's files, then the folder. Only
+     * for a dataset id that can be a folder name (letters, digits, - and _), never one that could name another folder.
+     */
     public function clear(string $datasetId): void
     {
-        $dir = dirname(LlmRecorder::file($this->dir, $datasetId, 'run'));
-        if (!is_dir($dir) || dirname($dir) !== rtrim($this->dir, '/')) {
+        if (preg_match('/^[A-Za-z0-9_-]{1,64}$/', $datasetId) !== 1) {
             return;
         }
-        foreach (glob($dir . '/*') ?: [] as $f) { @unlink($f); }
+        $dir = rtrim($this->dir, '/') . '/' . $datasetId;
+        if (!is_dir($dir) || is_link($dir)) {
+            return;
+        }
+        foreach (scandir($dir) ?: [] as $name) {
+            if ($name !== '.' && $name !== '..' && is_file($dir . '/' . $name)) { @unlink($dir . '/' . $name); }
+        }
         @rmdir($dir);
     }
 }

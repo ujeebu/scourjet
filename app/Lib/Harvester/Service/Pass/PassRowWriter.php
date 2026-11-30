@@ -195,7 +195,7 @@ final class PassRowWriter
             // A provider's record keeps its text with the listing it joins the row's sources as (evidence_gate).
             $mergeAs = $readAs + (is_string($source['record_text'] ?? null) && $source['record_text'] !== '' ? ['record_text' => $source['record_text']] : []);
             $row = $this->rows->mergeIntoRow($this->mergePolicy, $datasetId, (string) $match->rowId, $fields, $mergeAs, $match, $changed, $fieldsFilled, $locality);
-            // The row was merged into another meanwhile (Find duplicates): the listing goes there.
+            // The row was merged into another meanwhile (Review's merge): the listing goes there.
             $into = $row === null ? $this->rows->resolveId($datasetId, (string) $match->rowId) : (string) $match->rowId;
             if ($row === null && $into !== (string) $match->rowId) {
                 $row = $this->rows->mergeIntoRow($this->mergePolicy, $datasetId, $into, $fields, $mergeAs, $match, $changed, $fieldsFilled, $locality);

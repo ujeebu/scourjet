@@ -21,6 +21,13 @@ class AI
     /** @var ProviderInterface[] */
     private static $instances = [];
 
+    /**
+     * The provider with this name from ai.yml (the default provider when null), built on first
+     * use and then reused. A name other than anthropic, openai or ollama loads the class
+     * {Name}Provider, in the global namespace or in Taphra\Ai.
+     *
+     * @throws AiException When no provider class matches the name
+     */
     public static function provider(?string $name = null): ProviderInterface
     {
         $name = $name ?? AiConfig::defaultProvider();
@@ -32,26 +39,45 @@ class AI
         return self::$instances[$name];
     }
 
+    /**
+     * Send a request to the default provider; see ProviderInterface::complete() for the response.
+     */
     public static function complete(array $messages, array $options = []): array
     {
         return self::provider()->complete($messages, $options);
     }
 
+    /**
+     * Stream the default provider's answer as text deltas.
+     *
+     * @return \Generator<int, string>
+     */
     public static function stream(array $messages, array $options = []): \Generator
     {
         return self::provider()->stream($messages, $options);
     }
 
+    /**
+     * Embed one text or a list of texts with the default provider: one vector for a string, one
+     * vector per text for a list.
+     */
     public static function embed($input, array $options = [])
     {
         return self::provider()->embed($input, $options);
     }
 
+    /**
+     * A new AgentLoop on the named provider, or on the default one when null.
+     */
     public static function agent(?string $providerName = null): AgentLoop
     {
         return new AgentLoop(self::provider($providerName));
     }
 
+    /**
+     * A Conversation stored under $key in the named backend ('session', 'cache', 'memory' ...).
+     * A backend that is not registered falls back to memory.
+     */
     public static function conversation(string $key, string $backend = 'session'): Conversation
     {
         return new Conversation($key, $backend);
@@ -75,12 +101,13 @@ class AI
      *   $provider = AI::withCache('anthropic', ttl: 3600);
      *   $reply    = $provider->complete($messages);  // cached for 1 hour
      *
-     * @param  string|null  $name  Provider name; null = default
-     * @param  int          $ttl   Cache TTL in seconds (0 = no expiry)
+     * @param  string|null  $name   Provider name; null = default
+     * @param  int          $ttl    Cache TTL in seconds (0 = no expiry)
+     * @param  \Psr\SimpleCache\CacheInterface|null $cache  PSR-16 cache; null = the framework cache when installed
      */
-    public static function withCache(?string $name = null, int $ttl = 3600): CachedProvider
+    public static function withCache(?string $name = null, int $ttl = 3600, ?\Psr\SimpleCache\CacheInterface $cache = null): CachedProvider
     {
-        return new CachedProvider(self::provider($name), $ttl);
+        return new CachedProvider(self::provider($name), $ttl, $cache);
     }
 
     /**
@@ -94,7 +121,7 @@ class AI
      *       'providers' => [
      *           'anthropic' => [
      *               'api_key' => 'sk-ant-...',
-     *               'model'   => 'claude-opus-4-6',
+     *               'model'   => 'claude-opus-5-5',
      *           ],
      *           'openai' => [
      *               'api_key' => 'sk-...',

@@ -10,6 +10,11 @@ use PHPUnit\Framework\TestCase;
  * The plan card's first look (Service\FirstLook) in a real headless Chrome against the self-hosted router (passes left queued, its
  * AI reads a note as the interpreter would), at 1440 and 390 px, on a request whose scope the reading guessed.
  *
+ * Offered: "Look first" beside Proceed, secondary, its limits said; nothing runs until it is pressed, and pressed it shows its
+ * spinner and "Starting…" at once and takes no second click, then the card takes the look. Cancelled after a look whose self-check
+ * would have changed the plan (a production search of 2026-11-29): no card, no "1 running", no run block going, no change for a
+ * next run, nothing busy.
+ *
  * While the look runs: "Taking a first look…" with a spinning spinner and its limits; Proceed off (a click sends nothing) with
  * its reason; Skip the look beside it, which, on its way, shows its spinner and "Starting…" and takes no second click, and once in,
  * the card leaves and the run goes on. Once the look ended: its rows on the card (ten, each its name and its other values, with ✎
@@ -61,6 +66,32 @@ JS;
 })()
 JS;
 
+    /** The card offering the look: its two buttons, their kinds and states, the line under them. */
+    private const OFFER = <<<'JS'
+(() => {
+  const q = s => document.querySelector(s), card = q('#cc-feed #plan-card'), o = card && card.querySelector('[data-pc-look-first] button'), p = card && card.querySelector('button[form="pc-go"]');
+  return { title: card ? q('#pc-title').textContent : '', look: !!(card && card.querySelector('[data-pc-look]')),
+    offer: o ? [o.textContent.trim(), !!o.disabled, o.classList.contains('primary'), o.classList.contains('ghost') ? 'ghost' : o.className] : null,
+    offerBusy: o ? [o.textContent.trim(), o.classList.contains('is-busy'), !!o.querySelector('.spin'), o.getAttribute('aria-disabled')] : null,
+    proceed: p ? [p.textContent.trim(), !!p.disabled, p.classList.contains('primary') ? 'primary' : p.className] : null,
+    primaries: card ? card.querySelectorAll('.btn.primary').length : 0, hint: (q('#pc-look-lim') || {}).textContent || '',
+    posts: (window.__posts || []).length, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+})()
+JS;
+
+    /** What says something goes on: the card, the plan-ready line, the change notice, the top bar's count, live runs, busy regions. */
+    private const GOING = <<<'JS'
+(() => {
+  const q = s => document.querySelector(s), r = q('[data-running]');
+  return { status: q('#wb-state').getAttribute('data-status'), card: !!q('#cc-feed #plan-card'), ready: !!q('#wb-ready') && !q('#wb-ready').hidden,
+    adjustedHidden: !q('#wb-adjusted') || q('#wb-adjusted').hidden, running: r && !r.hidden ? Number(r.querySelector('.rn').textContent) : 0,
+    live: document.querySelectorAll('#cc-feed .cc-run.live').length, runs: [...document.querySelectorAll('#cc-feed .cc-run-h')].map(p => p.textContent.replace(/\s+/g, ' ').trim()),
+    busy: [...document.querySelectorAll('[aria-busy="true"]')].map(e => e.id || e.className),
+    spinning: [...document.querySelectorAll('.spin')].filter(s => s.getClientRects().length > 0).map(s => (s.closest('[id]') || {}).id || ''),
+    run2: document.body.textContent.includes('Run 2') };
+})()
+JS;
+
     /** The look's rows: how many, the first's text, its look, its actions' sizes, and that each stays inside the card. */
     private const ROWS = <<<'JS'
 (() => {
@@ -102,7 +133,7 @@ JS;
         TestDir::remove($this->tmp, 'sj_firstlook_b_');
     }
 
-    public function test_the_card_while_the_look_runs_once_it_ended_and_for_a_sure_reading(): void
+    public function test_the_card_offers_the_look_and_shows_it_running_ended_and_cancelled(): void
     {
         $this->chromeOrSkip();
         $storage = $this->tmp . '/storage';
@@ -135,6 +166,8 @@ JS;
                 ['js' => self::RECORD],
                 ['probe' => 'shown', 'js' => self::CARD],
                 ['probe' => 'rows', 'js' => self::ROWS],
+                ['js' => "(() => { document.getElementById('pc-look-t').scrollIntoView({block: 'start'}); return true; })()"],
+                ['shot' => 'look-rows'],
                 ['scroll' => $row(4), 'to' => 'top'],
                 ['click' => $row(4) . ' .ra button[aria-label="Cut"]'],
                 ['wait' => "!!document.querySelector('.why-box') && " . self::SETTLED],
@@ -165,13 +198,46 @@ JS;
                 ['pause' => 300],
                 ['probe' => 'proceeded', 'js' => self::CARD],
             ]];
-            // A sure reading: the card waits at once, no look.
-            $flows[] = ['name' => 'sure', 'path' => '/datasets/' . FirstLookStates::sure($storage), 'widths' => [$wh], 'steps' => [
-                ['probe' => 'sure', 'js' => self::CARD],
+            // Offered: Look first beside Proceed; pressed, its spinner at once and no second click, then the look runs.
+            $flows[] = ['name' => 'offered', 'path' => '/datasets/' . FirstLookStates::offered($storage), 'widths' => [$wh], 'steps' => [
+                ['js' => self::RECORD],
+                ['js' => "(() => { document.querySelector('#plan-card .pc-sticky').scrollIntoView({block: 'end'}); return true; })()"],
+                ['probe' => 'offered', 'js' => self::OFFER],
+                ['shot' => 'look-first-self-hosted'],
+                ['js' => "(() => { window.__slow = { sel: '[data-pc-look-first]', delay: 1500 }; document.querySelector('#plan-card [data-pc-look-first] button').click(); return true; })()"],
+                ['pause' => 150],
+                ['probe' => 'look-pressed', 'js' => self::OFFER],
+                ['js' => "(() => { const b = document.querySelector('#plan-card [data-pc-look-first] button'); if (b) b.click(); return true; })()"],
+                ['wait' => "!!document.querySelector('#plan-card [data-pc-look=\"running\"]') && " . self::SETTLED, 'ms' => 8000],
+                ['pause' => 300],
+                ['probe' => 'look-taken', 'js' => self::CARD],
+                ['probe' => 'look-taken-feed', 'js' => "[...document.querySelectorAll('#cc-feed .cc-run-h')].map(p => p.textContent.replace(/\\s+/g, ' ').trim())"],
+            ]];
+        }
+        // Cancelled after a look: nothing stays going (its own storage: the "1 running" count is the workspace's).
+        $cancelStorage = $this->tmp . '/cancel';
+        mkdir($cancelStorage);
+        (new \App\Lib\Settings\SettingsStore($cancelStorage))->save('default', ['providers' => ['ujeebu' => 'test-key-never-used']]);
+        $cancelled = [];
+        foreach (self::WIDTHS as $wh) {
+            $cancelled[] = ['name' => 'cancel', 'path' => '/datasets/' . FirstLookStates::shown($cancelStorage, 3, true), 'widths' => [$wh], 'steps' => [
+                ['js' => self::RECORD],
+                ['probe' => 'before-cancel', 'js' => self::GOING],
+                ['click' => '#wb-chips [data-cmd="cancel"]'],
+                ['wait' => "document.getElementById('wb-state').getAttribute('data-status') === 'done' && !document.querySelector('#cc-feed #plan-card') && " . self::SETTLED, 'ms' => 8000],
+                ['pause' => 600],
+                ['probe' => 'cancelled', 'js' => self::GOING],
+                ['shot' => 'after-cancel'],
+                ['go' => true],
+                ['probe' => 'cancelled-reload', 'js' => self::GOING],
             ]];
         }
         $this->server = $this->serveApp($storage, ['SJ_PARKED_ON' => 'sample_rows', 'SJ_PARKED_OFF' => 'kind_net']);
         $out = $this->runFlows($this->server, $flows);
+        $this->server->stop();
+        $this->server = $this->serveApp($cancelStorage, ['SJ_PARKED_ON' => 'sample_rows', 'SJ_PARKED_OFF' => 'kind_net']);
+        $more = $this->runFlows($this->server, $cancelled);
+        $out = ['probes' => $out['probes'] + $more['probes'], 'errors' => [...$out['errors'], ...$more['errors']], 'pageErrors' => [...$out['pageErrors'], ...$more['pageErrors']]];
         $p = $out['probes'];
         $o = json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $this->assertSame([], $out['errors'], $o . "\n" . @file_get_contents($storage . '-server.log'));
@@ -182,7 +248,7 @@ JS;
             $min = $w < 600 ? 40 : 24;
             // While the look runs.
             $l = $p["looking-$w"];
-            $this->assertSame([true, 'Before the run', 'running', 'Taking a first look… Up to 10 rows and 100 credits.', 'spin', 0, 'running', 'look', 0],
+            $this->assertSame([true, 'Before the run', 'running', 'Taking a first look… Up to 10 rows, 100 credits and $0.05 of AI.', 'spin', 0, 'running', 'look', 0],
                 [$l['card'], $l['title'], $l['look'], $l['wait'], $l['spinning'], $l['pens'], $l['status'], $l['waits'], $l['scroll']], $at);
             $this->assertSame(['text' => 'Proceed', 'disabled' => true, 'aria' => null, 'busy' => false, 'spin' => false, 'why' => 'Proceed opens once the first look ends.'], $l['proceed'], $at);
             $this->assertSame(['Skip the look', false, false], [$l['skip']['text'], $l['skip']['disabled'], $l['skip']['busy']], $at);
@@ -192,7 +258,7 @@ JS;
                 'Skip on its way: its spinner, no second click, Proceed still off' . $at);
             $k = $p["skipped-$w"];
             $this->assertSame([false, 'running', '0', 1], [$k['card'], $k['status'], $k['waits'], $k['posts']], 'the card left, the run goes on, one request sent' . $at);
-            $this->assertStringStartsWith('Run 1 first look · 3 new rows so far', $p["skipped-feed-$w"][0], $at);
+            $this->assertStringStartsWith('First look running · 3 new rows so far', $p["skipped-feed-$w"][0], 'never a run of its own' . $at);
 
             // Once it ended.
             $sh = $p["shown-$w"];
@@ -219,9 +285,26 @@ JS;
             $pd = $p["proceeded-$w"];
             $this->assertSame([false, 'running', 1], [$pd['card'], $pd['status'], $pd['posts']], 'the run started, one request sent' . $at);
 
-            // A sure reading.
-            $su = $p["sure-$w"];
-            $this->assertSame([true, 'Before we start', null, false, null], [$su['card'], $su['title'], $su['look'], $su['proceed']['disabled'], $su['skip']], $at);
+            // Offered, then taken.
+            $of = $p["offered-$w"];
+            $this->assertSame(['Before we start', false, ['Look first', false, false, 'ghost'], ['Proceed', false, 'primary'], 1,
+                'Look first: up to 10 rows, 100 credits and $0.05 of AI.', 0, 0],
+                [$of['title'], $of['look'], $of['offer'], $of['proceed'], $of['primaries'], $of['hint'], $of['posts'], $of['scroll']], 'secondary beside Proceed, nothing run' . $at);
+            $lp = $p["look-pressed-$w"];
+            $this->assertSame([['Starting…', true, true, 'true'], 1], [$lp['offerBusy'], $lp['posts']], 'its spinner at once' . $at);
+            $lt = $p["look-taken-$w"];
+            $this->assertSame([true, 'Before the run', 'running', 'running', 'look', 1], [$lt['card'], $lt['title'], $lt['look'], $lt['status'], $lt['waits'], $lt['posts']],
+                'one request: the look runs, the card read only' . $at);
+            $this->assertStringStartsWith('First look running', $p["look-taken-feed-$w"][0] ?? '', 'the feed names it, never as a run' . $at);
+
+            // Cancelled after a look.
+            $this->assertTrue($p["before-cancel-$w"]['card'], $at);
+            foreach (['cancelled', 'cancelled-reload'] as $k) {
+                $c = $p["$k-$w"];
+                $this->assertSame(['done', false, false, true, 0, 0, [], [], false], [$c['status'], $c['card'], $c['ready'], $c['adjustedHidden'], $c['running'], $c['live'], $c['busy'], $c['spinning'], $c['run2']],
+                    $k . ': nothing stays going' . $at);
+                $this->assertStringStartsWith('First look', $c['runs'][0] ?? '', $at);
+            }
         }
     }
 
@@ -284,9 +367,8 @@ JS;
             $r = $p["replanned-$w"];
             $this->assertSame(['Before the run', false, 'waiting', 'Scope: Only tools that output tables', [false, null], 1, 0],
                 [$r['title'], $r['run'], $r['status'], $r['chosen'], $r['proceed'], $r['posts'], $r['scroll']], 'planned again before the run, no run started' . $at);
-            $this->assertSame('A first look 7 rows, 6 cut · 58 credits', $r['head'], $at);
-            $this->assertSame(['Clay', 'Thunderbit', 'Instant Data Scraper', 'cut Apify', 'cut Zyte', 'cut Firecrawl', 'Exa', 'cut Parseur', 'Browse AI', 'Diffbot'], $r['rows'],
-                'the new look\'s rows first, then the first look\'s judged again' . $at);
+            $this->assertSame('A first look 4 rows, 6 cut · 46 credits', $r['head'], 'no new look: the first look\'s rows, judged again' . $at);
+            $this->assertSame(['cut Apify', 'cut Zyte', 'cut Firecrawl', 'Exa', 'cut Parseur', 'Browse AI', 'Diffbot', 'Kadoa', 'cut Crawl4AI', 'cut ABBYY'], $r['rows'], $at);
             $this->assertSame(['Cut when the plan changed: another kind of thing: web scraping platform, not web data collection tool', 'line-through'], $r['apify'], $at);
         }
     }

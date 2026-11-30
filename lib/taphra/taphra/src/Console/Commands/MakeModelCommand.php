@@ -6,6 +6,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:model <Name>`
@@ -15,6 +16,9 @@ class MakeModelCommand extends Command
 {
     protected static $defaultName = 'make:model';
 
+    /**
+     * Declare the name argument: the model class name.
+     */
     protected function configure(): void
     {
         $this
@@ -22,6 +26,11 @@ class MakeModelCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, 'Model name');
     }
 
+    /**
+     * Write APP_MDL_PATH/<Name>.php, a class extending AppModel. Fails when
+     * APP_MDL_PATH is not defined or the file exists; an invalid name returns
+     * INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_MDL_PATH')) {
@@ -29,7 +38,11 @@ class MakeModelCommand extends Command
             return Command::FAILURE;
         }
 
-        $name     = ucfirst($input->getArgument('name'));
+        $name     = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $filename = APP_MDL_PATH . DIRECTORY_SEPARATOR . "{$name}.php";
 
         if (file_exists($filename)) {

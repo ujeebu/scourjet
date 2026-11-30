@@ -46,6 +46,9 @@ class RouteOpenApiCommand extends Command
 {
     protected static $defaultName = 'route:openapi';
 
+    /**
+     * Declare the --output, --format, --title and --api-version options.
+     */
     protected function configure(): void
     {
         $this
@@ -53,9 +56,16 @@ class RouteOpenApiCommand extends Command
             ->addOption('output', 'o', InputOption::VALUE_OPTIONAL, 'Output file path', 'docs/openapi.yaml')
             ->addOption('format', 'f', InputOption::VALUE_OPTIONAL, 'Output format: yaml or json', 'yaml')
             ->addOption('title',  null, InputOption::VALUE_OPTIONAL, 'API title', 'Taphra API')
-            ->addOption('version', null, InputOption::VALUE_OPTIONAL, 'API version', '1.0.0');
+            // Not --version: the console application owns that option (-V).
+            ->addOption('api-version', null, InputOption::VALUE_OPTIONAL, 'API version (info.version)', '1.0.0');
     }
 
+    /**
+     * Read the @Api* annotations of the controllers in APP_CTRL_PATH and write them
+     * as an OpenAPI 3.0.3 spec, in YAML unless --format=json. The output path is
+     * relative to the working directory and its folder is created when missing.
+     * Finding no annotated route is a success and writes nothing.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_CTRL_PATH')) {
@@ -66,7 +76,7 @@ class RouteOpenApiCommand extends Command
         $format     = strtolower((string) $input->getOption('format'));
         $outputPath = (string) $input->getOption('output');
         $title      = (string) $input->getOption('title');
-        $version    = (string) $input->getOption('version');
+        $version    = (string) $input->getOption('api-version');
 
         // ── 1. Collect annotated methods ──────────────────────────────────────
 

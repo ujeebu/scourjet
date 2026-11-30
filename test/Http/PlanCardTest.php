@@ -371,15 +371,13 @@ class PlanCardTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('<a class="btn ghost" href="#details=plan" data-details="plan">Answer the question</a>', $page);
 
         $card = $this->card($id);
-        $this->assertMatchesRegularExpression('#<div class="pc-q" role="group" aria-labelledby="pc-q-text">\s*<p id="pc-q-text" dir="auto"><span class="pc-qmark" aria-hidden="true">\?</span><b>Do you want companies that buy scraping APIs, or that sell them\?</b></p>#', $card);
-        foreach (['Buyers', 'Sellers'] as $opt) {
-            $this->assertMatchesRegularExpression('#action="/datasets/' . $id . '/search/answer"[^>]*data-pc-answer><input type="hidden" name="answer" value="' . $opt . '"><button class="btn ghost" type="submit"#', $card);
-        }
-        $this->assertStringContainsString('<input id="pc-q-other" type="text" name="other"', $card);
-        $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>', $card);
-        $this->assertStringContainsString('<p class="hint pc-why" id="pc-why">Answer the question above first.</p>', $card);
-        $this->assertStringContainsString('The plan is made once you answer.', $card);
-        $this->assertStringContainsString('Answer the question above first.', $this->change($id, 'change', ['text' => 'only Europe']));
+        $this->assertStringContainsString('<span class="pc-qmark" aria-hidden="true">1</span><b dir="auto">Do you want companies that buy scraping APIs, or that sell them?</b>', $card);
+        $this->assertStringContainsString('<input type="radio" name="answers[reading]" value="Buyers"><span dir="auto">Buyers</span><span class="pc-best">Best guess</span>', $card);
+        $this->assertStringContainsString('<input type="radio" name="answers[reading]" value="Sellers"><span dir="auto">Sellers</span></label>', $card);
+        $this->assertStringContainsString('name="other[reading]"', $card);
+        $this->assertStringNotContainsString('form="pc-go"', $card, 'no Proceed before there is a plan');
+        // A change in words while it waits: the card stays on its question.
+        $this->assertStringContainsString('data-pc-questions', $this->change($id, 'change', ['text' => 'only Europe']));
     }
 
     public function test_editing_find_mores_card_where_no_run_measured_its_pages_keeps_its_figure_and_warning(): void

@@ -338,6 +338,35 @@ final class NotificationStore
             static fn(array $n): bool => empty($n['resolved']) && DecisionNotices::ofRecord($n) !== null));
     }
 
+    /**
+     * Deleted searches' notifications go with them (they carry a search's name and what it found): every record of those
+     * datasets, in the workspace's list, or in every workspace's when $wid is null (searches whose workspace is no longer
+     * known). $dryRun: only counted. @param list<string> $datasetIds @return int the notifications removed (or that would be)
+     */
+    public function forgetDatasets(?string $wid, array $datasetIds, bool $dryRun = false): int
+    {
+        $ids = array_flip(array_filter(array_map('strval', $datasetIds), static fn(string $id): bool => $id !== ''));
+        if ($ids === []) { return 0; }
+        $wids = $wid !== null ? [$wid] : array_map(static fn(string $f): string => basename($f, '.json'), glob($this->dir . '/*.json') ?: []);
+        $n = 0;
+        foreach ($wids as $w) {
+            if ($wid === null && !is_file($this->file($w))) { continue; }
+            if ($dryRun) {   // only read: no lock file is made
+                $n += count(array_filter($this->all($w), static fn(array $r): bool => isset($ids[(string) ($r['datasetId'] ?? '')])));
+                continue;
+            }
+            $this->edit($w, static function (array &$list) use ($ids, $dryRun, &$n): bool {
+                $kept = array_values(array_filter($list, static fn(array $r): bool => !isset($ids[(string) ($r['datasetId'] ?? '')])));
+                $gone = count($list) - count($kept);
+                $n += $gone;
+                if ($dryRun || $gone === 0) { return false; }
+                $list = $kept;
+                return true;
+            });
+        }
+        return $n;
+    }
+
     /** The list, written whole or not at all (temp file, then rename); a failed write is dropped, as before. */
     private static function write(string $file, array $list): void
     {

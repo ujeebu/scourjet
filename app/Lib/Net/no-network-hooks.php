@@ -1,19 +1,28 @@
 <?php
 /**
  * Loaded by NoNetwork::install() only, while the test suite's network guard is on. Taphra's AI
- * clients (Anthropic, OpenAI, Ollama: AbstractProvider) call curl_exec, and PHPMailer's SMTP
+ * clients (Anthropic, OpenAI, Ollama: their transport, Taphra\Ai\Http\CurlTransport) call curl_exec and,
+ * streaming, curl_multi_add_handle, and PHPMailer's SMTP
  * client stream_socket_client and fsockopen, unqualified in their own namespaces: PHP looks for a
  * function of that name in the namespace first, so these ask the guard before PHP's own runs.
  * Installed before the first such call of the process (the phpunit run's extension, a child
  * process's auto_prepend_file), they see every one.
  */
 
-namespace Taphra\Ai {
+namespace Taphra\Ai\Http {
     if (!\function_exists(__NAMESPACE__ . '\curl_exec')) {
         function curl_exec(\CurlHandle $handle): string|bool
         {
             \App\Lib\Net\NoNetwork::check((string) \curl_getinfo($handle, \CURLINFO_EFFECTIVE_URL), "Taphra's AI client");
             return \curl_exec($handle);
+        }
+    }
+    // A streamed answer runs on a multi handle: its request is asked about as it joins one.
+    if (!\function_exists(__NAMESPACE__ . '\curl_multi_add_handle')) {
+        function curl_multi_add_handle(\CurlMultiHandle $multi, \CurlHandle $handle): int
+        {
+            \App\Lib\Net\NoNetwork::check((string) \curl_getinfo($handle, \CURLINFO_EFFECTIVE_URL), "Taphra's AI client");
+            return \curl_multi_add_handle($multi, $handle);
         }
     }
 }

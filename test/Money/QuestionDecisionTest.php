@@ -127,7 +127,7 @@ final class QuestionDecisionTest extends TestCase
     ];
 
 
-    /** An unsure reading: the search waits with its question. */
+    /** An unsure reading: the search waits with its question, before anything is looked up. */
     private function unsure(): void
     {
         $unsure = self::CONFIDENT;
@@ -135,8 +135,7 @@ final class QuestionDecisionTest extends TestCase
         $unsure['readings'] = ['web scraping APIs only', 'also proxy providers'];
         $unsure['reading_kinds'] = ['web scraping API', 'proxy provider'];
         $unsure['question'] = ['text' => 'Which should count?', 'options' => ['Web scraping APIs only', 'Also proxy providers']];
-        $this->llm->pushExtract(['lookups' => ['Ujeebu'], 'kind' => 'competitor', 'confidence' => 'low', 'reason' => 'unknown name', 'named' => [], 'criteria' => ''])
-            ->pushExtract($unsure);
+        $this->llm->pushExtract($unsure);
     }
 
     public function test_an_api_searchs_question_is_a_decision_of_its_own(): void

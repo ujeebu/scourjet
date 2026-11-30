@@ -9,13 +9,18 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * `php taphra optimize:clear`
  *
- * Deletes the cached config and routes files created by `optimize`.
+ * Deletes the cached config and routes files created by `optimize`, and the
+ * config cache ConfigManager keeps (tmp/config_cache and the app cache).
  */
 #[AsCommand(name: 'optimize:clear')]
 class OptimizeClearCommand extends Command
 {
     protected static $defaultName = 'optimize:clear';
 
+    /**
+     * Set the description and the config:cache:clear and route:cache:clear
+     * aliases.
+     */
     protected function configure(): void
     {
         $this
@@ -23,6 +28,11 @@ class OptimizeClearCommand extends Command
             ->setAliases(['config:cache:clear', 'route:cache:clear']);
     }
 
+    /**
+     * Delete what optimize wrote: config.cache.php, routes.cache.php,
+     * tphr_frozen.php, the ConfigManager caches and the compiled lang files.
+     * Fails only when APP_TMP_PATH is not defined.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_TMP_PATH')) {
@@ -45,15 +55,13 @@ class OptimizeClearCommand extends Command
             }
         }
 
-        // Also remove the per-file PHP config cache directory used by ConfigManager
-        $configCacheDir = APP_TMP_PATH . DIRECTORY_SEPARATOR . 'config_cache';
-        if (is_dir($configCacheDir)) {
-            foreach (glob($configCacheDir . DIRECTORY_SEPARATOR . '*.php') ?: [] as $file) {
-                if (@unlink($file)) {
-                    $output->writeln("<info>Deleted:</info> $file");
-                    $deleted++;
-                }
-            }
+        // The cached copies of the config files: tmp/config_cache and the
+        // entries in the app cache (which would otherwise refill config_cache
+        // with the old values on the next request).
+        $removed = \Taphra\ConfigManager::clearCache();
+        if ($removed > 0) {
+            $output->writeln("<info>Deleted:</info> $removed cached config file(s) and entries");
+            $deleted += $removed;
         }
 
         // Remove compiled lang caches

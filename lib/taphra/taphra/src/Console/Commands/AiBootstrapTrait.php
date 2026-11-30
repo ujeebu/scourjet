@@ -2,6 +2,8 @@
 namespace Taphra\Console\Commands;
 
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Yaml\Yaml;
+use Taphra\Ai\AI;
 use Taphra\Ai\AiConfig;
 
 /**
@@ -23,12 +25,13 @@ trait AiBootstrapTrait
         $aiYml = $projectRoot . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'ai.yml';
 
         if (file_exists($aiYml)) {
+            $this->loadAiYamlIfUnresolved($io, $aiYml);
             return true;
         }
 
         $io->newLine();
         $io->writeln('  <fg=yellow>No AI configuration found</> <fg=gray>(app/Config/ai.yml)</>');
-        $io->writeln('  <fg=gray>Quick setup — answer three questions and you\'re ready.</>');
+        $io->writeln('  <fg=gray>Quick setup; answer three questions and you\'re ready.</>');
         $io->newLine();
 
         // ── Provider ──────────────────────────────────────────────────────────
@@ -61,7 +64,7 @@ trait AiBootstrapTrait
             } else {
                 $apiKey = $io->askHidden("  $envVar (input hidden)") ?? '';
                 if (trim($apiKey) === '') {
-                    $io->warning('No API key entered — aborting AI configuration.');
+                    $io->warning('No API key entered; aborting AI configuration.');
                     return false;
                 }
             }
@@ -109,6 +112,42 @@ trait AiBootstrapTrait
 
         $io->newLine();
         return true;
+    }
+
+    /**
+     * Make sure AiConfig sees app/Config/ai.yml.
+     *
+     * When the framework's config wiring does not resolve the file (no
+     * default_provider and no providers visible), the YAML is read here so
+     * the commands use the provider and model the project configured,
+     * instead of silently falling back to the built-in default.
+     */
+    private function loadAiYamlIfUnresolved(SymfonyStyle $io, string $aiYml): void
+    {
+        if (AiConfig::get('default_provider') !== null || AiConfig::get('providers') !== null) {
+            return;
+        }
+
+        try {
+            $data = Yaml::parseFile($aiYml);
+        } catch (\Throwable $e) {
+            $io->warning('Could not read app/Config/ai.yml: ' . $e->getMessage());
+            return;
+        }
+        if (!is_array($data)) {
+            return;
+        }
+
+        // Sectioned files (all: / dev: / prod:) merge the shared section with the current mode.
+        if (isset($data['all']) && is_array($data['all']) && !isset($data['default_provider'])) {
+            $mode    = \Taphra\Framework::mode('dev');
+            $section = isset($data[$mode]) && is_array($data[$mode]) ? $data[$mode] : [];
+            $data    = array_replace_recursive($data['all'], $section);
+        }
+
+        // Use it as the loaded config (and as the resolver, should it be reset).
+        AiConfig::restore(['config' => $data, 'resolver' => static fn(): array => $data]);
+        AI::reset();
     }
 
     /**

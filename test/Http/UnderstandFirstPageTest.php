@@ -84,19 +84,18 @@ final class UnderstandFirstPageTest extends ScourjetHttpTestCase
         // Its reading was charged when the question was asked (a planning step done): what is true is that nothing has run.
         $this->assertStringContainsString('<span class="ask-note">Nothing has run yet.</span>', $body);
         $this->assertStringNotContainsString('Nothing is spent until you answer', $body);
-        // No Go ahead: the answer is the go-ahead. The plan card in the feed has Proceed, off until the question is answered.
-        $this->assertSame(1, substr_count($body, ' action="/datasets/' . $id . '/search/approve"'), 'the card\'s form only');
-        $this->assertStringContainsString('<button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>', $body);
+        // No Go ahead and no Proceed: the answer is the go-ahead, and there is no plan yet.
+        $this->assertSame(0, substr_count($body, ' action="/datasets/' . $id . '/search/approve"'));
         $this->assertStringContainsString('/datasets/' . $id . '/search/stop', $body);
-        // The card: the question first, its options and the person's own words; Proceed off until it is answered.
+        // The card: the question, its options (the best guess first) and the person's own words, then Continue.
         $card = $this->htmx('GET', '/datasets/' . $id . '/plan-card')->assertOk()->getBody();
         $this->assertStringContainsString('Competitors of Ujeebu (a web scraping API): which should count?', $card);
         foreach (self::QUESTION['options'] as $o) {
-            $this->assertStringContainsString('<input type="hidden" name="answer" value="' . $o . '">', $card);
+            $this->assertStringContainsString('<input type="radio" name="answers[reading]" value="' . $o . '">', $card);
         }
-        $this->assertStringContainsString('name="other"', $card);
-        $this->assertStringContainsString('Something else', $card);
-        $this->assertStringContainsString('Answer the question above first.', $card);
+        $this->assertStringContainsString('name="other[reading]"', $card);
+        $this->assertStringContainsString('data-pc-continue>Continue</button>', $card);
+        $this->assertStringContainsString('data-pc-guesses>Use your best guesses</button>', $card);
     }
 
     public function test_an_option_answers_and_the_search_plans_again(): void

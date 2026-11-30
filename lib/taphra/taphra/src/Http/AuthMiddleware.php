@@ -12,8 +12,11 @@ use Taphra\Auth;
  * PSR-15 authentication gate middleware.
  *
  * Blocks unauthenticated requests with a 401 JSON response.
- * Paths that start with any of the $publicPaths prefixes are allowed through
- * without authentication.
+ * Paths at or below one of the $publicPaths are allowed through without
+ * authentication, matching whole segments: '/login' covers '/login' and
+ * '/login/reset' but not '/loginanything'. The path is the one the request is
+ * dispatched on (RoutePath), so a client-supplied __Uu__ cannot make a check
+ * look at one path while another one runs.
  *
  * On success, attaches `user_id` and `user` to the request as PSR-7 attributes
  * so downstream middleware and controllers can read them:
@@ -33,21 +36,26 @@ class AuthMiddleware implements MiddlewareInterface
     private $publicPaths;
 
     /**
-     * @param string[] $publicPaths URI prefixes that skip authentication.
+     * @param string[] $publicPaths Paths that skip authentication, with everything below them.
      */
     public function __construct(array $publicPaths = [])
     {
         $this->publicPaths = $publicPaths;
     }
 
+    /**
+     * Let public paths through as they are; otherwise answer 401 (JSON, with
+     * WWW-Authenticate) when Auth::check() fails, or pass the request on with
+     * the user_id and user attributes set.
+     */
     public function process(
         ServerRequestInterface $request,
         RequestHandlerInterface $handler
     ): ResponseInterface {
-        $uri = $request->getUri()->getPath();
+        $path = RoutePath::fromRequest($request);
 
         foreach ($this->publicPaths as $prefix) {
-            if (strpos($uri, $prefix) === 0) {
+            if (RoutePath::isUnder($path, (string) $prefix)) {
                 return $handler->handle($request);
             }
         }

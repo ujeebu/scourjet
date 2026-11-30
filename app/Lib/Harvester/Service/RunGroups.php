@@ -57,10 +57,12 @@ final class RunGroups
             }
             $oldest = end($runs);
             $started = $oldest->startedAt && ($t = strtotime($oldest->startedAt, Clock::now())) !== false ? gmdate('M j', $t) : '';
-            $first = $oldest->cycle;
-            $last = $runs[0]->cycle;
+            // The runs it holds by their numbers, a first look's (0) aside: it is no run of its own.
+            $numbers = array_values(array_filter(array_map(static fn(Run $r): int => $r->cycle, $runs), static fn(int $n): bool => $n !== FirstLook::CYCLE));
+            $first = $numbers !== [] ? min($numbers) : null;
+            $last = $numbers !== [] ? max($numbers) : null;
             $out[] = [
-                'title'   => $key === '-' ? 'Earlier runs' : ($first === $last ? 'Run ' . $first : 'Runs ' . $first . ' to ' . $last),
+                'title'   => $key === '-' ? 'Earlier runs' : ($first === null ? FirstLook::runName(FirstLook::CYCLE) : ($first === $last ? 'Run ' . $first : 'Runs ' . $first . ' to ' . $last)),
                 'started' => $key === '-' ? '' : $started,
                 'current' => $key !== '-' && $key === $current,
                 'passes'  => $passes,

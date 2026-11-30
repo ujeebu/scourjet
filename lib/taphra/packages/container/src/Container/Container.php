@@ -51,7 +51,8 @@ class Container implements ContainerInterface
      */
     public function get(string $id): mixed
     {
-        if (isset($this->instances[$id])) {
+        // array_key_exists, not isset: a null or false service is still a resolved service.
+        if (array_key_exists($id, $this->instances)) {
             return $this->instances[$id];
         }
 
@@ -76,6 +77,6 @@ class Container implements ContainerInterface
      */
     public function has(string $id): bool
     {
-        return isset($this->bindings[$id]) || isset($this->instances[$id]);
+        return isset($this->bindings[$id]) || array_key_exists($id, $this->instances);
     }
 }

@@ -192,15 +192,20 @@ trait SoftDeletes
         }
 
         if (is_array($conditions)) {
-            // Encode the fragment as a raw entry with numeric key
-            // DataStore's connection layer treats numeric-keyed string entries as raw expressions
-            $conditions[] = $fragment;
+            // A nested Criteria (the only thing an integer key may carry)
+            $conditions[] = new \Taphra\Criteria($fragment);
             return $conditions;
         }
 
         if ($conditions instanceof \Taphra\Criteria) {
-            $conditions->add($fragment);
-            return $conditions;
+            // Wrap rather than append: "(<conditions>) AND <fragment>" keeps an
+            // OR inside the caller's conditions from swallowing the filter.
+            $combined = new \Taphra\Criteria();
+            if (count($conditions) > 0) {
+                $combined->add($conditions);
+            }
+            $combined->add($fragment, '', '');
+            return $combined;
         }
 
         // Fallback: convert to string

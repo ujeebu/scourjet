@@ -32,7 +32,7 @@ namespace Taphra\Auth;
  */
 class PasswordReset
 {
-    private const CACHE_PREFIX = '_wa_pwd_reset_';
+    private const CACHE_PREFIX = 'tphr_pwd_reset_';
 
     /**
      * Generate a secure random token for the given email and cache its hash.
@@ -75,6 +75,11 @@ class PasswordReset
         Services::cache()->delete(self::cacheKey($email));
     }
 
+    /**
+     * Cache key for an email's reset token. The address is trimmed and
+     * lowercased, so case and spaces do not matter, and hashed so it is not
+     * stored in plain text in the cache.
+     */
     private static function cacheKey(string $email): string
     {
         return self::CACHE_PREFIX . hash('sha256', strtolower(trim($email)));

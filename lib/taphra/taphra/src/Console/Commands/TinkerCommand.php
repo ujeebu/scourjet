@@ -16,18 +16,24 @@ use Taphra\Session;
  * Pre-loaded helpers:
  *   ds('Users')       → new UsersDataStore()
  *   config('app.key') → Config::get('app.key')
- *   ai()              → AI provider instance
  */
 #[AsCommand(name: 'tinker')]
 class TinkerCommand extends Command
 {
     protected static $defaultName = 'tinker';
 
+    /**
+     * Set the command description.
+     */
     protected function configure(): void
     {
         $this->setDescription('Open an interactive REPL (PsySH) with the full framework booted');
     }
 
+    /**
+     * Open a PsySH shell with the ds() and config() helpers defined and $config in
+     * scope, and block until the user exits. Fails when psy/psysh is not installed.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!class_exists(\Psy\Shell::class)) {
@@ -35,7 +41,7 @@ class TinkerCommand extends Command
             return Command::FAILURE;
         }
 
-        $output->writeln('<info>Taphra Tinker — type exit to quit.</info>');
+        $output->writeln('<info>Taphra Tinker. Type exit to quit.</info>');
         $output->writeln('');
 
         $config = new \Psy\Configuration([
@@ -54,12 +60,21 @@ class TinkerCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * Greeting shown when the shell starts, with the app name (APP_HANDLE) when it
+     * is defined.
+     */
     private function startupMessage(): string
     {
         $app = defined('APP_HANDLE') ? APP_HANDLE : 'Taphra';
-        return "<info>$app — all framework classes available. Try: ds('Users'), config('app.name')</info>";
+        return "<info>$app: all framework classes are available. Try: ds('Users'), config('app.name')</info>";
     }
 
+    /**
+     * Variables set in the shell: $config, a closure that reads a config value.
+     *
+     * @return array<string, \Closure>
+     */
     private function scopeVariables(): array
     {
         $vars = [];
@@ -75,18 +90,30 @@ class TinkerCommand extends Command
         return $vars;
     }
 
+    /**
+     * PHP code run when the shell starts. It defines ds('Users') (a new
+     * UsersDataStore, looked up in the app's DataStores namespace first) and
+     * config(), each only when no function of that name exists yet.
+     */
     private function helperDefinitions(): string
     {
         return <<<'PHP'
-function ds(string $name) {
-    $class = $name . 'DataStore';
-    if (!class_exists($class)) {
-        throw new \InvalidArgumentException("DataStore class '$class' not found.");
+if (!function_exists('ds')) {
+    function ds(string $name) {
+        $class = $name . 'DataStore';
+        $ns    = defined('APP_NAMESPACE') ? (string) APP_NAMESPACE : '';
+        if ($ns !== '' && class_exists($ns . '\\DataStores\\' . $class)) {
+            $class = $ns . '\\DataStores\\' . $class;
+        } elseif (!class_exists($class)) {
+            throw new \InvalidArgumentException("DataStore class '$class' not found.");
+        }
+        return new $class();
     }
-    return new $class();
 }
-function config(string $key, $default = null) {
-    return \Taphra\Config::get($key, $default);
+if (!function_exists('config')) {
+    function config(string $key, $default = null) {
+        return \Taphra\Config::get($key, $default);
+    }
 }
 PHP;
     }

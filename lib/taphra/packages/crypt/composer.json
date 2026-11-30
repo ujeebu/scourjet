@@ -1,12 +1,17 @@
 {
     "name": "taphra/crypt",
     "description": "Authenticated encryption for PHP — XSalsa20-Poly1305 via libsodium. Zero dependencies.",
-    "keywords": ["encryption", "libsodium", "cryptography", "secretbox"],
+    "keywords": [
+        "encryption",
+        "libsodium",
+        "cryptography",
+        "secretbox"
+    ],
     "type": "library",
     "version": "1.0.0",
     "license": "MIT",
     "require": {
-        "php": ">=8.2",
+        "php": "^8.2",
         "ext-sodium": "*"
     },
     "autoload": {
@@ -14,5 +19,16 @@
             "Taphra\\": "src/"
         }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "homepage": "https://taphra.dev",
+    "authors": [
+        {
+            "name": "Prodacity LLC",
+            "homepage": "https://taphra.dev"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/taphra/taphra/issues",
+        "source": "https://github.com/taphra/taphra"
+    }
 }

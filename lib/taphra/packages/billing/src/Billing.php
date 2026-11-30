@@ -61,6 +61,7 @@ class Billing
         self::$manager = $manager;
     }
 
+    /** The shared BillingManager, created from the billing config on first use. */
     public static function getManager(): BillingManager
     {
         if (self::$manager === null) {
@@ -84,6 +85,30 @@ class Billing
         return self::getManager()->provider($name);
     }
 
+    /**
+     * Database connection (a databases.yml key) for the billing tables:
+     * `connection` in the billing config; else the connection the app's base
+     * DataStore declares (APP_NAMESPACE\DataStores\AppDataStore, app_master in
+     * the skeleton); else 'main', the name DataStore::configure() examples use.
+     */
+    public static function connection(): string
+    {
+        $configured = self::getManager()->connectionName();
+        if ($configured !== '') {
+            return $configured;
+        }
+        $ns   = defined('APP_NAMESPACE') ? (string) APP_NAMESPACE : '';
+        $base = $ns !== '' ? $ns . '\\DataStores\\AppDataStore' : 'AppDataStore';
+        if (class_exists($base)) {
+            $connection = (new \ReflectionClass($base))->getDefaultProperties()['connection'] ?? '';
+            if (is_string($connection) && $connection !== '') {
+                return $connection;
+            }
+        }
+        return 'main';
+    }
+
+    /** Name of the default provider (`default_provider` in the billing config). */
     public static function defaultProvider(): string
     {
         return self::getManager()->defaultProviderName();
@@ -106,6 +131,11 @@ class Billing
         return self::provider($provider)->createCustomer($data);
     }
 
+    /**
+     * Fetch a customer from the default provider, or from $provider when given.
+     *
+     * @throws BillingException
+     */
     public static function getCustomer(string $customerId, ?string $provider = null): CustomerResult
     {
         return self::provider($provider)->getCustomer($customerId);
@@ -122,6 +152,12 @@ class Billing
         return self::provider($provider)->createSubscription($customerId, $planId, $options);
     }
 
+    /**
+     * Cancel a subscription at period end, or right away when $atPeriodEnd is
+     * false, on the default provider or $provider.
+     *
+     * @throws BillingException
+     */
     public static function cancelSubscription(
         string $subscriptionId,
         bool $atPeriodEnd = true,
@@ -142,6 +178,12 @@ class Billing
         return self::provider($provider)->charge($customerId, $amount, $currency, $options);
     }
 
+    /**
+     * Refund a charge in full, or $amount in the smallest currency unit, on the
+     * default provider or $provider.
+     *
+     * @throws BillingException
+     */
     public static function refund(string $chargeId, ?int $amount = null, ?string $provider = null): ChargeResult
     {
         return self::provider($provider)->refund($chargeId, $amount);
@@ -157,6 +199,12 @@ class Billing
         return self::provider($provider)->attachPaymentMethod($customerId, $paymentMethodId);
     }
 
+    /**
+     * Payment methods attached to a customer, on the default provider or $provider.
+     *
+     * @return PaymentMethodResult[]
+     * @throws BillingException
+     */
     public static function listPaymentMethods(string $customerId, ?string $provider = null): array
     {
         return self::provider($provider)->listPaymentMethods($customerId);

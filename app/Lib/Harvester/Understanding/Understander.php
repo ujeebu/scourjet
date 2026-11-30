@@ -4,20 +4,24 @@ namespace App\Lib\Harvester\Understanding;
 use App\Lib\Harvester\LlmMeter;
 
 /**
- * Understand the assignment first (the understand_first feature, Strictness::feature): before a
- * search is drafted, read the request (AssignmentReader); when it names things the plan depends on
- * that the reading cannot place, look each up (NameLookup: one web search, and one read of its own
- * site when the top result is it) and read the request again with what was found. The result
- * (Assignment) says what one row is, what makes it in scope, the choices it made where the request
- * leaves them open (its assumptions), and the questions the search must ask before it spends: its
- * own when it is unsure, and those assumptions of high impact the request leaves open (assumptions()),
- * at most three in all.
+ * Understand the assignment first (the understand_first feature, Strictness::feature): before a search is drafted, read the
+ * request (AssignmentReader, AI only) and ask the person before anything is searched, looked up or spent (the operator,
+ * 2026-11-29: "We need a couple of questions to get the ask right before spending one second looking for stuff"). The
+ * reading (Assignment) says what one row is, what makes it in scope, the choices it made where the request leaves them open
+ * (its assumptions), and the questions the search waits on: its own when it is unsure, then its open assumptions, highest
+ * stakes first (assumptions()), at most three in all; a name it does not know is one of them ("What is X?"). It asks none
+ * only when the request leaves nothing to guess, and says why (Assignment::$clear).
  *
- * Cost: one AI call for a request that names nothing to look up; two AI calls and, per name looked
- * up (at most two), one search and at most one page read when it does; one more AI call after the
- * user answers the reading's own question; none after answers about its assumptions only, nor after
- * a choice changed on the plan card (the reading is settled: planned with as it is). Lookups are
- * skipped when the search's credit room is below what they may cost.
+ * The names it needs looked up wait for the answers (Assignment::$lookupAfter): once the person answered (or chose "Use your
+ * best guesses"), each name the answers left unclear is looked up (NameLookup: one web search, and one read of its own site
+ * when the top result is it), and the request read again with what was found and the person's choices. A reading that asks
+ * nothing looks its names up at once: nothing waits on an answer.
+ *
+ * Cost: one AI call before the questions, no credits. After the answers: none when they settle everything; one AI call when a
+ * name is looked up (and per name, at most two, one search and at most one page read), when the reading's own question was
+ * answered, or when an answer changes what a named thing is (Assignment::renamed); a choice changed on the plan card later
+ * costs none (the reading is settled: planned with as it is). Lookups are skipped when the search's credit room is below what
+ * they may cost.
  */
 final class Understander
 {
@@ -34,7 +38,7 @@ final class Understander
     ) {}
 
     /**
-     * @param ?Assignment $prior the reading the search asked its question with (its facts kept), and the user's answer
+     * @param ?Assignment $prior the reading the search asked its questions with (its facts kept), and the person's answers
      * @param array{workspace?:string, credit_room?:float, location?:string, lang?:string} $context
      */
     public function understand(string $request, ?Assignment $prior = null, array $context = []): ?Assignment
@@ -52,77 +56,123 @@ final class Understander
     private function read(string $request, ?Assignment $prior, array $context, ?float $usd0, \App\Lib\Harvester\Llm\SpendProbe $probe): ?Assignment
     {
         $spent = fn(): float => $usd0 !== null && $this->meter !== null ? $this->meter->usdSpent() - $usd0 : $probe->usd();
-        $calls = 0;
-        $credits = 0.0;
-        $lookups = 0;
-        $reads = 0;
-        if ($prior !== null && $prior->settled) {
-            // The person settled the reading (answered its questions about its assumptions, or changed a choice on the plan card):
-            // planned with as it is, with no reading again and nothing asked.
-            return $prior->with(['settled' => null])->folded();
-        }
-        if ($prior !== null && $prior->answer !== null) {
-            // The answer decides: one more reading with it and the facts already found, and no second question.
-            $out = $this->reader->read($request, [], $prior->facts, $prior->question, $prior->answer, [], $prior->chosen());
-            $calls++;
-            $a = Assignment::fromArray(['facts' => $prior->facts, 'lookups' => $prior->lookups] + $out + ['question' => null]);
-            $cost = (array) $prior->cost;
-            $a = $a?->with(['answer' => $prior->answer, 'question' => $prior->question, 'facts' => $prior->facts,
-                'confidence' => 'high', 'readings' => [], 'cost' => [
-                    'ai_calls' => (int) ($cost['ai_calls'] ?? 0) + $calls, 'credits' => (float) ($cost['credits'] ?? 0),
-                    'lookups' => (int) ($cost['lookups'] ?? 0), 'reads' => (int) ($cost['reads'] ?? 0),
-                    'llm_usd' => round((float) ($cost['llm_usd'] ?? 0) + $spent(), 4),
-                ]]);
-            return $a !== null ? self::carried($a, $prior) : null;
+        if ($prior !== null && ($prior->settled || $prior->answer !== null)) {
+            return $this->answered($request, $prior, $context, $spent);
         }
 
         // The choices the person made before (a search planned again with a change): told to the reading, never asked again.
         $carry = $prior?->chosen() ?? [];
-        $first = $this->reader->read($request, [], [], null, null, [], $carry);
-        $calls++;
-        $names = self::names($first, $request);
-        $evidence = [];
-        $lookup = $names !== [] && $this->lookupFor !== null ? ($this->lookupFor)((string) ($context['workspace'] ?? '')) : null;
+        $out = $this->reader->read($request, [], [], null, null, [], $carry);
+        $names = self::names($out, $request);
+        $out['facts'] = [];
+        $out['lookups'] = [];
+        $out['lookup_after'] = $names;
+        $out['cost'] = ['ai_calls' => 1, 'credits' => 0.0, 'lookups' => 0, 'reads' => 0, 'llm_usd' => round($spent(), 4)];
+        $a = self::checked(Assignment::fromArray($out), $request, $out);
+        if ($a === null) { return null; }
+        $a = self::assumptions($a, $request, $prior?->assumptions ?? [], array_values(array_filter((array) ($out['named'] ?? []), 'is_array')));
+        // Questions first: nothing is looked up before they are answered. A reading that asks nothing looks its names up now.
+        if ($a->waits() || $names === []) { return $a; }
+        return $this->lookedUp($request, $a, $names, $context, $spent)
+            // A name the reading needed and nothing could be looked up for leaves the kind a guess: not sure.
+            ?? $a->with(['lookup_after' => [], 'confidence' => $a->confidence === 'high' ? 'medium' : $a->confidence]);
+    }
+
+    /**
+     * The reading once the person answered its questions (or chose "Use your best guesses", or changed a choice on the plan
+     * card): planned with as it is, unless the answers leave a name unclear (it is looked up, then the request read again with
+     * what was found), the reading's own question was answered, or an answer changes what a named thing is (read again with the
+     * answers, AI only). Nothing is asked again.
+     */
+    private function answered(string $request, Assignment $prior, array $context, \Closure $spent): ?Assignment
+    {
+        $names = $prior->unclear();
+        if ($names !== [] && ($a = $this->lookedUp($request, $prior, $names, $context, $spent)) !== null) { return $a; }
+        if ($prior->answer === null && !$prior->renamed()) {
+            return $prior->with(['settled' => null, 'lookup_after' => []])->folded();
+        }
+        return $this->again($request, $prior, [], [], $spent);
+    }
+
+    /**
+     * $prior with $names looked up (at most MAX_LOOKUPS, while the credit room covers one) and the request read again with what
+     * was found and the person's choices; null when nothing could be looked up (no lookup for this workspace, no room).
+     *
+     * @param list<string> $names
+     */
+    private function lookedUp(string $request, Assignment $prior, array $names, array $context, \Closure $spent): ?Assignment
+    {
+        $lookup = $this->lookupFor !== null ? ($this->lookupFor)((string) ($context['workspace'] ?? '')) : null;
+        if ($lookup === null) { return null; }
         $room = (float) ($context['credit_room'] ?? PHP_FLOAT_MAX);
-        if ($lookup !== null) {
-            foreach ($names as $name) {
-                if ($room - $credits < self::LOOKUP_CREDITS) { break; }
-                $e = $lookup->lookup($name, array_intersect_key($context, ['location' => 1, 'lang' => 1]));
-                $credits += (float) $e['credits'];
-                $lookups++;
-                $reads += (int) $e['reads'];
-                $evidence[] = $e;
-            }
+        $evidence = [];
+        $cost = ['credits' => 0.0, 'lookups' => 0, 'reads' => 0];
+        foreach ($names as $name) {
+            if ($room - $cost['credits'] < self::LOOKUP_CREDITS) { break; }
+            $e = $lookup->lookup($name, array_intersect_key($context, ['location' => 1, 'lang' => 1]));
+            $cost['credits'] += (float) $e['credits'];
+            $cost['lookups']++;
+            $cost['reads'] += (int) $e['reads'];
+            $evidence[] = $e;
         }
-        $out = $first;
-        if ($evidence !== []) {
-            $out = $this->reader->read($request, $evidence, [], null, null, [], $carry);
-            $calls++;
-        }
-        // Every name the reading needed was found by its own lookup, as one kind of thing: there is nothing to ask about it.
-        $found = $names !== [] && self::allFound($names, $evidence) && self::ambiguous($out, $names) === [];
+        if ($evidence === []) { return null; }
+        return $this->again($request, $prior, $names, $evidence, $spent, $cost);
+    }
+
+    /**
+     * The request read again after the answers (one AI call; a second when the names it looked up were all found and it still
+     * states no kind): with the evidence looked up for $names, the reading's own question and its answer, and the person's
+     * choices; what it states is planned with, the person's choices kept and nothing asked again (carried()).
+     *
+     * @param list<string> $names
+     * @param list<array<string, mixed>> $evidence
+     * @param array{credits?: float, lookups?: int, reads?: int} $cost what the lookups cost
+     */
+    private function again(string $request, Assignment $prior, array $names, array $evidence, \Closure $spent, array $cost = []): ?Assignment
+    {
+        $asked = $prior->answer !== null ? $prior->question : null;
+        $out = $this->reader->read($request, $evidence, $prior->facts, $asked, $prior->answer, [], $prior->chosen());
+        $calls = 1;
         // Found, yet the reading states no kind of thing (only the relation, or nothing): read once more, told the facts
         // describe them (live, a reading of "Ujeebu competitors" with Ujeebu's own site in its facts still gave "competitor").
-        // A reading that then states a kind drafts from it; one that still cannot keeps its question.
-        if ($found && !(Assignment::fromArray($out)?->usable() ?? false)) {
-            $again = $this->reader->read($request, $evidence, [], null, null, $names, $carry);
+        if ($names !== [] && self::allFound($names, $evidence) && !(Assignment::fromArray($out)?->usable() ?? false)) {
+            $more = $this->reader->read($request, $evidence, $prior->facts, $asked, $prior->answer, $names, $prior->chosen());
             $calls++;
-            if (Assignment::fromArray($again)?->usable() ?? false) { $out = $again; } else { $found = false; }
+            if (Assignment::fromArray($more)?->usable() ?? false) { $out = $more; }
         }
-        $out['facts'] = self::factsFound((array) ($out['facts'] ?? []), $evidence);
-        $out['lookups'] = $names;
-        $out['cost'] = ['ai_calls' => $calls, 'credits' => $credits, 'lookups' => $lookups, 'reads' => $reads,
-            'llm_usd' => round($spent(), 4)];
-        // A name the reading needed and nothing could be found for leaves the kind a guess: unsure.
-        if ($names !== [] && $evidence === [] && ($out['confidence'] ?? '') === 'high') { $out['confidence'] = 'medium'; }
-        $a = Assignment::fromArray($out);
-        // Never a question about a name the lookup found (whether it exists, what it is): only a lookup that found nothing, or
-        // one whose results show the name to be different kinds of things, leaves the reading unsure enough to ask.
-        if ($a !== null && $a->question !== null && $found && !self::kindsDiffer($out)) {
-            $a = $a->with(['question' => null, 'confidence' => $a->confidence === 'low' ? 'medium' : $a->confidence,
-                // Said first: a reason is kept to its first 200 characters (Assignment), and this is why no question is asked.
-                'reason' => trim('Its lookup found ' . implode(' and ', $names) . '. ' . $a->reason)]);
-        }
+        $facts = [...$prior->facts, ...self::factsFound((array) ($out['facts'] ?? []), $evidence)];
+        $was = (array) $prior->cost;
+        $a = Assignment::fromArray(['facts' => $facts, 'question' => null] + $out);
+        if ($a === null) { return null; }
+        // The person answered: what they said decides. Else (a reading that asked nothing) it is as sure as it says, never unsure
+        // of a kind it states. Either way nothing is asked again.
+        $byPerson = $prior->answer !== null || $prior->chosen() !== [];
+        $found = $names !== [] && self::allFound($names, $evidence);
+        $a = $a->with([
+            'facts' => $facts, 'question' => $asked, 'answer' => $prior->answer, 'readings' => [], 'lookups' => [...$prior->lookups, ...$names],
+            'lookup_after' => [], 'clear' => $prior->clear, 'settled' => null,
+            'confidence' => !$a->usable() ? $a->confidence : ($byPerson ? 'high' : ($a->confidence === 'low' ? 'medium' : $a->confidence)),
+            // Said first: a reason is kept to its first 200 characters (Assignment).
+            'reason' => $found ? trim('Its lookup found ' . implode(' and ', $names) . '. ' . $a->reason) : $a->reason,
+            'cost' => [
+                'ai_calls' => (int) ($was['ai_calls'] ?? 0) + $calls, 'credits' => (float) ($was['credits'] ?? 0) + (float) ($cost['credits'] ?? 0),
+                'lookups' => (int) ($was['lookups'] ?? 0) + (int) ($cost['lookups'] ?? 0), 'reads' => (int) ($was['reads'] ?? 0) + (int) ($cost['reads'] ?? 0),
+                'llm_usd' => round((float) ($was['llm_usd'] ?? 0) + $spent(), 4),
+            ],
+        ]);
+        if ($asked === null) { $a = $a->with(['question' => null, 'answer' => null]); }
+        return self::carried($a, $prior);
+    }
+
+    /**
+     * The reading held to the rules every reading meets before it asks anything: never a question about a price's basis on a
+     * request that names no recurring price (the price rule settles it), about method or rows missing a value, or about what
+     * the request already states; the side of its subject asked when the request does not say it (relation_direction on).
+     *
+     * @param array<string, mixed> $out the reading as answered
+     */
+    private static function checked(?Assignment $a, string $request, array $out): ?Assignment
+    {
         // Never a question about a price's basis (one-time, or monthly and in instalments) when the request names no recurring
         // price: the price rule settles it (Validators\PriceBasis: a plain price column keeps the item's one-time price, and a price
         // that recurs is kept out of it), so no answer could change what is kept. Live, the iPhone canary was held on "Upfront
@@ -151,22 +201,22 @@ final class Understander
         if ($a !== null && \App\Lib\Harvester\Parked::on(Assignment::SWITCH)) {
             $a = self::sided($a, $request, $out);
         }
-        return $a !== null ? self::assumptions($a, $request, $prior?->assumptions ?? [], array_values(array_filter((array) ($out['named'] ?? []), 'is_array'))) : null;
+        return $a;
     }
 
     /**
-     * Which of the reading's assumptions the search asks before it plans (the impact rule, Impact: by rule, never the model's
-     * say) and which it plans with as its best guess, shown on the plan card. Asked: an assumption of high impact (its kind's
-     * policy lets it be asked and the request leaves it open: Impact::of) while there is room: at most
-     * Assumptions::maxQuestions questions, the reading's own question (its kind, scope or side) among them and first. Never
-     * asked, planned with and shown: one of low impact (a price's basis among them: the request or the price rule settles it),
-     * one past that room, and one the plan showed before (a search planned again with a change: $before's best guesses, the
-     * person saw them and went on). Merged: one that asks the same point as a question asked before it (the reading's own, or
-     * another assumption's: Impact::sameQuestion), left out as that question settles it. Dropped: one the request states (one
-     * of its readings is in the request's own words: Assumptions::stated), and one the person chose before ($before's, kept as
-     * they chose it). A choice about a category word's scope is weighed against the examples the request names and the names
-     * it depends on that nothing describes (Impact::anchors, from the reading and $named). The same reading of the same request
-     * always asks the same questions.
+     * Which of the reading's assumptions the search asks before anything is searched, looked up or spent, and which it plans
+     * with as its best guess, shown on the plan card. Asked: the open ones (high impact: Impact::of, by rule), the reading's
+     * highest stakes first (Assumptions::byStakes), at most Assumptions::maxQuestions questions with the reading's own question
+     * (its kind, scope or side) first among them; each keeps its place (ask: 1, 2, 3). One of low stakes (it changes few rows)
+     * is asked only when nothing weightier is, alone. Never asked, planned with and shown: one
+     * of low impact (about method, sources or tools, a column's value, a price's basis, a place the request names), one past that
+     * room, and one the plan showed before (a search planned again with a change: $before's best guesses, the person saw them
+     * and went on). Merged: one that asks the same point as a question asked before it (Impact::sameQuestion), left out as that
+     * question settles it. Dropped: one the request states (one of its options is in the request's own words:
+     * Assumptions::stated), and one the person chose before ($before's, kept as they chose it). A reading that asks nothing says
+     * why (clear): its own words, or why none of its choices is asked. The same reading of the same request always asks the
+     * same questions.
      *
      * @param list<array<string, mixed>> $before the assumptions of the reading the search had before (a search planned again)
      * @param list<array<string, mixed>> $named the named things the reading read (its `named`: each name and whether it knows it)
@@ -189,24 +239,33 @@ final class Understander
         $asked = $a->asks() ? [(string) $a->question['text']] : [];
         $room = Assumptions::maxQuestions() - count($asked);
         $kind = Impact::kindWords($a);
-        $anchors = Impact::anchors($a, $request, $named);
+        $why = [];
+        $mine = [];
         foreach ($a->assumptions as $x) {
             if (isset($chosen[$key($x)])) { continue; }
-            $options = Assumptions::options($x);
-            if (Assumptions::stated($options, $request) !== null) { continue; }   // the request settles it
-            $question = trim((string) ($x['question'] ?? ''));
-            if (self::askedAlready($question, $asked)) { continue; }   // the same point as a question asked: that one settles it
-            $x['impact'] = Impact::of($x, $request, $kind, $anchors)[0];
-            $ask = $x['impact'] === 'high' && ($x['by'] ?? 'guess') !== 'person' && !isset($shown[$key($x)]);
-            if ($ask && $room > 0) {
-                $room--;
-                $asked[] = $question;
-            } else {
-                $ask = false;
-            }
-            $kept[] = ['ask' => $ask ?: null] + $x;
+            if (Assumptions::stated(Assumptions::options($x), $request) !== null) { continue; }   // the request settles it
+            [$x['impact'], $because] = Impact::of($x, $request, $kind);
+            if ($because !== '') { $why[] = $x['label'] . ': ' . $because; }
+            $mine[] = ['ask' => null] + $x;
         }
-        return $a->with(['assumptions' => $kept])->folded();
+        $merged = [];
+        foreach (Assumptions::byStakes($mine) as $x) {
+            $open = $x['impact'] === 'high' && ($x['by'] ?? 'guess') !== 'person' && !isset($shown[$key($x)]);
+            if (!$open) { continue; }
+            $question = trim((string) ($x['question'] ?? ''));
+            if (self::askedAlready($question, $asked)) { $merged[$x['id']] = true; continue; }   // the same point as a question asked
+            // A choice that changes few rows is asked only when nothing weightier is: one question, never one more beside others.
+            if ($room <= 0 || (($x['stakes'] ?? 'medium') === 'low' && $asked !== [])) { continue; }
+            $room--;
+            $asked[] = $question;
+            foreach ($mine as $i => $m) { if ($m['id'] === $x['id']) { $mine[$i]['ask'] = count($asked) - ($a->asks() ? 1 : 0); } }
+        }
+        foreach ($mine as $x) { if (!isset($merged[$x['id']])) { $kept[] = $x; } }
+        $a = $a->with(['assumptions' => $kept])->folded();
+        if ($a->questions() !== []) { return $a->with(['clear' => null]); }
+        // It asks nothing: why, in the reading's words when it said, else from the rule.
+        $clear = $a->clear !== '' ? $a->clear : ($why !== [] ? 'Nothing to ask: ' . implode('; ', $why) . '.' : 'Nothing to ask: the request leaves nothing to guess.');
+        return $a->with(['clear' => $clear]);
     }
 
     /** True when $question asks the same point as one of $asked (Impact::sameQuestion). @param list<string> $asked */
@@ -354,26 +413,6 @@ final class Understander
         return true;
     }
 
-    /**
-     * True when the reading's readings collect different kinds of rows (its reading_kinds name two
-     * or more heads: "data feed API" and "relay provider"), not readings of one kind of row (a
-     * product available now or later is one kind: its price listings). The head is the last word
-     * before a linking word, folded, a plural's ending off.
-     */
-    public static function kindsDiffer(array $out): bool
-    {
-        $heads = [];
-        foreach ((array) ($out['reading_kinds'] ?? []) as $k) {
-            $p = is_scalar($k) ? mb_strtolower(trim((string) $k)) : '';
-            $p = preg_split('/\s+(?:of|to|for|like|vs|versus|in|at|from|with)\s+/u', $p, 2)[0] ?? $p;
-            $w = array_values(array_filter(explode(' ', \App\Lib\Harvester\Entity\IdentityTokens::fold($p)), 'strlen'));
-            $h = \App\Lib\Harvester\Judge\KindCheck::singular((string) end($w));
-            if ($h === '') { continue; }
-            $heads[$h] = true;
-        }
-        return count($heads) >= 2;
-    }
-
     /** @return array<string, true> the unit words a measure is written with (app/Config/unit_words.json) */
     private static function unitWords(): array
     {
@@ -383,13 +422,6 @@ final class Understander
             $u = array_fill_keys(array_map(static fn($w): string => mb_strtolower((string) $w), (array) ($j['words'] ?? [])), true);
         }
         return $u;
-    }
-
-    /** The looked-up names the reading says its facts show to be different kinds of things. @param list<string> $names @return list<string> */
-    public static function ambiguous(array $out, array $names): array
-    {
-        $said = array_map('mb_strtolower', array_filter(array_map(static fn($n): string => is_scalar($n) ? trim((string) $n) : '', (array) ($out['ambiguous'] ?? [])), 'strlen'));
-        return array_values(array_filter($names, static fn(string $n): bool => in_array(mb_strtolower($n), $said, true)));
     }
 
     /**

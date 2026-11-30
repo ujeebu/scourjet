@@ -24,12 +24,13 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
   <?php elseif ($it['type'] === 'run'):
     // How it stands (CommandFeed: "done" only for a run that finished; the run the search stopped in is "stopped").
     $parts = $it['live']
-        ? [$it['state'] === 'first look' ? 'first look' : 'running', $n($it['rows'], 'new row', 'new rows') . ' so far']
+        ? ['running', $n($it['rows'], 'new row', 'new rows') . ' so far']
         : [(string) $it['state'], $n($it['rows'], 'row', 'rows') . ', ' . number_format($it['complete']) . ' complete'];
+    $runName = (string) ($it['name'] ?? 'Run ' . (int) $it['n']);
     $spend = (string) ($it['spend'] ?? '');
   ?>
-    <section class="cc-run<?= $it['live'] ? ' live' : '' ?>" id="cc-run-<?= $h($it['id']) ?>" data-run-id="<?= $h($it['id']) ?>" data-run-n="<?= (int) $it['n'] ?>" aria-label="Run <?= (int) $it['n'] ?>">
-      <p class="cc-run-h"><?php if ($it['live']): ?><span class="dot run" aria-hidden="true"></span><?php endif ?><b>Run <?= (int) $it['n'] ?></b> <span><?= $h(implode(' · ', $parts)) ?><?php if ($spend !== ''): ?> · <span data-cc-run-spend><?= $h($spend) ?></span><?php endif ?></span></p>
+    <section class="cc-run<?= $it['live'] ? ' live' : '' ?>" id="cc-run-<?= $h($it['id']) ?>" data-run-id="<?= $h($it['id']) ?>" data-run-n="<?= (int) $it['n'] ?>" aria-label="<?= $h($runName) ?>">
+      <p class="cc-run-h"><?php if ($it['live']): ?><span class="dot run" aria-hidden="true"></span><?php endif ?><b><?= $h($runName) ?></b> <span><?= $h(implode(' · ', $parts)) ?><?php if ($spend !== ''): ?> · <span data-cc-run-spend><?= $h($spend) ?></span><?php endif ?></span></p>
       <?php if ($it['live']): ?>
       <ul class="cc-lines" data-cc-lines><?php foreach ($it['lines'] as $l): ?><li dir="auto"<?= $l['err'] ? ' class="err"' : '' ?> data-seq="<?= (int) $l['seq'] ?>"><?= $h(mb_strimwidth($l['msg'], 0, 140, '…')) ?></li><?php endforeach ?></ul>
       <?php endif ?>

@@ -6,7 +6,7 @@ use Taphra\Db\DbException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -172,6 +172,9 @@ class RedisConnection extends DbObject implements KeyValConnectionInterface, Key
 
     const DEFAULT_PORT = 6379;
 
+    /** Seconds a lock key taken by getLock() lives before Redis deletes it (100 days). */
+    const LOCK_TTL = 8640000;
+
     /**
      * Prefix used to separate namespaces in key names.
      * Override via setNamespaceSeparator().
@@ -263,11 +266,13 @@ class RedisConnection extends DbObject implements KeyValConnectionInterface, Key
         throw new DbException("dropDB functionality unavailable in Redis");
     }
 
+    /** Redis key of one record: "<object><separator><id>", e.g. "users:5". */
     protected function _recordKey($object, $id)
     {
         return $object . $this->namespaceSep . $id;
     }
 
+    /** Redis key of the counter that hands out record ids, e.g. "users:_seq". */
     protected function _seqKey($object)
     {
         return $object . $this->namespaceSep . '_seq';
@@ -500,19 +505,21 @@ class RedisConnection extends DbObject implements KeyValConnectionInterface, Key
     }
 
     /**
-     * will create a lock which gets auto deleted in 100 days
+     * Take a named lock: the key $lockName, created with SET NX EX so that the
+     * key and its expiry are set in one atomic command. Redis deletes it after
+     * LOCK_TTL seconds (100 days), so a holder that crashed does not block the
+     * name for ever.
      *
-     * @param string $lockName
-     * @param integer $waitInSeconds (not supported..)
-     * @return boolean
+     * @param string    $lockName
+     * @param int|float $waitInSeconds  How long to keep trying while the lock is held (0: try once).
+     * @return boolean  true when this call took the lock.
      */
     public function getLock($lockName, $waitInSeconds=0) {
-        $ttl = 8640000; //max ttl of 100 days
-        $ttl = min(ceil($waitInSeconds), $ttl);
-        $end = time() + $ttl;
+        $wait = min(ceil($waitInSeconds), self::LOCK_TTL);
+        $end  = time() + $wait;
         do {
-            // try to acquire lock.
-            if ($this->conn->setnx($lockName, date("Y-m-d H:i:s"))) {
+            // try to acquire lock: Predis returns the "OK" status, or null when the key exists.
+            if ((string) $this->conn->set($lockName, date("Y-m-d H:i:s"), 'EX', self::LOCK_TTL, 'NX') === 'OK') {
                 return true;
             }
 

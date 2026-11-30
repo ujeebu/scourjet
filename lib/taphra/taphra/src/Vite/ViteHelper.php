@@ -16,7 +16,7 @@ namespace Taphra\Vite;
  *       'dev_mode'    => true,                           // override auto-detection
  *   ]);
  *
- * Auto-detection: dev mode is on when $GLOBALS['APP_MODE'] === 'TPHR_DEVELOPMENT'.
+ * Auto-detection: dev mode is on when the app runs in development (APP_ENV=dev).
  *
  * --- Usage in a layout file ---
  *
@@ -142,9 +142,14 @@ HTML;
         if (self::$devMode !== null) {
             return self::$devMode;
         }
-        return isset($GLOBALS['APP_MODE']) && $GLOBALS['APP_MODE'] === 'TPHR_DEVELOPMENT';
+        // APP_MODE holds the mode value ('dev'), not the constant's name.
+        return \Taphra\Framework::mode() === \Taphra\Framework::DEVELOPMENT;
     }
 
+    /**
+     * Tags for dev mode: the Vite client script (hot reload) and the entry module,
+     * both loaded from the dev server.
+     */
     private static function devTags(string $entry): string
     {
         $devUrl = htmlspecialchars(self::$devUrl, ENT_QUOTES, 'UTF-8');
@@ -154,6 +159,11 @@ HTML;
              . "<script type=\"module\" src=\"{$src}\"></script>\n";
     }
 
+    /**
+     * Tags for a built entry, read from manifest.json: a stylesheet link for each
+     * CSS file of the entry and of the chunks it imports, then its module script.
+     * An entry missing from the manifest gives an HTML comment instead of tags.
+     */
     private static function prodTags(string $entry): string
     {
         $manifest = self::loadManifest();

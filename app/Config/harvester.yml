@@ -54,8 +54,13 @@ cache:
   # only) so it is never paid for twice: a later read in the same search, or a new column's fill,
   # uses the saved copy while it is younger than ttl_days (Setup, Limits can change it per
   # search). Find more and scheduled repeats fetch fresh copies. Past max_mb per search the
-  # oldest pages go first. Clear rows and Delete remove a search's saved pages.
+  # oldest pages go first. Clear rows, Start over and Delete remove a search's saved pages.
   ttl_days: 7
+  # Every saved page is deleted delete_after_days after it was read, in every search, whether or
+  # not it runs again (the scheduler's daily retention sweep). Hosted, no search reuses a page
+  # longer than this, whatever its Limits say. Self-hosted, a search whose Limits reuse pages
+  # longer keeps them as long as it reuses them.
+  delete_after_days: 30
   max_mb: 200
   # Past max_total_mb for all searches on this server together, the oldest pages go first.
   # Pages older than ttl_days are swept as space is reclaimed.

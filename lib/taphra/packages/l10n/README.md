@@ -1,6 +1,6 @@
 # taphra/l10n
 
-Localisation engine for PHP. Dot-notation keys or the source text as the key (gettext style), ICU MessageFormat (plural, select, number) through PHP `intl` when it is loaded and a built-in subset when it is not, YAML source files with PHP-array caching.
+Localisation for PHP. Messages are named by dot-notation keys or by their source text (gettext style). ICU MessageFormat (plural, select, number) is formatted by PHP's `intl` extension when it is loaded and by a built-in subset when it is not. Translations are YAML files, cached as PHP arrays.
 
 ---
 
@@ -8,6 +8,7 @@ Localisation engine for PHP. Dot-notation keys or the source text as the key (ge
 
 - PHP 8.2+
 - `symfony/yaml` ^7.0
+- `ext-intl` (optional): full CLDR plural rules, digits and number formats
 
 ---
 
@@ -30,7 +31,7 @@ L10n::configure([
     'locale'            => 'fr',
     'fallback_locale'   => 'en',
     'translations_path' => '/path/to/Translations',
-    'cache_path'        => '/tmp/lang_cache',   // optional — omit to disable caching
+    'cache_path'        => '/path/to/lang_cache', // optional; omit to disable caching
 ]);
 
 echo L10n::tr('auth.login');                          // "Connexion"
@@ -38,7 +39,17 @@ echo L10n::tr('welcome', ['name' => 'Alice']);        // "Bonjour, Alice !"
 echo L10n::tr('messages.inbox', ['count' => 3]);      // "3 messages"
 ```
 
-All keys in the config array are optional — only the keys present are applied. Individual setters are also available if you prefer fine-grained control:
+with `fr.yml`:
+
+```yaml
+welcome: "Bonjour, {name} !"
+auth:
+  login: Connexion
+messages:
+  inbox: "{count, plural, one{# message} other{# messages}}"
+```
+
+Every key in the config array is optional; only the keys present are applied. Individual setters are also available:
 
 ```php
 L10n::setTranslationsPath('/path/to/Translations');
@@ -132,7 +143,7 @@ Check whether a key exists (follows the full fallback chain).
 
 ```php
 L10n::has('auth.login');        // true
-L10n::has('auth.login', 'fr'); // true if fr.yml has that key
+L10n::has('auth.login', 'fr'); // true if fr.yml, or the fallback locale's file, has that key
 ```
 
 ### `L10n::catalog(?string $locale = null): array`
@@ -163,8 +174,25 @@ L10n::number(1234567.89, 2);   // "1 234 567,89" (narrow no-break spaces)
 ### `L10n::setLocale(string $locale): void`
 ### `L10n::locale(): string`
 
-BCP 47 dash form (`fr-CA`) and underscore form (`fr_CA`) are both accepted; stored in underscore form. A locale set
-before the first lookup stays when the framework's configured locale is read (that one becomes the fallback).
+BCP 47 dash form (`fr-CA`) and underscore form (`fr_CA`) are both accepted; the locale is stored in underscore form. A
+locale set before the first lookup stays when the framework's configured locale is read (that one becomes the fallback).
+
+### Locale format and `L10n::isValidLocale(string $locale): bool`
+
+A locale names files on disk (`fr_CA.yml`, `fr_CA.php`), so every method that takes one checks its shape first: a 2 or
+3 letter language code, then optional subtags of up to 8 letters or digits, joined by `_` or `-` (`en`, `fil`,
+`pt-BR`, `zh_Hant_TW`, `de_DE_1901`, `ar-u-nu-latn`). `setLocale()`, `setFallbackLocale()`, `setSourceLocale()`, `has()`, `catalog()`,
+`format()` and `pluralCategories()` throw an `InvalidArgumentException` for anything else (`../x`, `en.UTF-8`, `e`), and
+the active locale stays as it was. A malformed locale in the configuration resolver is ignored.
+
+Check user input with `isValidLocale()` before passing it on:
+
+```php
+$lang = $_GET['lang'] ?? 'en';
+L10n::setLocale(L10n::isValidLocale($lang) ? $lang : 'en');
+```
+
+Inside the framework, `LocaleMiddleware` picks the locale from the query string, a cookie or `Accept-Language`.
 
 ### `L10n::setSourceLocale(?string $locale): void`
 
@@ -187,9 +215,9 @@ Utility to flatten a nested array to dot-notation keys. Called internally on YAM
 
 For a request locale of `fr_CA`:
 
-1. `fr_CA.yml` — exact match
-2. `fr.yml` — language-only parent
-3. fallback locale (default: `en`)
+1. `fr_CA.yml`: exact match
+2. `fr.yml`: language-only parent
+3. the fallback locale (default: `en`)
 
 Keys found in a more-specific locale take precedence over less-specific ones.
 
@@ -228,8 +256,8 @@ L10n::tr('items', ['count' => 0]);   // "none"
 
 | Family | Languages | Categories |
 |---|---|---|
-| English-like | en, es, pt, nl, … | one / other |
-| French-like | fr, pt_BR, … | one (0 and 1 singular) / other |
+| English-like | en, es, pt, nl, ... | one / other |
+| French-like | fr, pt_BR, ... | one (0 and 1 singular) / other |
 | Slavic | ru, uk, be, pl | one / few / many |
 | Czech/Slovak | cs, sk | one / few / other |
 | Romanian | ro | one / few / other |
@@ -237,15 +265,16 @@ L10n::tr('items', ['count' => 0]);   // "none"
 | Arabic | ar | zero / one / two / few / many / other |
 | Welsh | cy | zero / one / two / few / many / other |
 | Irish | ga | one / two / few / many / other |
-| No plural | zh, ja, ko, tr, … | other (always) |
+| No plural | zh, ja, ko, tr, ... | other (always) |
 
 ---
 
 ## PHP-array cache
 
-On first load, the YAML file is parsed and written to a PHP-array cache file (`{locale}.php`). PHP's opcode cache keeps subsequent reads entirely in memory. The cache is invalidated automatically when the YAML file is newer (mtime comparison).
+On first load, the YAML file is parsed and written to a PHP-array cache file (`{locale}.php`) in the cache path. With
+OPcache enabled, later reads come from memory. A cache file older than its YAML file is rebuilt.
 
-Run `php taphra optimize` to pre-compile all translation caches at deploy time.
+Inside the framework, `php taphra optimize` builds every translation cache at deploy time.
 
 ---
 
@@ -266,5 +295,5 @@ L10n::setLogger(function (string $message): void {
 packages/l10n/
   composer.json
   src/
-    L10n.php    # Taphra\L10n — single static class
+    L10n.php    # Taphra\L10n, a single static class
 ```

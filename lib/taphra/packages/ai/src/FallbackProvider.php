@@ -39,11 +39,20 @@ class FallbackProvider implements ProviderInterface
         $this->providers = $providers;
     }
 
+    /**
+     * The wrapped providers' names, as 'fallback(first,second,...)'.
+     */
     public function getName(): string
     {
         return 'fallback(' . implode(',', array_map(fn($p) => $p->getName(), $this->providers)) . ')';
     }
 
+    /**
+     * The answer of the first provider that succeeds, tried in order. An AiException moves on
+     * to the next provider; any other error is thrown at once.
+     *
+     * @throws AiException The last provider's error, when every provider failed
+     */
     public function complete(array $messages, array $options = []): array
     {
         $lastException = null;
@@ -58,21 +67,40 @@ class FallbackProvider implements ProviderInterface
         throw $lastException ?? new AiException('All providers in FallbackProvider failed.');
     }
 
+    /**
+     * Stream from the first provider that starts answering. A provider that fails before it
+     * yields any text is skipped for the next one; a failure after text has been yielded is
+     * thrown, since the caller has already received part of that answer.
+     */
     public function stream(array $messages, array $options = []): \Generator
     {
         $lastException = null;
         foreach ($this->providers as $provider) {
-            $p = $this->applyOverrides($provider);
+            $started = false;
             try {
-                // Attempt to start the stream; failures during iteration are not caught.
-                return $p->stream($messages, $options);
+                foreach ($this->applyOverrides($provider)->stream($messages, $options) as $chunk) {
+                    if ($chunk !== '' && $chunk !== null) {
+                        $started = true;
+                    }
+                    yield $chunk;
+                }
+                return;
             } catch (AiException $e) {
+                if ($started) {
+                    throw $e;
+                }
                 $lastException = $e;
             }
         }
         throw $lastException ?? new AiException('All providers in FallbackProvider failed.');
     }
 
+    /**
+     * The embedding from the first provider that succeeds, tried in order. The output schema
+     * and tools set on this instance play no part here.
+     *
+     * @throws AiException The last provider's error, when every provider failed
+     */
     public function embed($input, array $options = [])
     {
         $lastException = null;
@@ -86,6 +114,24 @@ class FallbackProvider implements ProviderInterface
         throw $lastException ?? new AiException('All providers in FallbackProvider failed.');
     }
 
+    /**
+     * The identities of the wrapped providers (see AbstractProvider::cacheIdentity()).
+     *
+     * @return array<string, mixed>
+     */
+    public function cacheIdentity(): array
+    {
+        return [
+            'class'     => static::class,
+            'providers' => array_map([CachedProvider::class, 'identityOf'], $this->providers),
+            'schema'    => $this->outputSchema,
+            'tools'     => array_map(static fn($t) => $t instanceof AiTool ? $t->name() : $t, $this->tools),
+        ];
+    }
+
+    /**
+     * Return a copy that sets this output schema on each provider when it is tried.
+     */
     public function withOutputSchema(array $schema): ProviderInterface
     {
         $clone               = clone $this;
@@ -93,6 +139,9 @@ class FallbackProvider implements ProviderInterface
         return $clone;
     }
 
+    /**
+     * Return a copy that gives these tools to each provider when it is tried.
+     */
     public function withTools(array $tools): ProviderInterface
     {
         $clone        = clone $this;

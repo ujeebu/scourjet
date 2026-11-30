@@ -14,7 +14,7 @@ namespace Taphra;
  *
  *   auth:
  *     driver: session          # 'session' or 'jwt'
- *     session_key: _wa_user    # SessionAuth: $_SESSION key for user data
+ *     session_key: _tphr_user    # SessionAuth: $_SESSION key for user data
  *     jwt_secret: "${JWT_SECRET}"   # JwtAuth: signing secret
  *     jwt_algo:   HS256        # JwtAuth: algorithm
  *     jwt_ttl:    3600         # JwtAuth: token lifetime in seconds
@@ -53,6 +53,15 @@ class Auth extends TaphraObject
     /** @var Auth\AuthInterface|null */
     private static $driver = null;
 
+    /** password_hash() name of Argon2id (the PASSWORD_ARGON2ID constant exists only on builds that have it). */
+    private const ARGON2ID = 'argon2id';
+
+    /** Bcrypt reads only this many bytes of a password. */
+    private const BCRYPT_MAX_BYTES = 72;
+
+    /** @var string|null The algorithm setPasswordAlgorithm() chose; null for the default. */
+    private static ?string $passwordAlgorithm = null;
+
     // -------------------------------------------------------------------------
     // Driver management
     // -------------------------------------------------------------------------
@@ -68,6 +77,18 @@ class Auth extends TaphraObject
     public static function setDriver(Auth\AuthInterface $driver): void
     {
         self::$driver = $driver;
+    }
+
+    /**
+     * Forget what the driver knows about the previous request (a JwtAuth
+     * driver's decoded token, for example). Called between requests by
+     * RequestState::reset() in worker mode; the driver itself stays.
+     */
+    public static function resetRequestState(): void
+    {
+        if (self::$driver !== null && method_exists(self::$driver, 'resetRequestState')) {
+            self::$driver->resetRequestState();
+        }
     }
 
     /**
@@ -279,32 +300,111 @@ class Auth extends TaphraObject
     // -------------------------------------------------------------------------
 
     /**
-     * Hash a plaintext password using bcrypt.
+     * Hash a plaintext password: with Argon2id when this PHP build has it,
+     * otherwise with bcrypt (see passwordAlgorithm()).
      *
-     * Always use this — never store plaintext or md5/sha1 passwords.
+     * Always use this: never store plaintext or md5/sha1 passwords.
+     *
+     * Argon2id reads the whole password. Bcrypt reads only its first 72
+     * bytes, so two long passwords that start alike would both log in: with
+     * bcrypt a longer password is refused rather than cut (72 bytes are fewer
+     * than 72 characters when they are not plain ASCII). A password with a NUL
+     * byte is refused with either algorithm. Catch UnusablePasswordException
+     * to answer a validation error; its message can be shown to the user.
      *
      *   $hash = Auth::hashPassword($request->str('password'));
      *   $store->save(['id' => $id, 'password' => $hash]);
+     *
+     * @throws Auth\UnusablePasswordException For a NUL byte, or more than 72 bytes with bcrypt.
      */
     public static function hashPassword(string $password): string
     {
-        return password_hash($password, PASSWORD_BCRYPT);
+        $algorithm = self::passwordAlgorithm();
+        if (str_contains($password, "\0")) {
+            throw new Auth\UnusablePasswordException('The password must not contain a NUL character.');
+        }
+        if ($algorithm === PASSWORD_BCRYPT && strlen($password) > self::BCRYPT_MAX_BYTES) {
+            throw new Auth\UnusablePasswordException(
+                'The password is too long: at most ' . self::BCRYPT_MAX_BYTES
+                . ' bytes (fewer characters when they are not plain ASCII letters, digits or symbols).'
+            );
+        }
+        return password_hash($password, $algorithm);
+    }
+
+    /**
+     * The algorithm hashPassword() uses: the one setPasswordAlgorithm()
+     * chose, else Argon2id when password_algos() lists it, else bcrypt
+     * (PASSWORD_BCRYPT, "2y").
+     */
+    public static function passwordAlgorithm(): string
+    {
+        return self::$passwordAlgorithm
+            ?? (in_array(self::ARGON2ID, password_algos(), true) ? self::ARGON2ID : PASSWORD_BCRYPT);
+    }
+
+    /**
+     * Choose the algorithm hashPassword() uses: 'argon2id' (PASSWORD_ARGON2ID)
+     * or PASSWORD_BCRYPT, for example to keep hashes another system checks,
+     * or null for the default. needsRehash() follows the choice.
+     *
+     * @throws \InvalidArgumentException For another algorithm, or Argon2id on a PHP build without it.
+     */
+    public static function setPasswordAlgorithm(?string $algorithm): void
+    {
+        if ($algorithm !== null && $algorithm !== PASSWORD_BCRYPT
+            && !($algorithm === self::ARGON2ID && in_array(self::ARGON2ID, password_algos(), true))) {
+            throw new \InvalidArgumentException(
+                "Password algorithm '$algorithm' is not available: use PASSWORD_BCRYPT, or 'argon2id' where password_algos() lists it."
+            );
+        }
+        self::$passwordAlgorithm = $algorithm;
     }
 
     /**
      * Verify a plaintext password against a stored hash.
      *
-     *   if (!Auth::verifyPassword($input, $user['password'])) {
+     * Pass null (or '') when the account does not exist: the password is
+     * then checked against a dummy hash of the algorithm and cost
+     * hashPassword() uses and the answer is false, so a login for an unknown
+     * email takes as long as one for a real account and the timing does not
+     * tell which emails exist. Hashes of either algorithm verify.
+     *
+     *   $user = UserDataStore::firstWhere(['email' => $email]);
+     *   if (!Auth::verifyPassword($input, $user['password'] ?? null) || $user === null) {
      *       return $this->apiError(401, 'Invalid credentials.');
      *   }
      */
-    public static function verifyPassword(string $password, string $hash): bool
+    public static function verifyPassword(string $password, ?string $hash): bool
     {
+        if ($hash === null || $hash === '') {
+            password_verify($password, self::dummyHash());
+            return false;
+        }
         return password_verify($password, $hash);
     }
 
     /**
-     * Return true if the stored hash should be upgraded (bcrypt cost changed, etc.).
+     * A well-formed hash with the algorithm and cost hashPassword() uses,
+     * which no password matches in practice (the salt and hash are fixed
+     * text), so checking it takes as long as checking a real hash.
+     */
+    private static function dummyHash(): string
+    {
+        if (self::passwordAlgorithm() === self::ARGON2ID) {
+            return '$argon2id$v=19$m=' . PASSWORD_ARGON2_DEFAULT_MEMORY_COST
+                . ',t=' . PASSWORD_ARGON2_DEFAULT_TIME_COST . ',p=' . PASSWORD_ARGON2_DEFAULT_THREADS
+                . '$VGFwaHJhRHVtbXlTYWx0MA$VGFwaHJhRHVtbXlIYXNoVmFsdWVOZXZlck1hdGNoZXM';
+        }
+        return '$2y$' . str_pad((string) PASSWORD_BCRYPT_DEFAULT_COST, 2, '0', STR_PAD_LEFT) . '$'
+            . 'TaphraDummyHashSalt0Ou' . 'TaphraDummyHashValueNeverMatch0';
+    }
+
+    /**
+     * Return true if the stored hash should be upgraded: it was made with
+     * another algorithm or cost than hashPassword() uses now. A bcrypt hash
+     * is upgraded to Argon2id this way once Argon2id is available; rehash
+     * right after a successful login, while the plain password is at hand.
      *
      *   if (Auth::needsRehash($user['password'])) {
      *       $store->save(['id' => $id, 'password' => Auth::hashPassword($plain)]);
@@ -312,7 +412,7 @@ class Auth extends TaphraObject
      */
     public static function needsRehash(string $hash): bool
     {
-        return password_needs_rehash($hash, PASSWORD_BCRYPT);
+        return password_needs_rehash($hash, self::passwordAlgorithm());
     }
 
     // -------------------------------------------------------------------------

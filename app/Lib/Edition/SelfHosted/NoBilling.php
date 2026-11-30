@@ -25,6 +25,7 @@ final class NoBilling implements BillingLedger
     public function passRefusal(Dataset $ds, RunService $svc): ?string { return null; }
     public function passRefusalFor(Dataset $ds, RunService $svc, int $credits): ?string { return null; }
     public function passRetryDue(bool $now): void {}
+    public function searchDeleted(string $datasetId, array $runIds): void {}
     public function withinPassEnd(\Closure $work): mixed { return $work(); }
     public function settleRemainder(Dataset $ds, Run $pass): ?array { return null; }
     public function actionFunds(Dataset $ds, bool $underLock = false): ?ActionFunds { return null; }

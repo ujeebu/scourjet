@@ -64,11 +64,13 @@ class Inflector extends TaphraObject
         '/Œ/' => 'OE',   '/ƒ/' => 'f',
     ];
 
+    /** Private: use getInstance(). Builds the English doctrine/inflector used for every call. */
     private function __construct()
     {
         $this->doctrine = InflectorFactory::create()->build();
     }
 
+    /** The process-wide instance, created on first use. */
     public static function &getInstance(): self
     {
         if (!self::$instance) {

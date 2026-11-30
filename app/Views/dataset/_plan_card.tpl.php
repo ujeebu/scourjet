@@ -1,8 +1,8 @@
 <?php
 /**
- * Details, Plan: the plan card (spec 6.1). While the search waits for its OK ("Before we start"): the engine's open
- * question first (its options as buttons, or the person's own words; Proceed stays off until it is answered), or its
- * questions together (several, or one about an assumption: each an option or the person's own words, then one Continue), then
+ * Details, Plan: the plan card (spec 6.1). Before anything is searched, the questions the search waits on, on a card of their
+ * own in the request's language (QuestionCard): each its options, its best guess first and marked, and an "Other" box; one
+ * Continue, and "Use your best guesses". Then, while the search waits for its OK ("Before we start"):
  * what the search will do, What (one row, what it assumed and what the person chose, columns, where, how many) and How (its sources, each with the tool that runs it
  * and why it was picked; the sites it skips; how it reads, as this install is configured; keep), each line changed in
  * place (the pencil or the line opens a small control on it; a cross removes a source or a chip), the cost and Proceed. A
@@ -13,10 +13,11 @@
  * (PlanCardController) and HTMX puts the card back in place; Proceed and the question's answers post to the
  * search's own actions (/search/approve, /search/answer). details.js opens and closes the line editors.
  *
- * When the request's reading is not sure, the search's first look (FirstLook) comes first: while it runs the card is read only,
- * "Taking a first look…" with a spinner, Proceed off until it ends and "Skip the look" beside it (/search/skip-look); once it
- * ended its rows show under "A first look" (_look_row: each with Cut and its ✎, as in the table), and Proceed starts the run,
- * which keeps them. A look the account cannot cover is said, and Proceed works as without one.
+ * On a new search's first run the card offers "Look first" beside Proceed (FirstLook: /search/look, secondary, its limits said
+ * under it); taken, it approves nothing: while it runs the card is read only, "Taking a first look…" with a spinner, Proceed off
+ * until it ends and "Skip the look" beside it (/search/skip-look); once it ended its rows show under "A first look" (_look_row:
+ * each with Cut and its ✎, as in the table), and Proceed starts the run, which keeps them. A look the account cannot cover is
+ * refused and said (a toast), and Proceed works as without one.
  *
  * Vars: $card (PlanCard::build), $datasetId, $changed (line keys), $error, $said (one message each, '' for none),
  * $open (the part whose editor opens: a refused change keeps it open), $since (the changes applied for the next run, as
@@ -33,9 +34,9 @@ $open = (string) ($open ?? '');
 $tv = static fn(string $part, string $k, string $card) => $open === $part && is_string($typed[$k] ?? null) ? $typed[$k] : $card;
 $answerRefused = is_array($answerRefused ?? null) ? $answerRefused : null;
 $q = $card['question'];
-// Several questions (or one about an assumption): each answered, then one Continue. Null: the reading's one question, as before.
+// The questions the search waits on, before anything is searched: on one card, in the request's language (QuestionCard).
 $qs = is_array($card['questions'] ?? null) && $q !== null ? $card['questions'] : null;
-$nq = $qs !== null ? count($qs) : ($q !== null ? 1 : 0);
+$ask = $qs !== null && is_array($card['ask'] ?? null) ? $card['ask'] : null;
 $review = (bool) $card['review'];
 $editable = $review || $q !== null;
 $hasPlan = $card['planId'] !== null && $q === null;
@@ -71,15 +72,17 @@ $next = (int) ($card['wb']['nextRun'] ?? 1);
 $look = is_array($card['look'] ?? null) ? $card['look'] : null;
 $lookState = (string) ($look['state'] ?? '');
 $sampling = $lookState === \App\Lib\Harvester\Service\FirstLook::RUNNING;
+// "Look first", offered beside Proceed on a new search's first run (FirstLook::offers): a small pass before the run, approving nothing.
+$offered = $lookState === \App\Lib\Harvester\Service\FirstLook::OFFERED;
 $looked = !empty($card['looked']);
 $later = $review && $q === null && ($card['planning'] ?? null) === null && $next >= 2 && !$looked;
 $notYet = $looked ? 'Only the first look has run.' : 'Nothing has run yet.';
 $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_format((int) ceil($sec / 60)) . ' min';
 ?>
-<section class="plancard" id="plan-card" aria-labelledby="pc-title" data-plan-card<?= $editable ? ' data-editable' : '' ?><?= !empty($oob) ? ' hx-swap-oob="true"' : '' ?>>
+<section class="plancard" id="plan-card" aria-labelledby="pc-title" data-plan-card<?= $editable ? ' data-editable' : '' ?><?= $ask !== null && $ask['lang'] !== 'en' ? ' lang="' . $h($ask['lang']) . '"' : '' ?><?= !empty($oob) ? ' hx-swap-oob="true"' : '' ?>>
   <div class="pc-head">
-    <h3 id="pc-title"><?= $later ? 'Before run ' . $next : ($sampling || $looked ? 'Before the run' : ($editable || ($card['planning'] ?? null) !== null ? 'Before we start' : 'The plan')) ?></h3>
-    <p class="hint"><?php if (($card['planning'] ?? null) !== null): ?><?= $h($notYet) ?><?php elseif ($q !== null): ?><?= $h([1 => 'One question', 2 => 'Two questions', 3 => 'Three questions'][$nq] ?? $nq . ' questions') ?> first. <?= $h($notYet) ?><?php elseif ($sampling): ?>Nothing more runs until you proceed.<?php elseif ($looked && $lookState === \App\Lib\Harvester\Service\FirstLook::SHOWN): ?>The run starts when you proceed and keeps these rows.<?php elseif ($looked && $review): ?>The run starts when you proceed. Change any line first.<?php elseif ($later): ?>Run <?= $next ?> starts when you proceed. Change any line first.<?php elseif ($review): ?>Nothing has run yet. Change any line, then Proceed.<?php else: ?>What the next run reads and keeps. Advanced setup changes it.<?php endif ?></p>
+    <h3 id="pc-title"><?= $ask !== null ? $h($ask['title']) : ($later ? 'Before run ' . $next : ($sampling || $looked ? 'Before the run' : ($editable || ($card['planning'] ?? null) !== null ? 'Before we start' : 'The plan'))) ?></h3>
+    <p class="hint"><?php if (($card['planning'] ?? null) !== null): ?><?= $h($notYet) ?><?php elseif ($ask !== null): ?><?= $h($ask['hint']) ?><?php elseif ($sampling): ?>Nothing more runs until you proceed.<?php elseif ($looked && $lookState === \App\Lib\Harvester\Service\FirstLook::SHOWN): ?>The run starts when you proceed and keeps these rows.<?php elseif ($looked && $review): ?>The run starts when you proceed. Change any line first.<?php elseif ($later): ?>Run <?= $next ?> starts when you proceed. Change any line first.<?php elseif ($review): ?>Nothing has run yet. Change any line, then Proceed.<?php else: ?>What the next run reads and keeps. Advanced setup changes it.<?php endif ?></p>
   </div>
   <?php if ($since !== []): ?>
   <section class="pc-since" aria-labelledby="pc-since-title">
@@ -107,7 +110,7 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
   <?php if ($sampling): ?>
   <section class="pc-look" aria-labelledby="pc-look-t" aria-busy="true" data-pc-look="running">
     <h4 class="pc-sec" id="pc-look-t">A first look</h4>
-    <p class="pc-look-wait" role="status"><span class="spin" aria-hidden="true"></span><span>Taking a first look… <span class="hint"><?= $h(\App\Lib\Harvester\Service\FirstLook::limitsSaid()) ?></span></span></p>
+    <p class="pc-look-wait" role="status"><span class="spin" aria-hidden="true"></span><span>Taking a first look… <span class="hint"><?= $h((string) ($look['limits'] ?? '')) ?></span></span></p>
   </section>
   <?php elseif ($lookState === \App\Lib\Harvester\Service\FirstLook::SHOWN):
     // Its rows (at most FirstLook::ROWS), as the table has them: Cut asks why, ✎ takes a note (workbook.js), each steering the run.
@@ -130,52 +133,36 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
     <?php if ($found + $cutN > count($lookRows)): ?><p class="hint">+<?= number_format($found + $cutN - count($lookRows)) ?> more in the table.</p><?php endif ?>
     <?php endif ?>
   </section>
-  <?php elseif ($lookState === \App\Lib\Harvester\Service\FirstLook::NONE && ($none = \App\Lib\Harvester\Service\FirstLook::noneSaid((string) ($look['why'] ?? ''))) !== ''): ?>
-  <p class="msg info" role="status" data-pc-look="none"><?= $h($none) ?></p>
   <?php endif ?>
 
-  <?php if ($qs !== null):
-    // The questions together (understand_first: the reading's own and those about its assumptions), each an option or the
-    // person's own words, then one Continue that plans with every answer (DatasetController: answers[id], other[id]).
+  <?php if ($ask !== null):
+    // The questions, before anything is searched (Understanding\Understander): each its options, its best guess first and marked,
+    // and an "Other" box for the person's own words. Continue sends what is answered (a question left unanswered keeps its best
+    // guess; DatasetController: answers[id], other[id]); "Use your best guesses" skips them all (best_guesses). While they are
+    // sent, the card takes no other input (details.js).
     $answerUrl = '/datasets/' . $id . '/search/answer';
     $typedMap = is_array($answerRefused['typed_map'] ?? null) ? $answerRefused['typed_map'] : [];
+    // An answer sent the one-question way (an old form, the API's words): its words go back in the first question's box.
+    if (is_string($answerRefused['typed'] ?? null) && $answerRefused['typed'] !== '' && $qs !== []) { $typedMap += [$qs[0]['id'] => $answerRefused['typed']]; }
   ?>
   <form class="pc-qs" method="post" action="<?= $h($answerUrl) ?>" hx-post="<?= $h($answerUrl) ?>" hx-target="#wb-state" hx-swap="outerHTML" data-pc-questions>
     <?php foreach ($qs as $i => $qq): $qn = 'pc-qq-' . $i; $typedHere = is_string($typedMap[$qq['id']] ?? null) ? $typedMap[$qq['id']] : ''; ?>
     <fieldset class="pc-qq" data-pc-q>
       <legend id="<?= $qn ?>-t"><span class="pc-qmark" aria-hidden="true"><?= $i + 1 ?></span><b dir="auto"><?= $h($qq['text']) ?></b></legend>
       <div class="pc-q-opts">
-        <?php foreach ($qq['options'] as $opt): ?>
-        <label class="pc-opt"><input type="radio" name="answers[<?= $h($qq['id']) ?>]" value="<?= $h($opt) ?>"><span dir="auto"><?= $h($opt) ?></span></label>
+        <?php foreach ($qq['options'] as $j => $opt): ?>
+        <label class="pc-opt"><input type="radio" name="answers[<?= $h($qq['id']) ?>]" value="<?= $h($opt) ?>"><span dir="auto"><?= $h($opt) ?></span><?php if ($j === 0): ?><span class="pc-best"><?= $h($ask['best']) ?></span><?php endif ?></label>
         <?php endforeach ?>
-      </div>
-      <div class="pc-q-other">
-        <label for="<?= $qn ?>-o">Something else</label>
-        <input id="<?= $qn ?>-o" type="text" name="other[<?= $h($qq['id']) ?>]" maxlength="200" dir="auto" placeholder="Say what should count" autocomplete="off" value="<?= $h($typedHere) ?>"<?= $typedHere !== '' && $answerRefused !== null ? ' aria-invalid="true"' : '' ?>>
+        <label class="pc-opt pc-own"><span class="pc-own-k"><?= $h($ask['other']) ?></span><input type="text" name="other[<?= $h($qq['id']) ?>]" maxlength="200" dir="auto" placeholder="<?= $h($ask['own']) ?>" autocomplete="off" value="<?= $h($typedHere) ?>"<?= $typedHere !== '' && $answerRefused !== null ? ' aria-invalid="true"' : '' ?>></label>
       </div>
     </fieldset>
     <?php endforeach ?>
     <?= $answerRefused !== null ? (string) ($answerRefused['html'] ?? '') /* why the answers were not taken: RefusalCopy */ : '' ?>
-    <div class="pc-qs-go"><button class="btn primary" type="submit" data-busy="Planning…" data-pc-continue>Continue</button></div>
-  </form>
-  <?php elseif ($q !== null):
-    $answerUrl = '/datasets/' . $id . '/search/answer';
-    $answerForm = 'method="post" action="' . $h($answerUrl) . '" hx-post="' . $h($answerUrl) . '" hx-target="#wb-state" hx-swap="outerHTML"';
-  ?>
-  <div class="pc-q" role="group" aria-labelledby="pc-q-text">
-    <p id="pc-q-text" dir="auto"><span class="pc-qmark" aria-hidden="true">?</span><b><?= $h($q['text'] ?? '') ?></b></p>
-    <div class="pc-q-opts">
-      <?php foreach ((array) ($q['options'] ?? []) as $opt): ?>
-      <form class="inline" <?= $answerForm ?> data-pc-answer><input type="hidden" name="answer" value="<?= $h($opt) ?>"><button class="btn ghost" type="submit" data-busy="Planning…" dir="auto"><?= $h($opt) ?></button></form>
-      <?php endforeach ?>
+    <div class="pc-qs-go">
+      <button class="btn ghost" type="submit" name="best_guesses" value="1" data-busy="<?= $h($ask['busy']) ?>" data-pc-guesses><?= $h($ask['guesses']) ?></button>
+      <button class="btn primary" type="submit" data-busy="<?= $h($ask['busy']) ?>" data-pc-continue><?= $h($ask['send']) ?></button>
     </div>
-    <form class="pc-q-other" <?= $answerForm ?> data-pc-answer>
-      <label for="pc-q-other">Something else</label>
-      <input id="pc-q-other" type="text" name="other" maxlength="200" dir="auto" placeholder="Say what should count" autocomplete="off" value="<?= $h($answerRefused['typed'] ?? '') ?>"<?= $answerRefused !== null ? ' aria-invalid="true"' : '' ?>>
-      <button class="btn ghost" type="submit" data-busy="Planning…">Answer</button>
-    </form>
-    <?= $answerRefused !== null ? (string) ($answerRefused['html'] ?? '') /* why the answer was not taken: RefusalCopy */ : '' ?>
-  </div>
+  </form>
   <?php endif ?>
 
   <?php if (($card['planning'] ?? null) !== null): ?>
@@ -364,11 +351,10 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
   </dl>
   <?php elseif ($q === null): ?>
   <p class="hint">No plan yet. It shows here once the search has planned.</p>
-  <?php else: ?>
-  <p class="hint">The plan is made once you answer.</p>
   <?php endif ?>
 
-  <?php if ($editable || $sampling): ?>
+  <?php if ($q !== null): /* the questions have their own buttons: no plan yet to proceed with */ ?>
+  <?php elseif ($editable || $sampling): ?>
   <div class="pc-sticky">
   <div class="pc-go">
     <form id="pc-go" class="inline" method="post" action="/datasets/<?= $h($id) ?>/search/approve" hx-post="/datasets/<?= $h($id) ?>/search/approve" hx-target="#wb-state" hx-swap="outerHTML" data-pc-proceed>
@@ -381,14 +367,17 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
       <?php else: ?>
       <a class="pc-adv" href="#details=setup" data-details="setup">Advanced setup</a>
       <?php endif ?>
-      <?php if ($q !== null || $sampling): ?>
+      <?php if ($offered): /* Look first: SearchLoop::lookFirst, the run waits for Proceed after it */ ?>
+      <form class="inline" method="post" action="/datasets/<?= $h($id) ?>/search/look" hx-post="/datasets/<?= $h($id) ?>/search/look" hx-target="#wb-state" hx-swap="outerHTML" data-pc-look-first><button class="btn ghost" type="submit" data-busy="Starting…" aria-describedby="pc-look-lim">Look first</button></form>
+      <?php endif ?>
+      <?php if ($sampling): ?>
       <button class="btn primary" type="submit" form="pc-go" disabled aria-describedby="pc-why">Proceed</button>
       <?php else: ?>
       <button class="btn primary" type="submit" form="pc-go" data-busy="Starting…">Proceed</button>
       <?php endif ?>
     </span>
-    <?php if ($sampling): ?><p class="hint pc-why" id="pc-why">Proceed opens once the first look ends.</p>
-    <?php elseif ($q !== null): ?><p class="hint pc-why" id="pc-why"><?= $nq > 1 ? 'Answer the questions above first.' : 'Answer the question above first.' ?></p><?php endif ?>
+    <?php if ($sampling): ?><p class="hint pc-why" id="pc-why">Proceed opens once the first look ends.</p><?php endif ?>
+    <?php if ($offered): ?><p class="hint pc-why" id="pc-look-lim"><?= $h((string) ($look['offer'] ?? '')) ?></p><?php endif ?>
   </div>
   <?php /* The change in the person's own words: the composer at the panel's foot (spec P2) plans again with it. */ ?>
   </div>

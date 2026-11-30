@@ -29,6 +29,10 @@ class ErrorBag
     /** @var self|null  Process-level current bag, read by the global error() helper. */
     private static $current = null;
 
+    /**
+     * @param array<string, string|string[]> $errors field => message or list of messages;
+     *                                              a single message is wrapped in an array.
+     */
     public function __construct(array $errors = [])
     {
         // Normalise: every field holds an array of strings
@@ -99,10 +103,18 @@ class ErrorBag
         self::$current = $bag;
     }
 
+    /** Forget the current bag (a new request starts with no errors). */
+    public static function reset(): void
+    {
+        self::$current = null;
+    }
+
     /** Return the current bag, or an empty one if none was set. */
     public static function getCurrent(): self
     {
-        return self::$current ?? new self();
+        // No bag set in this request: the errors a failed submission flashed
+        // before redirecting here (empty when there are none).
+        return self::$current ?? new self(FormFlash::errors());
     }
 
     /** Empty bag — useful as a default when a view may or may not have errors. */

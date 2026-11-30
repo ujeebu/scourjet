@@ -16,7 +16,6 @@ use Taphra\Migration;
  *   php taphra migrate:down [id] → rollback to id
  *   php taphra migrate:status    → show migration state
  *   php taphra migrate:reset     → run all down, then all up
- *   php taphra migrate:fresh     → drop all tables then run all up
  *
  * All delegate to Migration::console() for identical semantics.
  */
@@ -25,6 +24,10 @@ class MigrateCommand extends Command
 {
     protected static $defaultName = 'migrate';
 
+    /**
+     * Declare the optional target id, the migrate:up alias and the --dry-run
+     * option.
+     */
     protected function configure(): void
     {
         $this
@@ -34,6 +37,9 @@ class MigrateCommand extends Command
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Show which migrations would run without executing them');
     }
 
+    /**
+     * Run the pending migrations, up to the given id when one is given.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $args = ['up', $input->getArgument('id')];
@@ -43,6 +49,11 @@ class MigrateCommand extends Command
         return $this->runLegacy($args, $output);
     }
 
+    /**
+     * Run Migration::console() with $args (sub-command first; null and empty values
+     * are dropped), print what it echoed and returned, and return FAILURE when it
+     * throws an exception.
+     */
     protected function runLegacy(array $args, OutputInterface $output): int
     {
         $args = array_values(array_filter($args, fn($v) => $v !== null && $v !== ''));

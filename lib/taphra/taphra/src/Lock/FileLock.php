@@ -5,7 +5,7 @@ use Taphra\TaphraException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -15,9 +15,11 @@ class FileLock extends AbstractLock {
   protected $fileLength = 0;
 
   /**
+   * Try to take the lock without waiting: an exclusive flock() on a file
+   * named after the lock in the system temp folder.
    *
-   * @param mixed $lockName
-   * @param mixed $block
+   * @return bool true when the lock was taken, false when another holder has it.
+   * @throws TaphraException When the lock file cannot be written or flushed.
    */
   public function getLock(): bool {
     $lockName = $this->lockName;
@@ -40,11 +42,16 @@ class FileLock extends AbstractLock {
   }
 
   /**
+   * Release the lock taken with getLock() and remove its file.
    *
-   * @param mixed $lockName
+   * @return bool true when the lock was released; false when getLock() was not
+   *              called on this handle (nothing is held) or the unlock failed.
    */
   public function releaseLock(): bool {
     $lockName = $this->lockName;
+    if (!is_resource($this->fp)) {
+      return false;
+    }
     if (flock($this->fp, LOCK_UN)) {
       unlink(sys_get_temp_dir() . DIRECTORY_SEPARATOR . $lockName);
       return true;

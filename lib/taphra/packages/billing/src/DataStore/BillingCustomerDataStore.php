@@ -10,8 +10,14 @@ namespace Taphra\Billing\DataStore;
  */
 class BillingCustomerDataStore extends \Taphra\DataStore
 {
-    public string $objectName = 'billing_customers';
-    public string $connection = 'main';
+    public $objectName = 'billing_customers';
+    public $connection = 'main';
+
+    /** Without a connection name, Billing::connection() (billing.yml, else the app's default). */
+    public function __construct(string $connection = '', string $objectName = '')
+    {
+        parent::__construct($connection !== '' ? $connection : \Taphra\Billing\Billing::connection(), $objectName);
+    }
 
     /**
      * Find the row for a given owner model + provider, or null.

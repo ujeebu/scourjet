@@ -50,12 +50,13 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         return $ds->id;
     }
 
-    private function addRow(string $dsId, int $cycle, array $fields, string $host = 'clinic.example'): string
+    /** @param bool $rev saved as a pass saves a row, with the next row rev (a look for duplicates sees the rows changed) */
+    private function addRow(string $dsId, int $cycle, array $fields, string $host = 'clinic.example', bool $rev = false): string
     {
         $id = RunService::newRowId();
-        (new FileRowRepository($this->tmpDir . '/rows'))->save(new DatasetRow(
-            $id, $dsId, $cycle, $fields, ['host' => $host, 'url' => 'https://' . $host . '/'], [], 80, 'pending', null, $id,
-        ));
+        $row = new DatasetRow($id, $dsId, $cycle, $fields, ['host' => $host, 'url' => 'https://' . $host . '/'], [], 80, 'pending', null, $id);
+        $repo = new FileRowRepository($this->tmpDir . '/rows');
+        $rev ? $repo->saveWithNextRev($row) : $repo->save($row);
         return $id;
     }
 
@@ -467,34 +468,114 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertSame('Renamed', $this->svc->getDataset($id)->name);
     }
 
-    public function test_setup_find_duplicates_previews_then_merges(): void
+    /** Three rows, two of them one entity whose shared phone came after both were saved: [the dataset, its first, its second]. */
+    private function duplicatesSeed(): array
     {
-        $id = $this->seed();
-        $a = $this->addRow($id, 1, ['name' => 'Atelier Karim Benali', 'phone' => '+212 522 12 34 56'], 'dir-a.example');
-        $b = $this->addRow($id, 1, ['name' => 'Karim Benali', 'phone' => '+212522123456'], 'dir-b.example');
-        $this->addRow($id, 1, ['name' => 'Sara Haddad', 'phone' => '0522 99 99 99'], 'dir-b.example');
+        $id = $this->seed(['status' => 'done']);
+        $a = $this->addRow($id, 1, ['name' => 'Atelier Karim Benali', 'phone' => '+212 522 12 34 56'], 'dir-a.example', true);
+        $b = $this->addRow($id, 1, ['name' => 'Karim Benali', 'phone' => '+212522123456'], 'dir-b.example', true);
+        $this->addRow($id, 1, ['name' => 'Sara Haddad', 'phone' => '0522 99 99 99'], 'dir-b.example', true);
+        return [$id, $a, $b];
+    }
 
-        $this->tab($id, 'setup')->assertOk()->assertSee('Find duplicates')->assertSee('hx-get="/datasets/' . $id . '/duplicates"');
+    /** The workbook's duplicates line as the page has it: [its opening tag, its text]. */
+    private function dupesLine(string $body): array
+    {
+        $this->assertSame(1, preg_match('#(<p id="wb-dupes"[^>]*>)(.*?)</p>#s', $body, $m), 'the line is on the page');
+        return [$m[1], trim(preg_replace('/\s+/', ' ', strip_tags($m[2])))];
+    }
 
-        // The preview is a dry run: it lists the pair, and nothing changes.
-        $this->htmx('GET', '/datasets/' . $id . '/duplicates')->assertOk()
+    public function test_setup_keeps_the_rule_and_no_find_duplicates_button(): void
+    {
+        [$id] = $this->duplicatesSeed();
+        $this->tab($id, 'setup')->assertOk()->assertSee('id="ss-duplicates"')->assertSee('Treat the same name as one row')
+            ->assertDontSee('Find duplicates')->assertDontSee('/duplicates"')->assertDontSee('id="dup-review"');
+        // No review page: the address takes the merge's POST only (Taphra 1.0 answers another method 405, with Allow).
+        $this->get('/datasets/' . $id . '/duplicates')->assertStatus(405)->assertHeader('Allow', 'POST');
+    }
+
+    public function test_the_duplicates_line_shows_what_the_look_after_a_pass_found_and_hides_with_none(): void
+    {
+        [$id] = $this->duplicatesSeed();
+        // No look yet: no line.
+        [$tag, $text] = $this->dupesLine($this->get('/datasets/' . $id)->assertOk()->getBody());
+        $this->assertStringContainsString(' hidden', $tag);
+        $this->assertSame('', $text);
+
+        $this->svc->duplicateCheck()->afterPass($id);
+        $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
+        [$tag, $text] = $this->dupesLine($body);
+        $this->assertStringNotContainsString(' hidden', $tag);
+        $this->assertStringContainsString('class="wb-marks wb-marks--undo wb-dupes"', $tag, 'drawn as the marks line is');
+        $this->assertSame('1 row may be a duplicate · Review', $text);
+        $this->assertMatchesRegularExpression('#<a class="textbtn wb-marks__undo" href="\#details=duplicates" data-details="duplicates">Review</a>#', $body);
+        $this->assertLessThan(strpos($body, 'id="wb-dupes"'), strpos($body, 'id="wb-marks"'), 'under the marks line');
+        $this->assertLessThan(strpos($body, 'id="wb-gridbox"'), strpos($body, 'id="wb-dupes"'), 'above the table');
+
+        // Two pairs: the words count rows.
+        $this->addRow($id, 1, ['name' => 'Sara Haddad', 'phone' => '0522 99 99 99'], 'dir-c.example', true);
+        $this->svc->duplicateCheck()->afterPass($id);
+        $this->assertSame('2 rows may be duplicates · Review', $this->dupesLine($this->get('/datasets/' . $id)->getBody())[1]);
+
+        // A search with no duplicates at all: the line stays hidden after its look.
+        $clean = $this->seed(['status' => 'done']);
+        $this->addRow($clean, 1, ['name' => 'Clinique Atlas', 'phone' => '0522 10 10 10'], 'clinic.example', true);
+        $this->addRow($clean, 1, ['name' => 'Cabinet Nour', 'phone' => '0522 20 20 20'], 'clinic.example', true);
+        $this->svc->duplicateCheck()->afterPass($clean);
+        [$tag, $text] = $this->dupesLine($this->get('/datasets/' . $clean)->getBody());
+        $this->assertStringContainsString(' hidden', $tag);
+        $this->assertSame('', $text);
+    }
+
+    public function test_review_opens_the_pairs_at_duplicates_then_merges_them(): void
+    {
+        [$id, $a, $b] = $this->duplicatesSeed();
+        $this->svc->duplicateCheck()->afterPass($id);
+
+        // Review: Setup with the pairs at Duplicates, a dry run (nothing changes), and the line again out of band.
+        $r = $this->htmx('GET', '/datasets/' . $id . '/details/setup?review=duplicates')->assertOk()
+            ->assertSee('id="ss-duplicates"')->assertSee('id="dup-review"')
             ->assertSee('1 pair of rows is one entity: 3 rows would become 2')
             ->assertSee('Atelier Karim Benali')->assertSee('dir-b.example')->assertSee('Matched on phone +212522123456')
-            ->assertSee('Merge this pair');
+            ->assertSee('Merge this pair')->assertSee('name="answer" value="dismiss"')
+            ->assertSee('name="pairs[]" value="' . $a . ':' . $b . '"');
+        $this->assertSame('1 row may be a duplicate · Review', $this->dupesLine($r->getBody())[1]);
+        $this->assertStringContainsString('hx-swap-oob="true"', $this->dupesLine($r->getBody())[0]);
         $this->assertCount(3, $this->svc->rows($id));
 
-        // The preview posts exactly its pairs; nothing else is merged, and a stale pair is skipped.
-        $this->htmx('GET', '/datasets/' . $id . '/duplicates')->assertSee('name="pairs[]" value="' . $a . ':' . $b . '"');
-        $this->htmx('POST', '/datasets/' . $id . '/duplicates', [])->assertOk()->assertSee('Merged 0 pairs of rows.');
+        // The merge posts exactly its pairs; a stale pair is skipped; the line goes, and the grid is told to catch up.
+        $this->htmx('POST', '/datasets/' . $id . '/duplicates', [])->assertOk()->assertSee('Merged 0 pairs of rows.')->assertHeaderMissing('HX-Trigger');
         $this->assertCount(3, $this->svc->rows($id), 'no pair posted, nothing merged');
-        $this->htmx('POST', '/datasets/' . $id . '/duplicates', ['pairs' => [$a . ':' . $b, $b . ':' . $a]])->assertOk()
-            ->assertSee('Merged 1 pair of rows.')->assertSee('1 pair changed since the preview and was left as it is.');
+        $r = $this->htmx('POST', '/datasets/' . $id . '/duplicates', ['pairs' => [$a . ':' . $b, $b . ':' . $a], 'answer' => 'merge'])->assertOk()
+            ->assertSee('Merged 1 pair of rows.')->assertSee('1 pair changed since the preview and was left as it is.')
+            ->assertHeader('HX-Trigger', 'sj:rows-changed');
+        [$tag, $text] = $this->dupesLine($r->getBody());
+        $this->assertStringContainsString(' hidden', $tag);
+        $this->assertSame('', $text);
         $this->assertCount(2, $this->svc->rows($id));
         $this->assertSame($a, $this->svc->resolveRowId($id, $b));
-        $this->htmx('GET', '/datasets/' . $id . '/duplicates')->assertOk()->assertSee('No duplicates found among the stored rows.');
+        $this->assertSame([], \App\Lib\Harvester\Service\DuplicateCheck::of($this->svc->getDataset($id))['pairs']);
+        $this->htmx('GET', '/datasets/' . $id . '/details/setup?review=duplicates')->assertOk()->assertSee('No duplicates found among the stored rows.');
 
         // Without JS, the merge answers with the open sheet.
         $this->post('/datasets/' . $id . '/duplicates')->assertRedirect('/datasets/' . $id . '#details=setup');
+    }
+
+    public function test_dismiss_keeps_the_pairs_apart_and_the_line_away(): void
+    {
+        [$id, $a, $b] = $this->duplicatesSeed();
+        $this->svc->duplicateCheck()->afterPass($id);
+
+        $r = $this->htmx('POST', '/datasets/' . $id . '/duplicates', ['pairs' => [$a . ':' . $b], 'answer' => 'dismiss'])->assertOk()
+            ->assertSee('Dismissed 1 pair. Its rows stay apart and are not offered again.')->assertHeaderMissing('HX-Trigger');
+        $this->assertStringContainsString(' hidden', $this->dupesLine($r->getBody())[0]);
+        $this->assertCount(3, $this->svc->rows($id), 'nothing merged');
+
+        // Not offered again: Review lists nothing, a later look finds nothing, the line stays away.
+        $this->htmx('GET', '/datasets/' . $id . '/details/setup?review=duplicates')->assertOk()->assertSee('No duplicates found among the stored rows.');
+        $this->addRow($id, 1, ['name' => 'Cabinet Nour', 'phone' => '0522 20 20 20'], 'clinic.example', true);
+        $this->svc->duplicateCheck()->afterPass($id);
+        $this->assertStringContainsString(' hidden', $this->dupesLine($this->get('/datasets/' . $id)->getBody())[0]);
     }
 
     public function test_settings_tab_redirects_to_details_setup(): void

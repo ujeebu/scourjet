@@ -27,6 +27,10 @@ namespace Taphra;
  *   $schema->addIndex('users', 'email');
  *   $schema->addIndex('users', ['last_name', 'first_name'], 'idx_users_name');
  *   $schema->addIndex('users', 'email', unique: true);
+ *   $schema->addIndex('users', 'email', 'uq_live', true, where: 'deleted_at IS NULL');   // partial (PG/SQLite/MSSQL)
+ *   $schema->createExtension('pg_trgm');                                                   // PG only, no-op elsewhere
+ *   $schema->ginIndex('posts', 'search');                                                  // GIN on tsvector
+ *   $schema->ginIndex('posts', 'title', opclass: 'gin_trgm_ops');                          // trigram GIN
  *   $schema->dropIndex('users', 'idx_users_email');
  *
  *   // Foreign keys
@@ -45,6 +49,7 @@ class SchemaBuilder
     /** @var SqlDatabaseConnection */
     protected $connection;
 
+    /** Run the DDL on this connection; its database type picks the SQL dialect. */
     public function __construct(SqlDatabaseConnection $connection)
     {
         $this->connection = $connection;
@@ -170,23 +175,63 @@ class SchemaBuilder
      * @param string|array $columns   Single column name or array for composite index
      * @param string|null  $name      Index name; auto-generated as idx_{table}_{col[s]} if null
      * @param bool         $unique    Whether to create a UNIQUE index
+     * @param string|null  $where     Partial-index predicate (raw SQL, not quoted). PostgreSQL, SQLite
+     *                                and MSSQL (filtered index); MySQL has no partial indexes → DbException.
+     * @param string|null  $using     Access method, e.g. 'gin', 'gist', 'brin' (PostgreSQL only; ignored elsewhere)
+     * @param string|null  $opclass   Operator class appended to each column, e.g. 'gin_trgm_ops' (PostgreSQL only)
      */
-    public function addIndex($table, $columns, $name = null, $unique = false)
+    public function addIndex($table, $columns, $name = null, $unique = false, ?string $where = null, ?string $using = null, ?string $opclass = null)
     {
         $typeId   = $this->connection->getTypeId();
+        $pg       = $typeId === DatabaseConnection::CONNTYPE_POSTGRES;
         $qt       = $this->_quoteTable($table);
         $cols     = is_array($columns) ? $columns : [$columns];
         $idxName  = $name ?? 'idx_' . $table . '_' . implode('_', $cols);
         $uniqueKw = $unique ? 'UNIQUE ' : '';
-        $colList  = implode(', ', array_map([$this, '_quoteColumn'], $cols));
+        $colList  = implode(', ', array_map(function ($c) use ($pg, $opclass) {
+            return $this->_quoteColumn($c) . (($pg && $opclass) ? ' ' . $opclass : '');
+        }, $cols));
+
+        if ($where !== null && $typeId === DatabaseConnection::CONNTYPE_MYSQL) {
+            throw new \Taphra\Db\DbException('MySQL does not support partial indexes (WHERE on CREATE INDEX).');
+        }
+        $whereSql = $where !== null ? ' WHERE ' . $where : '';
+        $usingSql = ($pg && $using) ? ' USING ' . strtolower(preg_replace('/[^a-z0-9_]/i', '', $using)) : '';
 
         if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
             $qn = $this->_quoteColumn($idxName);
-            $this->connection->execute("CREATE {$uniqueKw}INDEX {$qn} ON {$qt} ({$colList})");
+            $this->connection->execute("CREATE {$uniqueKw}INDEX {$qn} ON {$qt} ({$colList}){$whereSql}");
         } else {
-            $qn = '"' . addslashes($idxName) . '"';
-            $this->connection->execute("CREATE {$uniqueKw}INDEX IF NOT EXISTS {$qn} ON {$qt} ({$colList})");
+            $qn = '"' . str_replace('"', '""', (string) $idxName) . '"';
+            $this->connection->execute("CREATE {$uniqueKw}INDEX IF NOT EXISTS {$qn} ON {$qt}{$usingSql} ({$colList}){$whereSql}");
         }
+    }
+
+    /**
+     * GIN index on a tsvector / jsonb / array column (PostgreSQL). Pass an operator
+     * class such as 'gin_trgm_ops' for trigram indexes (requires the pg_trgm
+     * extension — see createExtension()). Other drivers get a plain index.
+     *
+     * @param string      $table
+     * @param string      $column
+     * @param string|null $name     Index name; default idx_{table}_{column}_gin
+     * @param string|null $opclass  e.g. 'gin_trgm_ops', 'jsonb_path_ops'
+     */
+    public function ginIndex($table, $column, $name = null, ?string $opclass = null)
+    {
+        $this->addIndex($table, $column, $name ?? 'idx_' . $table . '_' . $column . '_gin', false, null, 'gin', $opclass);
+    }
+
+    /**
+     * CREATE EXTENSION IF NOT EXISTS (PostgreSQL). No-op on other drivers so
+     * migrations stay portable. Requires a role allowed to create extensions.
+     */
+    public function createExtension(string $name): void
+    {
+        if ($this->connection->getTypeId() !== DatabaseConnection::CONNTYPE_POSTGRES) {
+            return;
+        }
+        $this->connection->execute('CREATE EXTENSION IF NOT EXISTS "' . str_replace('"', '', $name) . '"');
     }
 
     /**
@@ -210,7 +255,7 @@ class SchemaBuilder
             $this->connection->execute("DROP INDEX {$qn} ON {$qt}");
         } else {
             // PostgreSQL, SQLite
-            $qn = '"' . addslashes($name) . '"';
+            $qn = '"' . str_replace('"', '""', (string) $name) . '"';
             $this->connection->execute("DROP INDEX IF EXISTS {$qn}");
         }
     }
@@ -334,9 +379,9 @@ class SchemaBuilder
             return; // pgvector only available on PostgreSQL
         }
 
-        $qt   = '"' . addslashes($table)  . '"';
-        $qc   = '"' . addslashes($column) . '"';
-        $name = '"' . addslashes($table . '_' . $column . '_' . $indexType . '_idx') . '"';
+        $qt   = '"' . str_replace('"', '""', (string) $table) . '"';
+        $qc   = '"' . str_replace('"', '""', (string) $column) . '"';
+        $name = '"' . str_replace('"', '""', (string) $table . '_' . $column . '_' . $indexType . '_idx') . '"';
         $type = strtolower($indexType) === 'ivfflat' ? 'ivfflat' : 'hnsw';
 
         $this->connection->execute(
@@ -350,23 +395,27 @@ class SchemaBuilder
     {
         $typeId = $this->connection->getTypeId();
         if ($typeId === DatabaseConnection::CONNTYPE_POSTGRES || $typeId === DatabaseConnection::CONNTYPE_SQLITE) {
-            return '"' . addslashes($table) . '"';
+            return '"' . str_replace('"', '""', (string) $table) . '"';
         }
         if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
             return '[' . str_replace(']', ']]', $table) . ']';
         }
-        return '`' . addslashes($table) . '`';
+        return '`' . str_replace('`', '``', (string) $table) . '`';
     }
 
+    /**
+     * Quote a column name for the connection's driver, doubling any quote
+     * character in it. A dotted name is quoted as a single identifier.
+     */
     private function _quoteColumn($column)
     {
         $typeId = $this->connection->getTypeId();
         if ($typeId === DatabaseConnection::CONNTYPE_POSTGRES || $typeId === DatabaseConnection::CONNTYPE_SQLITE) {
-            return '"' . addslashes($column) . '"';
+            return '"' . str_replace('"', '""', (string) $column) . '"';
         }
         if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
             return '[' . str_replace(']', ']]', $column) . ']';
         }
-        return '`' . addslashes($column) . '`';
+        return '`' . str_replace('`', '``', (string) $column) . '`';
     }
 }

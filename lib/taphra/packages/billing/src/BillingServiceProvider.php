@@ -17,17 +17,40 @@ use Taphra\ServiceProvider;
  *        namespace App\Providers;
  *        class BillingServiceProvider extends \Taphra\Billing\BillingServiceProvider {}
  *
- *   3. Use the scaffold command (not yet implemented — add to make:* suite):
- *        php taphra billing:install
+ * The billing tables use Billing::connection(): `connection` in billing.yml,
+ * else the connection of the app's AppDataStore (app_master in the skeleton).
  */
 class BillingServiceProvider extends ServiceProvider
 {
+    /**
+     * billing:migrate, billing:sync and billing:webhooks (they are Symfony
+     * Console commands; none when symfony/console is not installed).
+     *
+     * @return list<object>
+     */
+    public function commands(): array
+    {
+        if (!class_exists('Symfony\\Component\\Console\\Command\\Command')) {
+            return [];
+        }
+        return [
+            new Console\BillingMigrateCommand(),
+            new Console\BillingSyncCommand(),
+            new Console\BillingWebhooksCommand(),
+        ];
+    }
+
+    /** Bind the BillingManager and the default billing provider in the container. */
     public function register(): void
     {
         $this->app->bind(BillingManager::class, fn() => new BillingManager());
         $this->app->bind(BillingProviderInterface::class, fn() => Billing::provider());
     }
 
+    /**
+     * Share the container's manager with the Billing facade and add the billing
+     * commands to an app-bound console, when there is one.
+     */
     public function boot(): void
     {
         // Wire the container-managed manager into the static facade so that
@@ -35,12 +58,13 @@ class BillingServiceProvider extends ServiceProvider
         $manager = $this->app->get(BillingManager::class);
         Billing::setManager($manager);
 
-        // Register CLI commands with the console application
+        // An app that binds its own console gets the commands here; the
+        // Taphra console adds commands() by itself.
         if ($this->app->has('console')) {
             $console = $this->app->get('console');
-            $console->add(new Console\BillingMigrateCommand());
-            $console->add(new Console\BillingSyncCommand());
-            $console->add(new Console\BillingWebhooksCommand());
+            foreach ($this->commands() as $command) {
+                $console->add($command);
+            }
         }
     }
 }

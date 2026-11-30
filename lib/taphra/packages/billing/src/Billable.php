@@ -11,9 +11,9 @@ use Taphra\Billing\Results\SubscriptionResult;
 /**
  * Billable trait — adds billing capabilities to any model.
  *
- * Works with any class that exposes the current row via getRow() (DataStore,
- * plain object, etc.). Override billableId(), billableEmail(), and
- * billableName() if your model uses different field names.
+ * Works on a DataStore (its active record after read()) and on any class
+ * with getRow() or toArray() (see billableRow()). Override billableId(),
+ * billableEmail(), and billableName() if your model uses different field names.
  *
  * Usage:
  *   class UserDataStore extends DataStore {
@@ -30,40 +30,62 @@ trait Billable
 
     protected function billableId(): int
     {
-        return (int) ($this->getRow()['id'] ?? 0);
+        return (int) ($this->billableRow()['id'] ?? 0);
     }
 
+    /** The model's `email` field, '' when it has none. */
     protected function billableEmail(): string
     {
-        return (string) ($this->getRow()['email'] ?? '');
+        return (string) ($this->billableRow()['email'] ?? '');
     }
 
+    /** The model's `name` field, falling back to its email. */
     protected function billableName(): string
     {
-        return (string) ($this->getRow()['name'] ?? $this->billableEmail());
+        return (string) ($this->billableRow()['name'] ?? $this->billableEmail());
+    }
+
+    /**
+     * The model's current row: a DataStore's active record (after read()),
+     * else getRow() or toArray() when the class has one, else its public
+     * properties. Override for any other model.
+     *
+     * @return array<string, mixed>
+     */
+    protected function billableRow(): array
+    {
+        if ($this instanceof \Taphra\DataStore) {
+            return $this->getActiveRecord();
+        }
+        foreach (['getRow', 'toArray'] as $method) {
+            if (method_exists($this, $method)) {
+                $row = $this->{$method}();
+                return is_array($row) ? $row : (array) $row;
+            }
+        }
+        return get_object_vars($this);
     }
 
     // ── DataStore factory methods (override in tests to inject stubs) ─────────
 
     protected function billingCustomerDataStore(): BillingCustomerDataStore
     {
-        $conn = $this->billingConnectionName();
-        return $conn !== 'main' ? new BillingCustomerDataStore($conn) : new BillingCustomerDataStore();
+        return new BillingCustomerDataStore($this->billingConnectionName());
     }
 
+    /** DataStore for billing_subscriptions on the billing connection. */
     protected function billingSubscriptionDataStore(): BillingSubscriptionDataStore
     {
-        $conn = $this->billingConnectionName();
-        return $conn !== 'main' ? new BillingSubscriptionDataStore($conn) : new BillingSubscriptionDataStore();
+        return new BillingSubscriptionDataStore($this->billingConnectionName());
     }
 
     /**
-     * Database connection name to use for billing tables.
+     * Database connection name to use for billing tables (Billing::connection()).
      * Override to use a dedicated billing database connection.
      */
     protected function billingConnectionName(): string
     {
-        return 'main';
+        return Billing::connection();
     }
 
     // ── Customer ──────────────────────────────────────────────────────────────

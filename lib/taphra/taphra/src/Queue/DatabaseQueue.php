@@ -7,7 +7,7 @@ use Taphra\SchemaBuilder;
 use Taphra\TableBlueprint;
 
 /*
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 */
 
 /**
@@ -26,6 +26,9 @@ Taphra (http://www.taphra.com)
  *   default:
  *     type:       database
  *     connection: myapp        # key in databases.yml; defaults to "default"
+ *
+ * Payloads are stored with QueuePayload: strings as they are, arrays and
+ * other values as JSON that pull() decodes again.
  *
  * pull() uses a polling loop (sleep 1 s between polls).  For
  * sub-millisecond pickup latency in production, use the Redis driver.
@@ -62,7 +65,10 @@ class DatabaseQueue extends AbstractQueue
         $stmt = $this->conn->statementPrepare(
             'INSERT INTO _queue_jobs_ (queue, payload) VALUES (:queue, :payload)'
         );
-        $this->conn->statementExecute($stmt, [':queue' => $queueName, ':payload' => $msgOrJob->getData()]);
+        $this->conn->statementExecute($stmt, [
+            ':queue'   => $queueName,
+            ':payload' => QueuePayload::encode($msgOrJob->getData()),
+        ]);
         return (int) $this->conn->lastInsertId();
     }
 
@@ -81,7 +87,7 @@ class DatabaseQueue extends AbstractQueue
         while (true) {
             $row = $this->reserveNext($queueName);
             if ($row) {
-                return new QueueJobOrMessage($this, $row['payload'], (string) $row['id']);
+                return new QueueJobOrMessage($this, QueuePayload::decode($row['payload']), (string) $row['id']);
             }
             if ($timeout === 0 || time() >= $deadline) {
                 return null;
@@ -90,6 +96,12 @@ class DatabaseQueue extends AbstractQueue
         }
     }
 
+    /**
+     * Fetch a job by its row id, whatever its status (ready, reserved or failed).
+     * Finished jobs are deleted, so they are not found.
+     *
+     * @return QueueJobOrMessage|null null when no row has that id.
+     */
     public function getJobById(string $jobId): ?QueueJobOrMessage
     {
         $this->ensureTable();
@@ -101,7 +113,7 @@ class DatabaseQueue extends AbstractQueue
         if (!$row) {
             return null;
         }
-        return new QueueJobOrMessage($this, $row['payload'], (string) $row['id']);
+        return new QueueJobOrMessage($this, QueuePayload::decode($row['payload']), (string) $row['id']);
     }
 
     /** Mark job as failed/buried (keeps row for inspection). */

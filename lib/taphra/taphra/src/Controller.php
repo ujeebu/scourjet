@@ -6,7 +6,7 @@ use Taphra\Cache\CacheRules;
 use Taphra\Cache\CacheStats;
 
 /*
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 */
 
 /**
@@ -67,6 +67,11 @@ class Controller extends TaphraObject {
    */
   protected $widgets = array();
 
+  /**
+   * Empty: the FrontController sets the controller's name and action after
+   * creating it (with no arguments), so a subclass constructor must not
+   * require parameters.
+   */
   public function __construct() {}
 
   /**
@@ -199,7 +204,6 @@ class Controller extends TaphraObject {
         
         //to be used in the layout
         $actionVars = $viewParams;
-//        unset($actionVars['view']);
         
         $layoutLocalVars = array(
                                 "viewContent" => $content,
@@ -303,7 +307,6 @@ class Controller extends TaphraObject {
    * @return string|bool                  HTML string when $output=false, true when echoed.
    */
   public function renderElement(string $elementName, array $params = [], bool $output = true, CacheRules|null $cacheRules = null): string|bool {
-//    $elementPath = APP_ELEMENT_PATH . SEP . $this->name . SEP . $elementName . ".elm.php";
     $elementPath = APP_ELEMENT_PATH . SEP . $elementName . ".elm.php";
 
     if ($cacheRules !== null) {
@@ -361,7 +364,7 @@ class Controller extends TaphraObject {
       return false;
 
     //Instantiate widget
-    $widgetClass = getInstance()->getInflector()->studlyCaps($widgetName) . "Widget";
+    $widgetClass = \Taphra\Framework::getInstance()->getInflector()->studlyCaps($widgetName) . "Widget";
     
     try {
       $widget = new $widgetClass($this->view, $this);
@@ -383,7 +386,7 @@ class Controller extends TaphraObject {
    * @param  string $url Destination URL.
    * @return never
    */
-  public function redirect(string $url): never
+  protected function redirect(string $url): never
   {
     header("Location: $url");
     exit(0);
@@ -395,7 +398,7 @@ class Controller extends TaphraObject {
    * @return string  URL-safe theme slug, or empty string if no theme is set.
    */
   public function getNormalizedThemeName(): string {
-    return $this->theme ? trim(getInstance()->getInflector()->slug($this->theme)) : "";
+    return $this->theme ? trim(\Taphra\Framework::getInstance()->getInflector()->slug($this->theme)) : "";
   }
 
   // -------------------------------------------------------------------------
@@ -403,8 +406,9 @@ class Controller extends TaphraObject {
   // -------------------------------------------------------------------------
 
   /**
-   * Set to true in a subclass to auto-verify CSRF tokens on mutating requests
-   * (POST, PUT, PATCH, DELETE) in beforeAction().
+   * Set to true in a subclass to auto-verify CSRF tokens in beforeAction() on
+   * every request that is not GET, HEAD or OPTIONS. The skeleton's
+   * AppController turns it on.
    *
    * @var bool
    */
@@ -419,7 +423,7 @@ class Controller extends TaphraObject {
    * @param string $formId  Per-form identifier; defaults to 'default'
    * @return string         <input type="hidden" name="_csrf_token" value="...">
    */
-  public function csrf(string $formId = ''): string
+  protected function csrf(string $formId = ''): string
   {
     $token = Security::generateCsrfToken($formId);
     $id    = htmlspecialchars($formId !== '' ? $formId : 'default', ENT_QUOTES, 'UTF-8');
@@ -448,8 +452,11 @@ class Controller extends TaphraObject {
    */
   public function beforeAction() {
     if ($this->autoVerifyCsrf) {
+      // Every method but the safe ones (GET, HEAD, OPTIONS) can change state,
+      // custom verbs included. Routes that bind an action to POST keep GET
+      // away from it (405), so a link or an <img> cannot run it.
       $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-      if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+      if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
         $this->verifyCsrf();
       }
     }
@@ -475,10 +482,17 @@ class Controller extends TaphraObject {
    *     });
    *   }
    *
-   * @param  callable|\Generator  $source  A Generator or a callable that returns one
+   * @param  \Generator|\Closure  $source  A Generator, or a closure that returns one
+   *                                    (a string or array callable is not accepted)
    */
-  public function sse(\Generator|callable $source): never
+  protected function sse(\Generator|\Closure $source): never
   {
+    // Release the session lock: a long stream must not block the user's
+    // other requests (session values set during the stream are not saved).
+    if (session_status() === PHP_SESSION_ACTIVE) {
+      session_write_close();
+    }
+
     // Disable output buffering so chunks reach the client immediately
     while (ob_get_level() > 0) {
       ob_end_clean();
@@ -488,7 +502,7 @@ class Controller extends TaphraObject {
     header('Cache-Control: no-cache');
     header('X-Accel-Buffering: no'); // nginx: disable proxy buffering
 
-    if (is_callable($source) && !($source instanceof \Generator)) {
+    if ($source instanceof \Closure) {
       $source = $source();
     }
 
@@ -529,7 +543,7 @@ class Controller extends TaphraObject {
   /**
    * The CSS id/selector of the HTMX target element, or empty string.
    */
-  public function htmxTarget(): string
+  protected function htmxTarget(): string
   {
     return $_SERVER['HTTP_HX_TARGET'] ?? '';
   }
@@ -537,7 +551,7 @@ class Controller extends TaphraObject {
   /**
    * The id of the element that triggered the HTMX request, or empty string.
    */
-  public function htmxTrigger(): string
+  protected function htmxTrigger(): string
   {
     return $_SERVER['HTTP_HX_TRIGGER'] ?? '';
   }
@@ -545,7 +559,7 @@ class Controller extends TaphraObject {
   /**
    * The name of the element that triggered the HTMX request, or empty string.
    */
-  public function htmxTriggerName(): string
+  protected function htmxTriggerName(): string
   {
     return $_SERVER['HTTP_HX_TRIGGER_NAME'] ?? '';
   }
@@ -553,7 +567,7 @@ class Controller extends TaphraObject {
   /**
    * The browser URL at the time of the HTMX request, or empty string.
    */
-  public function htmxCurrentUrl(): string
+  protected function htmxCurrentUrl(): string
   {
     return $_SERVER['HTTP_HX_CURRENT_URL'] ?? '';
   }
@@ -578,7 +592,7 @@ class Controller extends TaphraObject {
    * @param  bool   $output    True to echo; false to return the HTML string
    * @return string|bool
    */
-  public function renderPartial(string $viewName, array $vars = [], bool $output = true)
+  protected function renderPartial(string $viewName, array $vars = [], bool $output = true)
   {
     $viewPath = APP_VIEW_PATH . SEP . strtolower($this->name) . SEP . $viewName . '.tpl.php';
     $viewVars = array_merge(get_object_vars($this), $vars);
@@ -594,7 +608,7 @@ class Controller extends TaphraObject {
    * @param string $url  Destination URL
    * @return never
    */
-  public function htmxRedirect(string $url): never
+  protected function htmxRedirect(string $url): never
   {
     header('HX-Redirect: ' . $url);
     exit(0);
@@ -605,7 +619,7 @@ class Controller extends TaphraObject {
    *
    * @return never
    */
-  public function htmxRefresh(): never
+  protected function htmxRefresh(): never
   {
     header('HX-Refresh: true');
     exit(0);
@@ -616,7 +630,7 @@ class Controller extends TaphraObject {
    *
    * @return $this
    */
-  public function htmxPushUrl(string $url): self
+  protected function htmxPushUrl(string $url): self
   {
     header('HX-Push-Url: ' . $url);
     return $this;
@@ -628,7 +642,7 @@ class Controller extends TaphraObject {
    *
    * @return $this
    */
-  public function htmxReswap(string $strategy): self
+  protected function htmxReswap(string $strategy): self
   {
     header('HX-Reswap: ' . $strategy);
     return $this;
@@ -640,7 +654,7 @@ class Controller extends TaphraObject {
    * @param  string $selector  CSS selector
    * @return $this
    */
-  public function htmxRetarget(string $selector): self
+  protected function htmxRetarget(string $selector): self
   {
     header('HX-Retarget: ' . $selector);
     return $this;
@@ -656,7 +670,7 @@ class Controller extends TaphraObject {
    * @param  string|array $event
    * @return $this
    */
-  public function htmxTriggerEvent(string|array $event): self
+  protected function htmxTriggerEvent(string|array $event): self
   {
     if (is_array($event)) {
       header('HX-Trigger: ' . json_encode($event, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
@@ -703,8 +717,6 @@ class Controller extends TaphraObject {
       return array_intersect_key($data, $rules);
     }
 
-    $this->withErrors($v->errors(), $data);
-
     // JSON / API client
     $accept      = $_SERVER['HTTP_ACCEPT']   ?? '';
     $contentType = $_SERVER['CONTENT_TYPE']  ?? '';
@@ -712,6 +724,9 @@ class Controller extends TaphraObject {
                 || strpos($contentType, 'application/json') !== false;
 
     if ($isJson) {
+      // The errors go back in the response; nothing is flashed for a next page.
+      $this->errors = new \Taphra\Http\ErrorBag($v->errors());
+      \Taphra\Http\ErrorBag::setCurrent($this->errors);
       http_response_code(422);
       header('Content-Type: application/json; charset=utf-8');
       echo json_encode([
@@ -724,7 +739,8 @@ class Controller extends TaphraObject {
       exit(1);
     }
 
-    // Traditional form: flash and redirect back
+    // Traditional form: flash errors and input (never passwords), redirect back
+    $this->withErrors($v->errors(), $data);
     $back = $_SERVER['HTTP_REFERER'] ?? '/';
     $this->redirect($back);
     exit(0); // redirect() already exits; this silences static analysis
@@ -732,7 +748,8 @@ class Controller extends TaphraObject {
 
   /**
    * Set validation errors on this controller and register them globally for
-   * the error() helper. Also flashes them to the session.
+   * the error() helper. Also flashes them (and $old, without password-like
+   * fields) to the session for the next page, e.g. after a redirect back.
    *
    * Call this manually when you need to re-display a form with errors without
    * going through validate() — e.g. after a database conflict:
@@ -750,10 +767,9 @@ class Controller extends TaphraObject {
     \Taphra\Http\ErrorBag::setCurrent($bag);
     $this->errors = $bag;
 
-    $_SESSION['_wa_errors'] = $errors;
-    if (!empty($old)) {
-      $_SESSION['_wa_old'] = $old;
-    }
+    // Stored in the session (started if needed) for the page that shows the
+    // form again; password-like fields are not kept as old input.
+    \Taphra\Http\FormFlash::put($errors, $old);
 
     return $this;
   }
@@ -771,8 +787,7 @@ class Controller extends TaphraObject {
    */
   protected function errors(): \Taphra\Http\ErrorBag
   {
-    $raw = $_SESSION['_wa_errors'] ?? [];
-    unset($_SESSION['_wa_errors']);
+    $raw = \Taphra\Http\FormFlash::pullErrors();
 
     $bag = new \Taphra\Http\ErrorBag($raw);
     \Taphra\Http\ErrorBag::setCurrent($bag);

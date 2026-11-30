@@ -10,6 +10,12 @@ namespace Taphra\Container;
  */
 class TaphraContainerFactory
 {
+    /**
+     * Build a container with the core services bound: logger (also as
+     * LoggerInterface), cache, router, config (the Config class name, for static
+     * calls), request and pipeline. Each service is built on its first get() and
+     * then reused. Also gives DataStore its own file logger.
+     */
     public static function create(): Container
     {
         $c = new Container();

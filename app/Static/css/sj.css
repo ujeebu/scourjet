@@ -598,7 +598,6 @@ form.inline { display: inline-flex; margin: 0; }
 .fmore > summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .fmore[open] > summary { margin-bottom: 10px; }
 .danger:not(.btn) { margin: 6px 0 0; border-top: 1px solid var(--grey-3); padding-top: 14px; }   /* not a red button: the confirm's Stop is .btn.danger and keeps its own box */
-.dup-find form { align-self: flex-start; }
 .dup-list { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.45; max-height: 320px; overflow-y: auto; overflow-wrap: anywhere; }
 .dup-list li { border-top: 1px solid var(--grey-3); padding-top: 6px; }
 .dup-list .muted { color: var(--grey); }
@@ -669,7 +668,8 @@ details.rm[open] { flex-basis: 100%; }
 .cc-colpane .cmform { max-inline-size: 420px; }
 .cc-colpane .cmact { justify-content: flex-start; }
 .cc-colpane__shown { display: flex; flex-wrap: wrap; gap: 8px; }
-/* The line under the workbook's toolbar (#wb-marks, _state/marks): the latest mark and its Undo, or what marks are for. */
+/* The line under the workbook's toolbar (#wb-marks, _state/marks): the latest mark and its Undo, or what marks are for.
+   The duplicates line under it (#wb-dupes, _state/dupes) is drawn the same, its Review as the Undo. */
 .wb-marks { display: block; margin: 0; padding-block: 4px; padding-inline: 12px; border-block-end: 1px solid var(--grid);
   background: var(--paper); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .wb-marks[hidden] { display: none; }
@@ -754,6 +754,35 @@ details.rm[open] { flex-basis: 100%; }
 .totalrow small { color: var(--grey); font-weight: 500; }
 .moreline { padding: 11px 22px; border-bottom: 1px solid var(--grey-3); }
 .empty-p { padding: 22px; color: var(--grey); margin: 0; }
+/* Usage's tabs (Credits, Storage): the Settings tab row, as hash links (role tab). */
+.tabrow a[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+/* Usage, Storage (costs/_storage): the figures, the search box and sort, then the searches, their header in view. */
+.store-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 22px; }
+.store-tools input[type="search"] { flex: 1 1 240px; min-width: 0; border: var(--b); border-radius: 10px; padding: 7px 12px; background: var(--paper); }
+.store-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+.store-table th { position: sticky; top: 0; z-index: 1; background: var(--paper); text-align: left; font-size: 11.5px; font-weight: 600; color: var(--grey);
+  padding: 8px 22px 8px 0; border-block: 1px solid var(--grey-3); }
+.store-table td { padding: 12px 22px 12px 0; border-bottom: 1px solid var(--grey-3); vertical-align: baseline; }
+.store-table :is(th, td):first-child { padding-left: 22px; }
+.store-table .num { width: 96px; text-align: right; white-space: nowrap; }
+.store-table .num:last-child { width: 112px; }
+.store-table .nm a { font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.store-table .nm a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) {
+  .store-tools { padding: 12px 16px; }
+  .store-tools input[type="search"] { min-height: 40px; }
+  .store-table, .store-table thead, .store-table tbody { display: block; }
+  .store-table thead { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+  .store-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; padding-inline: 16px; }
+  .store-table tbody tr { border-bottom: 1px solid var(--grey-3); padding-block: 10px; }
+  .store-table th { position: static; padding: 8px 0; border: 0; }
+  .store-table th:first-child { display: none; }
+  .store-table td { padding: 0; border: 0; }
+  .store-table td.nm { grid-column: 1 / -1; padding-bottom: 4px; }
+  .store-table :is(th, td):first-child { padding-left: 0; }
+  .store-table .num, .store-table .num:last-child { width: auto; text-align: left; }
+  .store-table thead tr { border-block: 1px solid var(--grey-3); }
+}
 .legend { display: flex; flex-direction: column; gap: 11px; }
 .legend > div { display: flex; align-items: center; gap: 8px; }
 .legend .num { margin-left: auto; }
@@ -1200,7 +1229,7 @@ button.is-busy:not(.btn) > .spin, a.is-busy:not(.btn) > .spin { margin-right: 6p
 .btn:not(.ghost).is-busy.busy-over > .spin { border-color: var(--paper); border-right-color: transparent; }
 a.is-busy { pointer-events: none; }
 [aria-busy="true"]:not(button):not(a) { cursor: progress; }
-#details-pane[aria-busy="true"] > *, #sj-settings-form[aria-busy="true"], #sj-knowledge[aria-busy="true"] > :not(form), #dup-preview[aria-busy="true"], #wb-head[aria-busy="true"] { opacity: .55; transition: opacity .15s .1s; }
+#details-pane[aria-busy="true"] > *, #sj-settings-form[aria-busy="true"], #sj-knowledge[aria-busy="true"] > :not(form), #wb-head[aria-busy="true"] { opacity: .55; transition: opacity .15s .1s; }
 .pane-loading { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
 /* The live stream's connection, next to the last update time. */
 .live-conn { font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
@@ -1309,8 +1338,9 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .sgc-ftitle { display: none; }
 .sgc-acts { margin-top: 2px; }
 .dup-rule { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.dup-find { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--grey-3); padding-top: 10px; }
-.dup-find .hint { margin: 0; }
+/* Duplicates, opened by Review on the workbook's line (#wb-dupes): the pairs, their merge and Dismiss, then what was done. */
+.dup-review { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--grey-3); padding-top: 10px; }
+.dup-review .msg, .dup-review .hint { margin: 0; }
 .danger-zone { border-color: var(--st-stop-bg); gap: 0; }
 .dz-row { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 0; }
 .dz-row:first-child { padding-top: 0; }
@@ -1461,8 +1491,9 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .pc-sticky { position: sticky; bottom: -14px; z-index: 2; background: var(--paper); margin: 0 -18px -14px; padding: 0 18px 14px; display: flex; flex-direction: column; gap: 8px; }
 .pc-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--grey-3); }
 .pc-go form { flex: 1 1 100%; margin: 0; font-size: 12.5px; }
-.pc-go .btns { display: inline-flex; align-items: center; gap: 14px; margin-left: auto; }
-.pc-adv { font-weight: 600; font-size: 13px; color: var(--ink); }
+.pc-go .btns { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 14px; margin-left: auto; }
+.pc-go .btns form { flex: 0 0 auto; }   /* a button's own form (Look first, Skip the look) sits in the row, never on a line of its own */
+.pc-adv { font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .pc-why { margin: 0; flex: 1 1 100%; text-align: right; }
 .pc-prompt { display: flex; gap: 6px; align-items: center; }
 .pc-prompt input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 14px; }
@@ -1493,7 +1524,18 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .pc-time-own input[type="number"] { flex: 0 1 6em; width: 6em; text-align: right; }
 .pc-time-own select { width: auto; padding-inline: 8px; }
 .pc-qs .pc-q-err { margin: 0; font-size: 13px; }
-.pc-qs-go { display: flex; justify-content: flex-end; }
+.pc-qs-go { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.pc-qs[data-sending] .pc-qq { opacity: .6; }
+/* The reading's best guess, first among a question's options; the "Other" box, a choice of its own, for the person's words. */
+.pc-best { flex: none; padding: 2px 7px; border: 1px solid var(--grey-2); border-radius: 999px; background: var(--paper); color: var(--ink-2);
+  font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.pc-own { flex: 1 1 100%; cursor: text; }
+.pc-own-k { flex: none; color: var(--ink-2); }
+/* The box is its label's: the label is the touch target (a phone's 44px input rule is not this one's). */
+.plancard .pc-own input[type="text"] { flex: 1 1 auto; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 2px 0; border: 0; border-radius: 0; background: transparent;
+  font: inherit; color: inherit; outline: none; box-shadow: none; }
+.pc-own:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pc-own:has(input:not(:placeholder-shown)) { border-color: var(--ink); background: var(--hdr); }
 .pc-list li.pc-as { flex-wrap: wrap; align-items: baseline; }
 .pc-as .pc-v { flex: 1 1 0; min-width: 0; }   /* the words wrap, the pencil stays at the right of the first line */
 .pc-as-k { color: var(--ink-2); }

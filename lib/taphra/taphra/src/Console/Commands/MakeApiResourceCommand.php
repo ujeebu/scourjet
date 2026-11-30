@@ -7,38 +7,35 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Taphra\Console\AppBaseClass;
+use Taphra\Console\GeneratorInput;
 
 /**
  * `php taphra make:api-resource <Name> [--prefix=/api/v1] [--connection=app_master]`
  *
  * Scaffolds a complete REST resource in one command:
- *   • app/Controllers/Api<Name>Controller.php    (extends AppRestController)
- *   • app/DataStores/<Name>DataStore.class.php
+ *   • app/Controllers/Api<Name>Controller.php    (extends AppRestController,
+ *     which is written too when the app has none)
+ *   • app/DataStores/<Name>DataStore.php
  *
- * Also prints the routes.yml snippet to add.
+ * Also prints the routes.yml snippet to add, one section per HTTP method:
  *
- * Example:
- *   php taphra make:api-resource User --prefix=/api/v1
- *
- *   Creates:
- *     app/Controllers/ApiUserController.php
- *     app/DataStores/UserDataStore.class.php
- *
- *   Prints to console:
- *     # Add to app/Config/routes.yml → groups:
- *     api_v1:
- *       prefix: /api/v1
- *       routes:
- *         GET  /users:          ApiUserController/index
- *         GET  /users/{id:\d+}: ApiUserController/show
- *         POST /users:          ApiUserController/create
- *         ...
+ *   GET:
+ *     /api/v1/users:          apiUser/index
+ *     /api/v1/users/{id:\d+}: apiUser/show
+ *   POST:
+ *     /api/v1/users:          apiUser/create
+ *   ...
  */
 #[AsCommand(name: 'make:api-resource')]
 class MakeApiResourceCommand extends Command
 {
     protected static $defaultName = 'make:api-resource';
 
+    /**
+     * Declare the name argument and the --prefix (default /api/v1), --connection
+     * (default app_master) and --no-datastore options.
+     */
     protected function configure(): void
     {
         $this
@@ -49,6 +46,13 @@ class MakeApiResourceCommand extends Command
             ->addOption('no-datastore', null, InputOption::VALUE_NONE, 'Skip DataStore generation');
     }
 
+    /**
+     * Write Api<Name>Controller.php in APP_CTRL_PATH and, unless --no-datastore is
+     * given, app/DataStores/<Name>DataStore.php (kept when it exists), then print
+     * the routes to add. AppRestController is written first when the app lacks it.
+     * The table is the snake_case name plus "s" (BlogPost gives blog_posts). Fails
+     * when the controller exists; a bad name, prefix or connection returns INVALID.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (!defined('APP_PATH') || !defined('APP_CTRL_PATH')) {
@@ -56,10 +60,22 @@ class MakeApiResourceCommand extends Command
             return Command::FAILURE;
         }
 
-        $name       = ucfirst($input->getArgument('name'));
+        $name       = ucfirst((string) $input->getArgument('name'));
+        if (!GeneratorInput::isClassName($name)) {
+            $output->writeln(GeneratorInput::classNameError($name));
+            return Command::INVALID;
+        }
         $prefix     = rtrim((string) $input->getOption('prefix'), '/');
         $conn       = (string) $input->getOption('connection');
         $skipDs     = (bool) $input->getOption('no-datastore');
+        if (!GeneratorInput::isRoutePrefix($prefix)) {
+            $output->writeln(GeneratorInput::valueError('route prefix', $prefix, '--prefix=/api/v1'));
+            return Command::INVALID;
+        }
+        if (!GeneratorInput::isConnection($conn)) {
+            $output->writeln(GeneratorInput::valueError('connection name', $conn, '--connection=app_master'));
+            return Command::INVALID;
+        }
         $tableName  = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $name)) . 's'; // StudlyCaps → snake_case plural
         $routeBase  = '/' . $tableName;
 
@@ -72,6 +88,10 @@ class MakeApiResourceCommand extends Command
             return Command::FAILURE;
         }
 
+        if (AppBaseClass::restController($output) === false) {
+            return Command::FAILURE;
+        }
+
         $ns = defined('APP_NAMESPACE') ? APP_NAMESPACE : '';
         file_put_contents($ctrlFile, $this->controllerStub($name, $tableName, $prefix, $ns));
         $output->writeln("<info>Controller created:</info> {$ctrlFile}");
@@ -80,13 +100,13 @@ class MakeApiResourceCommand extends Command
 
         if (!$skipDs) {
             $dsDir  = APP_PATH . DIRECTORY_SEPARATOR . 'DataStores';
-            $dsFile = $dsDir . DIRECTORY_SEPARATOR . "{$name}DataStore.class.php";
+            $dsFile = $dsDir . DIRECTORY_SEPARATOR . "{$name}DataStore.php";
 
             if (!is_dir($dsDir)) {
                 mkdir($dsDir, 0755, true);
             }
 
-            if (file_exists($dsFile)) {
+            if (file_exists($dsFile) || file_exists($dsDir . DIRECTORY_SEPARATOR . "{$name}DataStore.class.php")) {
                 $output->writeln("<comment>DataStore already exists, skipping:</comment> {$dsFile}");
             } else {
                 file_put_contents($dsFile, $this->datastoreStub($name, $tableName, $conn, $ns));
@@ -96,18 +116,26 @@ class MakeApiResourceCommand extends Command
 
         // ── Routes hint ───────────────────────────────────────────────────────
 
+        $target = 'api' . $name;
+        $list   = "{$prefix}{$routeBase}";
+        $one    = "{$prefix}{$routeBase}/{id:\d+}";
+        $width  = strlen($one) + 2;
+        $line   = static fn(string $path, string $action): string => '    ' . str_pad($path . ':', $width) . "{$target}/{$action}";
+
         $output->writeln('');
-        $output->writeln('<comment>Add to app/Config/routes.yml (under groups:):</comment>');
+        $output->writeln('<comment>Add to app/Config/routes.yml (merge into the method sections you already have):</comment>');
         $output->writeln('');
-        $output->writeln("  groups:");
-        $output->writeln("    {$tableName}:");
-        $output->writeln("      prefix: {$prefix}");
-        $output->writeln("      routes:");
-        $output->writeln("        GET {$routeBase}:           Api{$name}Controller/index");
-        $output->writeln("        GET {$routeBase}/{{id:\\\\d+}}: Api{$name}Controller/show");
-        $output->writeln("        POST {$routeBase}:          Api{$name}Controller/create");
-        $output->writeln("        PUT {$routeBase}/{{id:\\\\d+}}:  Api{$name}Controller/update");
-        $output->writeln("        DELETE {$routeBase}/{{id:\\\\d+}}: Api{$name}Controller/delete");
+        foreach ([
+            'GET'    => [[$list, 'index'], [$one, 'show']],
+            'POST'   => [[$list, 'create']],
+            'PUT'    => [[$one, 'update']],
+            'DELETE' => [[$one, 'delete']],
+        ] as $method => $routes) {
+            $output->writeln("  {$method}:");
+            foreach ($routes as [$path, $action]) {
+                $output->writeln($line($path, $action));
+            }
+        }
         $output->writeln('');
 
         return Command::SUCCESS;
@@ -129,7 +157,7 @@ class MakeApiResourceCommand extends Command
 /**
  * REST API resource: {$name}
  *
- * Routes (add to routes.yml → groups):
+ * Routes (add to routes.yml, one section per HTTP method):
  *   GET    {$fullGet}           → index   (list)
  *   GET    {$fullGet}/{id}      → show    (single record)
  *   POST   {$fullGet}           → create
@@ -137,15 +165,6 @@ class MakeApiResourceCommand extends Command
  *   DELETE {$fullGet}/{id}      → delete
  */
 class Api{$name}Controller extends AppRestController {
-
-  /** @var {$name}DataStore */
-  private \${$lcName}Store;
-
-  public function __construct() {
-    \$this->{$lcName}Store = new {$name}DataStore();
-  }
-
-  // ---------------------------------------------------------------------------
 
   /**
    * @ApiTag("{$name}")
@@ -159,16 +178,16 @@ class Api{$name}Controller extends AppRestController {
     \$page    = max(1, (int) (\$_GET['page']     ?? 1));
     \$perPage = min(100, max(1, (int) (\$_GET['per_page'] ?? 20)));
 
-    \$paginated = \$this->{$lcName}Store->query()
+    \$result = (new {$name}DataStore())->query()
         ->orderBy('id', 'DESC')
         ->paginate(\$perPage, \$page);
 
     return \$this->json([
-      'data'       => \$paginated->items(),
-      'total'      => \$paginated->total(),
-      'per_page'   => \$paginated->perPage(),
-      'page'       => \$paginated->currentPage(),
-      'last_page'  => \$paginated->lastPage(),
+      'data'      => \$result->items,
+      'total'     => \$result->total,
+      'per_page'  => \$result->perPage,
+      'page'      => \$result->currentPage,
+      'last_page' => \$result->lastPage,
     ]);
   }
 
@@ -183,7 +202,7 @@ class Api{$name}Controller extends AppRestController {
    * @ApiSecurity("bearerAuth")
    */
   public function show(\$id) {
-    \$record = \$this->{$lcName}Store->findOne(['id' => (int) \$id]);
+    \$record = {$name}DataStore::findById((int) \$id);
     if (!\$record) {
       return \$this->apiError(404, '{$name} not found.');
     }
@@ -201,24 +220,18 @@ class Api{$name}Controller extends AppRestController {
    * @ApiSecurity("bearerAuth")
    */
   public function create() {
-    \$body = json_decode(file_get_contents('php://input'), true) ?? [];
+    \$body = \$this->body();
 
-    // TODO: validate \$body with Validator::make()
-    // \$v = Validator::make(\$body, ['field' => 'required']);
+    // Validate before saving, for example:
+    // \$v = \\Taphra\\Validator::make(\$body, ['title' => 'required|max:200']);
     // if (\$v->validate()->fails()) {
     //   return \$this->apiError(422, 'Validation failed', ['errors' => \$v->errors()]);
     // }
 
-    \$this->{$lcName}Store->create();
-    \$this->{$lcName}Store->fill(\$body);
-    \$id = \$this->{$lcName}Store->save();
+    // Only mass-assignable columns are written (see {$name}DataStore::\$fillable).
+    \$record = {$name}DataStore::create(\$body);
 
-    if (!\$id) {
-      return \$this->apiError(500, 'Could not create {$lcName}.');
-    }
-
-    \$record = \$this->{$lcName}Store->findOne(['id' => \$id]);
-    return \$this->created(\$record, '{$prefix}/{$table}/' . \$id);
+    return \$this->created(\$record, '{$fullGet}/' . \$record['id']);
   }
 
   // ---------------------------------------------------------------------------
@@ -233,18 +246,17 @@ class Api{$name}Controller extends AppRestController {
    * @ApiSecurity("bearerAuth")
    */
   public function update(\$id) {
-    \$record = \$this->{$lcName}Store->findOne(['id' => (int) \$id]);
-    if (!\$record) {
+    \$id = (int) \$id;
+    if (!{$name}DataStore::findById(\$id)) {
       return \$this->apiError(404, '{$name} not found.');
     }
 
-    \$body = json_decode(file_get_contents('php://input'), true) ?? [];
+    \$store = new {$name}DataStore();
+    \$store->read(\$id);
+    \$store->fill(\$this->body());
+    \$store->save();
 
-    \$this->{$lcName}Store->read((int) \$id);
-    \$this->{$lcName}Store->fill(\$body);
-    \$this->{$lcName}Store->save();
-
-    return \$this->json(\$this->{$lcName}Store->findOne(['id' => (int) \$id]));
+    return \$this->json({$name}DataStore::findById(\$id));
   }
 
   // ---------------------------------------------------------------------------
@@ -258,37 +270,54 @@ class Api{$name}Controller extends AppRestController {
    * @ApiSecurity("bearerAuth")
    */
   public function delete(\$id) {
-    \$record = \$this->{$lcName}Store->findOne(['id' => (int) \$id]);
+    \$record = {$name}DataStore::findById((int) \$id);
     if (!\$record) {
       return \$this->apiError(404, '{$name} not found.');
     }
 
-    \$this->{$lcName}Store->delete(['id' => (int) \$id]);
+    \$record->delete();
     return \$this->noContent();
   }
+
+  // ---------------------------------------------------------------------------
+
+  /** The JSON request body as an array (empty when there is none). */
+  private function body(): array {
+    \$body = json_decode((string) file_get_contents('php://input'), true);
+    return is_array(\$body) ? \$body : [];
+  }
 }
+
 PHP;
     }
 
+    /**
+     * Source of <Name>DataStore: connection and table set, $fillable empty and
+     * 'id' guarded, so a client can set every column but id until $fillable is
+     * filled in.
+     */
     private function datastoreStub(string $name, string $table, string $conn, string $ns = ''): string
     {
         $nsDecl = $ns ? "namespace {$ns}\\DataStores;\n\n" : '';
 
         return <<<PHP
 <?php
-{$nsDecl}
-class {$name}DataStore extends AppDataStore {
+{$nsDecl}class {$name}DataStore extends AppDataStore {
 
   var \$connection    = '{$conn}';
   var \$objectName   = '{$table}';
   var \$dataDefinition = false;
 
-  protected \$fillable = [];  // add fillable column names, or leave empty to allow all
+  // The columns a client may set through the API. While it is empty, every
+  // column except those in \$guarded can be set.
+  protected \$fillable = [];
+  protected \$guarded  = ['id'];
   protected \$casts    = [
     // 'is_active' => 'bool',
     // 'settings'  => 'json',
   ];
 }
+
 PHP;
     }
 }

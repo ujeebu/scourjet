@@ -3,10 +3,11 @@ namespace Taphra;
 
 use Taphra\DbObject;
 use Taphra\CriteriaGroup;
+use Taphra\Db\DbException;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 class Criteria extends DbObject implements \Countable {
@@ -21,6 +22,14 @@ class Criteria extends DbObject implements \Countable {
 
   public $connector;
 
+  /**
+   * Start a set of conditions, optionally with a first one (same forms as
+   * add()). $connector (CONNECTOR_AND, CONNECTOR_OR or CONNECTOR_XOR) joins
+   * the conditions at this level.
+   *
+   * The default operator here is '', which makes a string $fieldOrCondition a
+   * raw SQL expression; add() defaults to '='.
+   */
   function __construct($fieldOrCondition = "", $operator = '', $value = '', $connector = self::CONNECTOR_AND) {
 
     $this->connector = $connector;
@@ -41,12 +50,26 @@ class Criteria extends DbObject implements \Countable {
   function add($fieldOrCondition, $operator = '=', $value = '') {
 
     if (is_array($fieldOrCondition)) {
-      //associative or indexed array?
+      // Associative entries are column => value conditions: the key must be a
+      // column name (table.column allowed) and the value is always bound.
+      // Integer-keyed entries may only be nested Criteria objects.
       foreach($fieldOrCondition as $f=>$v) {
-        if (is_int($f))
-          $this->add($v,'','');
-        else
-          $this->add($f,'',$v);
+        if (is_int($f)) {
+          if ($v instanceof Criteria) {
+            $this->add($v);
+          } else {
+            throw new DbException('Invalid condition', 'Condition arrays need column-name keys; pass raw SQL as a string or a Criteria');
+          }
+        } else {
+          DatabaseConnection::assertIdentifier($f);
+          if ($v === null) {
+            $this->add($f, 'IS NULL', null);
+          } elseif (is_array($v)) {
+            $this->add($f, 'IN', $v);
+          } else {
+            $this->add($f, '=', $v);
+          }
+        }
       }
     } elseif ( $fieldOrCondition instanceof  Criteria ) {
       $this->field[] = $fieldOrCondition;
@@ -112,14 +135,19 @@ class Criteria extends DbObject implements \Countable {
     return $connection->criteriaToString($this);
   }
 
-  /**
-   *
-   * @return array array with keys ('field','operator','value','connector') or ('group' => CriteriaGroup)
-   */
+  /** Number of conditions at this level (a nested Criteria or group counts as one). */
   public function count(): int {
     return !empty($this->field) ? count($this->field) : 0;
   }
 
+  /**
+   * The conditions as a list, one entry per condition: ['field' => ...,
+   * 'operator' => ..., 'value' => ...], or ['group' => CriteriaGroup] for a
+   * group added with addGroup(). A nested Criteria is an entry whose field is
+   * that Criteria, with an empty operator and value.
+   *
+   * @return list<array<string, mixed>>
+   */
   function toArray() {
     $arr = array();
     if (!empty($this->field)) {

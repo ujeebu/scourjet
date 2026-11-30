@@ -97,6 +97,18 @@ class PaginatedResult
         return min($this->currentPage * $this->perPage, $this->total);
     }
 
+    /**
+     * Pagination metadata only (no rows): total, per_page, current_page,
+     * last_page, has_more. Safe to put in an API response next to the
+     * transformed items.
+     */
+    public function meta(): array
+    {
+        $meta = $this->toArray();
+        unset($meta['items']);
+        return $meta;
+    }
+
     /** Return the result as a plain associative array. */
     public function toArray(): array
     {

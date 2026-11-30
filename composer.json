@@ -5,7 +5,7 @@
     "description": "ScourJet: describe the data you need, get a table of rows with their sources (built on the Taphra framework)",
     "require": {
         "php": ">=8.4",
-        "taphra/taphra": "@dev",
+        "taphra/taphra": "^1.0",
         "symfony/dom-crawler": "^8.1",
         "symfony/css-selector": "^8.1",
         "giggsey/libphonenumber-for-php": "^9.0"
@@ -14,14 +14,7 @@
         "phpunit/phpunit": "^11.0"
     },
     "repositories": [
-        {"type": "path", "url": "lib/taphra", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/container", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/crypt", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/validator", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/ai", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/l10n", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/db", "options": {"symlink": false}},
-        {"type": "path", "url": "lib/taphra/packages/billing", "options": {"symlink": false}}
+        {"type": "path", "url": "lib/taphra", "options": {"symlink": false}}
     ],
     "autoload": {
         "psr-4": {"App\\": "app/"},

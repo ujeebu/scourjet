@@ -34,6 +34,52 @@ class PackageWiring
     }
 
     /**
+     * The optional framework packages, keyed by the flag bootstrap.php and
+     * `php taphra optimize` use, with one class each package always has.
+     */
+    public const PACKAGE_CLASSES = [
+        'validator' => 'Taphra\\Validator',
+        'ai'        => 'Taphra\\Ai\\AiConfig',
+        'l10n'      => 'Taphra\\L10n',
+    ];
+
+    /**
+     * Which optional packages are installed, as [flag => bool].
+     *
+     * @return array<string, bool>
+     */
+    public static function detectPackages(): array
+    {
+        $found = [];
+        foreach (self::PACKAGE_CLASSES as $flag => $class) {
+            $found[$flag] = self::classAvailable($class);
+        }
+        return $found;
+    }
+
+    /**
+     * True when $class can be autoloaded, without loading it when Composer's
+     * autoloader is in use (it is asked for the file only). Works the same for
+     * a checkout, a Composer install with any vendor folder, and path or
+     * symlinked installs.
+     */
+    public static function classAvailable(string $class): bool
+    {
+        if (class_exists($class, false) || interface_exists($class, false)) {
+            return true;
+        }
+        if (class_exists(\Composer\Autoload\ClassLoader::class, false)) {
+            foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $loader) {
+                if ($loader->findFile($class) !== false) {
+                    return true;
+                }
+            }
+        }
+        // Not known to Composer: ask any other registered autoloader.
+        return class_exists($class);
+    }
+
+    /**
      * Apply all pending registrations for $class, then discard them.
      * Safe to call multiple times — subsequent calls are no-ops.
      *

@@ -214,7 +214,7 @@ final class SpendSummary
             $figure = SpendCopy::runFigure($f);
             $rows = array_key_exists($id, $newRows) ? SpendCopy::newRows((int) $newRows[$id]) : '';
             $parts = $this->runParts[$id] ?? null;
-            $runs[] = ['id' => $id, 'n' => $n, 'figure' => $figure, 'rows' => $rows, 'name' => 'Run ' . $n . ': ' . $figure . ($rows !== '' ? ', ' . $rows : ''),
+            $runs[] = ['id' => $id, 'n' => $n, 'figure' => $figure, 'rows' => $rows, 'name' => \App\Lib\Harvester\Service\FirstLook::runName($n) . ': ' . $figure . ($rows !== '' ? ', ' . $rows : ''),
                 'live' => $f->live, 'parts' => $parts === null ? null : $say($parts)];
         }
         usort($runs, static fn(array $a, array $b): int => $b['n'] <=> $a['n']);

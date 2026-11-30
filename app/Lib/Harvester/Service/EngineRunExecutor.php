@@ -182,6 +182,31 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
         $llm->endsBelow($readingCallUsd);
     }
 
+    /**
+     * Whether a pass's credit cap holds its AI with its pages (shareCreditCap): hosted ($rate, the account's), never for a first
+     * look ($look). A look's CREDITS are page credits, its AI billed as any pass's under the pass's AI cap: held at its worst at
+     * the account's rate, one page reading call is worth more credits than the whole look (a production search of
+     * 2026-11-29: the look's one reading call did not fit what its 100 credits left after 10 of pages, was not made, and the look
+     * stopped on its cap with "malformed structured output: []").
+     */
+    public static function sharesCreditCap(?\App\Lib\Harvester\Money\CreditRate $rate, bool $look): bool
+    {
+        return $rate !== null && !$look;
+    }
+
+    /** This pass is a search's first look (FirstLook::passNow, set by execute()). */
+    private bool $passLook = false;
+
+    /**
+     * Whether a pass stops once its AI reaches its cap (LlmMeter::overBudget): hosted every pass (its account's cap of one pass),
+     * and a first look in both editions (its own cap, FirstLook::aiCapUsd), never reading pages it can no longer extract. A
+     * self-hosted pass of the run goes on with what needs no AI, as before.
+     */
+    public static function haltsOnAiCap(bool $hosted, bool $look): bool
+    {
+        return $hosted || $look;
+    }
+
     /** What searches learned about hosts, for the next execute() (null: nothing kept). */
     private ?HostKnowledge $hostKnowledge = null;
 
@@ -379,6 +404,7 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
             $budget['stored_candidates_per_target'] = ($this->global ?? HarvesterConfig::fromFile(dirname(__DIR__, 3) . '/Config/harvester.yml'))->engineStoredCandidatesPerTarget();
         }
         $sources = self::passSources($d, $plan);
+        $this->passLook = FirstLook::passNow($d, $this->fillOnly !== null);
         // The item's qualifiers are wanted columns: the pass reads them, the dataset gains them (PassFinalizer).
         $this->itemColumns = \App\Lib\Harvester\Entity\ItemQualifiers::columns(\App\Lib\Harvester\Entity\ItemQualifiers::of($sources['item'] ?? null), $d->schema);
         // The item the pass reads by, when only the plan names it: the dataset keeps it, so the pass end's cuts read it too.
@@ -431,11 +457,14 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
             $orch->useFrontierStore($this->frontierStore);
             // Entries only named are leads, kept on the dataset between passes (Campaign\LeadBook).
             $orch->useLeads(array_values((array) ($d->stats['leads']['items'] ?? [])));
-            // Hosted: a pass that reached the AI cap stops (TaphraLlm already makes no further call).
+            // Hosted, and a first look in both editions: a pass that reached its AI cap stops (TaphraLlm already makes no further
+            // call), so a look stops on whichever of its page credits and its AI comes first (haltsOnAiCap).
             $probe = $this->haltProbe;
-            $orch->haltWhen(\App\Lib\Account\Edition::isHosted()
-                ? fn(): bool => ($this->lastLlm?->overBudget() ?? false) || ($this->passHttp?->keyCapReached() ?? false)
-                    || \App\Lib\Account\AiRefusal::tripped() !== null || ($probe !== null && (bool) $probe())
+            $hosted = \App\Lib\Account\Edition::isHosted();
+            $orch->haltWhen(self::haltsOnAiCap($hosted, $this->passLook)
+                ? fn(): bool => ($this->lastLlm?->overBudget() ?? false)
+                    || ($hosted && (($this->passHttp?->keyCapReached() ?? false) || \App\Lib\Account\AiRefusal::tripped() !== null))
+                    || ($probe !== null && (bool) $probe())
                 : $probe);
             $orch->useFillStore($this->fillStore);
             $orch->fillOnly($this->fillOnly);
@@ -530,8 +559,9 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
           + (is_array($summary->retrospective['tools'] ?? null) ? ['tools' => $summary->retrospective['tools']] : [])
           // The credits of its data API calls, within credits (the edition's price; hosted, debited apart: HostedPassBilling).
           + ((int) ($summary->retrospective['data_api_credits'] ?? 0) > 0 ? ['dataApiCredits' => (int) $summary->retrospective['data_api_credits']] : [])
-          // Hosted: the pass stopped at the AI cap of one pass (SearchLoop stops the search, said plainly).
-          + (\App\Lib\Account\Edition::isHosted() && $this->lastLlm?->overBudget() && !$this->stoppedAtAllowanceAiCap() ? ['aiCapReached' => true] : [])
+          // Hosted: the pass stopped at the AI cap of one pass (SearchLoop stops the search, said plainly); a first look stopped at
+          // its own cap is a look that ended, never the account's cap.
+          + (\App\Lib\Account\Edition::isHosted() && !$this->passLook && $this->lastLlm?->overBudget() && !$this->stoppedAtAllowanceAiCap() ? ['aiCapReached' => true] : [])
           // Hosted: the gateway said the account's ScourJet key reached its monthly cap (SearchLoop stops the search, said plainly).
           + (\App\Lib\Account\Edition::isHosted() && $this->passHttp?->keyCapReached() ? ['keyCapReached' => true] : [])
           // Hosted: the AI provider refused ScourJet's key (AiRefusal): SearchLoop stops the search, said plainly.
@@ -944,7 +974,7 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
         // Under an allowance its spend guard holds every call's worst inside the allowance; the AI cap is its backstop.
         $llm->holdsInsideCap($this->allowanceLeft === null);
         $llm->onRecorded($this->aiTally);
-        if ($this->runAiRate !== null) {
+        if (self::sharesCreditCap($this->runAiRate, $this->passLook)) {
             // Hosted: the run's credit limit holds the pass's AI with its pages, in credits at the account's rate.
             self::shareCreditCap($meter, $llm, $this->runAiRate, (int) ($config->budget()['max_credits'] ?? 0), \App\Lib\Harvester\Money\WorstCost::installed()->readingCall($global));
         }

@@ -17,6 +17,9 @@ class KeyGenerateCommand extends Command
 {
     protected static $defaultName = 'key:generate';
 
+    /**
+     * Declare the --force option.
+     */
     protected function configure(): void
     {
         $this
@@ -24,6 +27,11 @@ class KeyGenerateCommand extends Command
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Overwrite existing key without prompting');
     }
 
+    /**
+     * Write a new random APP_SECRET_KEY (64 hex characters) to .env in ROOT_PATH,
+     * or in the working directory when ROOT_PATH is not defined. An existing key is
+     * kept unless --force is given. Warns when .gitignore does not mention .env.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $key = bin2hex(random_bytes(32)); // 64-char hex string
@@ -64,7 +72,7 @@ class KeyGenerateCommand extends Command
         if (file_exists($gitignorePath)) {
             $gitignore = file_get_contents($gitignorePath);
             if (strpos($gitignore, '.env') === false) {
-                $output->writeln('<error>Warning: .env is not in .gitignore — do not commit your secret key!</error>');
+                $output->writeln('<error>Warning: .env is not in .gitignore: do not commit your secret key!</error>');
             }
         }
 

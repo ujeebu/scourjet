@@ -9,15 +9,25 @@ interface ProviderInterface
     /**
      * Send a chat/messages request and return the full response.
      *
-     * @param  array  $messages  Array of ['role' => 'user|assistant|system', 'content' => '...']
-     * @param  array  $options   Provider-specific overrides (model, max_tokens, temperature, tools, …)
+     * @param  array  $messages  Messages in the provider-neutral format (see Message):
+     *                           ['role' => 'user|assistant|system|tool', 'content' => '...', ...]
+     * @param  array  $options   Provider-specific overrides (model, max_tokens, temperature, tools, ...)
      * @return array{
      *   content: string,
      *   role: string,
-     *   usage: array{input_tokens: int, output_tokens: int},
+     *   tool_calls: list<array{id: string, name: string, input: array}>,
+     *   usage: array{input_tokens: int, output_tokens: int, cache_read_tokens?: int,
+     *                cache_write_tokens?: int, uncached_input_tokens?: int, total_input_tokens?: int,
+     *                reasoning_tokens?: int, server_tool_use?: array<string, int>},
      *   stop_reason: string,
-     *   raw: array
+     *   raw: array,
+     *   native?: array,
+     *   thinking?: string,
+     *   parsed?: array
      * }
+     *   "native" is the provider's own copy of the turn, to send back unchanged (see Message);
+     *   "parsed" is the decoded structured answer when an output schema is set (see Usage for
+     *   the usage keys).
      */
     public function complete(array $messages, array $options = []): array;
 
@@ -51,7 +61,8 @@ interface ProviderInterface
     /**
      * Return a new instance with additional tools available to the model.
      *
-     * @param  AiTool[]  $tools
+     * @param  array<int, AiTool|array>  $tools  AiTool instances, or raw provider tool definitions
+     *                                           (server tools) sent to the provider unchanged
      */
     public function withTools(array $tools): self;
 }

@@ -242,7 +242,7 @@
   function run(name, rest) {
     if (name === 'add') { if (!rest) { setText('/add '); return true; } return addColumn(rest); }
     if (VIEWS.indexOf(name) !== -1) { if (window.sjDetails) window.sjDetails.open(name, ta); return true; }
-    if (name === 'duplicates') { if (window.sjDetails) window.sjDetails.open('setup', ta); return true; }   // Setup's own look for duplicates
+    if (name === 'duplicates') { if (window.sjDetails) window.sjDetails.open('duplicates', ta); return true; }   // as Review on the duplicates line
     if (name === 'notes') { var n = feed.querySelectorAll('.cc-chip'); if (n.length) n[n.length - 1].scrollIntoView({ block: 'center' }); return true; }
     if (name === 'restart') { var so = startOver(); if (so && !so.disabled) so.click(); return !!so && !so.disabled; }
     var c = chip(name);

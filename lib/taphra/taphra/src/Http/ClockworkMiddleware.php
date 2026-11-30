@@ -45,6 +45,7 @@ class ClockworkMiddleware implements MiddlewareInterface
      */
     private static array $extraSources = [];
 
+    /** Start Clockwork when the package is installed; without it the middleware only passes requests on. */
     public function __construct()
     {
         if (class_exists(\Clockwork\Clockwork::class)) {
@@ -52,6 +53,12 @@ class ClockworkMiddleware implements MiddlewareInterface
         }
     }
 
+    /**
+     * Profile the request: answer GET /__clockwork/<id> with the stored
+     * profile as JSON (404 when there is none), otherwise run the request,
+     * add the query log to the profile and send the X-Clockwork-* headers the
+     * browser extension reads.
+     */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if ($this->clockwork === null) {
@@ -59,6 +66,20 @@ class ClockworkMiddleware implements MiddlewareInterface
         }
 
         $cw = $this->clockwork;
+
+        // Serve the Clockwork API endpoint: GET /__clockwork/<id>. It is not
+        // profiled itself; an id with no stored profile gets a 404.
+        $path = $request->getUri()->getPath();
+        if (strpos($path, '/__clockwork/') === 0) {
+            $profile = $cw->getStorage()->find(basename($path));
+            if ($profile === null) {
+                return new \Nyholm\Psr7\Response(404, ['Content-Type' => 'application/json'], '{"error":"No Clockwork profile with this id."}');
+            }
+            $response = new \Nyholm\Psr7\Response(200, ['Content-Type' => 'application/json']);
+            $response->getBody()->write($profile->toJson());
+            return $response;
+        }
+
         $cw->requestStarted();
 
         // Built-in data source: PHP memory, version, etc.
@@ -67,15 +88,6 @@ class ClockworkMiddleware implements MiddlewareInterface
         // App-registered data sources (Redis, cache, queue, etc.)
         foreach (self::$extraSources as $source) {
             $cw->addDataSource($source);
-        }
-
-        // Serve the Clockwork API endpoint: GET /__clockwork/<id>
-        $path = $request->getUri()->getPath();
-        if (strpos($path, '/__clockwork/') === 0) {
-            $id       = basename($path);
-            $response = new \Nyholm\Psr7\Response(200, ['Content-Type' => 'application/json']);
-            $response->getBody()->write($cw->getStorage()->find($id)->toJson());
-            return $response;
         }
 
         $response = $handler->handle($request);

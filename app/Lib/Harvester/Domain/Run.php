@@ -21,7 +21,7 @@ final class Run
         $status = $g('status', $this->status);
         if (is_string($status)) { $status = RunStatus::from($status); }
         return new self(
-            $this->id, $this->datasetId, $this->planVersionId, $this->cycle,
+            $this->id, $this->datasetId, $this->planVersionId, (int) $g('cycle', $this->cycle),
             $status, $g('startedAt', $this->startedAt), $g('finishedAt', $this->finishedAt),
             $g('summary', $this->summary), $g('haltReason', $this->haltReason),
         );

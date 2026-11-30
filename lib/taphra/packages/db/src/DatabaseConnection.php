@@ -6,7 +6,7 @@ use Taphra\CriteriaGroup;
 
 /*
 
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 
 */
 
@@ -143,16 +143,38 @@ abstract class DatabaseConnection extends DbObject {
   //////////////////////////////////////////////////////////////////////////////
 
   abstract public function connect($type,$host,$port,$name,$charset="utf8",$username="",$password="",$driver="", $persistent=true,$extraParams=[]);
+  /**
+   * Insert $data (a column => value map, or a list of rows) into the table or
+   * collection $object. $addendum is raw SQL appended to the statement on SQL
+   * drivers (for example MySQL's ON DUPLICATE KEY UPDATE): never user input.
+   */
   abstract public function insert($data,$object,$addendum='',$links=array());
+  /**
+   * Set the columns in $data on the records of $object that match $criteria (a
+   * Criteria, a column => value array, or a raw SQL string on SQL drivers).
+   */
   abstract public function update($criteria,$data,$object,$links=array());
+  /** Delete the records of $object that match $criteria. */
   abstract public function delete($criteria,$object);
+  /**
+   * The records of $object that match $criteria: at most $limit of them (0: no
+   * limit) from $offset, sorted by $orderField in $order (ASC or DESC; false:
+   * no sort). $links describes related records; SQL connections ignore it.
+   */
   abstract public function find($criteria,$object,$links=array(),$limit=0,$offset=0,$orderField=false,$order=false);
+  /** Number of records of $object that match $criteria. */
   abstract public function findCount($criteria,$object,$links=array());
+  /** Switch this connection to the database $database. */
   abstract public function selectDB($database);
 //  abstract public function createDB($database);
 //  abstract public function dropDB($database);
   abstract public function getRawConnection();
+  /**
+   * Take the named lock $lockName, waiting up to $waitInSeconds for it (0: try
+   * once). True when this connection now holds it.
+   */
   abstract public function getLock($lockName,$waitInSeconds=0);
+  /** Release a lock taken with getLock(). */
   abstract public function releaseLock($lockName);
 
 
@@ -197,8 +219,19 @@ abstract class DatabaseConnection extends DbObject {
   static public function load($dbConfigName) {
     if (self::$configResolver !== null) {
       $dbInfo = (self::$configResolver)($dbConfigName);
+    } elseif (class_exists('\Taphra\Config')) {
+      $dbInfo = \Taphra\Config::get("databases.{$dbConfigName}");
+    } elseif (($dsResolver = DataStore::getConfigResolver()) !== null) {
+      // Standalone: the connections given to DataStore::configure().
+      $dbInfo = $dsResolver($dbConfigName);
     } else {
-      $dbInfo = Config::get("databases.{$dbConfigName}");
+      throw new DbException(
+        "No database configuration for '{$dbConfigName}': call DataStore::configure() "
+        . "(or DatabaseConnection::setConfigResolver()) first."
+      );
+    }
+    if (!is_array($dbInfo) || !isset($dbInfo['type'])) {
+      throw new DbException("No database configuration found for connection '{$dbConfigName}'.");
     }
     $dbInfo['persistent'] = isset($dbInfo['persistent']) ? $dbInfo['persistent'] : true;
     $dbInfo['charset'] = isset($dbInfo['charset']) ? $dbInfo['charset'] : "utf8";
@@ -296,118 +329,332 @@ abstract class DatabaseConnection extends DbObject {
     return self::dbArcheType(self::getDatabaseTypeId($typeStr));
   }
 
-  /**
-   *
-   * @param Criteria $c
-   * @return string
-   */
-  public function criteriaToString(Criteria $criteria) {
-    $critArr = $criteria->toArray();
-    $critCount = count($critArr);
-    $sql = "";
-    foreach ($critArr as $i=>$criterion) {
-      if (isset($criterion['group']) && $criterion['group'] instanceof CriteriaGroup) {
-        $group = $criterion['group'];
-        // Use the group's outerConnector to join to previous condition
-        if ($i > 0) {
-          $sql .= " " . $group->outerConnector . " ";
-        }
-        $sql .= $this->criteriaGroupToString($group);
-      } elseif ($criterion['field'] instanceof Criteria) {
-        if ($i > 0) {
-          $conditionConnector = $this->criteriaConnectorToString($criteria->connector);
-          $sql .= " $conditionConnector ";
-        }
-        $sql .= "(". $this->criteriaToString($criterion['field']) .")";
-      } else {
-        if ($i > 0) {
-          $conditionConnector = $this->criteriaConnectorToString($criteria->connector);
-          $sql .= " $conditionConnector ";
-        }
-        $sql .= $this->formCondition($criterion['field'],$criterion['operator'],$criterion['value']);
-      }
-    }
+  // ── Identifiers, operators and literals ─────────────────────────────────────
 
-    return $sql;
+  /**
+   * Comparison operators a Criteria / where() condition may use. Anything else
+   * is rejected so an operator can never carry SQL. '' means "raw expression"
+   * (a field string with no operator and no bound value).
+   */
+  public const ALLOWED_OPERATORS = [
+    '', '=', '==', '!=', '<>', '<', '>', '<=', '>=', '<=>',
+    'LIKE', 'NOT LIKE', 'ILIKE', 'NOT ILIKE',
+    'IN', 'NOT IN', 'BETWEEN', 'NOT BETWEEN',
+    'IS', 'IS NOT', 'IS NULL', 'IS NOT NULL',
+    'EXISTS', 'NOT EXISTS',
+    'REGEXP', 'NOT REGEXP', 'RLIKE', 'GLOB', 'SIMILAR TO', 'NOT SIMILAR TO',
+    '~', '~*', '!~', '!~*', '@>', '<@', '&&',
+  ];
+
+  /** Pattern for one unquoted identifier part (column, table or schema name). */
+  public const IDENTIFIER_PATTERN = '/^[A-Za-z_][A-Za-z0-9_$]*$/';
+
+  /**
+   * Upper-case, whitespace-normalised operator, or a DbException when the
+   * operator is not in ALLOWED_OPERATORS.
+   *
+   * @throws DbException
+   */
+  public static function normalizeOperator($operator): string
+  {
+    if ($operator === null || $operator === false) {
+      return '';
+    }
+    if (!is_string($operator)) {
+      throw new DbException('Invalid SQL operator', 'SQL operator must be a string, ' . gettype($operator) . ' given');
+    }
+    $op = strtoupper(trim(preg_replace('/\s+/', ' ', $operator)));
+    if (!in_array($op, self::ALLOWED_OPERATORS, true)) {
+      throw new DbException('Invalid SQL operator', "SQL operator '{$operator}' is not allowed");
+    }
+    return $op;
   }
 
   /**
-   * Render a CriteriaGroup to a parenthesised SQL fragment.
+   * True when $name is a plain identifier, optionally qualified with up to
+   * two dots (column, table.column, schema.table.column).
+   */
+  public static function isValidIdentifier($name): bool
+  {
+    if (!is_string($name) || $name === '') {
+      return false;
+    }
+    $parts = explode('.', $name);
+    if (count($parts) > 3) {
+      return false;
+    }
+    foreach ($parts as $p) {
+      if (!preg_match(self::IDENTIFIER_PATTERN, $p)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Validate an identifier (table.column allowed) and throw a DbException when
+   * it is not one. Returns the identifier unchanged.
+   *
+   * @throws DbException
+   */
+  public static function assertIdentifier($name, string $what = 'column'): string
+  {
+    if (!self::isValidIdentifier($name)) {
+      $shown = is_scalar($name) ? (string) $name : gettype($name);
+      throw new DbException("Invalid {$what} name", "Invalid {$what} name '{$shown}': only letters, digits, _ and table.column are allowed");
+    }
+    return $name;
+  }
+
+  /**
+   * Render a PHP value as an SQL literal for this connection's dialect.
+   * Only used where a statement must carry its values inline (toSql()
+   * output, embedded sub-queries); execution paths bind values instead.
+   */
+  public function quoteValue($value): string
+  {
+    if ($value === null) {
+      return 'NULL';
+    }
+    if (is_bool($value)) {
+      if ($this->typeId === self::CONNTYPE_POSTGRES) {
+        return $value ? 'TRUE' : 'FALSE';
+      }
+      return $value ? '1' : '0';
+    }
+    if (is_int($value)) {
+      return (string) $value;
+    }
+    if (is_float($value)) {
+      return is_finite($value) ? var_export($value, true) : $this->quoteString((string) $value);
+    }
+    if ($value instanceof \DateTimeInterface) {
+      return $this->quoteString($value->format('Y-m-d H:i:s'));
+    }
+    if (is_array($value)) {
+      return $this->quoteString((string) json_encode($value));
+    }
+    return $this->quoteString((string) $value);
+  }
+
+  /**
+   * Quote a string literal. Standard SQL doubles the single quote; MySQL also
+   * treats the backslash as an escape character, so it is doubled there too.
+   * SqlDatabaseConnection prefers the driver's own PDO::quote().
+   */
+  protected function quoteString(string $value): string
+  {
+    $value = str_replace("\0", '', $value);
+    if ($this->typeId === self::CONNTYPE_MYSQL) {
+      $value = str_replace('\\', '\\\\', $value);
+    }
+    return "'" . str_replace("'", "''", $value) . "'";
+  }
+
+  /**
+   * Replace each '?' placeholder in $sql with the matching value from $values
+   * as an inline literal (quoteValue()). Placeholders inside quoted strings,
+   * quoted identifiers and comments are left alone; '??' (PDO's escaped '?')
+   * is kept.
+   */
+  public function interpolate(string $sql, array $values): string
+  {
+    if (empty($values)) {
+      return $sql;
+    }
+    $values = array_values($values);
+    $out    = '';
+    $len    = strlen($sql);
+    $vi     = 0;
+    for ($i = 0; $i < $len; $i++) {
+      $c = $sql[$i];
+      if ($c === "'" || $c === '"' || $c === '`') {
+        $end = $i + 1;
+        while ($end < $len) {
+          if ($c === "'" && $sql[$end] === '\\' && $this->typeId === self::CONNTYPE_MYSQL) {
+            $end += 2;
+            continue;
+          }
+          if ($sql[$end] === $c) {
+            if ($end + 1 < $len && $sql[$end + 1] === $c) {
+              $end += 2;
+              continue;
+            }
+            break;
+          }
+          $end++;
+        }
+        $out .= substr($sql, $i, $end - $i + 1);
+        $i = $end;
+        continue;
+      }
+      if ($c === '[' && $this->typeId === self::CONNTYPE_MSSQL) {
+        $end = strpos($sql, ']', $i);
+        $end = $end === false ? $len - 1 : $end;
+        $out .= substr($sql, $i, $end - $i + 1);
+        $i = $end;
+        continue;
+      }
+      if ($c === '-' && $i + 1 < $len && $sql[$i + 1] === '-') {
+        $end = strpos($sql, "\n", $i);
+        $end = $end === false ? $len - 1 : $end;
+        $out .= substr($sql, $i, $end - $i + 1);
+        $i = $end;
+        continue;
+      }
+      if ($c === '/' && $i + 1 < $len && $sql[$i + 1] === '*') {
+        $end = strpos($sql, '*/', $i + 2);
+        $end = $end === false ? $len - 1 : $end + 1;
+        $out .= substr($sql, $i, $end - $i + 1);
+        $i = $end;
+        continue;
+      }
+      if ($c === '?') {
+        if ($i + 1 < $len && $sql[$i + 1] === '?') {
+          $out .= '??';
+          $i++;
+          continue;
+        }
+        if (!array_key_exists($vi, $values)) {
+          throw new DbException('Database Error', 'Not enough values for the placeholders in the statement');
+        }
+        $out .= $this->quoteValue($values[$vi++]);
+        continue;
+      }
+      $out .= $c;
+    }
+    return $out;
+  }
+
+  // ── Condition rendering ─────────────────────────────────────────────────────
+
+  /**
+   * Render a Criteria with its values inline (see interpolate()).
+   * Execution paths use criteriaToParams() and bind the values instead.
+   *
+   * @param Criteria $criteria
+   * @return string
+   */
+  public function criteriaToString(Criteria $criteria) {
+    $r = $this->criteriaToParams($criteria);
+    return $this->interpolate($r['sql'], $r['values']);
+  }
+
+  /**
+   * Render a CriteriaGroup to a parenthesised SQL fragment with inline values.
    *
    * @param CriteriaGroup $group
    * @return string
    */
   protected function criteriaGroupToString(CriteriaGroup $group)
   {
-      $inner = $group->criteria;
-      $parts = [];
-      if (!empty($inner->field)) {
-          foreach ($inner->field as $i => $f) {
-              if ($f instanceof CriteriaGroup) {
-                  $parts[] = $this->criteriaGroupToString($f);
-              } elseif ($f instanceof Criteria) {
-                  $parts[] = $this->criteriaToString($f);
-              } else {
-                  $parts[] = $this->formCondition($f, $inner->operator[$i], $inner->value[$i]);
-              }
-          }
-      }
-      if (empty($parts)) return '';
-      return '(' . implode(' ' . $group->innerConnector . ' ', $parts) . ')';
+      $r = $this->criteriaGroupToParams($group);
+      return $this->interpolate($r['sql'], $r['values']);
   }
 
   // ── Parameterized condition builders (PDO ? placeholders) ──────────────────
 
   /**
-   * Parameterized variant of formCondition.
+   * Render one condition as SQL with '?' placeholders.
    * Returns ['sql' => string, 'values' => array].
-   * SqlQuery and SqlRawExpr values fall back to embedded SQL (no binding).
+   *
+   * - The operator must be in ALLOWED_OPERATORS ('' = raw field expression).
+   * - Values are always bound; SqlRawExpr values are emitted verbatim and
+   *   SqlQuery values become a bound sub-query.
+   * - A SqlRawFragment field is a raw expression with its own bindings,
+   *   emitted in parentheses.
+   *
+   * @throws DbException on an operator that is not allowed
    */
   public function formConditionParam($field, $operator, $value): array
   {
-      $operator = strtoupper($operator);
+      if ($field instanceof SqlRawFragment) {
+          return ['sql' => '(' . $field->sql . ')', 'values' => array_values($field->bindings)];
+      }
+
+      $operator = self::normalizeOperator($operator);
 
       switch ($operator) {
           case 'IN':
-              if (is_array($value)) {
-                  $ph = implode(',', array_fill(0, count($value), '?'));
-                  return ['sql' => "$field IN ($ph)", 'values' => array_values($value)];
-              }
-              if ($value instanceof SqlQuery) {
-                  return ['sql' => "$field IN (" . $value->toSqlString() . ")", 'values' => []];
-              }
-              return ['sql' => "$field IN ($value)", 'values' => []];
-
           case 'NOT IN':
               if (is_array($value)) {
+                  if (empty($value)) {
+                      // "x IN ()" is a syntax error; an empty list matches nothing.
+                      return ['sql' => $operator === 'IN' ? '1 = 0' : '1 = 1', 'values' => []];
+                  }
                   $ph = implode(',', array_fill(0, count($value), '?'));
-                  return ['sql' => "$field NOT IN ($ph)", 'values' => array_values($value)];
+                  return ['sql' => "$field $operator ($ph)", 'values' => array_values($value)];
               }
               if ($value instanceof SqlQuery) {
-                  return ['sql' => "$field NOT IN (" . $value->toSqlString() . ")", 'values' => []];
+                  $sub = $this->subqueryParams($value);
+                  return ['sql' => "$field $operator (" . $sub['sql'] . ")", 'values' => $sub['values']];
               }
-              return ['sql' => "$field NOT IN ($value)", 'values' => []];
+              if ($value instanceof SqlRawExpr) {
+                  return ['sql' => "$field $operator (" . $value->sql . ")", 'values' => []];
+              }
+              // A scalar is bound as a one-element list (never spliced as SQL).
+              return ['sql' => "$field $operator (?)", 'values' => [$value]];
 
           case 'BETWEEN':
+          case 'NOT BETWEEN':
               if (!is_array($value) || count($value) !== 2) {
-                  throw new \Taphra\Db\DbException("BETWEEN operator needs two values");
+                  throw new DbException("BETWEEN operator needs two values");
               }
-              return ['sql' => "$field BETWEEN ? AND ?", 'values' => array_values($value)];
+              return ['sql' => "$field $operator ? AND ?", 'values' => array_values($value)];
+
+          case 'IS NULL':
+          case 'IS NOT NULL':
+              return ['sql' => "$field $operator", 'values' => []];
+
+          case 'EXISTS':
+          case 'NOT EXISTS':
+              if ($value instanceof SqlQuery) {
+                  $sub = $this->subqueryParams($value);
+                  return ['sql' => trim("$field $operator") . " (" . $sub['sql'] . ")", 'values' => $sub['values']];
+              }
+              if ($value instanceof SqlRawExpr) {
+                  return ['sql' => trim("$field $operator") . " (" . $value->sql . ")", 'values' => []];
+              }
+              throw new DbException("$operator needs a sub-query");
       }
 
-      $sql = $operator ? "$field $operator" : $field;
-      if ($value !== null) {
-          if ($value instanceof SqlRawExpr) {
-              return ['sql' => "$sql " . $value->sql, 'values' => []];
+      if ($operator === '') {
+          // Raw expression (trusted code: "deleted_at IS NULL", "a = b").
+          return ['sql' => (string) $field, 'values' => []];
+      }
+
+      if ($value === null) {
+          if ($operator === '=' || $operator === '==' || $operator === 'IS') {
+              return ['sql' => "$field IS NULL", 'values' => []];
           }
-          if ($value instanceof SqlQuery) {
-              return ['sql' => "$sql (" . $value->toSqlString() . ")", 'values' => []];
-          }
-          if ($operator) {
-              return ['sql' => "$sql ?", 'values' => [$value]];
+          if ($operator === '!=' || $operator === '<>' || $operator === 'IS NOT') {
+              return ['sql' => "$field IS NOT NULL", 'values' => []];
           }
       }
-      return ['sql' => $sql, 'values' => []];
+
+      $sql = "$field $operator";
+      if ($value instanceof SqlRawExpr) {
+          return ['sql' => "$sql " . $value->sql, 'values' => []];
+      }
+      if ($value instanceof SqlQuery) {
+          $sub = $this->subqueryParams($value);
+          return ['sql' => "$sql (" . $sub['sql'] . ")", 'values' => $sub['values']];
+      }
+      return ['sql' => "$sql ?", 'values' => [$value]];
+  }
+
+  /**
+   * SQL and bindings for a SqlQuery used inside a condition.
+   *
+   * @return array{sql: string, values: array}
+   */
+  protected function subqueryParams(SqlQuery $query): array
+  {
+      $st = $query->toString();
+      if (is_array($st)) {
+          return ['sql' => $st['sqlWithParams'] ?? $st['sql'] ?? '', 'values' => array_values($st['values'] ?? [])];
+      }
+      return ['sql' => (string) $st, 'values' => []];
   }
 
   /**
@@ -418,6 +665,7 @@ abstract class DatabaseConnection extends DbObject {
       $inner  = $group->criteria;
       $parts  = [];
       $values = [];
+      $connector = $group->innerConnector === 'OR' ? 'OR' : 'AND';
 
       if (!empty($inner->field)) {
           foreach ($inner->field as $i => $f) {
@@ -425,8 +673,12 @@ abstract class DatabaseConnection extends DbObject {
                   $r      = $this->criteriaGroupToParams($f);
               } elseif ($f instanceof Criteria) {
                   $r      = $this->criteriaToParams($f);
+                  $r['sql'] = '(' . $r['sql'] . ')';
               } else {
                   $r      = $this->formConditionParam($f, $inner->operator[$i], $inner->value[$i]);
+              }
+              if ($r['sql'] === '') {
+                  continue;
               }
               $parts[]  = $r['sql'];
               $values   = array_merge($values, $r['values']);
@@ -436,7 +688,7 @@ abstract class DatabaseConnection extends DbObject {
       if (empty($parts)) {
           return ['sql' => '', 'values' => []];
       }
-      return ['sql' => '(' . implode(' ' . $group->innerConnector . ' ', $parts) . ')', 'values' => $values];
+      return ['sql' => '(' . implode(' ' . $connector . ' ', $parts) . ')', 'values' => $values];
   }
 
   /**
@@ -452,24 +704,33 @@ abstract class DatabaseConnection extends DbObject {
       foreach ($critArr as $i => $criterion) {
           if (isset($criterion['group']) && $criterion['group'] instanceof CriteriaGroup) {
               $group = $criterion['group'];
-              if ($i > 0) {
-                  $sql .= ' ' . $group->outerConnector . ' ';
+              $r     = $this->criteriaGroupToParams($group);
+              if ($r['sql'] === '') {
+                  continue;
               }
-              $r      = $this->criteriaGroupToParams($group);
+              if ($sql !== '') {
+                  $sql .= ' ' . ($group->outerConnector === 'OR' ? 'OR' : 'AND') . ' ';
+              }
               $sql   .= $r['sql'];
               $values = array_merge($values, $r['values']);
           } elseif ($criterion['field'] instanceof Criteria) {
-              if ($i > 0) {
+              $r = $this->criteriaToParams($criterion['field']);
+              if ($r['sql'] === '') {
+                  continue;
+              }
+              if ($sql !== '') {
                   $sql .= ' ' . $this->criteriaConnectorToString($criteria->connector) . ' ';
               }
-              $r      = $this->criteriaToParams($criterion['field']);
               $sql   .= '(' . $r['sql'] . ')';
               $values = array_merge($values, $r['values']);
           } else {
-              if ($i > 0) {
+              $r = $this->formConditionParam($criterion['field'], $criterion['operator'], $criterion['value']);
+              if ($r['sql'] === '') {
+                  continue;
+              }
+              if ($sql !== '') {
                   $sql .= ' ' . $this->criteriaConnectorToString($criteria->connector) . ' ';
               }
-              $r      = $this->formConditionParam($criterion['field'], $criterion['operator'], $criterion['value']);
               $sql   .= $r['sql'];
               $values = array_merge($values, $r['values']);
           }
@@ -481,53 +742,17 @@ abstract class DatabaseConnection extends DbObject {
   // ── End parameterized builders ──────────────────────────────────────────────
 
   /**
+   * Render one condition with its value inline (see interpolate()).
    *
    * @param mixed $field
    * @param mixed $operator
    * @param mixed $value
-   * @return mixed
+   * @return string
    * @throws DbException
    */
   public function formCondition($field, $operator, $value) {
-
-    $operator = strtoupper($operator);
-
-    switch ($operator) {
-        case "IN"   :
-                      if (is_array($value))
-                        return "$field IN ('" . implode("','", array_map(array($this,"escapeValue"),$value)) . "')";
-                      elseif (!($value instanceof SqlQuery))
-                        return "$field IN (" . $value . ")";
-                      break;
-      case "NOT IN" :
-                      if (is_array($value))
-                        return "$field NOT IN ('" . implode("','", array_map(array($this,"escapeValue"),$value)) . "')";
-                      elseif (!($value instanceof SqlQuery))
-                        return "$field NOT IN (" . $value . ")";
-                      break;
-      case "BETWEEN":
-                      if (!is_array($value) || count($value) != 2) {
-                        throw new DbException("BETWEEN operator needs two values");
-                      } else {
-												$value = array_map(function ($v) {
-													return is_string($v) ? "'$v'" : $v;
-												}, $value);
-                        return ("$field $operator " . $value[0] . " AND " . $value[1]);
-                      }
-    }
-
-    $return = $operator ?  "$field $operator" : $field;
-    if ($value!==null) {
-      if ($value instanceof SqlRawExpr) {
-        $return .= ' ' . $value->sql;
-      } elseif ($value instanceof SqlQuery) {
-        $return .= (' ('. $value->toSqlString() .')');
-      } else {
-        $return .= $operator ? ( " '" . ($value ? $this->escapeValue($value) : '') . "'") : "";
-      }
-    }
-
-    return $return;
+    $r = $this->formConditionParam($field, $operator, $value);
+    return $this->interpolate($r['sql'], $r['values']);
   }
 
   /**
@@ -541,16 +766,28 @@ abstract class DatabaseConnection extends DbObject {
       case Criteria::CONNECTOR_OR: return "OR";
       case Criteria::CONNECTOR_XOR: return "XOR";
     }
-    return "";
+    return "AND";
   }
 
 
+  /**
+   * Escape a string for use between single quotes.
+   *
+   * @deprecated Bind values with '?' placeholders, or use quoteValue() when a
+   *             literal is unavoidable. This is kept for backward compatibility
+   *             only and is no longer used by Taphra itself.
+   */
   public function escapeValue($value) {
     if (is_array($value)) {
-      return array_map(array(__CLASS__,__METHOD__), $value);
+      return array_map([$this, 'escapeValue'], $value);
     }
 
     if (!empty($value) && is_string($value)) {
+      if ($this->typeId !== null && $this->typeId !== self::CONNTYPE_MYSQL) {
+        // Standard SQL (PostgreSQL, SQLite, MSSQL): the backslash is not an
+        // escape character; only the single quote has to be doubled.
+        return str_replace(["\0", "'"], ['', "''"], $value);
+      }
       return str_replace(array('\\', "\0", "\n", "\r", "'", '"', "\x1a"), array('\\\\', '\\0', '\\n', '\\r', "\\'", '\\"', '\\Z'), $value);
     }
 
@@ -558,8 +795,10 @@ abstract class DatabaseConnection extends DbObject {
   }
 
   /**
-    * Redundant but to avoid instantiating
-    */
+   * MySQL-style escaping without a connection.
+   *
+   * @deprecated Bind values instead; this is only correct for MySQL.
+   */
   static public function escape($value) {
     if (is_array($value)) {
       return array_map(array(__CLASS__,__METHOD__), $value);
@@ -573,13 +812,18 @@ abstract class DatabaseConnection extends DbObject {
   }
 
 
+  /**
+   * The database type, a CONNTYPE_* constant. Null until a driver sets it when
+   * it connects (SQL connections do).
+   */
   public function getTypeId() {
     return $this->typeId;
   }
 
   /**
    * Wrap an identifier (table or column name) in the appropriate quote
-   * characters for this connection's database type.
+   * characters for this connection's database type. Dotted names
+   * (table.column) are quoted part by part; quote characters are removed.
    *
    * MySQL/SQLite/unknown → `backtick`
    * PostgreSQL            → "double quote"
@@ -589,21 +833,33 @@ abstract class DatabaseConnection extends DbObject {
    * @return string
    */
   public function quoteIdentifier($name) {
-    $clean = str_replace(['`', '"', '[', ']'], '', $name);
-    switch ($this->typeId) {
-      case self::CONNTYPE_POSTGRES:
-        return '"' . $clean . '"';
-      case self::CONNTYPE_MSSQL:
-        return '[' . $clean . ']';
-      default:
-        return '`' . $clean . '`';
+    $parts = explode('.', (string) $name);
+    foreach ($parts as &$part) {
+      $clean = str_replace(['`', '"', '[', ']', "\0"], '', $part);
+      switch ($this->typeId) {
+        case self::CONNTYPE_POSTGRES:
+          $part = '"' . $clean . '"';
+          break;
+        case self::CONNTYPE_MSSQL:
+          $part = '[' . $clean . ']';
+          break;
+        default:
+          $part = '`' . $clean . '`';
+      }
     }
+    unset($part);
+    return implode('.', $parts);
   }
 
+  /** Not implemented: does nothing and returns null. */
   public function chunk($size,$callback) {
     // Not implemented.
   }
 
+  /**
+   * Close the connection. Does nothing here; drivers that hold a handle
+   * override it.
+   */
   public function close() {
 
   }

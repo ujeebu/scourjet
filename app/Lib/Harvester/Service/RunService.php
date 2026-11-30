@@ -119,7 +119,7 @@ final class RunService
     public function llmBudget(): ?LlmBudget { return $this->llmBudget; }
 
     /** The monthly LLM budget gates, read against $settings. */
-    public function llmBudgetFor(SettingsStore $settings): LlmBudget { return new LlmBudget($this->records, $this->ledger, $settings, null, LlmBudget::policySpend()); }
+    public function llmBudgetFor(SettingsStore $settings): LlmBudget { return new LlmBudget($this->records, $this->ledger, $settings, null, LlmBudget::policySpend(), \App\Lib\Harvester\Service\Usage\DeletedSearches::installed()->ids(...)); }
 
     /** What searches learned about hosts, kept across the searches of the install (hosted: of $workspaceId, KnowledgeScope). */
     public function hostKnowledge(string $workspaceId = 'default'): HostKnowledge { return $this->knowledge->of($workspaceId); }
@@ -292,6 +292,12 @@ final class RunService
         return (new Rematch($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->run($datasetId, false, $pairs);
     }
 
+    /** The look for duplicates after each pass, and what Review does with its pairs (DuplicateCheck). */
+    public function duplicateCheck(): DuplicateCheck
+    {
+        return new DuplicateCheck($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens());
+    }
+
     /** @return array<string, array{merged_into: string, rev: int, cycle: int}> rows a merge removed, by id */
     public function tombstones(string $datasetId): array { return $this->rows->tombstones($datasetId); }
 
@@ -422,6 +428,15 @@ final class RunService
         $ds = $this->records->get($datasetId);
         $this->checkPersonText('answer', ['answer' => array_values(array_map('strval', $answers))], $ds);
         return $this->plans->answerQuestions($datasetId, $answers);
+    }
+
+    /**
+     * "Use your best guesses": the search's questions are skipped, each planned with its best guess; a name they asked about is
+     * then looked up (Understanding\Understander). Nothing the person wrote, so nothing to check; true when it planned again.
+     */
+    public function skipQuestions(string $datasetId): bool
+    {
+        return $this->plans->answerQuestions($datasetId, [], true);
     }
 
     /**
@@ -602,9 +617,12 @@ final class RunService
         return $this->plans->editPlanTerms($planVersionId, $queries, $seeds);
     }
 
-    public function approvePlan(string $planVersionId): PlanVersion { return $this->plans->approvePlan($planVersionId); }
+    /** $stamp false: the plan a search waits on its plan-ready card with, approved once its run starts (PlanWorkflow::approvePlan). */
+    public function approvePlan(string $planVersionId, bool $stamp = true): PlanVersion { return $this->plans->approvePlan($planVersionId, $stamp); }
 
     public function approvedPlan(string $datasetId): ?PlanVersion { return $this->plans->approvedPlan($datasetId); }
+    /** The search's plan approved now, when it is not yet: its run's first pass starts (PlanWorkflow::confirmPlan). */
+    public function confirmPlan(string $datasetId): void { $this->plans->confirmPlan($datasetId); }
 
     public function getPlan(string $datasetId): ?PlanVersion { return $this->plans->getPlan($datasetId); }
 

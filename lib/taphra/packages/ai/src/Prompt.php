@@ -48,7 +48,8 @@ abstract class Prompt
      */
     public static function load(string $name): self
     {
-        if (self::$promptsPath === null) {
+        if (self::$promptsPath === null && class_exists('Taphra\\PackageWiring')) {
+            // Framework bootstrap wiring; absent when the package is used alone.
             \Taphra\PackageWiring::applyTo(self::class);
         }
         $basePath = self::$promptsPath;
@@ -126,6 +127,10 @@ abstract class Prompt
         return '';
     }
 
+    /**
+     * The user message template. {name} placeholders are filled from with(); a placeholder
+     * with no value is left as it is.
+     */
     abstract public function user(): string;
 
     /**

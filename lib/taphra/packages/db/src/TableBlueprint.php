@@ -24,6 +24,7 @@ class TableBlueprint
     /** @var array<string, mixed> extra table options */
     protected $options = [];
 
+    /** Start the column list for $table. */
     public function __construct($table)
     {
         $this->table = $table;
@@ -37,6 +38,7 @@ class TableBlueprint
         return $this->addColumn($name, 'AUTOINCREMENT_PK');
     }
 
+    /** VARCHAR column of up to $length characters (MSSQL: NVARCHAR). */
     public function string($name, $length = 255)
     {
         return $this->addColumn($name, 'VARCHAR', ['length' => $length]);
@@ -48,6 +50,7 @@ class TableBlueprint
         return $this->addColumn($name, 'CHAR', ['length' => $length]);
     }
 
+    /** TEXT column (MSSQL: NVARCHAR(MAX)). */
     public function text($name)
     {
         return $this->addColumn($name, 'TEXT');
@@ -65,11 +68,13 @@ class TableBlueprint
         return $this->addColumn($name, 'LONGTEXT');
     }
 
+    /** INT column (PostgreSQL: INTEGER). */
     public function integer($name)
     {
         return $this->addColumn($name, 'INTEGER');
     }
 
+    /** BIGINT column. */
     public function bigInteger($name)
     {
         return $this->addColumn($name, 'BIGINT');
@@ -81,11 +86,13 @@ class TableBlueprint
         return $this->addColumn($name, 'TINYINT');
     }
 
+    /** Boolean column (MySQL: TINYINT(1); PostgreSQL: BOOLEAN; SQLite: INTEGER; MSSQL: BIT). */
     public function boolean($name)
     {
         return $this->addColumn($name, 'BOOLEAN');
     }
 
+    /** FLOAT column. */
     public function float($name)
     {
         return $this->addColumn($name, 'FLOAT');
@@ -97,11 +104,13 @@ class TableBlueprint
         return $this->addColumn($name, 'DOUBLE');
     }
 
+    /** DECIMAL column of $precision digits in all, $scale of them after the point. */
     public function decimal($name, $precision = 10, $scale = 2)
     {
         return $this->addColumn($name, 'DECIMAL', ['precision' => $precision, 'scale' => $scale]);
     }
 
+    /** DATETIME column, without time zone (PostgreSQL: TIMESTAMP). */
     public function dateTime($name)
     {
         return $this->addColumn($name, 'DATETIME');
@@ -117,6 +126,7 @@ class TableBlueprint
         return $this->addColumn($name, 'TIMESTAMP');
     }
 
+    /** DATE column. */
     public function date($name)
     {
         return $this->addColumn($name, 'DATE');
@@ -128,6 +138,7 @@ class TableBlueprint
         return $this->addColumn($name, 'TIME');
     }
 
+    /** JSON column (SQLite: TEXT; MSSQL: NVARCHAR(MAX)). */
     public function json($name)
     {
         return $this->addColumn($name, 'JSON');
@@ -140,6 +151,16 @@ class TableBlueprint
     public function jsonb($name)
     {
         return $this->addColumn($name, 'JSONB');
+    }
+
+    /**
+     * Full-text search vector column (PostgreSQL: TSVECTOR; others degrade to TEXT).
+     * Usually combined with ->generatedAs("to_tsvector('english', ...)") and
+     * SchemaBuilder::ginIndex().
+     */
+    public function tsvector($name)
+    {
+        return $this->addColumn($name, 'TSVECTOR');
     }
 
     /**
@@ -162,6 +183,7 @@ class TableBlueprint
         return $this->addColumn($name, 'ENUM', ['values' => $values]);
     }
 
+    /** Binary column (BLOB; PostgreSQL: BYTEA; MSSQL: VARBINARY(MAX)). */
     public function binary($name)
     {
         return $this->addColumn($name, 'BLOB');
@@ -204,6 +226,10 @@ class TableBlueprint
         return $this;
     }
 
+    /**
+     * Append a column with an internal type token (see ColumnDefinition) and
+     * return it for chaining. An unknown token is used as the SQL type as is.
+     */
     protected function addColumn($name, $type, array $attrs = [])
     {
         $col = new ColumnDefinition($name, $type, $attrs);
@@ -217,6 +243,7 @@ class TableBlueprint
         return $this->columns;
     }
 
+    /** The table name. */
     public function getTable()
     {
         return $this->table;
@@ -241,7 +268,7 @@ class TableBlueprint
             }
             // MySQL supports inline INDEX inside CREATE TABLE; other drivers need separate statements.
             if ($col->isIndexed() && $typeId === DatabaseConnection::CONNTYPE_MYSQL) {
-                $extra[] = "INDEX idx_" . $col->getName() . " (" . $this->_q($col->getName(), $typeId) . ")";
+                $extra[] = "INDEX " . $this->_q('idx_' . $col->getName(), $typeId) . " (" . $this->_q($col->getName(), $typeId) . ")";
             }
         }
 
@@ -281,7 +308,7 @@ class TableBlueprint
                 $stmts[] = "CREATE INDEX {$this->_q($name, $typeId)} ON {$qt} ({$qc})";
             } else {
                 // PostgreSQL and SQLite both support IF NOT EXISTS
-                $qn      = '"' . addslashes($name) . '"';
+                $qn      = '"' . str_replace('"', '""', (string) $name) . '"';
                 $stmts[] = "CREATE INDEX IF NOT EXISTS {$qn} ON {$qt} ({$qc})";
             }
         }
@@ -308,15 +335,15 @@ class TableBlueprint
      * Generate ALTER TABLE statements to modify existing columns.
      *
      * Driver differences:
-     *   MySQL  — ALTER TABLE … MODIFY COLUMN (single statement per column)
-     *   MSSQL  — ALTER TABLE … ALTER COLUMN (single statement; cannot change DEFAULT inline)
-     *   PG     — Three statements per column: ALTER COLUMN TYPE … USING, SET/DROP NOT NULL,
-     *             SET/DROP DEFAULT
-     *   SQLite — Not supported; throws TaphraException
+     *   MySQL:  ALTER TABLE … MODIFY COLUMN (single statement per column)
+     *   MSSQL:  ALTER TABLE … ALTER COLUMN (single statement; cannot change DEFAULT inline)
+     *   PG:     Three statements per column: ALTER COLUMN TYPE … USING, SET/DROP NOT NULL,
+     *           SET/DROP DEFAULT
+     *   SQLite: Not supported; throws InvalidArgumentException
      *
      * @param int $typeId DatabaseConnection::CONNTYPE_*
      * @return string[]
-     * @throws \Taphra\TaphraException  On SQLite.
+     * @throws \InvalidArgumentException  On SQLite, or for a generated column (drop and re-add it).
      */
     public function toAlterModifyDDL($typeId)
     {
@@ -327,6 +354,11 @@ class TableBlueprint
         $sqlite = ($typeId === DatabaseConnection::CONNTYPE_SQLITE);
 
         foreach ($this->columns as $col) {
+            if ($col->isGenerated()) {
+                throw new \InvalidArgumentException(
+                    'Generated columns cannot be modified in place. Drop and re-add the column.'
+                );
+            }
             if ($sqlite) {
                 throw new \InvalidArgumentException(
                     'SQLite does not support ALTER TABLE MODIFY/ALTER COLUMN. ' .
@@ -343,7 +375,7 @@ class TableBlueprint
                 $stmts[] = $col->isNullable()
                     ? "ALTER TABLE {$qt} ALTER COLUMN {$qc} DROP NOT NULL"
                     : "ALTER TABLE {$qt} ALTER COLUMN {$qc} SET NOT NULL";
-                $defaultSql = $col->getDefaultSQL();
+                $defaultSql = $col->getDefaultSQL($typeId);
                 $stmts[] = $defaultSql !== null
                     ? "ALTER TABLE {$qt} ALTER COLUMN {$qc} SET DEFAULT {$defaultSql}"
                     : "ALTER TABLE {$qt} ALTER COLUMN {$qc} DROP DEFAULT";
@@ -363,22 +395,23 @@ class TableBlueprint
     private function _quoteTable($typeId)
     {
         if ($typeId === DatabaseConnection::CONNTYPE_POSTGRES || $typeId === DatabaseConnection::CONNTYPE_SQLITE) {
-            return '"' . addslashes($this->table) . '"';
+            return '"' . str_replace('"', '""', (string) $this->table) . '"';
         }
         if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
             return '[' . str_replace(']', ']]', $this->table) . ']';
         }
-        return '`' . addslashes($this->table) . '`';
+        return '`' . str_replace('`', '``', (string) $this->table) . '`';
     }
 
+    /** Quote a column name for the driver, doubling any quote character in it. */
     private function _q($name, $typeId)
     {
         if ($typeId === DatabaseConnection::CONNTYPE_POSTGRES || $typeId === DatabaseConnection::CONNTYPE_SQLITE) {
-            return '"' . addslashes($name) . '"';
+            return '"' . str_replace('"', '""', (string) $name) . '"';
         }
         if ($typeId === DatabaseConnection::CONNTYPE_MSSQL) {
             return '[' . str_replace(']', ']]', $name) . ']';
         }
-        return '`' . addslashes($name) . '`';
+        return '`' . str_replace('`', '``', (string) $name) . '`';
     }
 }

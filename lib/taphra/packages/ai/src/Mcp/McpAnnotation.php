@@ -16,7 +16,7 @@ class McpAnnotation
      * Discover MCP capabilities from native PHP 8 attributes on a method.
      *
      * Returns array of ['type' => 'tool|resource|prompt', 'attrs' => [...key=>value...]]
-     * — the same shape as the deprecated parse() method.
+     * (the same shape as the deprecated parse() method).
      */
     public static function fromMethod(\ReflectionMethod $method): array
     {
@@ -25,18 +25,21 @@ class McpAnnotation
         foreach ($method->getAttributes() as $attr) {
             $name = $attr->getName();
 
-            if ($name === McpTool::class) {
+            if (is_a($name, McpTool::class, true)) {
                 /** @var McpTool $instance */
                 $instance = $attr->newInstance();
                 $found[] = [
                     'type'  => 'tool',
                     'attrs' => [
-                        'name'        => $instance->name,
-                        'description' => $instance->description,
-                        'inputSchema' => $instance->inputSchema,
+                        'name'         => $instance->name,
+                        'description'  => $instance->description,
+                        'inputSchema'  => $instance->inputSchema,
+                        'title'        => $instance->title,
+                        'outputSchema' => $instance->outputSchema,
+                        'annotations'  => $instance->annotations,
                     ],
                 ];
-            } elseif ($name === McpResource::class) {
+            } elseif (is_a($name, McpResource::class, true)) {
                 /** @var McpResource $instance */
                 $instance = $attr->newInstance();
                 $found[] = [
@@ -45,9 +48,11 @@ class McpAnnotation
                         'uri'         => $instance->uri,
                         'name'        => $instance->name,
                         'description' => $instance->description,
+                        'mimeType'    => $instance->mimeType,
+                        'title'       => $instance->title,
                     ],
                 ];
-            } elseif ($name === McpPrompt::class) {
+            } elseif (is_a($name, McpPrompt::class, true)) {
                 /** @var McpPrompt $instance */
                 $instance = $attr->newInstance();
                 $found[] = [
@@ -55,12 +60,27 @@ class McpAnnotation
                     'attrs' => [
                         'name'        => $instance->name,
                         'description' => $instance->description,
+                        'arguments'   => $instance->arguments,
+                        'title'       => $instance->title,
                     ],
                 ];
             }
         }
 
         return $found;
+    }
+
+    /**
+     * True when the method carries at least one MCP attribute.
+     */
+    public static function hasMcpAttribute(\ReflectionMethod $method): bool
+    {
+        foreach ([McpTool::class, McpResource::class, McpPrompt::class] as $class) {
+            if ($method->getAttributes($class, \ReflectionAttribute::IS_INSTANCEOF) !== []) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

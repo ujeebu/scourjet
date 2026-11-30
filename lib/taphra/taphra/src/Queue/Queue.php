@@ -6,7 +6,7 @@ use Taphra\TaphraException;
 use Taphra\Config;
 
 /*
-Taphra (http://www.taphra.com)
+Taphra (https://github.com/taphra/taphra)
 */
 
 /**
@@ -41,7 +41,8 @@ Taphra (http://www.taphra.com)
  * ## Usage
  *
  *   $q = Queue::connection('emails');
- *   $q->push('jobs', serialize($payload));
+ *   $q->push('jobs', serialize($payload));   // a string is stored as it is
+ *   $q->push('jobs', ['id' => 7]);            // an array comes back as an array
  *
  *   $job = $q->pull('jobs');              // blocking
  *   // … process …
@@ -118,11 +119,14 @@ class Queue extends TaphraObject
      * Enqueue a job or message.
      *
      * Strings and arrays are automatically wrapped in a `QueueJobOrMessage`
-     * before being passed to the driver.
+     * before being passed to the driver. The built-in drivers store a string
+     * exactly as it is and an array (or any other value) as JSON, which
+     * pull() decodes again: the job gets the same array back (see QueuePayload).
      *
      * @param  string $queueName  Channel / tube name.
      * @param  mixed  $msgOrJob   Payload string, array, or `QueueJobOrMessage`.
      * @return mixed              Driver-specific result (usually the new job ID).
+     * @throws \InvalidArgumentException  When the payload cannot be stored as JSON.
      */
     public function push(string $queueName, mixed $msgOrJob): mixed
     {
@@ -201,8 +205,9 @@ class Queue extends TaphraObject
      * Expects jobs in the following JSON format:
      *   {"type":"job","name":"label","class":"ClassName","method":"methodName","params":[...]}
      *
-     * The callback (`class::method` or bare `method`) must return true on
-     * success and false on failure. Failed jobs are deleted from the queue.
+     * The class must implement JobInterface (see resolveJobCallable()). The
+     * callback must return true on success and false on failure. Failed or
+     * refused jobs are deleted from the queue.
      *
      * This is the legacy synchronous worker. Prefer the `queue:work` CLI
      * command, which supports retries, exponential backoff, and concurrency.
@@ -214,30 +219,99 @@ class Queue extends TaphraObject
         $queue = new self();
 
         while ($msgObj = $queue->pull($queueName, 5)) {
-            $msg = json_decode($msgObj->getData(), true);
+            $msg = self::decodeJob($msgObj->getData());
 
             if (isset($msg['type']) && $msg['type'] === 'job') {
                 if (!isset($msg['method'])) {
-                    wa_err('no function/method specified for job id #' . $msgObj->getId() . " name={$msg['name']}.. Burying.");
+                    $queue->err('no function/method specified for job id #' . $msgObj->getId() . " name={$msg['name']}.. Burying.");
                     $msgObj->delete();
                     break;
                 }
 
-                $params = isset($msg['params']) ? $msg['params'] : false;
-                if (isset($msg['class']) && $msg['class']) {
-                    $result = call_user_func_array([$msg['class'], $msg['method']], $params);
-                } else {
-                    $result = call_user_func_array($msg['method'], $params);
+                $params = isset($msg['params']) && is_array($msg['params']) ? array_values($msg['params']) : [];
+                try {
+                    $callable = self::resolveJobCallable($msg);
+                } catch (\Throwable $e) {
+                    $queue->err('job id #' . $msgObj->getId() . ' refused: ' . $e->getMessage());
+                    $msgObj->delete();
+                    continue;
+                }
+                try {
+                    $result = call_user_func_array($callable, $params);
+                } catch (\Throwable $e) {
+                    $queue->err('job id #' . $msgObj->getId() . ' failed: ' . $e->getMessage() . '.. Deleting.');
+                    $msgObj->delete();
+                    continue;
                 }
 
                 if ($result) {
                     $msgObj->done();
                 } else {
-                    wa_err('job id #' . $msgObj->getId() . " name={$msg['name']} returned false.. Deleting.");
+                    $queue->err('job id #' . $msgObj->getId() . " name={$msg['name']} returned false.. Deleting.");
                     $msgObj->delete();
                 }
             }
         }
+    }
+
+    /**
+     * Resolve the callable a job payload names, or throw when the payload
+     * may not be run.
+     *
+     * Accepted: `[class, method]` where class implements JobInterface and
+     * method is one of its public static methods (no `__` magic methods), and
+     * the framework's Email::processQueue. Bare function names and any other
+     * class are refused: a queue payload must never be able to call arbitrary
+     * PHP functions.
+     *
+     * @param  array $msg  Decoded job payload.
+     * @return callable
+     * @throws \InvalidArgumentException  When the payload names something else.
+     */
+    public static function resolveJobCallable(array $msg): callable
+    {
+        $class  = isset($msg['class']) && is_string($msg['class']) ? ltrim($msg['class'], '\\') : '';
+        $method = isset($msg['method']) && is_string($msg['method']) ? $msg['method'] : '';
+
+        if ($class === '' || $method === '') {
+            throw new \InvalidArgumentException(
+                'Job payload must name a class implementing ' . JobInterface::class . ' and one of its static methods.'
+            );
+        }
+
+        // The framework's own email job (Email::queue() pushes this).
+        if (($class === 'Email' || $class === \Taphra\Email::class) && $method === 'processQueue') {
+            return [\Taphra\Email::class, 'processQueue'];
+        }
+
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/', $class)
+            || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $method)
+            || strncmp($method, '__', 2) === 0) {
+            throw new \InvalidArgumentException('Job payload has an invalid class or method name.');
+        }
+        if (!class_exists($class) || !is_subclass_of($class, JobInterface::class)) {
+            throw new \InvalidArgumentException("Job class {$class} does not implement " . JobInterface::class . '.');
+        }
+        $ref = new \ReflectionMethod($class, $method);
+        if (!$ref->isPublic() || !$ref->isStatic()) {
+            throw new \InvalidArgumentException("Job method {$class}::{$method} must be public and static.");
+        }
+        return [$class, $method];
+    }
+
+    /**
+     * The job array of a pulled payload: a job pushed as an array comes back
+     * as that array, a job pushed as a JSON string is decoded.
+     *
+     * @param  mixed $data  QueueJobOrMessage::getData() of a pulled job.
+     * @return array|null   null when the payload is not a job array.
+     */
+    public static function decodeJob(mixed $data): ?array
+    {
+        if (is_string($data)) {
+            $data = json_decode($data, true);
+        }
+        return is_array($data) ? $data : null;
     }
 
     // ── Internal ──────────────────────────────────────────────────────────────
