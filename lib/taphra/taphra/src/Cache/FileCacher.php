@@ -192,7 +192,7 @@ class FileCacher extends AbstractCacher {
         fclose($fp);
         continue;
       }
-      if ($this->holdsLiveEntry($fp)) {
+      if ($this->livePayload($fp) !== null) {
         $this->unlock($fp);
         fclose($fp);
         return false;
@@ -222,22 +222,62 @@ class FileCacher extends AbstractCacher {
   }
 
   /**
-   * Whether the locked file holds an entry that has not expired: a TTL line,
-   * then the value, with the same expiry rule as read(). An empty file (just
-   * created) or one without a TTL line holds none.
+   * Atomic compare-and-delete (see CompareAndDeleteInterface): under the
+   * same exclusive lock add() takes, the file is removed only while it holds
+   * a live entry whose serialized value is that of $value. An add() waiting
+   * for the lock then finds the file gone and starts over on a new one.
+   *
+   * @throws TaphraException When the file was replaced on every attempt.
    */
-  private function holdsLiveEntry(mixed $fp): bool {
+  public function deleteIfEquals(string $key, mixed $value): bool {
+    $filename = $this->getFilenameForKey($key);
+    $expected = serialize($value);
+
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+      // A miss is normal: check first instead of letting fopen() warn.
+      $fp = is_file($filename) ? @fopen($filename, 'rb+') : false;
+      if (!$fp) {
+        return false;
+      }
+      $this->lock($fp, true);
+      if (!$this->isFileAt($fp, $filename)) {
+        $this->unlock($fp);
+        fclose($fp);
+        continue;
+      }
+      $matches = $this->livePayload($fp) === $expected;
+      if ($matches && !@unlink($filename)) {
+        // Windows cannot delete an open file: empty it, which reads as a
+        // miss and is free for add().
+        ftruncate($fp, 0);
+      }
+      $this->unlock($fp);
+      fclose($fp);
+      return $matches;
+    }
+    throw new TaphraException("Could not delete $filename: it was replaced on every attempt");
+  }
+
+  /**
+   * The serialized value in the locked file when it holds an entry that has
+   * not expired (a TTL line, then the value, with the same expiry rule as
+   * read()), else null. An empty file (just created) or one without a TTL
+   * line holds none.
+   */
+  private function livePayload(mixed $fp): ?string {
     rewind($fp);
     $header = fgets($fp);
     if ($header === false || !preg_match('/^-?\d+\n$/', $header)) {
-      return false;
+      return null;
     }
     $ttl = (int) $header;
-    if ($ttl <= 0) {
-      return true;
+    if ($ttl > 0) {
+      $info = fstat($fp);
+      if ($info === false || $info['mtime'] + $ttl < time()) {
+        return null;
+      }
     }
-    $info = fstat($fp);
-    return $info !== false && $info['mtime'] + $ttl >= time();
+    return (string) stream_get_contents($fp);
   }
 
   /**

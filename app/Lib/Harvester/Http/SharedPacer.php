@@ -92,49 +92,6 @@ final class SharedPacer
         }
     }
 
-    /**
-     * wait() without blocking, for requests sent side by side (RetryingTransport::getEach): 0.0 when a
-     * request to $host may go out now (its turn is taken, as wait() takes it), else the seconds until
-     * its turn (nothing taken: ask again then).
-     */
-    public function tryWait(string $host): float
-    {
-        $left = 0.0;
-        $this->locked($host, function (float $next) use (&$left): float {
-            $now = ($this->clock)();
-            if ($next > $now) {
-                $left = $next - $now;
-                return $next;
-            }
-            return $now + $this->intervalSeconds;
-        });
-        return $left;
-    }
-
-    /**
-     * enter() without waiting: one of the host's in-flight slots for a request of $kind (give it back
-     * with leave()), null when the kind has no cap (go without one), false when every slot is taken.
-     *
-     * @return resource|false|null
-     */
-    public function tryEnter(string $host, string $kind)
-    {
-        $cap = (int) ($this->inFlight[$kind] ?? 0);
-        if ($cap < 1 || (!is_dir($this->dir) && !@mkdir($this->dir, 0775, true) && !is_dir($this->dir))) {
-            return null;
-        }
-        $safe = preg_replace('/[^a-z0-9.-]+/', '_', strtolower($host)) . '-' . preg_replace('/[^a-z]+/', '', $kind);
-        $scope = preg_replace('/[^a-z0-9]+/', '', strtolower($this->slotScope));
-        if ($scope !== '') { $safe .= '-' . $scope; }
-        for ($i = 0; $i < $cap; $i++) {
-            $fh = @fopen($this->dir . '/slot-' . $safe . '-' . $i, 'c');
-            if ($fh === false) { return null; }
-            if (flock($fh, LOCK_EX | LOCK_NB)) { return $fh; }
-            fclose($fh);
-        }
-        return false;
-    }
-
     /** The most requests of $kind to one host in flight at once (0: no cap). */
     public function cap(string $kind): int
     {

@@ -498,6 +498,17 @@ class Cache extends TaphraObject
     }
 
     /**
+     * Delete a key only while it holds $value, in one atomic step on the
+     * built-in drivers (see CompareAndDeleteInterface).
+     *
+     * @return bool true when this call deleted the key.
+     */
+    public function deleteIfEquals(string $key, mixed $value): bool
+    {
+        return $this->cacheDriver->deleteIfEquals($key, $value);
+    }
+
+    /**
      * Read a value from the cache directly.
      *
      * @param  string $key

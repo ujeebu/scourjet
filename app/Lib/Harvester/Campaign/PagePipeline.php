@@ -208,7 +208,6 @@ final class PagePipeline
             $gated = $this->bestFirst($gated);
         }
         $over = ['held' => 0, 'outside' => 0, 'dropped' => 0];
-        $this->readAhead($gated);
 
         $new = 0;
         $this->timeNoted = false;
@@ -296,7 +295,6 @@ final class PagePipeline
             }
         }
 
-        $this->enricher->settlePrefetched();   // pages read ahead no row took: saved, never paid again
         // The rows the loop never came to: the run halted, or the row target was met on this page.
         $this->settleFates($fates, $passed, $this->scheduler->haltSeen() ? RowFates::HALTED : RowFates::TARGET_MET);
         if ($incomplete > 0) {
@@ -1124,37 +1122,6 @@ final class PagePipeline
         $more = $n - count($named);
         return $n . ' of ' . $passed . ' rows the gate passed were left out by the row check, not stored: ' . implode('; ', $named)
             . ($more > 0 ? '; and ' . $more . ' more' : '') . '.';
-    }
-
-    /** A detail page's worst price when the catalog names none (readAhead()). */
-    private const READ_AHEAD_WORST = 10;
-
-    /**
-     * The parked change parallel_reads: the detail pages the page's escalated rows will be enriched from, read side by
-     * side first (RowEnricher::prefetch), at most as many rows as the pass still needs to reach its row target, and not
-     * once the credit cap, the discovery deadline or a halt stops the enrichment (escalated() says why, as before). The
-     * rows are then enriched one by one, in their order, from those pages: the Log, the stops and the values are as
-     * one at a time; only the waiting is shared.
-     *
-     * @param list<array{row: Row, escalate: bool}> $gated
-     */
-    private function readAhead(array $gated): void
-    {
-        if (!\App\Lib\Harvester\Parked::on('parallel_reads') || $this->scheduler->creditsSpent() || $this->scheduler->discoveryOver()
-            || $this->scheduler->haltSeen()) {
-            return;
-        }
-        $rows = array_values(array_map(static fn(array $g): Row => $g['row'], array_filter($gated, static fn(array $g): bool => !empty($g['escalate']))));
-        $left = $this->scheduler->rowsLeft();
-        if ($left !== null) { $rows = array_slice($rows, 0, $left); }
-        // No more pages read ahead than the credits left under the cap cover at a page's worst price: a row one at a time
-        // would have stopped at the cap reads nothing ahead either (an allowance's guard refuses each read that does not fit).
-        $credits = $this->scheduler->creditsLeft();
-        if ($credits !== null) {
-            $worst = \App\Lib\Harvester\Money\WorstCost::installed()->page('/scrape', ['js' => 1, 'auto_proxy' => 1]) ?? self::READ_AHEAD_WORST;
-            $rows = array_slice($rows, 0, (int) floor($credits / max(1, $worst)));
-        }
-        $this->enricher->prefetch($rows, $this->contactFields, fn(): bool => $this->scheduler->stopNow());
     }
 
     /**

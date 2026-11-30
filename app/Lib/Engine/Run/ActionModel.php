@@ -93,15 +93,6 @@ final class ActionModel
         unset($this->held[$familyKey]);
     }
 
-    /** The local reranker's prior on the result pages not read yet (the parked model_rank; null: off). */
-    private ?PageRanker $ranker = null;
-
-    /** A search's result pages not read yet are weighed by the local reranker's score against the request (PageRanker). Null: none. */
-    public function useRanker(?PageRanker $ranker): void
-    {
-        $this->ranker = $ranker;
-    }
-
     /** The read facts' verdict on a cursor's page (ok without them). */
     private function readVerdict(Cursor $c): string
     {
@@ -145,8 +136,6 @@ final class ActionModel
     {
         $this->lastDecision = null;
         $all = $frontier->all();
-        // The result pages found since the last choice are scored against the request, in one call (model_rank).
-        $this->ranker?->scoreNew($all);
         $order = [];
         foreach ($all as $i => $c) { $order[$c->id()] = $i; }
         $candidates = [];
@@ -256,7 +245,6 @@ final class ActionModel
             'pages_read' => $c->pagesRead,
             'prior_score' => round($p['value'] / max(1e-9, $p['cost']), 6),
             'score' => round($this->score($c, $fam, $rootFam), 6),
-        ] + ($this->ranker?->score($c) !== null ? ['rank_score' => round((float) $this->ranker->score($c), 4)] : []) + [
             'evidence' => ['rows' => $s?->rows ?? 0, 'value' => round($s?->value ?? 0.0, 4), 'cost' => round($s?->cost ?? 0.0, 4),
                 'pages' => $s?->pages ?? 0, 'steps' => $s?->steps ?? 0, 'settled' => $s?->settled ?? 0, 'dry_streak' => $s?->dryStreak ?? 0],
             'selected' => false,
@@ -450,7 +438,7 @@ final class ActionModel
     /** @return list<string> */
     public function drainNotices(): array
     {
-        $n = [...$this->notices, ...($this->ranker?->drainNotices() ?? [])];
+        $n = $this->notices;
         $this->notices = [];
         return $n;
     }
@@ -510,16 +498,14 @@ final class ActionModel
     {
         $s = $this->stats($fam);
         if ($fam->type === Family::PAGE && $s->cost <= 0.0 && $rootFam->key !== $fam->key) {
-            // A host not read yet: its search's rate stands for it, weighed by the local reranker's score of the result
-            // against the request (model_rank; 1 without it).
+            // A host not read yet: its search's rate stands for it.
             $p = $this->priors->prior($fam->key, $fam->type);
             $r = $this->stats($rootFam);
             $prior = $this->priors->remembered()[$fam->key] ?? null;
-            $weight = $this->ranker?->factor($c) ?? 1.0;
             if ($prior === null && $r->cost > 0.0) {
-                return $weight * ($p['value'] + $r->value) / ($p['cost'] + $r->cost);
+                return ($p['value'] + $r->value) / ($p['cost'] + $r->cost);
             }
-            return $weight * $p['value'] / max(1e-9, $p['cost']);
+            return $p['value'] / max(1e-9, $p['cost']);
         }
         $p = $this->expected[$fam->key] ?? $this->priors->prior($fam->key, $fam->type);
         // The plan's playbook parts weigh the family by its tool (1 without them).

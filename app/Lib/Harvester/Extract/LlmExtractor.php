@@ -79,12 +79,10 @@ final class LlmExtractor
      */
     public function rows(string $text, array $fields, string $url = '', string $entityType = '', array $conditions = [], ?array $relation = null): array
     {
-        // Parked short_answers: a field the entry does not show is left out of its row, not written as an empty string.
-        $short = \App\Lib\Harvester\Parked::on('short_answers');
         $system = 'You extract structured rows from a web page (e.g. a listing or catalog page). '
             . 'Return every distinct entry on the page as a row with these fields: '
             . implode(', ', $fields) . ', plus _detail_url. '
-            . ($short ? 'Leave out of a row any field the entry does not show (never write an empty string). ' : 'Use an empty string for any field not present. ')
+            . 'Use an empty string for any field not present. '
             . 'Each entry usually shows its own detail-page link next to its name. '
             . 'ALWAYS put that per-entry detail link in _detail_url (the link to THIS entry\'s own page, used to '
             . 'fetch more fields later) - even when the schema has no website/url field. Do not confuse it with the '

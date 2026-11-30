@@ -149,16 +149,11 @@ final class RowEnricher
         if (is_string($saved['body'] ?? null) && $saved['body'] !== '') {
             $html = $saved['body'];
         } else {
-            $ahead = isset($this->refusedAhead[(string) $url]);
             try {
-                // Read side by side with the page's other rows' pages already (prefetch()), else now; a page the read ahead
-                // was refused gets only its one step up (its base request was that read).
-                $opts = $this->readOpts((string) $url, $site);
-                $html = $this->takePrefetched((string) $url) ?? $this->readAfter((string) $url, $opts);
+                $html = $this->scraper->fetch((string) $url, $this->readOpts((string) $url, $site));
             } catch (\Throwable $e) {
-                // The site's own 4xx answer is final for this pass (Provider\EscalatingScrapeProvider::siteAnswer); so is a
-                // page refused ahead whose step up failed or had none to send.
-                if ($ahead || \App\Lib\Harvester\Provider\EscalatingScrapeProvider::siteAnswer($e->getMessage()) !== null) { $this->refused[(string) $url] = true; }
+                // The site's own 4xx answer is final for this pass (Provider\EscalatingScrapeProvider::siteAnswer).
+                if (\App\Lib\Harvester\Provider\EscalatingScrapeProvider::siteAnswer($e->getMessage()) !== null) { $this->refused[(string) $url] = true; }
                 return $row; // a slow/failed detail page must never abort the run (spec §13)
             }
             // Saved like every other read (within the cache's caps), so what it gave stays checkable;
@@ -185,122 +180,6 @@ final class RowEnricher
             $this->cache?->put((string) $url, $saveAs, $setAside, 0, 'enrich');
         }
         return $row;
-    }
-
-    /** @var array<string, string> detail pages read side by side ahead of their rows (prefetch()), by URL, not taken yet */
-    private array $prefetched = [];
-
-    /** Most detail pages read side by side (the transport's in-flight cap for page reads). */
-    private int $width = 4;
-
-    /** The most detail pages prefetch() reads side by side (http.in_flight.pages). */
-    public function parallelWidth(int $width): void
-    {
-        $this->width = max(1, $width);
-    }
-
-    /**
-     * What enrich() would fetch for $row with $contactFields: its detail page and the options it would be read
-     * with, or null when it would fetch nothing (enrichment off, no detail link, no contact field missing, a host
-     * that may not be read, a page saved or read ahead already). Never fetches, never notes anything.
-     *
-     * @param list<Field> $contactFields
-     * @return ?array{url: string, opts: array<string, mixed>}
-     */
-    public function plannedFetch(Row $row, array $contactFields): ?array
-    {
-        if ($this->mode === 'off' || ($url = $row->detailUrl()) === null) { return null; }
-        $missing = array_filter($contactFields, static fn($f): bool => $f instanceof Field && empty($row->data[$f->name]));
-        if ($missing === []) { return null; }
-        $site = $this->knowledge?->site((string) $url);
-        if (($site !== null && $site->isOffLimits()) || \App\Lib\Harvester\Discovery\ListedHosts::match($this->unreachable, (string) $url) !== null) { return null; }
-        if (isset($this->prefetched[(string) $url]) || isset($this->refused[(string) $url]) || isset($this->refusedAhead[(string) $url])
-            || ($this->cache?->has((string) $url, [$this->cacheMode((string) $url)]) ?? false)) { return null; }
-        return ['url' => (string) $url, 'opts' => $this->readOpts((string) $url, $site)];
-    }
-
-    /**
-     * The parked change parallel_reads: the detail pages enrich() would fetch for $rows, read side by side
-     * (at most parallelWidth() at once, the transport's pacing and in-flight slots across workers, each under the
-     * spend guard and billed as one read alone is) before the rows are enriched one by one in their order, so the
-     * Log, the stops between rows and what each row gets are as before; only the waiting is shared. A page that
-     * failed is read again by its row, as before. Nothing is read when the scrape provider cannot send side by side,
-     * or for fewer than two pages. $stop (the pass's deadline, its credit cap, a halt) stops sending more.
-     * Returns how many pages were read ahead.
-     *
-     * @param list<Row> $rows
-     * @param list<Field> $contactFields
-     * @param ?callable(): bool $stop
-     */
-    public function prefetch(array $rows, array $contactFields, ?callable $stop = null): int
-    {
-        if (!$this->scraper instanceof \App\Lib\Harvester\Provider\ParallelScrape) { return 0; }
-        $requests = [];
-        $seen = [];
-        foreach ($rows as $row) {
-            $p = $this->plannedFetch($row, $contactFields);
-            if ($p === null || isset($seen[$p['url']])) { continue; }
-            $seen[$p['url']] = true;
-            $requests[] = $p;
-        }
-        if (count($requests) < 2) { return 0; }
-        $got = 0;
-        $this->scraper->fetchEach($requests, $this->width, function (int $i, ?string $body, ?string $error = null) use ($requests, &$got): void {
-            $url = $requests[$i]['url'];
-            if (is_string($body) && $body !== '') {
-                $this->prefetched[$url] = $body;
-                $got++;
-                return;
-            }
-            // What the site answered the read ahead (A1, EscalatingScrapeProvider::siteAnswer): its own 4xx is final for the
-            // pass, so the row never reads it again; a refusal gets its one step up from the row, never the same request again.
-            $answer = $error !== null ? \App\Lib\Harvester\Provider\EscalatingScrapeProvider::siteAnswer($error) : null;
-            if ($answer === 'final') { $this->refused[$url] = true; }
-            if ($answer === 'blocked') { $this->refusedAhead[$url] = true; }
-        }, $stop);
-        return $got;
-    }
-
-    /** @var array<string, true> pages whose read ahead the site refused (prefetch()): their row sends only the step up */
-    private array $refusedAhead = [];
-
-    /**
-     * The row's read of $url: one at a time as always, or, after a refusal its read ahead met, only the step up
-     * (EscalatingScrapeProvider::fetchAfterRefusal); a scrape chain with no step up has nothing more to send (final).
-     */
-    private function readAfter(string $url, array $opts): string
-    {
-        if (!isset($this->refusedAhead[$url])) {
-            return $this->scraper->fetch($url, $opts);
-        }
-        unset($this->refusedAhead[$url]);
-        if ($this->scraper instanceof \App\Lib\Harvester\Provider\EscalatingScrapeProvider) {
-            return $this->scraper->fetchAfterRefusal($url, $opts);
-        }
-        throw new \RuntimeException("the site answered 403 to the read ahead, no step up to send: $url");
-    }
-
-    /** A page read ahead for $url (prefetch()), taken: null when none. */
-    private function takePrefetched(string $url): ?string
-    {
-        $body = $this->prefetched[$url] ?? null;
-        unset($this->prefetched[$url]);
-        return $body;
-    }
-
-    /**
-     * Pages read ahead that no row took (the rows past the page's row target, the run's stop): saved with the
-     * search's pages (they were paid for: a later read of them is free), and let go of.
-     */
-    public function settlePrefetched(): void
-    {
-        foreach ($this->prefetched as $url => $html) {
-            if (!\App\Lib\Harvester\Read\Traceability::isStub($html)) {
-                $this->cache?->put($url, $this->cacheMode($url), $html, 0, 'enrich');
-            }
-        }
-        $this->prefetched = [];
-        $this->refusedAhead = [];   // a later read of the page (a later step) starts its ladder again, as one at a time
     }
 
     /**

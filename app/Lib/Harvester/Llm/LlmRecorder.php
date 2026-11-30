@@ -134,20 +134,18 @@ final class LlmRecorder implements RunTape, TimeMarks
         $at = gmdate('Y-m-d\TH:i:s\Z', ($this->clock)());
         $record = ['type' => 'page', 'key' => $call->key(), 'provider' => $call->provider, 'method' => strtoupper($call->method),
             'path' => $call->endpoint, 'params' => $call->params(), 'body' => $call->body()];
-        // A read sent side by side was timed where it was sent (RetryingTransport::getEach): its answer is already in.
-        $measured = CallTimer::takeMeasured();
         [$wall, $t0, $frame] = [Clock::micro(), CallTimer::mono(), CallTimer::open()];
         try {
             $response = $live();
         } catch (\Throwable $e) {
             $timing = CallTimer::close($frame);
-            $t = $measured ?? CallTimer::record($wall, CallTimer::mono() - $t0, $timing, 0, CallTimer::outcome($e));
+            $t = CallTimer::record($wall, CallTimer::mono() - $t0, $timing, 0, CallTimer::outcome($e));
             $this->called();
             $this->append($record + ['error' => ['class' => $e::class, 'message' => $e->getMessage()], 'at' => $at, 't' => $t]);
             throw $e;
         }
         $timing = CallTimer::close($frame);
-        $t = $measured ?? CallTimer::record($wall, CallTimer::mono() - $t0, $timing, strlen($response->body), CallTimer::outcome($response));
+        $t = CallTimer::record($wall, CallTimer::mono() - $t0, $timing, strlen($response->body), CallTimer::outcome($response));
         // A page the search's saved pages hold is served from them in a replay: only the others are kept, the rest as a timing.
         if (!SearchCall::unsaved($response)) {
             $q = $call->params + (is_array($call->body()) ? $call->body() : []);

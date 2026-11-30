@@ -14,7 +14,7 @@ use App\Lib\Harvester\Read\PageSource;
  * Ujeebu adapter: SERP, SCRAPE, recipes and markdown over one base URI (qa or prod). Self-reports
  * cost. /extract is article extraction only, so pages are never read through it.
  */
-final class UjeebuProvider implements DeferredSerpProvider, ScrapeProvider, PageSource, ScriptedScrape, AnswerEngine, ArticleSource, ParallelScrape
+final class UjeebuProvider implements DeferredSerpProvider, ScrapeProvider, PageSource, ScriptedScrape, AnswerEngine, ArticleSource
 {
     public function __construct(
         private readonly HttpTransport $http,
@@ -526,80 +526,6 @@ final class UjeebuProvider implements DeferredSerpProvider, ScrapeProvider, Page
     public function fetch(string $url, array $opts = []): string
     {
         return $this->get('/scrape', $this->forEndpoint('/scrape', array_merge(['url' => $url], self::FETCH_DEFAULTS, $opts)), 'scrape')->body;
-    }
-
-    /**
-     * fetch() for several pages side by side (ParallelScrape): the same request each, through the
-     * transport's getEach (its pacing, slots and rate limits), each under the spend guard as get()
-     * puts one (its worst reserved right before it goes out; one that does not fit is not sent and
-     * gets no answer), billed and metered as it completes, and kept with the run's recording as a
-     * page read is (a failed or block page read is recorded, so a replay answers it as the run did).
-     * False when the transport cannot send side by side.
-     */
-    public function fetchEach(array $requests, int $max, callable $done, ?callable $stop = null): bool
-    {
-        if (!$this->http instanceof \App\Lib\Harvester\Http\ParallelTransport || ($this->http instanceof RetryingTransport && !$this->http->parallel())) {
-            return false;
-        }
-        $sent = [];
-        foreach ($requests as $i => $r) {
-            $params = $this->forEndpoint('/scrape', array_merge(['url' => (string) $r['url']], self::FETCH_DEFAULTS, (array) ($r['opts'] ?? [])));
-            foreach ($params as $k => $v) {
-                if (is_array($v)) { $params[$k] = json_encode($v); }
-            }
-            $sent[$i] = ['url' => rtrim($this->baseUri, '/') . '/scrape?' . http_build_query($params), 'headers' => [$this->keyName => $this->apiKey], 'params' => $params];
-        }
-        // Parked (fail_fast_reads): a request the provider refused for good earlier in this pass is answered so at once, never
-        // sent; the others go out, $order mapping the batch's numbers back to the requests'.
-        $order = [];
-        foreach ($sent as $i => $s) {
-            $refused = $this->refusedBefore($s['url']);
-            if ($refused === null) { $order[] = $i; continue; }
-            $done($i, null, $refused);
-        }
-        $sent = array_map(static fn(int $i): array => $sent[$i] + ['i' => $i], $order);
-        /** @var array<int, ?string> request => its open reservation (answered ones removed) */
-        $tickets = [];
-        /** @var array<int, ?int> request => its hold inside the pass's credit cap (answered ones removed) */
-        $holds = [];
-        $gate = function (int $i) use ($sent, &$tickets, &$holds): float {
-            try {
-                [$tickets[$i], $holds[$i]] = $this->reserve('/scrape', $sent[$i]['params']);
-            } catch (\App\Lib\Harvester\Money\SpendRefused) {
-                return -1.0;   // does not fit what is left: never sent
-            }
-            return 0.0;
-        };
-        $answer = function (int $i, HttpResponse|\Throwable $outcome) use ($sent, $done, &$tickets, &$holds): void {
-            $ticket = $tickets[$i] ?? null;
-            $hold = $holds[$i] ?? null;
-            unset($tickets[$i], $holds[$i]);
-            try {
-                $resp = SearchCall::page(new SearchCall($this->instance, 'GET', '/scrape', $sent[$i]['params']),
-                    static function () use ($outcome): HttpResponse { if ($outcome instanceof \Throwable) { throw $outcome; } return $outcome; });
-            } catch (\Throwable $e) {
-                ActiveSpendGuard::afterUnknown($ticket);   // the outcome is unknown: it may have been billed
-                $this->meter->release($hold);
-                $done($sent[$i]['i'], null, $e->getMessage());
-                return;
-            }
-            try {
-                $body = $this->metered('/scrape', 'scrape', $resp, $ticket, $hold)->body;
-            } catch (\RuntimeException $e) {
-                $this->noteRefused($sent[$i]['url'], $e->getMessage());
-                $done($sent[$i]['i'], null, $e->getMessage());   // what the site answered, for its caller to tell a final 4xx (A1)
-                return;
-            }
-            $done($sent[$i]['i'], $body, null);
-        };
-        try {
-            $this->http->getEach(array_values(array_map(static fn(array $x): array => ['url' => $x['url'], 'headers' => $x['headers']], $sent)),
-                $max, $gate, $answer, $stop);
-        } finally {
-            foreach ($tickets as $ticket) { ActiveSpendGuard::afterUnknown($ticket); }   // sent, never answered (an error stopped the batch)
-            foreach ($holds as $hold) { $this->meter->release($hold); }
-        }
-        return true;
     }
 
     /**

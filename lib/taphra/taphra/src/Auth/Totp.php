@@ -2,6 +2,7 @@
 namespace Taphra\Auth;
 
 use Taphra\Cache\AddIfAbsentInterface;
+use Taphra\Cache\CompareAndDeleteInterface;
 
 /**
  * TOTP (Time-based One-Time Password) — RFC 6238.
@@ -37,6 +38,9 @@ class Totp
 
     // Base32 alphabet (RFC 4648)
     private const BASE32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    /** Seconds a verification lock lives at most, so one left by a crashed request frees itself. */
+    private const LOCK_TTL = 5;
 
     /** @var \Taphra\AttemptLimiterInterface|null Optional limit on failed codes per secret. */
     private static ?\Taphra\AttemptLimiterInterface $limiter = null;
@@ -84,13 +88,16 @@ class Totp
      *
      * Replay protection: an accepted code is claimed in the cache, so it is
      * accepted once, even when two requests send it at the same moment, and
-     * no older code is accepted after a newer one. The claim is one atomic
-     * step when the cache implements Taphra\Cache\AddIfAbsentInterface (the
-     * framework's cachers and the adapter Auth uses by default do). With a
-     * PSR-16 cache given to Auth::setCacheDriver() that does not, it falls
-     * back to get() then set(), and two requests with the same code at the
-     * same moment can both pass. The check fails closed: when the cache
-     * cannot be read or written, verify() returns false.
+     * no older code is accepted after a newer one. The verifications of one
+     * secret run one at a time, under a short lock in the cache: one that
+     * starts while another is running is refused, so the last accepted step
+     * only moves forward. The lock and the claim are atomic when the cache
+     * implements Taphra\Cache\AddIfAbsentInterface (the framework's cachers
+     * and the adapter Auth uses by default do). With a PSR-16 cache given to
+     * Auth::setCacheDriver() that does not, both fall back to get() then
+     * set(), and two requests at the same moment can both pass. The check
+     * fails closed: when the cache cannot be read or written, verify()
+     * returns false.
      *
      * @param  string $secret  Base32-encoded secret from generateSecret()
      * @param  string $code    6-digit string from the authenticator app
@@ -108,6 +115,24 @@ class Totp
             return false;
         }
 
+        $lock = self::lockSecret($secret);
+        if ($lock === null) {
+            return false; // another verification of this secret is running, or the cache failed
+        }
+        try {
+            return self::verifyLocked($secret, $code, $window, $limitKey);
+        } finally {
+            self::unlockSecret($secret, $lock);
+        }
+    }
+
+    /**
+     * The check itself, run under the secret's verification lock: find the
+     * step the code belongs to, refuse a step at or before the last accepted
+     * one, then claim the step and record it as the last accepted.
+     */
+    private static function verifyLocked(string $secret, string $code, int $window, string $limitKey): bool
+    {
         $t        = (int) floor(time() / self::PERIOD);
         $lastUsed = self::getLastUsedCounter($secret);
         if ($lastUsed === null) {
@@ -239,6 +264,49 @@ class Totp
     private static function replayTtl(int $window): int
     {
         return self::PERIOD * (2 * max(0, $window) + 2);
+    }
+
+    /**
+     * Take the secret's verification lock: a random token added under its
+     * lock key for LOCK_TTL seconds (add() where the cache implements
+     * AddIfAbsentInterface, otherwise get() then set(), which is not
+     * atomic). Null when another verification holds it or the cache failed.
+     */
+    private static function lockSecret(string $secret): ?string
+    {
+        $token = bin2hex(random_bytes(8));
+        $key   = self::replayCacheKey($secret) . '_lock';
+        try {
+            $cache = Services::cache();
+            $taken = $cache instanceof AddIfAbsentInterface
+                ? $cache->add($key, $token, self::LOCK_TTL)
+                : ($cache->get($key) === null && $cache->set($key, $token, self::LOCK_TTL) !== false);
+            return $taken ? $token : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Release the verification lock while it is still this call's token:
+     * deleteIfEquals() where the cache implements CompareAndDeleteInterface,
+     * else (or when that kept it, as a custom cacher's default does) a get()
+     * then delete(). A lock that is not released expires after LOCK_TTL.
+     */
+    private static function unlockSecret(string $secret, string $token): void
+    {
+        $key = self::replayCacheKey($secret) . '_lock';
+        try {
+            $cache = Services::cache();
+            if ($cache instanceof CompareAndDeleteInterface && $cache->deleteIfEquals($key, $token)) {
+                return;
+            }
+            if ($cache->get($key) === $token) {
+                $cache->delete($key);
+            }
+        } catch (\Throwable) {
+            // The lock expires on its own.
+        }
     }
 
     /** Cache key of the last accepted counter for a secret (hashed, so the secret never reaches the cache). */

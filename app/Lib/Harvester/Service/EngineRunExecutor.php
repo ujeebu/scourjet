@@ -1043,8 +1043,6 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
         $enricher->useCache($this->pageCache);   // its detail page reads are saved like the others
         $enricher->useCountry($pageCountry);
         $enricher->useKnowledge($knowledge);   // access policy: blocked hosts never fetched
-        // Parked parallel_reads: a page's rows' detail pages are read side by side, at most this many (the transport's slots cap them across workers).
-        $enricher->parallelWidth((int) ($global->http()['in_flight']['pages'] ?? 4));
         // Hosted: hosts Ujeebu's checks cannot reach are not read either (a private list, kept on this server; [] self-hosted).
         $unreachable = \App\Lib\Edition\Extensions::knowledge()->unreachableForPass();
         if ($unreachable !== []) {

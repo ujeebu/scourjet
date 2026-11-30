@@ -9,11 +9,12 @@ namespace Taphra\Auth;
  * Taphra framework. Standalone usage requires calling Auth::setCacheDriver()
  * with any PSR-16 implementation.
  *
- * It also offers add() (AddIfAbsentInterface), atomic on the framework's
- * cachers, which TOTP and webhook replay protection use to claim a code or
- * an event id once.
+ * It also offers add() (AddIfAbsentInterface) and deleteIfEquals()
+ * (CompareAndDeleteInterface), atomic on the framework's cachers, which TOTP
+ * and webhook replay protection use to claim a code or an event id once and
+ * to release only their own claim.
  */
-class TaphraCacheAdapter implements \Psr\SimpleCache\CacheInterface, \Taphra\Cache\AddIfAbsentInterface
+class TaphraCacheAdapter implements \Psr\SimpleCache\CacheInterface, \Taphra\Cache\AddIfAbsentInterface, \Taphra\Cache\CompareAndDeleteInterface
 {
     /**
      * The framework cache configured by app.caching.method.
@@ -73,6 +74,17 @@ class TaphraCacheAdapter implements \Psr\SimpleCache\CacheInterface, \Taphra\Cac
     public function add(string $key, mixed $value, int $ttl = 0): bool
     {
         return $this->store()->add($key, $value, max(0, $ttl));
+    }
+
+    /**
+     * Delete the key only while it holds $value, in one atomic step (see
+     * CompareAndDeleteInterface).
+     *
+     * @throws AuthException When the framework cache is not available.
+     */
+    public function deleteIfEquals(string $key, mixed $value): bool
+    {
+        return $this->store()->deleteIfEquals($key, $value);
     }
 
     /** Remove one entry; always reports success. */

@@ -16,7 +16,7 @@ namespace App\Lib\Harvester\Provider;
  * keep out (robots.txt: Http\FetchRefused) are final; a time-out is asked of the next one, and the run's log says the first
  * may have charged it too. Providers are asked one at a time, never raced.
  */
-final class FallbackScrapeProvider implements ScrapeProvider, ParallelScrape
+final class FallbackScrapeProvider implements ScrapeProvider
 {
     /** @var array<int, true> the chain members whose key was refused in this pass, by object id */
     private array $refused = [];
@@ -94,17 +94,6 @@ final class FallbackScrapeProvider implements ScrapeProvider, ParallelScrape
             }
         }
         throw $last ?? new \RuntimeException('no scrape providers configured');
-    }
-
-    /** Side by side through the chain's first provider (its fallbacks are its callers' one-at-a-time reads). */
-    public function fetchEach(array $requests, int $max, callable $done, ?callable $stop = null): bool
-    {
-        // With a JavaScript pages chain of its own, a batch goes side by side only when no request of it asks for JavaScript.
-        if ($this->jsChain !== null) {
-            foreach ($requests as $r) { if (!empty($r['opts']['js'])) { return false; } }
-        }
-        $first = $this->chain[0] ?? null;
-        return $first instanceof ParallelScrape && $first->fetchEach($requests, $max, $done, $stop);
     }
 
     /** The first provider of the chain that takes a script (a page reveal's scrape), or null: the JavaScript chain's first. */

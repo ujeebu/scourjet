@@ -1,11 +1,10 @@
 // Command sjsim feeds the PHP latency fake's recorded calls to the Go scheduler on a virtual clock (package sim) and
 // prints each pass's wall time under each strategy and each Ujeebu limit, one JSON line each.
 //
-//	sjsim -seq <trace dir> [-par <trace dir>] [-rps 1,2,5,10] [-inflight 1,4,8,16] [-site-spacing 250ms]
+//	sjsim -seq <trace dir> [-rps 1,2,5,10] [-inflight 1,4,8,16] [-site-spacing 250ms]
 //
-// -seq is a sequential replay's traces (bin/battery.php --replay ... --latency=<book> --trace=<dir>: <case>.jsonl each);
-// -par a replay of the same run with parallel_reads on, whose read-ahead batches php-par and go-seam send (same case,
-// same pass). Free: nothing is sent.
+// -seq is a sequential replay's traces (bin/battery.php --replay ... --latency=<book> --trace=<dir>: <case>.jsonl each).
+// Free: nothing is sent.
 package main
 
 import (
@@ -35,7 +34,6 @@ type line struct {
 	Prefetched int     `json:"prefetched"`
 	Joined     int     `json:"joined"`
 	JoinWait   float64 `json:"join_wait"`
-	Waste      int     `json:"waste"`
 }
 
 func main() {
@@ -48,7 +46,6 @@ func main() {
 func run(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("sjsim", flag.ContinueOnError)
 	seq := fs.String("seq", "", "a sequential replay's trace dir")
-	par := fs.String("par", "", "a parallel_reads replay's trace dir (its read-ahead batches)")
 	rpsList := fs.String("rps", "1,2,5,10", "Ujeebu starts a second")
 	inList := fs.String("inflight", "1,4,8,16", "Ujeebu requests in flight")
 	spacing := fs.Duration("site-spacing", 250*time.Millisecond, "between two starts to one site")
@@ -93,24 +90,12 @@ func run(args []string, out io.Writer) error {
 		if err != nil {
 			return err
 		}
-		var batches map[int][]sim.Batch
-		if *par != "" {
-			pc, err := read(filepath.Join(*par, name+".jsonl"))
-			if err != nil {
-				return err
-			}
-			batches = batchesOf(pc)
-		}
 		passes := byPass(calls)
 		if n, ok := keep[name]; ok && n < len(passes) {
 			passes = passes[:n]
 		}
-		s := sim.Search{Passes: passes}
-		for p := range passes {
-			s.Batches = append(s.Batches, batches[p])
-		}
 		names = append(names, name)
-		searches = append(searches, s)
+		searches = append(searches, sim.Search{Passes: passes})
 		if *fleet {
 			continue
 		}
@@ -119,8 +104,8 @@ func run(args []string, out io.Writer) error {
 				l := fetch.Limits{RatePerSec: rps, InFlight: int(in), SiteSpacing: *spacing}
 				for _, s := range strings.Split(*only, ",") {
 					for p, pc := range passes {
-						o := sim.Run(pc, s, l, batches[p])
-						if err := enc.Encode(line{name, p, s, rps, int(in), round(o.Wall), o.Prefetched, o.Joined, round(o.JoinWait), o.Waste}); err != nil {
+						o := sim.Run(pc, s, l)
+						if err := enc.Encode(line{name, p, s, rps, int(in), round(o.Wall), o.Prefetched, o.Joined, round(o.JoinWait)}); err != nil {
 							return err
 						}
 					}
@@ -205,28 +190,6 @@ func byPass(calls []sim.Call) [][]sim.Call {
 			out = append(out, nil)
 		}
 		out[c.Pass] = append(out[c.Pass], c)
-	}
-	return out
-}
-
-// batchesOf is a parallel replay's read-ahead batches by pass: the pages each read side by side, with their latency.
-func batchesOf(calls []sim.Call) map[int][]sim.Batch {
-	type key struct{ pass, batch int }
-	idx := map[key]int{}
-	out := map[int][]sim.Batch{}
-	for _, c := range calls {
-		if c.Batch == nil || (c.Kind != "read" && c.Kind != "read_failed") {
-			continue
-		}
-		k := key{c.Pass, *c.Batch}
-		i, ok := idx[k]
-		if !ok {
-			i = len(out[c.Pass])
-			idx[k] = i
-			out[c.Pass] = append(out[c.Pass], sim.Batch{})
-		}
-		out[c.Pass][i].URLs = append(out[c.Pass][i].URLs, c.URL)
-		out[c.Pass][i].Latencies = append(out[c.Pass][i].Latencies, c.Latency)
 	}
 	return out
 }

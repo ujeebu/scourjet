@@ -9,7 +9,7 @@ use App\Lib\Harvester\CostMeter;
 use App\Lib\Harvester\Discovery\DiscoveryInput;
 use App\Lib\Harvester\Field;
 use App\Lib\Harvester\Frontier\Cursor;
-use App\Lib\Harvester\Http\{HttpResponse, HttpTransport, ParallelTransport};
+use App\Lib\Harvester\Http\{HttpResponse, HttpTransport};
 use App\Lib\Harvester\Money\{ActiveSpendGuard, SpendRefused};
 use App\Lib\Harvester\Provider\UjeebuProvider;
 use App\Test\Engine\Run\LoopRig;
@@ -111,30 +111,6 @@ final class PassCreditCapTest extends TestCase
         };
         try { self::provider($http, $meter)->markdown('https://a.example/'); } catch (\RuntimeException) {}
         $this->assertSame([0, 0, false], [$meter->total(), $meter->held(), $meter->capRefused()]);
-    }
-
-    public function test_reads_side_by_side_each_hold_their_worst_and_those_that_do_not_fit_are_not_sent(): void
-    {
-        $meter = new CostMeter();
-        self::scheduler($meter, 60);
-        $http = new class implements HttpTransport, ParallelTransport {
-            public int $sent = 0;
-            public function get(string $url, array $headers = []): HttpResponse { return new HttpResponse(200, '', []); }
-            public function post(string $url, array $headers = [], string $body = ''): HttpResponse { return $this->get($url); }
-            public function getEach(array $requests, int $max, callable $gate, callable $done, ?callable $stop = null): void
-            {
-                // All sent at once: each request's gate before any answer.
-                $go = [];
-                foreach ($requests as $i => $r) { if ($gate($i) >= 0) { $go[] = $i; $this->sent++; } }
-                foreach ($go as $i) { $done($i, new HttpResponse(200, '<html>x</html>', ['Ujb-credits' => '5'])); }
-            }
-        };
-        $answers = [];
-        self::provider($http, $meter)->fetchEach([['url' => 'https://a.example/1'], ['url' => 'https://a.example/2'], ['url' => 'https://a.example/3']], 3,
-            static function (int $i, ?string $body, ?string $error) use (&$answers): void { $answers[$i] = $error === null; });
-        $this->assertSame(2, $http->sent, 'two worsts of 25 fit 60; the third does not');
-        $this->assertSame([10, 0], [$meter->total(), $meter->held()]);
-        $this->assertTrue($meter->capRefused());
     }
 
     public function test_a_read_the_cap_refused_is_not_asked_of_a_fallback_provider_nor_stepped_up(): void

@@ -2,7 +2,7 @@
 namespace App\Lib\Harvester\Http;
 
 /**
- * A transport that sends several GET requests side by side (the parked change parallel_reads).
+ * A transport that sends several GET requests side by side (bin/head-to-head.php reads cited pages so).
  * Requests go out in their order, at most $max in flight at once; each is offered to $gate first,
  * which answers 0.0 to send it now, a number of seconds to ask again later (its turn has not come:
  * the others in flight go on meanwhile), or a negative number to leave it unsent (no answer). Each

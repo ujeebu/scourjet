@@ -17,6 +17,7 @@ class ExtractorTest extends TestCase
         $prompt = $llm->promptText(0);
         $this->assertStringContainsString('Austin Dental', $prompt, 'page text fed to the LLM');
         $this->assertStringContainsString('name, phone', $prompt, 'target fields fed to the LLM');
+        $this->assertStringContainsString('Use an empty string for any field not present', $prompt, 'a field the entry does not show is an empty string');
         $this->assertSame('llama3.1', $llm->calls[0]['opts']['model']);
     }
 

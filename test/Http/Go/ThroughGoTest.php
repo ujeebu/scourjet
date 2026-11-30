@@ -74,7 +74,6 @@ final class ThroughGoTest extends TestCase
         $this->assertCount(2, $this->fake->requests('/v1/call'));
         $this->assertSame(['https://google.serper.dev/search?q=x'], $inner->requested, 'another provider through PHP\'s transport');
         $this->assertSame([], $this->slept, 'no wait, retry or cooldown of PHP\'s own for a call through the transport');
-        $this->assertFalse($t->parallel(), 'a pass\'s reads go one at a time through it');
     }
 
     public function test_a_target_s_own_rate_limit_pauses_it_for_the_rest_of_the_pass(): void

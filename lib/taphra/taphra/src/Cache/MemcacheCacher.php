@@ -15,6 +15,12 @@ class MemcacheCacher extends AbstractCacher {
   protected $port = null;
   protected $memcache = null;
 
+  /** Seconds a key lock (see withKeyLock()) lives, so one left by a crashed process frees itself. */
+  private const LOCK_TTL = 2;
+
+  /** Seconds to wait for a key lock before giving up. */
+  private const LOCK_WAIT = 0.5;
+
   /**
    *
    * @param Array $config expects an array of servers with their ports..
@@ -92,10 +98,55 @@ class MemcacheCacher extends AbstractCacher {
   /**
    * Atomic add (see AddIfAbsentInterface): Memcache::add() stores only when
    * the key is free. It also answers false when the server cannot be
-   * reached, so a false means "not claimed", never "claimed".
+   * reached, so a false means "not claimed", never "claimed". It runs under
+   * the key's lock (see withKeyLock()), so it never interleaves with a
+   * deleteIfEquals() of the same key.
+   *
+   * @throws TaphraException When the key's lock cannot be taken (the server is down, or the lock is held).
    */
   public function add(string $key, mixed $value, int $ttl = 0): bool {
-    return $this->memcache->add($this->genKey($key), serialize($value), 0, $ttl) === true;
+    return $this->withKeyLock($key, fn(): bool => $this->memcache->add($this->genKey($key), serialize($value), 0, $ttl) === true);
+  }
+
+  /**
+   * Atomic compare-and-delete (see CompareAndDeleteInterface). ext-memcache
+   * has no compare-and-delete, so the get, the comparison and the delete run
+   * under the key's lock, which add() takes too: a claim cannot expire and
+   * be taken by another add() in between.
+   *
+   * @throws TaphraException When the key's lock cannot be taken.
+   */
+  public function deleteIfEquals(string $key, mixed $value): bool {
+    return $this->withKeyLock($key, function () use ($key, $value): bool {
+      $k = $this->genKey($key);
+      return $this->memcache->get($k) === serialize($value) && $this->memcache->delete($k) === true;
+    });
+  }
+
+  /**
+   * Run $operation while holding a short lock on $key: a lock key taken
+   * with Memcache::add() (atomic on the server), which lives LOCK_TTL
+   * seconds at most.
+   *
+   * @throws TaphraException When the lock cannot be taken within LOCK_WAIT seconds.
+   */
+  private function withKeyLock(string $key, callable $operation): bool {
+    $lock     = $this->genKey('__lock__' . $key);
+    $token    = bin2hex(random_bytes(8));
+    $deadline = microtime(true) + self::LOCK_WAIT;
+    while ($this->memcache->add($lock, $token, 0, self::LOCK_TTL) !== true) {
+      if (microtime(true) > $deadline) {
+        throw new TaphraException("Could not lock the Memcache key '$key' on host $this->host");
+      }
+      usleep(1000);
+    }
+    try {
+      return $operation();
+    } finally {
+      if ($this->memcache->get($lock) === $token) {
+        $this->memcache->delete($lock);
+      }
+    }
   }
 
   /**

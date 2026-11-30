@@ -8,23 +8,18 @@
 // The strategies differ only in which page reads are sent before the pass reaches them:
 //
 //   - seq: none (today: one call at a time; through the scheduler, so the account's pacing applies);
-//   - php-par: PHP's parallel_reads, modelled: a read-ahead batch (the PHP replay's own, from its trace) is sent side by
-//     side where its first read was, and the pass waits for the whole batch;
-//   - go-seam: the same batches sent ahead as prefetch, the pass going on; it waits on a page only when it reaches it;
 //   - go-wide: every page read whose address an earlier call of the pass named (known_after) sent ahead when that call
 //     is answered; a ceiling: it knows which named pages the pass will read (hindsight), and no step-up is sent ahead
 //     (only a page's first read);
 //   - go-wide-serp, go-wide-ai, go-wide-page: go-wide for the pages named by a search answer, an AI answer, a page;
 //   - go-wide-x: go-wide, and a page an earlier pass named sent ahead when the pass starts (the widest hindsight).
 //
-// Demand requests go before prefetch ones; a prefetch the pass reaches while still queued is promoted to demand. A batch
-// read the sequential pass never made is sent too (the read-ahead's waste) and counted.
+// Demand requests go before prefetch ones; a prefetch the pass reaches while still queued is promoted to demand.
 package sim
 
 import (
 	"container/heap"
 	"fmt"
-	"sort"
 	"time"
 
 	"scourjet/sjd/internal/fetch"
@@ -40,7 +35,6 @@ type Call struct {
 	URL        string  `json:"url"`
 	Key        string  `json:"key"`
 	Latency    float64 `json:"latency"`
-	Batch      *int    `json:"batch"`
 	KnownAfter *int    `json:"known_after"`
 }
 
@@ -56,7 +50,7 @@ func Ujeebu(kind string) bool {
 func isRead(kind string) bool { return kind == "read" || kind == "read_failed" }
 
 // Strategies, in report order.
-var Strategies = []string{"seq", "php-par", "go-seam", "go-wide", "go-wide-serp", "go-wide-ai", "go-wide-page", "go-wide-x"}
+var Strategies = []string{"seq", "go-wide", "go-wide-serp", "go-wide-ai", "go-wide-page", "go-wide-x"}
 
 // Outcome is a pass's wall time under a strategy, and what was sent ahead.
 type Outcome struct {
@@ -64,19 +58,11 @@ type Outcome struct {
 	Prefetched int     `json:"prefetched"`
 	Joined     int     `json:"joined"`
 	JoinWait   float64 `json:"join_wait"`
-	Waste      int     `json:"waste"`
 }
 
-// Batch is a read-ahead batch of the PHP parallel replay: the pages it read side by side, with their latency.
-type Batch struct {
-	URLs      []string
-	Latencies []float64
-}
-
-// Search is one search's passes, in order, and each pass's read-ahead batches (php-par, go-seam).
+// Search is one search's passes, in order.
 type Search struct {
-	Passes  [][]Call
-	Batches [][]Batch
+	Passes [][]Call
 }
 
 // SearchOutcome is a search's passes' outcomes and when it ended (from the fleet's start).
@@ -85,10 +71,9 @@ type SearchOutcome struct {
 	End    float64
 }
 
-// Run is one pass's wall time under a strategy, alone on the key. batches are the PHP parallel replay's read-ahead
-// batches of this pass; l the key's limits.
-func Run(calls []Call, strategy string, l fetch.Limits, batches []Batch) Outcome {
-	return RunFleet([]Search{{Passes: [][]Call{calls}, Batches: [][]Batch{batches}}}, strategy, l)[0].Passes[0]
+// Run is one pass's wall time under a strategy, alone on the key; l the key's limits.
+func Run(calls []Call, strategy string, l fetch.Limits) Outcome {
+	return RunFleet([]Search{{Passes: [][]Call{calls}}}, strategy, l)[0].Passes[0]
 }
 
 // RunFleet runs the searches at once from time 0, every Ujeebu call of every one through one key's scheduler (the passes
@@ -231,9 +216,8 @@ const (
 )
 
 type plan struct {
-	before map[int][]int     // position => reads sent ahead before it
-	after  map[int][]int     // position of the naming call => reads sent ahead once it is answered
-	waste  map[int][]float64 // position => batch reads the pass never made, sent with the batch
+	before map[int][]int // position => reads sent ahead before it
+	after  map[int][]int // position of the naming call => reads sent ahead once it is answered
 }
 
 type runner struct {
@@ -265,34 +249,22 @@ func (r *runner) startPass(i int) {
 		r.end = r.c.now
 		return
 	}
-	var batches []Batch
-	if i < len(r.s.Batches) {
-		batches = r.s.Batches[i]
-	}
 	r.pass, r.calls, r.p = i, r.s.Passes[i], 0
-	r.plan = planFor(r.calls, r.strategy, batches)
+	r.plan = planFor(r.calls, r.strategy)
 	r.hooked, r.ahead = map[int]bool{}, map[int]string{}
 	r.out = Outcome{}
 	r.passStart = r.c.now
 	r.state = ready
 }
 
-func (r *runner) send(ps []int, lost []float64, class fetch.Class) []string {
-	var ids []string
+func (r *runner) send(ps []int, class fetch.Class) {
 	for _, p := range ps {
 		if _, ok := r.ahead[p]; ok {
 			continue
 		}
-		id := r.c.submit(r.name, r.calls[p].Host, class, r.calls[p].Latency)
-		r.ahead[p] = id
-		ids = append(ids, id)
+		r.ahead[p] = r.c.submit(r.name, r.calls[p].Host, class, r.calls[p].Latency)
 		r.out.Prefetched++
 	}
-	for _, s := range lost {
-		ids = append(ids, r.c.submit(r.name, "", class, s))
-		r.out.Waste++
-	}
-	return ids
 }
 
 // advance takes the pass as far as it goes now: to a call it must wait on, or the end of its passes.
@@ -307,12 +279,7 @@ func (r *runner) advance() {
 		p := r.p
 		if ps, ok := r.plan.before[p]; ok && !r.hooked[p] {
 			r.hooked[p] = true
-			if r.strategy == "php-par" {
-				// PHP's read-ahead: the batch side by side, the pass waiting for all of it.
-				r.wait(r.send(ps, r.plan.waste[p], fetch.Demand), false)
-				return
-			}
-			r.send(ps, r.plan.waste[p], fetch.Prefetch)
+			r.send(ps, fetch.Prefetch)
 		}
 		call := r.calls[p]
 		switch id, ahead := r.ahead[p]; {
@@ -356,26 +323,13 @@ func (r *runner) wake() {
 		if r.joined {
 			r.out.JoinWait += (r.c.now - r.joinFrom).Seconds()
 		}
-		if r.hooked[r.p] && r.strategy == "php-par" && !r.isCallJob() {
-			r.state = ready // the batch is in: the call itself next
-			return
-		}
 		r.finishCall()
 	}
 }
 
-// isCallJob: the pass waits on its current call (not on a read-ahead batch before it).
-func (r *runner) isCallJob() bool {
-	if len(r.waitIDs) != 1 {
-		return false
-	}
-	id, ok := r.ahead[r.p]
-	return (ok && id == r.waitIDs[0]) || !ok
-}
-
 func (r *runner) finishCall() {
 	if ps, ok := r.plan.after[r.p]; ok {
-		r.send(ps, nil, fetch.Prefetch)
+		r.send(ps, fetch.Prefetch)
 	}
 	r.p++
 	r.waitIDs = nil
@@ -383,8 +337,8 @@ func (r *runner) finishCall() {
 }
 
 // planFor is which reads a strategy sends before the pass reaches them, and when.
-func planFor(calls []Call, strategy string, batches []Batch) plan {
-	pl := plan{before: map[int][]int{}, after: map[int][]int{}, waste: map[int][]float64{}}
+func planFor(calls []Call, strategy string) plan {
+	pl := plan{before: map[int][]int{}, after: map[int][]int{}}
 	firstRead := map[string]int{}
 	byI := map[int]int{}
 	for p, call := range calls {
@@ -396,26 +350,6 @@ func planFor(calls []Call, strategy string, batches []Batch) plan {
 		}
 	}
 	switch strategy {
-	case "php-par", "go-seam":
-		claimed := map[int]bool{}
-		for _, b := range batches {
-			members := []int{}
-			var lost []float64
-			for k, u := range b.URLs {
-				if p, ok := firstRead[u]; ok && !claimed[p] {
-					claimed[p] = true
-					members = append(members, p)
-				} else {
-					lost = append(lost, b.Latencies[k])
-				}
-			}
-			if len(members) == 0 {
-				continue
-			}
-			sort.Ints(members)
-			pl.before[members[0]] = append(pl.before[members[0]], members...)
-			pl.waste[members[0]] = append(pl.waste[members[0]], lost...)
-		}
 	case "go-wide", "go-wide-serp", "go-wide-ai", "go-wide-page", "go-wide-x":
 		for p, call := range calls {
 			if !isRead(call.Kind) || call.KnownAfter == nil || firstRead[call.URL] != p {

@@ -11,18 +11,18 @@ use App\Lib\Harvester\Timing\PassTimings;
  * fake's own that only moves forward by those latencies and the waits for a turn, never by sleeping. The engine reads that
  * clock (App\Lib\Clock, set at each move); the pass transport paces on it (RetryingTransport and a SharedPacer given its
  * clock and its sleep): the account's spacing of requests to Ujeebu at $rps starts a second, at most $inFlight requests of a
- * kind in flight, a site's spacing. So a replayed pass's wall time is measured for free, one call at a time or side by side
- * (LatencyTransport::getEach), and the same recorded calls can be fed to another implementation (the trace).
+ * kind in flight, a site's spacing. So a replayed pass's wall time is measured for free, and the same recorded calls can be
+ * fed to another implementation (the trace).
  *
  * - AI calls (FrozenTape::play): their booked latency by the recorded call's key, in order; else the model's estimate
  *   (PassTimings::model, from the answer's output tokens).
  * - Provider calls and failed reads (FrozenTape::search, FrozenTape::page): wait their turn of the account (and a slot),
- *   then their booked latency; a failed read answered inside a batch sent side by side took its time there (delivering()).
+ *   then their booked latency.
  * - Saved reads (LatencyTransport, below the pass transport that paced them): their booked latency by path and page.
  * - Not booked: the kind's typical latency (the book's medians).
  *
  * Each call goes to the trace (a JSON line: its pass, kind, path, host, page, key, latency, when asked, sent and answered,
- * its wait, its batch when sent side by side, and the first earlier call whose answer named its page: known_after), and
+ * its wait, and the first earlier call whose answer named its page: known_after), and
  * each pass's wall time and calls to report(). What PHP itself takes between calls is left out (about 2% live).
  */
 final class LatencyFake
@@ -34,15 +34,12 @@ final class LatencyFake
     private float $now = 0.0;
     /** @var array<string, int> book list => the next of its latencies */
     private array $cursor = [];
-    private bool $delivering = false;
     private readonly SharedPacer $pacer;
     /** @var list<array{start: float, calls: array<string, int>, latency: float}> */
     private array $passes = [];
     private int $calls = 0;
     /** @var array<string, int> a page address (normalised) => the first call whose answer named it */
     private array $seen = [];
-    private int $batches = 0;
-    private ?int $batch = null;
     /** @var resource|null */
     private $trace = null;
 
@@ -99,7 +96,7 @@ final class LatencyFake
         return $this->pacer;
     }
 
-    /** The replay's configuration with the fake's limits: the account's spacing and the in-flight caps (the read-ahead width too). */
+    /** The replay's configuration with the fake's limits: the account's spacing and the in-flight caps. */
     public function config(HarvesterConfig $base): HarvesterConfig
     {
         $a = (new \ReflectionProperty(HarvesterConfig::class, 'cfg'))->getValue($base);
@@ -142,10 +139,9 @@ final class LatencyFake
         }
     }
 
-    /** A failed read answered from the recording: its turn, then its latency; nothing more inside a batch (delivering()). */
+    /** A failed read answered from the recording: its turn, then its latency. */
     public function failedRead(?string $key, string $path, string $url): void
     {
-        if ($this->delivering) { return; }
         $asked = $this->now;
         $this->pacer->wait(self::HOST);
         $slot = $this->pacer->enter(self::HOST, 'pages');
@@ -162,40 +158,10 @@ final class LatencyFake
         $this->took('read', $this->readLatency($path, $url, null, 'read'), $this->now, $path, $url, '', $body);
     }
 
-    /**
-     * A read's latency: its own (path and page) in order, else any read of the page, else its kind's typical. A read sent side
-     * by side asks here before it goes, and its answer is given back inside delivering().
-     */
-    public function readLatency(string $path, string $url, ?string $key = null, string $kind = 'read'): float
+    /** A read's latency: its own (path and page) in order, else any read of the page, else its kind's typical. */
+    private function readLatency(string $path, string $url, ?string $key = null, string $kind = 'read'): float
     {
         return $this->booked('reads', "$path $url") ?? ($key !== null ? $this->booked('calls', $key) : null) ?? $this->typical($kind);
-    }
-
-    /**
-     * $f runs while a batch's answer is given back (LatencyTransport::getEach): a recorded failure answering it takes no time
-     * again. @template T @param callable(): T $f @return T
-     */
-    public function delivering(callable $f): mixed
-    {
-        $was = $this->delivering;
-        $this->delivering = true;
-        try {
-            return $f();
-        } finally {
-            $this->delivering = $was;
-        }
-    }
-
-    /** A batch sent side by side begins (its calls are traced with its number) or ends (null). */
-    public function batch(bool $open): void
-    {
-        $this->batch = $open ? ++$this->batches : null;
-    }
-
-    /** A read sent side by side was answered: traced as it went (asked, sent, answered). */
-    public function sideBySide(string $path, string $url, float $asked, float $sent, float $done, string $body): void
-    {
-        $this->trace('read', $done - $sent, $asked, $sent, $done, $path, $url, '', $body);
     }
 
     /**
@@ -238,7 +204,7 @@ final class LatencyFake
             $host = strtolower((string) parse_url($url, PHP_URL_HOST));
             fwrite($this->trace, json_encode(['i' => $i, 'pass' => $p, 'kind' => $kind, 'path' => $path, 'host' => str_starts_with($host, 'www.') ? substr($host, 4) : $host,
                 'url' => $url, 'key' => $key, 'latency' => round($s, 4), 'asked' => round($asked, 4), 'sent' => round($sent, 4),
-                'done' => round($done, 4), 'batch' => $this->batch, 'known_after' => $known], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION) . "\n");
+                'done' => round($done, 4), 'known_after' => $known], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION) . "\n");
         }
         // The pages this answer names: a later read of one was known from here on.
         if ($answer !== '' && preg_match_all('#https?://[^\s"\'<>()\[\]{}|\\\\^`]+#i', str_replace('\\/', '/', $answer), $m) > 0) {

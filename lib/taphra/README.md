@@ -109,7 +109,7 @@ Views are PHP templates. The properties you set on the controller become variabl
 <p><?= e($post['body']) ?></p>
 ```
 
-A DataStore is a class for one table. Static calls start a query; values are always sent to the database as bound parameters.
+A DataStore is a class for one table. Static calls start a query; values in conditions and the query builder are sent to the database as bound parameters (SQL you write yourself goes through the `*Raw()` methods).
 
 <!-- file: app/DataStores/PostDataStore.php -->
 ```php

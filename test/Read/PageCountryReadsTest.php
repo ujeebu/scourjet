@@ -184,12 +184,9 @@ final class PageCountryReadsTest extends TestCase
         $ma = new RowEnricher($this->provider());
         $ma->useCache($cache);
         $ma->useCountry(self::morocco());
-        $this->assertSame(['url' => 'https://dir.example.com/p/new', 'opts' => ['js' => 1, 'proxy_country' => 'MA']], $ma->plannedFetch($row('https://dir.example.com/p/new'), $phone),
-            'a read ahead side by side carries it too');
         $this->assertSame('+212522000001', $ma->enrich($row('https://dir.example.com/p/new'), $phone)->data['phone'] ?? null);
         $this->assertSame('MA', $this->query('/scrape')['proxy_country'] ?? null);
         $this->assertTrue($cache->has('https://dir.example.com/p/new', ['enrich;proxy_country=MA']));
-        $this->assertNull($ma->plannedFetch($row('https://dir.example.com/p/new'), $phone), 'saved under its country: not read again');
     }
 
     public function test_single_records_and_the_paginator_carry_it(): void

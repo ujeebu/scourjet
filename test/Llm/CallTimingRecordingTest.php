@@ -1,10 +1,8 @@
 <?php
 namespace App\Test\Llm;
 
-use App\Lib\Harvester\CostMeter;
-use App\Lib\Harvester\Http\{CallTimer, HttpResponse, HttpTransport, ParallelTransport, RetryingTransport};
+use App\Lib\Harvester\Http\{CallTimer, HttpResponse};
 use App\Lib\Harvester\Llm\{ActiveLlmTape, LlmAnswer, LlmCall, LlmRecorder, LlmReplay, SearchCall};
-use App\Lib\Harvester\Provider\UjeebuProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -128,39 +126,5 @@ final class CallTimingRecordingTest extends TestCase
         $this->assertArrayNotHasKey('sends', $t, 'the model client sends on its own');
         $this->assertSame(11, $t['bytes']);
         $this->assertSame('ok', $t['outcome']);
-    }
-
-    public function test_a_page_read_side_by_side_is_kept_with_the_timing_measured_where_it_was_sent(): void
-    {
-        $c = $this->c;
-        $inner = new class($c) implements HttpTransport, ParallelTransport {
-            public function __construct(private readonly \stdClass $c) {}
-            public function get(string $url, array $headers = []): HttpResponse { throw new \LogicException('one at a time'); }
-            public function post(string $url, array $headers = [], string $body = ''): HttpResponse { return $this->get($url); }
-            public function getEach(array $requests, int $max, callable $gate, callable $done, ?callable $stop = null): void
-            {
-                $sent = [];
-                foreach (array_keys($requests) as $i) { while ($gate($i) > 0) { $this->c->now += 0.25; } $sent[$i] = $this->c->now; }
-                foreach ($sent as $i => $at) {
-                    $this->c->now = max($this->c->now, $at + 5.0);
-                    $done($i, new HttpResponse(200, '<html><body>' . str_repeat('A real detail page. ', 30) . '</body></html>', ['Ujb-credits' => '10']));
-                }
-            }
-        };
-        $http = new RetryingTransport($inner, static function (float $s): void {}, 3, 0.25, static fn(): float => $c->now);
-        $rec = $this->recorder();
-        ActiveLlmTape::swap($rec);
-        $p = new UjeebuProvider($http, new CostMeter(), 'ujeebu-prod', 'http://gw.test', 'ApiKey', 'KEY-secret-0123456789', 1.0);
-        $got = [];
-        $this->assertTrue($p->fetchEach([['url' => 'https://site.test/1'], ['url' => 'https://site.test/2']], 4,
-            static function (int $i, ?string $body, ?string $error) use (&$got): void { $got[$i] = $body !== null; }));
-        ActiveLlmTape::swap(null);
-        $this->assertSame([0 => true, 1 => true], $got);
-        $reads = self::lines($rec, 'read');
-        $this->assertCount(2, $reads);
-        $this->assertEquals(5000.0, $reads[0]['t']['ms'], 'asked, sent at once, answered 5 s later');
-        $this->assertEquals(5250.0, $reads[1]['t']['ms'], 'asked with the first, sent 0.25 s later (the site spacing), in flight beside it');
-        $this->assertEquals(250.0, $reads[1]['t']['wait_ms']);
-        $this->assertEquals(['target' => 250.0], $reads[1]['t']['waits']);
     }
 }

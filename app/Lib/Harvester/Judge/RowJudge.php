@@ -80,11 +80,6 @@ final class RowJudge
             . 'Answer "unsure" when its values do not say or the subject is borderline, "yes" when they show the subject. '
             . 'subject_confidence is how sure you are (0 to 1). A row off the subject keeps on_target=true when it is the right kind of thing: '
             . 'on_target is about the kind of thing and the objective\'s other conditions, the subject is answered in on_subject only.';
-        // Parked short_answers: the reasons only where they are read (a row off the subject or unsure: SubjectCheck::note).
-        if (\App\Lib\Harvester\Parked::on('short_answers')) {
-            $system .= ' Keep each verdict short: leave subject_quote and subject_reason out when on_subject is "yes", '
-                . 'and missing_fields out when escalate is false.';
-        }
         if (!empty($steeringContext['guidance'])) {
             $system .= ' USER GUIDANCE: ' . $steeringContext['guidance'];
         }

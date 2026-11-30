@@ -10,7 +10,6 @@ use App\Lib\Harvester\Field;
 use App\Lib\Harvester\Http\ArrayHttpTransport;
 use App\Lib\Harvester\Http\HttpResponse;
 use App\Lib\Harvester\Http\HttpTransport;
-use App\Lib\Harvester\Http\ParallelTransport;
 use App\Lib\Harvester\Http\RetryingTransport;
 use App\Lib\Harvester\Knowledge\UjeebuKnowledge;
 use App\Lib\Harvester\Llm\FakeLlm;
@@ -208,38 +207,6 @@ final class FailFastReadsTest extends TestCase
         $this->failure(fn() => $uj->fetch('https://jobs.test/job/1'));
         $this->failure(fn() => $uj->scrapeRecipe('https://jobs.test/job/2', 'jobs/detail'));
         $this->assertCount(2, $this->http->requested);
-    }
-
-    public function test_a_read_ahead_answers_a_refused_request_at_once_without_sending_it(): void
-    {
-        $inner = new class implements HttpTransport, ParallelTransport {
-            /** @var list<string> */
-            public array $sent = [];
-            public function get(string $url, array $headers = []): HttpResponse
-            {
-                $this->sent[] = $url;
-                return str_contains($url, 'gone') ? new HttpResponse(400, '{"error_code":404,"errors":[],"message":"Invalid status code from URL: 404"}')
-                    : new HttpResponse(200, '<html>ok</html>', ['Ujb-credits' => '5']);
-            }
-            public function post(string $url, array $headers = [], string $body = ''): HttpResponse { return $this->get($url, $headers); }
-            public function getEach(array $requests, int $max, callable $gate, callable $done, ?callable $stop = null): void
-            {
-                foreach ($requests as $i => $r) {
-                    if ($gate($i) < 0) { continue; }
-                    $done($i, $this->get((string) $r['url']));
-                }
-            }
-        };
-        $uj = $this->provider(new RetryingTransport($inner, static function (float $s): void {}, 3, 0.0));
-        $this->failure(fn() => $uj->fetch('https://site.test/gone'));
-        $answers = [];
-        $uj->fetchEach([['url' => 'https://site.test/gone'], ['url' => 'https://site.test/ok']], 4, function (int $i, ?string $body, ?string $error) use (&$answers): void {
-            $answers[$i] = [$body, $error];
-        });
-        $this->assertCount(2, $inner->sent, 'the refused page is not sent again; the other is');
-        $this->assertNull($answers[0][0]);
-        $this->assertStringContainsString('404', (string) $answers[0][1]);
-        $this->assertSame('<html>ok</html>', $answers[1][0]);
     }
 
     public function test_with_read_retries_a_timeout_the_transport_retried_is_not_read_again_after_a_pause(): void

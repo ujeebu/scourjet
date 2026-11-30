@@ -8,7 +8,7 @@ process says so).
 | Role | Model | Licence | Size on disk | What ScourJet uses it for |
 |---|---|---|---|---|
 | `embed` | [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) @ `97b0c614` | Apache 2.0 | 1.2 GB | `model_dedupe`: rows' names placed in one space, close pairs looked at by rules (`Entity\ModelDuplicates`) |
-| `rerank` | [Qwen/Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) @ `e61197ed` | Apache 2.0 | 1.2 GB | `model_rank`: a search's result pages scored against the request before they are read (`Engine\Run\PageRanker`) |
+| `rerank` | [Qwen/Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) @ `e61197ed` | Apache 2.0 | 1.2 GB | nothing at present: served by `/rerank`, no switch calls it (`SJM_MODELS=embed,gliner` leaves it unloaded) |
 | `gliner` | [fastino/gliner2.5-multi-v1](https://huggingface.co/fastino/gliner2.5-multi-v1) @ `7b005274` (GLiNER2.5 multi, mDeBERTa-v3-base, 287M) | Apache 2.0 | 1.1 GB | `model_entity_check`: whose a value is on its page (`Engine\Evidence\EntityCheck`) |
 | `embed_small` | [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) @ `614241f6` | MIT | 0.5 GB | the lighter embedder, baked in but off (`SJM_EMBED=embed_small`) |
 
@@ -106,14 +106,12 @@ GLiNER2.5 multi 1.2 GB (2.8 GB at its load's peak); the three together 6.2 GB in
 `SJM_HALF=embed,rerank`. Computing in bfloat16 itself was 6 times slower than float32 on this CPU (24 s for 32 names), and
 PyTorch's int8 dynamic quantization ran out of 5 GB while converting; neither is offered.
 
-## What the three uses measured (offline, `bin/models-eval.php`)
+## What the uses measured (offline, `bin/models-eval.php`)
 
 Each use is a parked switch, off; `app/Config/parked.json` keeps each one's full measurement under `measured`.
 
 - `model_dedupe` on battery runs 1 to 3 and the two-arm runs (1,262 kept rows): the battery scorer's duplicates 67 to 17;
   55 merges, 1 false (two Ecovacs models), 2 doubtful. Most catches are the rules' same-name decision; the model's own
   candidates (other spellings, other languages) were nearly absent from these runs.
-- `model_rank` on the same runs (715 result pages read, 146 kept rows): AUC 0.557 for the reranker against 0.535 for the
-  search's own order; better on run 3 (0.71 against 0.50), worse on run 1 (0.37 against 0.58).
 - `model_entity_check`: 7 of the evidence audit's 8 cases of a value said of another entry caught (Airmeet's testimonial country missed: people are not read), no entry's own value
   flagged; on a fresh sample of 200 checked values 2 flags, 1 right and 1 false.

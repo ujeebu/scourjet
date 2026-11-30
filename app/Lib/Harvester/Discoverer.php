@@ -999,11 +999,8 @@ final class Discoverer
                 continue;
             }
             $taken[$url] = true;
-            // With the parked model_rank, the result as the search showed it (its title and snippet) rides with its page, for the
-            // local reranker (Engine\Run\PageRanker); a listing's id is its address alone, so it names the same page.
-            $shown = \App\Lib\Engine\Run\PageRanker::on() && ($t = \App\Lib\Engine\Run\PageRanker::resultText((array) $link)) !== '' ? [\App\Lib\Engine\Run\PageRanker::PARAM => $t] : [];
             $listing = new Cursor(Cursor::LISTING, $url, Cursor::hostOf($url), ['query' => $query] + ($pagePath ? ['page_path' => true] : [])
-                + ($vendor !== '' ? ['vendor' => $vendor] : []) + $shown, $c->origin, $c->id());
+                + ($vendor !== '' ? ['vendor' => $vendor] : []), $c->origin, $c->id());
             $this->resultType[$url] = $this->stepSearchType;   // kept apart: the cursor's identity stays as it was
             if ($this->hosts->offLimits($url)) {
                 $listing->close(Cursor::BLOCKED, 'blocked for scraping');   // known, never read, no slot

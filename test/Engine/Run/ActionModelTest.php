@@ -239,6 +239,22 @@ final class ActionModelTest extends TestCase
         $this->assertSame(['https://l.test/1', 'w1', 'https://l.test/2', 'w2'], $order);
     }
 
+    public function test_a_searchs_result_pages_go_in_the_order_found(): void
+    {
+        $f = new Frontier();
+        $search = self::query('yoga studios barcelona');
+        $f->add($search);
+        $m = new ActionModel(new PlanPriors());
+        [$c] = $m->next($f, self::all());
+        $c->pagesRead++;
+        $c->close(Cursor::EXHAUSTED);
+        foreach (['https://pizza.test/best', 'https://retreats.test/spain', 'https://guide.test/yoga'] as $u) {
+            $f->add(new Cursor(Cursor::LISTING, $u, Cursor::hostOf($u), ['query' => $search->value], Cursor::FROM_PLAN, $search->id()));
+        }
+        $m->observe($c, $f, new StepOutcome(5.0, 0, 1, 0, true, true));
+        $this->assertSame(['https://pizza.test/best', 'https://retreats.test/spain', 'https://guide.test/yoga'], self::order($m, $f, 5));
+    }
+
     public function test_families_are_keyed_by_tool_language_and_host_only(): void
     {
         $this->assertSame('search:maps:fr', Family::of(self::query('x', ['search_type' => 'maps', 'lang' => 'fr']))->key);

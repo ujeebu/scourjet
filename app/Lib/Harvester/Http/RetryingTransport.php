@@ -29,7 +29,7 @@ use App\Lib\Clock;
  * Account-level pacing: with a SharedPacer, requests to the same provider host are also spaced by
  * its interval across processes, so parallel runs share one account limit politely.
  */
-final class RetryingTransport implements HttpTransport, ParallelTransport
+final class RetryingTransport implements HttpTransport
 {
     /** Longest single wait we accept from Retry-After before pausing the host instead. */
     public const MAX_WAIT_SECONDS = 60.0;
@@ -88,13 +88,6 @@ final class RetryingTransport implements HttpTransport, ParallelTransport
         return $this->send($url, fn() => $this->inner->post($url, $headers, $body), false, ['POST', $headers, $body]);
     }
 
-    /** True when the inner transport can send requests side by side (getEach does; else it reads them one at a time). */
-    public function parallel(): bool
-    {
-        // Through the Go transport a pass's calls go one at a time (its demand calls; a read sent ahead is a later step's).
-        return $this->go === null && $this->inner instanceof ParallelTransport;
-    }
-
     /** The Go transport this pass's calls go through (the parked go_transport), if any. */
     public function goRoute(): ?Go\GoRoute
     {
@@ -105,126 +98,6 @@ final class RetryingTransport implements HttpTransport, ParallelTransport
     public function routesViaGo(string $url): bool
     {
         return $this->go !== null && $this->go->routes($url);
-    }
-
-    /**
-     * Requests side by side (the parked change parallel_reads), under the same rules as one at a time:
-     * a request to a paused host or target, or to a host cooling down after a rate limit, is not sent
-     * and gets no answer (its one-at-a-time read waits the cooldown out or answers paused, as always);
-     * each request waits its turn of the
-     * account's pacing (SharedPacer::tryWait, across workers) and of its target's, and holds one of the
-     * host's in-flight slots while it is out (SharedPacer::tryEnter: never more than the configured
-     * number, every worker's requests counted). Nothing is retried: a 429 starts the host's cooldown
-     * (nothing more of the batch is sent to it) and is answered; a target's rate limit pauses that
-     * target as get() does. $gate is asked last, right before a request goes out (its spend
-     * reservation). A transport that cannot send side by side reads them one at a time through get().
-     */
-    public function getEach(array $requests, int $max, callable $gate, callable $done, ?callable $stop = null): void
-    {
-        // Through the Go transport (go_transport) too: one at a time, each call through get() and so through it.
-        if ($this->go !== null || !$this->inner instanceof ParallelTransport) {
-            foreach ($requests as $i => $r) {
-                if ($stop !== null && $stop()) { return; }
-                if ($gate($i) < 0) { continue; }
-                try {
-                    $done($i, $this->get((string) $r['url'], (array) ($r['headers'] ?? [])));
-                } catch (\Throwable $e) {
-                    $done($i, $e);
-                }
-            }
-            return;
-        }
-        /** @var array<int, resource|null> request => the slot it holds */
-        $slots = [];
-        // Each request's timing (CallTimer: observation only): asked when the batch is, then each wait for its turn by why
-        // (queue: behind the others of the batch; target, slot, pace), sent, answered; handed to the recording of its answer.
-        $askedAt = CallTimer::mono();
-        $askedWall = \App\Lib\Clock::micro();
-        /** @var array<int, array{waits: array<string, float>, sends: int, at: float, why: string}> request => its waits so far, and since when it waits why */
-        $timing = [];
-        $deferred = function (int $i, string $why) use (&$timing): void { $timing[$i]['why'] = $why; $timing[$i]['at'] = CallTimer::mono(); };
-        $myGate = function (int $i) use ($requests, $gate, $done, &$slots, &$timing, $askedAt, $deferred): float {
-            $now = CallTimer::mono();
-            $t = $timing[$i] ?? ['waits' => [], 'sends' => 0, 'at' => $askedAt, 'why' => 'queue'];
-            $t['waits'][$t['why']] = ($t['waits'][$t['why']] ?? 0.0) + max(0.0, $now - (float) $t['at']);
-            $timing[$i] = $t;
-            $url = (string) $requests[$i]['url'];
-            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-            $target = self::targetHost($url);
-            // A paused host or target, or one cooling down: not sent side by side; its one-at-a-time read deals with it as always.
-            if ($this->isPaused($host, $target) || ($this->cooldownUntil[$host] ?? 0.0) > ($this->clock)()) {
-                return -1.0;
-            }
-            // Its target's own spacing (this process), then a slot, then the account's turn (across workers).
-            $now = ($this->clock)();
-            if ($this->minIntervalSeconds > 0 && isset($this->lastSent[$target]) && $this->lastSent[$target] + $this->minIntervalSeconds > $now) {
-                $deferred($i, 'target');
-                return $this->lastSent[$target] + $this->minIntervalSeconds - $now;
-            }
-            $slot = $this->pacer?->tryEnter($host, self::kindOf($url));
-            if ($slot === false) { $deferred($i, 'slot'); return 0.05; }
-            $turn = $this->pacer?->tryWait($host) ?? 0.0;
-            if ($turn > 0) {
-                $this->pacer?->leave($slot);
-                $deferred($i, 'pace');
-                return $turn;
-            }
-            if ($gate($i) < 0) {
-                $this->pacer?->leave($slot);
-                return -1.0;
-            }
-            $this->lastSent[$target] = ($this->clock)();
-            $slots[$i] = $slot;
-            $timing[$i]['sends'] = 1;
-            return 0.0;
-        };
-        $myDone = function (int $i, HttpResponse|\Throwable $outcome) use ($requests, $done, &$slots, &$timing, $askedAt, $askedWall): void {
-            $this->pacer?->leave($slots[$i] ?? null);
-            unset($slots[$i]);
-            $t = $timing[$i] ?? ['waits' => [], 'sends' => 1];
-            unset($t['why'], $t['at']);
-            CallTimer::measured(CallTimer::record($askedWall, CallTimer::mono() - $askedAt, $t, $outcome instanceof HttpResponse ? strlen($outcome->body) : 0, CallTimer::outcome($outcome)));
-            try {
-                $this->settled($i, $outcome, $requests, $done);
-            } finally {
-                CallTimer::measured(null);
-            }
-        };
-        try {
-            $this->inner->getEach($requests, $max, $myGate, $myDone, $stop);
-        } finally {
-            foreach ($slots as $slot) { $this->pacer?->leave($slot); }
-        }
-    }
-
-    /**
-     * A request sent side by side is answered: a target's rate limit pauses that target, the key's cap stops the pass
-     * (hosted), a 429 cools the host down; then its caller is given the outcome.
-     *
-     * @param list<array{url: string, headers: array<string, string>}> $requests
-     */
-    private function settled(int $i, HttpResponse|\Throwable $outcome, array $requests, callable $done): void
-    {
-        if ($outcome instanceof HttpResponse) {
-            $url = (string) $requests[$i]['url'];
-            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-            $target = self::targetHost($url);
-            if ($outcome->status === 400 && $target !== $host && self::targetRateLimited($outcome)) {
-                $this->paused[self::pairKey($host, $target)] = true;
-                error_log("SJ http: {$target} rate-limited requests from {$host} (error_code 429); paused for this provider for the rest of the pass");
-            } elseif ($outcome->status === 429 && $this->keyCapStops && self::isKeyCap($outcome)) {
-                $this->paused[$host] = true;
-                if (!$this->keyCapped) {
-                    $this->keyCapped = true;
-                    $this->notices[] = 'Monthly limit reached for this ScourJet key: the pass stops here';
-                }
-            } elseif ($outcome->status === 429 && !isset($this->cooldownUntil[$host])) {
-                error_log("SJ http: {$host} rate-limited a request sent side by side (HTTP 429); cooling down");
-                $this->notices[] = sprintf('%s rate limit: reads one at a time again after a pause', self::brand($host));
-                $this->coolDown($host, self::retryAfter($outcome, ($this->clock)()));
-            }
-        }
-        $done($i, $outcome);
     }
 
     /**

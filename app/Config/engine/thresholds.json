@@ -279,14 +279,6 @@
       "value": 0.80,
       "reason": "Least cosine of two rows one of whose names holds the other with only the dataset's own words or a company form beyond it ('Geranium', 'Geranium Restaurant'; 'Personio', 'Personio GmbH'). Starting value (2026-11-25): on the battery runs' kept rows the one such pair, 'Geranium' and 'Geranium Restaurant', stood at 0.82 (bin/models-eval.php --dedupe); to tune when more occur."
     },
-    "rank_factor_low": {
-      "value": 0.5,
-      "reason": "What a search's result page not read yet is weighed by when the local reranker (Qwen3-Reranker-0.6B, Engine\\Run\\PageRanker, the parked model_rank) scores it 0 against the request: half its search's expected rows a credit, so of one search's pages the likeliest go first, and a page the reranker doubts still runs before a family that kept nothing. Starting value (2026-11-25), to tune on the battery with bin/models-eval.php --rank."
-    },
-    "rank_factor_high": {
-      "value": 1.5,
-      "reason": "What a result page is weighed by when the reranker scores it 1: half again its search's rate. With rank_factor_low, a page's weight is 0.5 + its score; a page with no score weighs 1, as without the ranker."
-    },
     "dedupe_variant": {
       "value": 0.85,
       "reason": "Least cosine of two rows of other names (another script or language, a brand and its company) that a key both give agrees on (the same website, phone, email or repository) or the same listing card: one entity. Starting value (2026-11-25): no such pair occurred among the battery runs' kept rows (bin/models-eval.php --dedupe), where distinct entities of one kind reached 0.94 by their names alone ('Espai Yoga Barcelona', 'Yoga Barcelona'), hence the agreeing key."

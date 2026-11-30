@@ -93,8 +93,6 @@ final class V2Pass
             : null;
         $remembered = $this->memory?->familyPriors($d) ?? [];
         $model = new ActionModel(PlanPriors::fromPlanBody($planBody, $remembered));
-        // A search's result pages weighed by the local reranker's score against the request (parked model_rank; off: null).
-        $model->useRanker(PageRanker::forPass($d, $planBody));
         // The families the person stopped in an earlier round or run stay stopped.
         foreach ($box !== null ? Suggestions::leftByPerson($d) : [] as $left) { $model->leaveForPerson($left['family'], $left['label']); }
         $reconsider = $this->deciding !== null

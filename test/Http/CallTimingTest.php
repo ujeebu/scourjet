@@ -1,13 +1,13 @@
 <?php
 namespace App\Test\Http;
 
-use App\Lib\Harvester\Http\{ArrayHttpTransport, CallTimer, HttpResponse, HttpTransport, ParallelTransport, RetryingTransport, SharedPacer};
+use App\Lib\Harvester\Http\{ArrayHttpTransport, CallTimer, HttpResponse, RetryingTransport, SharedPacer};
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every provider call's timing, observation only (no switch): how long it waited for its turn and why (the account's
  * pacing, the site's spacing, an in-flight slot, a back-off, a cooldown) and how many sends it took. The run's recording
- * keeps it with the call (LlmRecorder); a request sent side by side is timed where it is sent (RetryingTransport::getEach).
+ * keeps it with the call (LlmRecorder).
  */
 final class CallTimingTest extends TestCase
 {
@@ -105,45 +105,5 @@ final class CallTimingTest extends TestCase
         $this->assertNull($other->enter('api.test', 'pages', $waited), 'no slot freed within its longest wait');
         $this->assertGreaterThanOrEqual(0.2, $waited);
         $p->leave($held);
-    }
-
-    public function test_a_request_sent_side_by_side_is_timed_where_it_is_sent_and_its_timing_given_to_its_answer(): void
-    {
-        $c = new \stdClass();
-        $c->now = 10.0;
-        $clock = static fn(): float => $c->now;
-        CallTimer::useClock($clock);
-        // Two requests to one target, 0.5 s apart by the target's spacing; each takes 3 s in flight.
-        $inner = new class($c) implements HttpTransport, ParallelTransport {
-            public function __construct(private readonly \stdClass $c) {}
-            public function get(string $url, array $headers = []): HttpResponse { return new HttpResponse(200, 'x'); }
-            public function post(string $url, array $headers = [], string $body = ''): HttpResponse { return $this->get($url); }
-            public function getEach(array $requests, int $max, callable $gate, callable $done, ?callable $stop = null): void
-            {
-                $sent = [];
-                foreach (array_keys($requests) as $i) {
-                    while (($w = $gate($i)) > 0) { $this->c->now += $w; }
-                    $sent[$i] = $this->c->now;
-                }
-                foreach ($sent as $i => $at) {
-                    $this->c->now = max($this->c->now, $at + 3.0);
-                    $done($i, new HttpResponse(200, str_repeat('b', 10 + $i)));
-                }
-            }
-        };
-        $t = new RetryingTransport($inner, static function (float $s): void {}, 3, 0.5, $clock);
-        $seen = [];
-        $t->getEach([['url' => 'https://api.test/scrape?url=https%3A%2F%2Fsite.test%2Fa', 'headers' => []], ['url' => 'https://api.test/scrape?url=https%3A%2F%2Fsite.test%2Fb', 'headers' => []]], 4,
-            static fn(int $i): float => 0.0,
-            static function (int $i, $outcome) use (&$seen): void { $seen[$i] = CallTimer::takeMeasured(); });
-        $this->assertNull(CallTimer::takeMeasured(), 'a timing not taken by its answer is not left for the next call');
-        $this->assertEqualsWithDelta(3.0, $seen[0]['ms'] / 1000, 1e-6, 'asked at 10.0, sent at once, answered at 13.0');
-        $this->assertSame(0.0, $seen[0]['wait_ms']);
-        $this->assertEqualsWithDelta(3.5, $seen[1]['ms'] / 1000, 1e-6, 'asked at 10.0, sent at 10.5, answered at 13.5');
-        $this->assertEqualsWithDelta(500.0, $seen[1]['wait_ms'], 1e-6);
-        $this->assertSame(['target' => 500.0], $seen[1]['waits']);
-        $this->assertSame(1, $seen[1]['sends']);
-        $this->assertSame(11, $seen[1]['bytes']);
-        $this->assertSame('200', $seen[1]['outcome']);
     }
 }

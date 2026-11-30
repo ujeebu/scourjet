@@ -15,7 +15,7 @@ namespace App\Lib\Harvester\Provider;
  * answer is final or a block is final (UjeebuPageReader::ROUTER_RETRY_ON_BLOCK), and a host whose retries were
  * unrecovered UjeebuPageReader::ROUTER_MAX_UNRECOVERED times in a row is not retried again in this pass.
  */
-final class EscalatingScrapeProvider implements ScrapeProvider, ParallelScrape
+final class EscalatingScrapeProvider implements ScrapeProvider
 {
     /** @param list<array<string,scalar>> $escalations opt-sets merged in on each successive retry */
     public function __construct(
@@ -27,46 +27,28 @@ final class EscalatingScrapeProvider implements ScrapeProvider, ParallelScrape
     /** @var array<string,array{tried:int,recovered:int,streak:int}> router mode, per host in this pass: retries tried, recovered, unrecovered in a row */
     private array $retries = [];
 
-    /** The base attempt side by side (its escalations are the one-at-a-time read's, for a page that failed). */
-    public function fetchEach(array $requests, int $max, callable $done, ?callable $stop = null): bool
-    {
-        return $this->inner instanceof ParallelScrape && $this->inner->fetchEach($requests, $max, $done, $stop);
-    }
-
     public function fetch(string $url, array $opts = []): string
     {
-        return $this->ladder($url, $opts, false);
-    }
-
-    /**
-     * fetch() for a page whose base request was already sent and refused (a read ahead, side by side: ParallelScrape):
-     * the base is not sent again, and the refusal counts, so the page gets its one step up and is final after it.
-     */
-    public function fetchAfterRefusal(string $url, array $opts = []): string
-    {
-        return $this->ladder($url, $opts, true);
+        return $this->ladder($url, $opts);
     }
 
     /** Router mode: the base request, then at most one plain retry of it under the host's bound. */
-    private function routerFetch(string $url, array $opts, bool $refusedOnce): string
+    private function routerFetch(string $url, array $opts): string
     {
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        $first = null;
-        if (!$refusedOnce) {
-            try {
-                return $this->inner->fetch($url, $opts);
-            } catch (\App\Lib\Harvester\Money\SpendRefused $e) {
-                throw $e;   // never sent: no retry is either
-            } catch (\Throwable $e) {
-                $first = $e;
-            }
+        try {
+            return $this->inner->fetch($url, $opts);
+        } catch (\App\Lib\Harvester\Money\SpendRefused $e) {
+            throw $e;   // never sent: no retry is either
+        } catch (\Throwable $e) {
+            $first = $e;
         }
-        $answer = $first !== null ? self::siteAnswer($first->getMessage()) : 'blocked';
+        $answer = self::siteAnswer($first->getMessage());
         $l = $this->retries[$host] ?? ['tried' => 0, 'recovered' => 0, 'streak' => 0];
         $retry = $answer !== 'final' && ($answer !== 'blocked' || \App\Lib\Harvester\Read\UjeebuPageReader::ROUTER_RETRY_ON_BLOCK)
             && $l['streak'] < \App\Lib\Harvester\Read\UjeebuPageReader::ROUTER_MAX_UNRECOVERED;
         if (!$retry) {
-            throw $first ?? new \RuntimeException("scrape refused, no retry left: $url");
+            throw $first;
         }
         $l['tried']++;
         try {
@@ -82,20 +64,15 @@ final class EscalatingScrapeProvider implements ScrapeProvider, ParallelScrape
         }
     }
 
-    private function ladder(string $url, array $opts, bool $refusedOnce): string
+    private function ladder(string $url, array $opts): string
     {
         if ($this->routerMode) {
-            return $this->routerFetch($url, $opts, $refusedOnce);
+            return $this->routerFetch($url, $opts);
         }
         $attempts = array_merge([[]], $this->escalations);   // base first, then each escalation
         $defaults = $this->inner instanceof UjeebuProvider ? UjeebuProvider::FETCH_DEFAULTS : [];
         $sent = [];
-        $blocked = $refusedOnce;
-        if ($refusedOnce) {
-            $base = array_merge($defaults, $opts);
-            ksort($base);
-            $sent[] = $base;   // sent already, side by side
-        }
+        $blocked = false;
         $lastErr = null;
         foreach ($attempts as $extra) {
             $o = array_merge($opts, $extra);
@@ -114,7 +91,7 @@ final class EscalatingScrapeProvider implements ScrapeProvider, ParallelScrape
                 if ($answer === 'blocked') { $blocked = true; }
             }
         }
-        throw $lastErr ?? new \RuntimeException($refusedOnce ? "scrape refused, no step up left: $url" : "scrape failed (all escalations exhausted): $url");
+        throw $lastErr ?? new \RuntimeException("scrape failed (all escalations exhausted): $url");
     }
 
     /**

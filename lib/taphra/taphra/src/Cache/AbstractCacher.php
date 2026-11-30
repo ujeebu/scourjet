@@ -19,6 +19,7 @@ use Taphra\Cache\CacheStats;
  *   delete($key): bool
  *   clear($app = ''): bool
  *   add($key, $value, int $ttl = 0): bool     // store only when absent; override atomically
+ *   deleteIfEquals($key, $value): bool        // delete only while it holds $value; override atomically
  *
  * ## PSR-16 API (concrete, delegates to internal API)
  *
@@ -34,7 +35,7 @@ use Taphra\Cache\CacheStats;
  *   remember($key, $ttl, callable $callback): mixed
  */
 abstract class AbstractCacher extends TaphraObject
-    implements \Psr\SimpleCache\CacheInterface, AddIfAbsentInterface
+    implements \Psr\SimpleCache\CacheInterface, AddIfAbsentInterface, CompareAndDeleteInterface
 {
     /**
      * The classes a cached value may contain when it is read back: the rows
@@ -155,6 +156,19 @@ abstract class AbstractCacher extends TaphraObject
         $found = false;
         $this->read($key, $found);
         return $found ? false : $this->write($key, $value, $ttl);
+    }
+
+    /**
+     * Delete $key only while it holds $value (see CompareAndDeleteInterface).
+     *
+     * This default never deletes and returns false: a get() then delete()
+     * could remove a newer value written in between, so a claim stays until
+     * it expires. FileCacher, RedisCacher, MemcacheCacher and APCCacher
+     * override it with an atomic version; a custom cacher should too.
+     */
+    public function deleteIfEquals(string $key, mixed $value): bool
+    {
+        return false;
     }
 
     /** unserialize() for cached values, limited to ALLOWED_CLASSES. */

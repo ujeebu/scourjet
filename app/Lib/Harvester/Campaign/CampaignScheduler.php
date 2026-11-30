@@ -184,12 +184,6 @@ final class CampaignScheduler
         return $this->discoveryDeadline !== null && $this->passed(\App\Lib\Harvester\Llm\TimeMarks::DISCOVERY_OVER, ($this->clock)() >= $this->discoveryDeadline);
     }
 
-    /** Credits left under the pass's credit cap (less what requests out hold), or null when it has none. */
-    public function creditsLeft(): ?float
-    {
-        return $this->maxCredits > 0 ? max(0.0, $this->maxCredits - $this->meter->capSpent() - $this->meter->held()) : null;
-    }
-
     /**
      * Credits left for discovery's new searches (the parked budgeted_frontier's round share): of the pass's credit cap or
      * the search's approval threshold, whichever is lower (the one set, when only one is), all but the lead reserve, less

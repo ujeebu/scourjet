@@ -120,7 +120,13 @@ abstract class AbstractBillingProvider implements BillingProviderInterface
      *
      * Only a claim this provider made is released, and only while the cache
      * still holds that claim: a claim that expired and was taken by another
-     * delivery is left alone.
+     * delivery is left alone. The check and the delete are one atomic step
+     * when the cache implements Taphra\Cache\CompareAndDeleteInterface (the
+     * framework's cachers and its default adapter do; a custom cacher that
+     * does not override deleteIfEquals() keeps the claim until it expires).
+     * With another PSR-16 cache they are a get() then a delete(): a handler
+     * that fails after its claim expired could, in the moment between them,
+     * remove the claim of a newer delivery of the same event.
      */
     public function releaseWebhookEvent(string $eventId): void
     {
@@ -134,7 +140,9 @@ abstract class AbstractBillingProvider implements BillingProviderInterface
         $cache = $this->resolveWebhookCache();
         if ($cache !== null && $claim['token'] !== '') {
             try {
-                if ($cache->get($key) === $claim['token']) {
+                if ($cache instanceof \Taphra\Cache\CompareAndDeleteInterface) {
+                    $cache->deleteIfEquals($key, $claim['token']);
+                } elseif ($cache->get($key) === $claim['token']) {
                     $cache->delete($key);
                 }
             } catch (\Throwable $e) {

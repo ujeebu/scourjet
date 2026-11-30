@@ -133,6 +133,17 @@ class RedisCacher extends AbstractCacher {
     return (string) $reply === 'OK';
   }
 
+  /** Lua run by deleteIfEquals(): delete the key only while it holds the value, in one step on the server. */
+  private const DELETE_IF_EQUALS = "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end";
+
+  /**
+   * Atomic compare-and-delete (see CompareAndDeleteInterface): one Lua
+   * script, so no other command runs between the comparison and the delete.
+   */
+  public function deleteIfEquals(string $key, mixed $value): bool {
+    return (int) $this->redis->eval(self::DELETE_IF_EQUALS, 1, APP_HANDLE . "." . $key, serialize($value)) === 1;
+  }
+
   /**
    *
    * @param mixed $key
