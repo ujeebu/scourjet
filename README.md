@@ -1,4 +1,4 @@
-# ScourJet
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/scourjet-logo-dark.svg"><img alt="ScourJet" src="docs/images/brand/scourjet-logo.svg" width="263"></picture></h1>
 
 Describe the list you need in plain words, "climate tech startups in Germany, with city, founding year and website"
 or "restaurants in Marrakech with a phone number", and ScourJet plans the search, reads the web and hands you a

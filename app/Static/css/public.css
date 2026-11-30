@@ -6,7 +6,7 @@ html.pub { color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {
   html.pub {
     --page: #111214; --paper: #1a1b1e; --ink: #ececee; --ink-2: #c3c5ca; --grey: #9a9ca3; --grey-ink: #b0b2b8;
-    --grey-2: #34363c; --grey-3: #26282c; --grid: #2c2e33; --hdr: #202125; --navy: #e9ebf1; --orange-soft: #3a241d;
+    --grey-2: #34363c; --grey-3: #26282c; --grid: #2c2e33; --hdr: #202125; --logo-ink: #F4F3EF; --orange-soft: #3a241d;
     --red: #ff8a80; --red-soft: #3a1e1c; --warn: #ffd27a; --warn-bg: #3a2f14;
     --st-done: #8fd6a8; --st-done-bg: #17301f; --st-run: #9cc0f5; --st-run-bg: #182640;
   }

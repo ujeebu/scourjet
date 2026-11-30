@@ -74,9 +74,7 @@ final class ErrorPages implements MiddlewareInterface
         $signedOut = $hosted && $noSession;
         $h = static fn(string $v): string => htmlspecialchars($v, ENT_COMPAT, 'UTF-8');
         $v = static fn(string $file): string => (string) (@filemtime(dirname(__DIR__, 2) . '/Static/css/' . $file) ?: '1');
-        $logo = '<a class="logo" href="/"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="logo-wedge" d="M60 60 L60 10 A50 50 0 0 1 103.3 35 Z"/>'
-            . '<circle class="logo-ring" cx="60" cy="60" r="50" stroke-width="10"/><circle class="logo-ring" cx="60" cy="60" r="28" stroke-width="8"/>'
-            . '<circle class="logo-dot" cx="60" cy="60" r="9"/></svg>scourjet</a>';
+        $logo = '<a class="logo" href="/">' . \App\Lib\Logo::lockup() . '</a>';
         $by = $hosted
             ? '<a class="by-uj lockup" href="https://ujeebu.com" target="_blank" rel="noopener">by <img class="uj-logo" src="/img/ujeebu-logo.png" alt="Ujeebu" width="59" height="14"></a>'
             : '<a class="by-uj" href="https://ujeebu.com" target="_blank" rel="noopener">by ujeebu</a>';

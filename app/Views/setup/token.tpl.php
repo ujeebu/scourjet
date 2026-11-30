@@ -8,7 +8,13 @@ $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8')
 ?>
 <section class="lauth-card" aria-labelledby="setup-title">
   <h1 id="setup-title">Set up ScourJet</h1>
-  <p class="lead">ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or the page and search APIs you already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi), or the built-in fetcher for pages. Each provider bills you directly; a model on your own machine and the built-in fetcher are free.</p>
+  <p class="lead">ScourJet needs three things, each from the provider you choose:</p>
+  <ul class="needs">
+    <li><b>An AI:</b> Anthropic, OpenAI, or an OpenAI-compatible endpoint (a model on your own machine, OpenRouter, Groq and others).</li>
+    <li><b>A web search:</b> Ujeebu (one key for search and pages; Ujeebu makes ScourJet), Serper, SerpApi, ScrapingBee or Firecrawl.</li>
+    <li><b>A page reader:</b> Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, or the built-in fetcher.</li>
+  </ul>
+  <p class="hint">Each provider bills you directly; a model on your own machine and the built-in fetcher are free. You choose them after the password.</p>
   <?php if (($msg ?? '') !== ''): ?><p class="msg err" role="alert"><?= $h($msg) ?></p><?php endif ?>
   <form method="post" action="/setup/token" id="setup-token-form">
     <input type="hidden" name="_csrf" value="<?= $h($csrf) ?>">

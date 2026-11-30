@@ -149,7 +149,7 @@ class LocalGateTest extends ScourjetHttpTestCase
         $this->assertSame(401, $this->browse('GET', '/searches/palette.json')->getStatus());
         $this->browse('GET', '/health')->assertOk();
         $this->browse('GET', '/privacy')->assertOk()->assertSee('What leaves this machine')->assertSee('No telemetry');
-        $setup = $this->browse('GET', '/setup')->assertOk()->assertSee('ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or the page and search APIs you already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi), or the built-in fetcher for pages. Each provider bills you directly; a model on your own machine and the built-in fetcher are free.');
+        $setup = $this->browse('GET', '/setup')->assertOk()->assertSee('ScourJet needs three things')->assertSee('An AI:')->assertSee('A web search:')->assertSee('A page reader:')->assertSee('ScrapingBee');
         $this->assertSame('no-store', $setup->getHeader('Cache-Control'));
         $this->assertStringContainsString('/js/setup.js', $setup->getBody());
         $this->assertNotSame('', self::csrf($setup), 'a pre-sign-in cookie carries the form\'s token');

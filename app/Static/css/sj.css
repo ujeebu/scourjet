@@ -27,7 +27,7 @@
   --red-soft: #fdeceb;
   --warn: #7a4b00;     /* warnings: amber text/border on a pale fill (never the decision orange) */
   --warn-bg: #fff3d6;
-  --navy: #141b2b;     /* brand mark ink */
+  --logo-ink: #161C2B;  /* the logo's ink (img/brand, App\Lib\Logo; #F4F3EF on a dark page); its orange is the SVG's own */
   --yellow: #fff7d1;   /* only for freshly arrived rows */
   --grid: #e6e6e3;
   /* Status palette: soft fill (-bg) + darker text/border, per state. */
@@ -314,11 +314,12 @@ body { margin: 0; min-height: 100vh; }
 .skip:focus { top: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .top { display: flex; align-items: center; gap: 20px; padding: 12px max(28px, env(safe-area-inset-left, 0px)); min-height: 64px; box-sizing: border-box; }
-.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; letter-spacing: -.03em; color: var(--ink); text-decoration: none; }
-.logo svg { width: 26px; height: 26px; flex: none; }
-.logo-wedge { fill: var(--orange); }
-.logo-ring { fill: none; stroke: var(--navy); }
-.logo-dot { fill: var(--navy); }
+.logo { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
+/* The logo (App\Lib\Logo): the emblem and the wordmark, 26 px tall, touching (the wordmark's own drawing starts with the
+   space between them), so the two are the logo file's lockup. Their ink is the logo's, whatever the text around them. */
+.logo-mark, .logo-wm { display: block; flex: none; height: 26px; color: var(--logo-ink); }
+.logo-mark { width: 26px; }
+.logo-wm { width: calc(26px * 207 / 56); margin-left: -8px; }
 /* The brand is one home link (app/Elements/brand.elm.php): mark, wordmark, "by ujeebu" (part of the
    brand, not a link of its own) and the Beta tag, with a hit area wider than what it shows. */
 .top .logo, .auth-top .logo, .lp-top .logo { padding: 6px 10px; margin: -6px -10px; border-radius: 12px; flex: none; }

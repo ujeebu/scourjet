@@ -36,9 +36,9 @@ these licences and are not published.
 ## Names and logos
 
 The licences cover code and data, not trademarks. "ScourJet", "Ujeebu" and their logos (the files under
-`app/Static/img/` except the other providers' marks in `app/Static/img/providers/`, and `favicon.svg`,
-`apple-touch-icon.*`) belong to Prodacity LLC. You may say that your work is based on ScourJet, but do not use the
-names or logos in a way that suggests your version is ours or endorsed by us.
+`app/Static/img/` except the other providers' marks in `app/Static/img/providers/`, `favicon.svg`,
+`apple-touch-icon.*` and the logo files in `docs/images/brand/`) belong to Prodacity LLC. You may say that your work
+is based on ScourJet, but do not use the names or logos in a way that suggests your version is ours or endorsed by us.
 
 The other providers' names and marks shown in Settings and setup (Anthropic, OpenAI, Serper, SerpApi, ScrapingBee,
 ZenRows, Zyte, ScraperAPI, Firecrawl, Ollama, LM Studio, vLLM, OpenRouter, Groq, Mistral, Together, Gemini) belong to their

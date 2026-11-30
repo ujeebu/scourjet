@@ -38,6 +38,8 @@ check /js/details.js    200
 check /searches/palette.json 200
 check /notifications 200   # bell feed (JSON)
 check /img/email-logo.png 200
+check /img/brand/scourjet-logo.svg 200
+check /favicon.svg       200
 check /fonts/manrope-latin.woff2 200
 check /signin           404   # account screens exist only in the hosted edition
 check /auth/callback    404   # Ujeebu's sign-in return: hosted only

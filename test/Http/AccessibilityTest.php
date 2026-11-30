@@ -114,7 +114,7 @@ class AccessibilityTest extends ScourjetHttpTestCase
             if (!preg_match('/#ff8368|var\(--orange\)/i', $body)) { continue; }
             $hits++;
             $selector = trim($selector);
-            $ok = $selector === ':root' || preg_match('/^\.strip\b|^\.st\.need\b|^\.logo-wedge$/', $selector);
+            $ok = $selector === ':root' || preg_match('/^\.strip\b|^\.st\.need\b/', $selector);
             $this->assertTrue((bool) $ok, "orange used outside the decision elements: $selector");
         }
         $this->assertGreaterThanOrEqual(2, $hits);
@@ -169,16 +169,18 @@ class AccessibilityTest extends ScourjetHttpTestCase
     public function test_brand_mark_lockup_and_favicon(): void
     {
         $html = $this->get('/')->assertOk()->getBody();
-        $this->assertStringContainsString('class="logo-wedge"', $html);
-        // One home link holds the whole brand; "by ujeebu" is part of it, not a link to ujeebu.com of its own.
-        $this->assertMatchesRegularExpression('#<a class="logo brand" href="/"><svg[^>]*>.*?</svg><span class="wm">scourjet</span><span class="by-uj">by ujeebu</span></a>#s', $html);
+        // One home link holds the whole brand (the emblem, named ScourJet, and the drawn wordmark); "by ujeebu" is part
+        // of it, not a link to ujeebu.com of its own.
+        $this->assertStringContainsString('<a class="logo brand" href="/">' . \App\Lib\Logo::lockup() . '<span class="by-uj">by ujeebu</span></a>', $html);
+        $this->assertStringContainsString('<svg class="logo-mark" viewBox="0 0 48 48" width="26" height="26" role="img" aria-label="ScourJet"', $html);
         $this->assertStringNotContainsString('<a class="by-uj"', $html);
         $this->assertStringNotContainsString('.by-uj i', $this->css(), 'no orange dot beside "by ujeebu"');
         $this->assertStringContainsString('<link rel="icon" type="image/svg+xml" href="/favicon.svg">', $html);
         $root = dirname(__DIR__, 2) . '/app/Static';
         $this->assertFileExists($root . '/favicon.svg');
-        $this->assertStringContainsString('#ff8368', file_get_contents($root . '/favicon.svg'));
+        $this->assertStringContainsString('#FF876A', file_get_contents($root . '/favicon.svg'));
         $this->assertStringContainsString('--orange: #ff8368;', $this->css());
+        $this->assertStringContainsString('--logo-ink: #161C2B;', $this->css());
     }
 
     public function test_no_monospace_font_in_css(): void

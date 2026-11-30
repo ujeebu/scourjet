@@ -10,7 +10,7 @@ namespace App\Lib\Notify;
  * change which emails you get. Table layout and inline styles for email clients; every text sits on
  * a background the message sets itself and the logo is opaque, so a client's dark mode never leaves
  * dark letters on a dark page. Always returns an HTML part and a plain-text alternative. Pure: no
- * I/O, so it is easy to test. Self-hosted gets the same look (it shows "scourjet by ujeebu" too),
+ * I/O, so it is easy to test. Self-hosted gets the same look (it shows "ScourJet by ujeebu" too),
  * without Terms and Privacy, which are the hosted service's.
  *
  * Events (the settings keys): run_complete = finished, cap_halt and needs_decision = needs a
@@ -111,7 +111,7 @@ final class EmailBuilder
     }
 
     /**
-     * The header logo: ScourJet's mark and wordmark with the "by ujeebu" lockup, one PNG on white
+     * The header logo: ScourJet's logo (emblem and wordmark) with the "by ujeebu" lockup, one PNG on white
      * embedded in the message (Mailer attaches it as cid:sj-logo; clients block SVG and relative
      * URLs). 216x44 with its white plate, drawn at 2x (bin/make-email-logo.sh). Its alt text is the fallback.
      */

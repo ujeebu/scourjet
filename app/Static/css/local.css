@@ -10,6 +10,8 @@ body.lauth { min-height: 100vh; display: flex; flex-direction: column; margin: 0
 .lauth-card h2 { margin: 6px 0 0; font-size: 15px; font-weight: 700; }
 .lauth-card p { margin: 0; }
 .lauth-card .lead { color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.lauth-card .needs { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; line-height: 1.5; display: grid; gap: 6px; }
+.lauth-card .needs b { color: var(--ink); font-weight: 600; }
 .lauth-card .step { color: var(--grey-ink); font-size: var(--fs-meta); font-weight: 600; margin: 0 0 -8px; }
 .lauth-card form { display: flex; flex-direction: column; gap: 14px; margin: 0; }
 .lauth-card .field input { padding: 9px 12px; font-size: 14px; }

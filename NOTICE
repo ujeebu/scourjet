@@ -57,6 +57,7 @@ Provider icons
 
 Trademarks
   "ScourJet", "Ujeebu" and their logos (app/Static/img/ except the other providers' marks in
-  app/Static/img/providers/, app/Static/favicon.svg, app/Static/apple-touch-icon.*) are trademarks of Prodacity LLC.
+  app/Static/img/providers/, app/Static/favicon.svg, app/Static/apple-touch-icon.*, docs/images/brand/) are trademarks
+  of Prodacity LLC.
   The other providers' names and marks belong to their owners and are used only to identify their services. None of
   the licences above grants any right to use them.
