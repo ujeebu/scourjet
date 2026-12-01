@@ -6,8 +6,8 @@ namespace App\Lib\Harvester\Provider;
  * estimate from the provider's public prices until the person sets their own plan's):
  *  - CREDITS: the provider bills in credits of its own and says how many a call took (ScrapingBee's Spb-Cost, ZenRows'
  *    X-Request-Credits, Firecrawl's creditsUsed, ScraperAPI's sa-credit-cost): those credits at the price of a thousand;
- *  - CALLS: a price a call (Serper, SerpApi, Zyte API), the call that renders the page in a browser at its own price when
- *    the provider prices it apart (Zyte's browserHtml).
+ *  - CALLS: a price a call (Serper, SerpApi, Zyte API, Bright Data), the call that renders the page in a browser at its own
+ *    price when the provider prices it apart (Zyte's browserHtml).
  * A provider's credits are never counted as Ujeebu credits (the pass's credit cap): only their dollars reach the meter.
  */
 final class ProviderPrice

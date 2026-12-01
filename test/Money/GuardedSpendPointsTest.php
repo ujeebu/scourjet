@@ -247,7 +247,9 @@ final class GuardedSpendPointsTest extends TestCase
                   fn() => (new \App\Lib\Harvester\Provider\ZenRowsProvider($http, new CostMeter(), 'zenrows', 'k'))->fetch('https://a.example/'),
                   fn() => (new \App\Lib\Harvester\Provider\ZyteProvider($http, new CostMeter(), 'zyte', 'k'))->fetch('https://a.example/'),
                   fn() => (new \App\Lib\Harvester\Provider\FirecrawlProvider($http, new CostMeter(), 'firecrawl', 'k'))->fetch('https://a.example/'),
-                  fn() => (new \App\Lib\Harvester\Provider\FirecrawlProvider($http, new CostMeter(), 'firecrawl', 'k'))->search('x')] as $call) {
+                  fn() => (new \App\Lib\Harvester\Provider\FirecrawlProvider($http, new CostMeter(), 'firecrawl', 'k'))->search('x'),
+                  fn() => (new \App\Lib\Harvester\Provider\BrightDataProvider($http, new CostMeter(), 'brightdata', 'k'))->fetch('https://a.example/'),
+                  fn() => (new \App\Lib\Harvester\Provider\BrightDataProvider($http, new CostMeter(), 'brightdata', 'k'))->search('x')] as $call) {
             try { $call(); $this->fail('no refusal'); } catch (SpendRefused) {}
         }
         $this->assertSame(0, $http->calls());

@@ -16,5 +16,5 @@ $roles = ['err' => 'alert', 'warn' => 'alert', 'info' => 'status', 'ok' => 'stat
     </label>
     <button class="btn wide" type="submit" data-busy="Signing in…">Sign in</button>
   </form>
-  <p class="hint">Forgot it? On this machine, <code>scourjet password</code> sets a new one.</p>
+  <p class="hint">Forgot it? On this machine, in the install folder, <code>docker compose exec app scourjet password</code> sets a new one.</p>
 </section>

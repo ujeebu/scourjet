@@ -4,13 +4,14 @@ namespace App\Test\SelfHosted\Contract;
 use App\Lib\Harvester\CostMeter;
 use App\Lib\Harvester\Http\HttpResponse;
 use App\Lib\Harvester\Llm\{ActiveLlmTape, LlmRecorder, LlmReplay};
-use App\Lib\Harvester\Provider\{FallbackSerpProvider, FirecrawlProvider, ProviderError, ProviderPrice, ScrapingBeeProvider, SerpApiProvider};
+use App\Lib\Harvester\Provider\{BrightDataProvider, FallbackSerpProvider, FirecrawlProvider, ProviderError, ProviderNotices, ProviderPrice, ScrapingBeeProvider, SerpApiProvider};
 use PHPUnit\Framework\TestCase;
 
 /**
  * The contract of the search adapters added beside Serper, on answers their APIs gave (test/fixtures/providers, recorded
- * 2026-11-30, the key taken out) and made-up ones in their shape, with the network blocked: SerpApi (web, news, maps, jobs,
- * videos), ScrapingBee's Google Search API (web, news) and Firecrawl's search (web, news). Each type's results in the shape
+ * 2026-11-30, Bright Data's 2026-12-01, the key taken out) and made-up ones in their shape, with the network blocked:
+ * SerpApi (web, news, maps, jobs, videos), ScrapingBee's Google Search API (web, news), Firecrawl's search (web, news) and
+ * Bright Data's SERP API (web, news, maps, videos). Each type's results in the shape
  * the engine reads (links; maps places and job postings as records), a country and a language sent as each API takes them,
  * the next results page, a search with no results, its refusals by kind, its cost, a search type it lacks refused before
  * anything is sent and passed over in a chain, and its answers kept with the run's recording without the key.
@@ -22,6 +23,7 @@ final class SearchApiContractTest extends TestCase
     protected function tearDown(): void
     {
         ActiveLlmTape::swap(null);
+        ProviderNotices::reset();
     }
 
     private static function serpapi(ProviderTape $t, ?CostMeter $m = null): SerpApiProvider
@@ -171,6 +173,81 @@ final class SearchApiContractTest extends TestCase
         $this->assertSame(ProviderError::AUTH, $e instanceof ProviderError ? $e->kind : null, 'a plan with no credits left cannot serve the run');
     }
 
+    // ── Bright Data's SERP API ──────────────────────────────────────────────────────────────────────────────────────
+
+    private static function brightdata(ProviderTape $t, ?CostMeter $m = null): BrightDataProvider
+    {
+        return new BrightDataProvider($t, $m ?? new CostMeter(), 'brightdata', self::KEY, ProviderPrice::calls(1.5));
+    }
+
+    public function test_bright_data_searches_google_through_its_serp_zone_in_the_shape_the_engine_reads(): void
+    {
+        ProviderNotices::reset();
+        $t = ProviderTape::of('brightdata-search', 'brightdata-news', 'brightdata-maps', 'brightdata-videos');
+        $m = new CostMeter();
+        $p = self::brightdata($t, $m);
+        // A web search in a place finer than a country, its second page: the words first, then gl, hl, uule and start.
+        $web = $p->search('dog groomers', ['location' => 'Denver, Colorado, United States', 'lang' => 'en', 'page' => 2]);
+        $this->assertSame('https://api.brightdata.com/request', $t->sent[0]['url']);
+        $this->assertSame(['zone' => 'serp_api1', 'url' => 'https://www.google.com/search?q=dog+groomers&gl=us&hl=en&uule=Denver,Colorado,United+States&start=10&brd_json=1',
+            'format' => 'raw'], $t->json(0));
+        $this->assertSame('Bearer ' . self::KEY, $t->sent[0]['headers']['Authorization']);
+        $this->assertStringNotContainsString(self::KEY, $t->sent[0]['url'] . $t->sent[0]['body']);
+        // Google gave seven of its nine results as its own redirect links: left out, said once.
+        $this->assertSame([['https://doggroomerguide.com/city/denver/', 1], ['https://www.citybark.com/services/dog-grooming', 2]],
+            array_map(static fn(array $l): array => [$l['link'], $l['position']], $web));
+        $this->assertStringContainsString('redirect links (google.com/goto)', implode(' ', ProviderNotices::drain()));
+        $news = $p->search('climate tech funding round', ['search_type' => 'news', 'location' => 'us']);
+        $this->assertStringContainsString('&tbm=nws&brd_json=1', $t->json(1)['url']);
+        $this->assertStringStartsWith('https://disruptafrica.com/', $news[0]['link']);
+        $this->assertCount(2, $news);
+        // Maps: the place in the search's words, its places as records.
+        $places = $p->search('coffee shops', ['search_type' => 'maps', 'location' => 'New York, New York, United States', 'lang' => 'en']);
+        $this->assertSame('https://www.google.com/maps/search/coffee+shops+New+York%2C+New+York%2C+United+States/?gl=us&hl=en&brd_json=1', $t->json(2)['url']);
+        $first = $places[0];
+        $this->assertSame(['Le Cafe Coffee', '1427 6th Ave, New York, NY 10019', 'https://lecafecoffee.com/', 'Coffee shop', 4.5, 307, true],
+            [$first['title'], $first['address'], $first['website'], $first['category'], $first['rating'], $first['reviews'], $first['maps']]);
+        $this->assertSame(['3766819750231249954', 'https://maps.google.com/?cid=3766819750231249954'], [$first['cid'], $first['place_url']], 'its own maps page, by the cid its feature id ends in');
+        $this->assertStringContainsString('Monday', (string) $first['opening_hours'], 'its weekly hours, never its status at read time');
+        $this->assertCount(3, $places);
+        $videos = $p->search('espresso machine review', ['search_type' => 'videos']);
+        $this->assertStringEndsWith('&tbm=vid&brd_json=1', $t->json(3)['url']);
+        $this->assertSame('https://www.youtube.com/watch?v=NvK5oIT3D_o', $videos[0]['link']);
+        $this->assertSame([4, round(4 * 1.5 / 1000, 4), 0], [$m->requests()['brightdata'], $m->totalUsd(), $m->total()], 'a call each, at its price a thousand');
+        $this->assertSame(['search', 'news', 'maps', 'videos'], $p->searchTypes());
+        // The connection's own SERP zone is the one asked.
+        $own = ProviderTape::of('brightdata-videos');
+        (new BrightDataProvider($own, new CostMeter(), 'brightdata', self::KEY, null, null, null, 'serp_eu'))->search('espresso machine review', ['search_type' => 'videos']);
+        $this->assertSame('serp_eu', $own->json()['zone']);
+    }
+
+    public function test_bright_data_gives_a_maps_search_its_first_page_only_and_refuses_a_type_it_lacks_before_sending(): void
+    {
+        $t = ProviderTape::of();
+        $p = self::brightdata($t);
+        $this->assertSame([], $p->search('coffee shops', ['search_type' => 'maps', 'page' => 2]));
+        $e = self::failure(fn() => $p->search('barista jobs', ['search_type' => 'jobs']));
+        $this->assertSame(ProviderError::INVALID, $e instanceof ProviderError ? $e->kind : null);
+        $this->assertSame([], $t->sent, 'nothing sent');
+    }
+
+    public function test_bright_data_answers_no_results_as_an_empty_list_and_its_refusals_by_kind_unbilled(): void
+    {
+        $m = new CostMeter();
+        $none = new HttpResponse(200, '{"general":{"query":"zzqx"},"organic":[]}', ['content-type' => 'application/json', 'x-brd-status-code' => '200']);
+        $this->assertSame([], self::brightdata(ProviderTape::of($none), $m)->search('zzqx no such thing'));
+        $kinds = [];
+        foreach (['brightdata-key-refused', 'brightdata-zone-unknown', 'brightdata-page-wrong-zone', 'brightdata-invalid', 'brightdata-search-blocked', 'brightdata-search-gateway',
+                  new HttpResponse(429, '{"error":"Too many requests"}'), new HttpResponse(200, 'not json', ['x-brd-status-code' => '200'])] as $answer) {
+            $e = self::failure(fn() => self::brightdata(ProviderTape::of($answer), $m)->search('q'));
+            $this->assertStringNotContainsString(self::KEY, $e->getMessage());
+            $kinds[] = $e instanceof ProviderError ? $e->kind : $e::class;
+        }
+        $this->assertSame([ProviderError::AUTH, ProviderError::AUTH, ProviderError::AUTH, ProviderError::INVALID, ProviderError::SERVER, ProviderError::SERVER,
+            ProviderError::THROTTLED, ProviderError::SERVER], $kinds, 'a refused key, a zone the account lacks or of another product take it out of the run; a captcha it met, an outage and a rate limit go to the next');
+        $this->assertSame(round(2 * 1.5 / 1000, 4), $m->totalUsd(), 'only what it delivered is billed: the empty search and the answer that was not JSON');
+    }
+
     // ── The recording ──────────────────────────────────────────────────────────────────────────────────────────────
 
     public function test_their_answers_are_kept_with_the_run_and_replayed_without_the_key_or_the_network(): void
@@ -182,12 +259,14 @@ final class SearchApiContractTest extends TestCase
             ActiveLlmTape::swap($rec);
             $live = [self::serpapi(ProviderTape::of('serpapi-maps'))->search('coffee roasters in portland oregon', ['search_type' => 'maps']),
                 (new ScrapingBeeProvider(ProviderTape::of('scrapingbee-search'), new CostMeter(), 'scrapingbee', self::KEY))->search('specialty coffee roasters portland'),
-                (new FirecrawlProvider(ProviderTape::of('firecrawl-news'), new CostMeter(), 'firecrawl', self::KEY))->search('coffee roaster opens', ['search_type' => 'news'])];
+                (new FirecrawlProvider(ProviderTape::of('firecrawl-news'), new CostMeter(), 'firecrawl', self::KEY))->search('coffee roaster opens', ['search_type' => 'news']),
+                self::brightdata(ProviderTape::of('brightdata-maps'))->search('coffee shops new york', ['search_type' => 'maps'])];
             ActiveLlmTape::swap(LlmReplay::fromFiles([$rec->path()]));
             $nowhere = ProviderTape::of();
             $again = [self::serpapi($nowhere)->search('coffee roasters in portland oregon', ['search_type' => 'maps']),
                 (new ScrapingBeeProvider($nowhere, new CostMeter(), 'scrapingbee', self::KEY))->search('specialty coffee roasters portland'),
-                (new FirecrawlProvider($nowhere, new CostMeter(), 'firecrawl', self::KEY))->search('coffee roaster opens', ['search_type' => 'news'])];
+                (new FirecrawlProvider($nowhere, new CostMeter(), 'firecrawl', self::KEY))->search('coffee roaster opens', ['search_type' => 'news']),
+                self::brightdata($nowhere)->search('coffee shops new york', ['search_type' => 'maps'])];
             $this->assertSame($live, $again);
             $this->assertSame([], $nowhere->sent);
             $this->assertStringNotContainsString(self::KEY, (string) file_get_contents($rec->path()));

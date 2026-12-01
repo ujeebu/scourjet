@@ -2,8 +2,8 @@
 /**
  * Setup, step 2 of 3: the providers and the monthly AI limit, in one form. Recommended: Ujeebu (search, pages, JavaScript
  * pages, crawls) and Anthropic (the AI). Or Choose providers: search (SetupController::SEARCH: Ujeebu, Serper, SerpApi,
- * ScrapingBee, Firecrawl, none), pages (SetupController::PAGES: Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI,
- * Firecrawl, the built-in fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). A
+ * ScrapingBee, Firecrawl, Bright Data, none), pages (SetupController::PAGES: Ujeebu, ScrapingBee, ZenRows, Zyte API,
+ * ScraperAPI, Firecrawl, Bright Data, the built-in fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). A
  * provider chosen for both shows one key. Each key has its check, on click
  * only, the button saying whether it is free or uses a credit (POST /first-run/check/<provider>). "Later" goes on without
  * them. A saved key is never shown back. Each provider's icon stands before its name in the choices and the key blocks
@@ -75,6 +75,7 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
       <div data-pick="pages search" data-value="ujeebu"><?= $key('ujeebu', 'Searches and reads pages, JavaScript and crawls included.', 'c_ujeebu') ?></div>
       <div data-pick="pages search" data-value="scrapingbee"><?= $key('scrapingbee', 'Reads pages, rendering JavaScript when a page needs it, and searches Google: web and news.') ?></div>
       <div data-pick="pages search" data-value="firecrawl"><?= $key('firecrawl', 'Reads every page rendered, and searches the web and news.') ?></div>
+      <div data-pick="pages search" data-value="brightdata"><?= $key('brightdata', 'Reads pages with its Web Unlocker API and searches Google with its SERP API: web, news, maps and videos. Your zones named web_unlocker1 and serp_api1; others in Settings, Providers.') ?></div>
       <div data-pick="pages" data-value="zenrows"><?= $key('zenrows', 'Reads pages, rendering JavaScript when a page needs it.') ?></div>
       <div data-pick="pages" data-value="zyte"><?= $key('zyte', 'Reads pages, in a browser when a page needs its JavaScript.') ?></div>
       <div data-pick="pages" data-value="scraperapi"><?= $key('scraperapi', 'Reads pages, rendering JavaScript when a page needs it.') ?></div>

@@ -1,0 +1,7 @@
+{
+ "status": 400,
+ "headers": {
+  "content-type": "application/json; charset=utf-8"
+ },
+ "body": "{\"error\":\"Request validation failed\",\"error_code\":\"validation\",\"details\":[{\"message\":\"\\\"url\\\" must be a valid uri\",\"path\":[\"url\"],\"type\":\"string.uri\",\"context\":{\"label\":\"url\",\"value\":\"example.com\",\"key\":\"url\"}}]}"
+}

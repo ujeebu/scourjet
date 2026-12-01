@@ -1,6 +1,6 @@
 {
-  "about": "What each provider adapter of the self-hosted edition implements (Settings\\Adapters): the roles a connection of it can hold, the search types it serves, whether it renders JavaScript (js) and whether it reads a page as served first, rendering it only when it needs its JavaScript (plain_first), how a request picks a country, what it meters, whether it needs a key or an address, and what its check in setup and Settings costs. Only what is implemented and tested is listed (docs/self-hosted/providers.md); a vendor's other products are not. Roles: serp (web search), page (page read), js_page (a page read with its JavaScript run), crawl (a site section), planner (the AI that plans a search and decides between its sources), reader (the AI that reads pages into rows and checks them).",
-  "version": "2026-11-30",
+  "about": "What each provider adapter of the self-hosted edition implements (Settings\\Adapters): the roles a connection of it can hold, the search types it serves, whether it renders JavaScript (js) and whether it reads a page as served first, rendering it only when it needs its JavaScript (plain_first), how a request picks a country, what it meters, whether it needs a key or an address, the zones it sends its requests to by default (Bright Data), and what its check in setup and Settings costs. Only what is implemented and tested is listed (docs/self-hosted/providers.md); a vendor's other products are not. Roles: serp (web search), page (page read), js_page (a page read with its JavaScript run), crawl (a site section), planner (the AI that plans a search and decides between its sources), reader (the AI that reads pages into rows and checks them).",
+  "version": "2026-12-01",
   "roles": {
     "serp": "Web search",
     "page": "Page reading",
@@ -121,6 +121,21 @@
       "check": {"cost": "free", "what": "reads your credits left (GET /v2/team/credit-usage)"},
       "get_key": "https://www.firecrawl.dev"
     },
+    "brightdata": {
+      "label": "Bright Data",
+      "roles": ["serp", "page", "js_page"],
+      "serp_types": ["search", "news", "maps", "videos"],
+      "js": true,
+      "plain_first": true,
+      "geo": "a country for each page read (country) and search (gl), and a place finer than a country for a search (uule)",
+      "meter": "requests",
+      "key": "required",
+      "base_url": "https://api.brightdata.com",
+      "catalog_type": "brightdata",
+      "zones": {"zone": "web_unlocker1", "serp_zone": "serp_api1"},
+      "check": {"cost": "free", "what": "lists your active zones (GET /zone/get_active_zones) and says whether the Web Unlocker and SERP API zones it uses are among them"},
+      "get_key": "https://brightdata.com/cp/setting/users"
+    },
     "builtin": {
       "label": "Built-in fetcher",
       "roles": ["page"],
@@ -175,5 +190,5 @@
       }
     }
   },
-  "later": ["Bright Data", "Playwright and Chromium", "Brave Search", "SearXNG", "Gemini (native)"]
+  "later": ["Playwright and Chromium", "Brave Search", "SearXNG", "Gemini (native)"]
 }

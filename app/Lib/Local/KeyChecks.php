@@ -13,6 +13,8 @@ use App\Lib\Harvester\Http\{CurlHttpTransport, HttpResponse, HttpTransport};
  *    and, where the provider says it, what is left (searches, credits).
  *  - Zyte API: a request Zyte refuses before it reads any page (an address that is none), which it does not bill: Zyte
  *    answers a key it does not know first, so its answer says whether the key is accepted.
+ *  - Bright Data: its active zones (GET /zone/get_active_zones), free: it says the key is accepted and whether the Web
+ *    Unlocker zone and the SERP API zone the connection sends its requests to are among them.
  *  - Serper: no free endpoint checks a key: its check runs one search, which uses one of the person's credits (said first). A rate limit is named as one; a timeout or an
  * outage says nothing about the key. No answer ever carries the key: it is cut out of the provider's message before the
  * message is shown.
@@ -208,6 +210,32 @@ final class KeyChecks
         return self::verdict('Zyte API', $r !== null && $r->status === 0 ? null : $r, '');
     }
 
+    /**
+     * Bright Data: its active zones (GET /zone/get_active_zones, free): the key accepted, and whether the zones it sends its
+     * requests to ($zone for pages, $serpZone for search: the connection's, else Bright Data's default names) are among them.
+     * @return array{ok: ?bool, text: string}
+     */
+    public static function brightdata(string $key, string $base = '', string $zone = '', string $serpZone = ''): array
+    {
+        $key = trim($key);
+        if ($key === '') { return ['ok' => false, 'text' => 'Paste your Bright Data API key first.']; }
+        $r = self::get(self::url(self::base($base, \App\Lib\Harvester\Provider\BrightDataProvider::BASE) . '/zone/get_active_zones'), ['Authorization' => 'Bearer ' . $key]);
+        if ($r === null || !$r->ok() || !array_is_list((array) $r->json()) || $r->json() === null) { return self::verdict('Bright Data', $r, ''); }
+        $have = [];
+        foreach ((array) $r->json() as $z) {
+            if (is_array($z) && is_string($z['name'] ?? null)) { $have[$z['name']] = strtolower((string) ($z['type'] ?? '')); }
+        }
+        $zone = \App\Lib\Harvester\Provider\BrightDataProvider::zoneName($zone) ?? \App\Lib\Harvester\Provider\BrightDataProvider::ZONE;
+        $serpZone = \App\Lib\Harvester\Provider\BrightDataProvider::zoneName($serpZone) ?? \App\Lib\Harvester\Provider\BrightDataProvider::SERP_ZONE;
+        $text = 'Bright Data accepts this key.';
+        if (isset($have[$zone], $have[$serpZone])) { return ['ok' => true, 'text' => $text . ' Pages go to its zone ' . $zone . ', searches to its zone ' . $serpZone . '.']; }
+        if (isset($have[$zone])) { $text .= ' Pages go to its zone ' . $zone . '.'; }
+        if (isset($have[$serpZone])) { $text .= ' Searches go to its zone ' . $serpZone . '.'; }
+        $missing = array_merge(isset($have[$zone]) ? [] : [$zone . ' for pages (a Web Unlocker zone)'], isset($have[$serpZone]) ? [] : [$serpZone . ' for search (a SERP API zone)']);
+        return ['ok' => true, 'text' => $text . ' It has no active zone named ' . implode(' or ', $missing)
+            . ': add one in Bright Data\'s control panel, or name yours in Settings, Providers.'];
+    }
+
     /** A provider's address: the connection's own, else its default. */
     private static function base(string $base, string $default): string
     {
@@ -264,6 +292,7 @@ final class KeyChecks
             'zyte' => self::zyte($c->key, $c->baseUrl),
             'scraperapi' => self::scraperapi($c->key, $c->baseUrl),
             'firecrawl' => self::firecrawl($c->key, $c->baseUrl),
+            'brightdata' => self::brightdata($c->key, $c->baseUrl, (string) ($c->options['zone'] ?? ''), (string) ($c->options['serp_zone'] ?? '')),
             'compatible' => self::compatible($c->address(), $c->key, (string) ($c->options['planner_model'] ?? ''), (string) ($c->options['reader_model'] ?? '')),
             default => ['ok' => true, 'text' => 'Nothing to check: it needs no key.'],
         };

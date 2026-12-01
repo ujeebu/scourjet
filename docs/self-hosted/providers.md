@@ -10,15 +10,16 @@ next one only when it fails.
 
 | Role | What for | Providers | Without it |
 |---|---|---|---|
-| **Web search** | finds sources on the web | Ujeebu, Serper, SerpApi, ScrapingBee, Firecrawl | a search reads only the pages its request names |
-| **Page reading** | fetches the pages a search reads | Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, the built-in fetcher | a search cannot run |
-| **JavaScript pages** | pages that draw their content with JavaScript | Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl | those pages may read empty |
+| **Web search** | finds sources on the web | Ujeebu, Serper, SerpApi, ScrapingBee, Firecrawl, Bright Data | a search reads only the pages its request names |
+| **Page reading** | fetches the pages a search reads | Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data, the built-in fetcher | a search cannot run |
+| **JavaScript pages** | pages that draw their content with JavaScript | Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data | those pages may read empty |
 | **Site crawls** | reads a whole site, link by link | Ujeebu | a site is read page by page |
 | **AI planner** | plans each search and decides between its sources | Anthropic, OpenAI, an OpenAI-compatible endpoint | a search cannot run |
 | **AI reader** | reads the pages into rows and checks them | Anthropic, OpenAI, an OpenAI-compatible endpoint | a search cannot run |
 
 A **connection** is one provider with its key (typed, or the name of an environment variable that holds it, one ending in
-`_KEY` or `_TOKEN`), its address when it is not the provider's own, and its options (an endpoint's models and rates). You
+`_KEY` or `_TOKEN`), its address when it is not the provider's own, and its options (an endpoint's models and rates, Bright
+Data's zones). You
 can have several connections to one provider, each with its own key: two Ujeebu accounts, or two OpenRouter keys. The AI
 roles hold a model with each connection, and the planner and the reader are chosen independently: Anthropic can plan
 while a cheaper endpoint reads.
@@ -26,8 +27,8 @@ while a cheaper endpoint reads.
 You set them in the browser. Setup's key step (`/first-run/keys`) offers **Recommended: Ujeebu and Anthropic** (two keys
 cover all six roles) or **Choose providers**. Later, Settings has **Providers** (add, check, change or remove a
 connection) and **Routing** (each role's order, the AI roles' models). A role never set by hand uses the default order:
-Ujeebu first for the data roles; then, for web search, Serper, SerpApi, ScrapingBee and Firecrawl; for pages and
-JavaScript pages, ScrapingBee, ZenRows, Zyte API, ScraperAPI and Firecrawl, with the built-in fetcher last; Anthropic,
+Ujeebu first for the data roles; then, for web search, Serper, SerpApi, ScrapingBee, Firecrawl and Bright Data; for pages
+and JavaScript pages, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl and Bright Data, with the built-in fetcher last; Anthropic,
 then OpenAI, then an endpoint for the AI. Setup's **Choose providers** offers each of them for search and for pages, and
 a provider chosen for both takes one key.
 Keys are kept in `<storage>/settings/default.json`, mode 600, and never shown back.
@@ -52,6 +53,7 @@ run starts, so a plan never reaches a provider for something it does not serve.
 | Zyte API | page reading, JavaScript pages | | a Zyte API key | free: a request Zyte refuses before it reads any page, which it does not bill; Zyte answers a key it does not know first |
 | ScraperAPI | page reading, JavaScript pages | | a ScraperAPI key | free: your account and the credits left (`GET /account`) |
 | Firecrawl | web search, page reading, JavaScript pages | web, news | a Firecrawl key | free: your credits left (`GET /v2/team/credit-usage`) |
+| Bright Data | web search, page reading, JavaScript pages | web, news, maps, videos | a Bright Data API key, and its zones | free: your active zones (`GET /zone/get_active_zones`), and whether the Web Unlocker and SERP API zones the connection uses are among them |
 | The built-in fetcher | page reading | | none | none needed |
 | Anthropic | AI planner, AI reader | | an Anthropic key | free: lists your models (`GET /v1/models`), runs none |
 | OpenAI | AI planner, AI reader | | an OpenAI key | free: lists your models (`GET /v1/models`), runs none |
@@ -80,12 +82,14 @@ against stand-ins of each API in its own wire format, and a made-up site):
 | SerpApi, ZenRows | SerpApi | ZenRows | OpenAI | OpenAI | SerpApi, ZenRows, OpenAI |
 | Serper, Zyte API | Serper | Zyte API | Anthropic | Anthropic | Serper, Zyte API, Anthropic |
 | Serper, ScraperAPI | Serper | ScraperAPI | Anthropic | Anthropic | Serper, ScraperAPI, Anthropic |
+| Bright Data alone | Bright Data | Bright Data | Anthropic | Anthropic | Bright Data, Anthropic |
 
 Each adapter also has contract tests (`test/SelfHosted/Contract/`) on recorded answers in its API's shape, with the
 network blocked: success, an empty answer, a malformed one, a refused key, a rate limit, server errors, time-outs,
 pagination, a stopped run, usage, and the fallback order. The page and search APIs' answers in
-`test/fixtures/providers/` were recorded from each API on 2026-11-30, their keys taken out; the tests add a site's block,
-a page that needs its JavaScript, and each provider's cost. The tapes check ScourJet's side of each API; they cannot say
+`test/fixtures/providers/` were recorded from each API on 2026-11-30 (Bright Data's on 2026-12-01), their keys taken out;
+Bright Data's Web Unlocker page answers are in its documented shape and say so, the account they were recorded from having
+no Web Unlocker zone. The tests add a site's block, a page that needs its JavaScript, and each provider's cost. The tapes check ScourJet's side of each API; they cannot say
 whether a provider is up today or has changed its API since.
 
 ## The AI
@@ -167,8 +171,31 @@ key covers both. How a page is read:
 ScrapingBee and Firecrawl search too: ScrapingBee through its Google Search API (web and news, about a minute a search,
 10 credits), Firecrawl through its search (web and news, 2 credits for 10 results).
 
-Your key goes in a header where the API takes one (ScrapingBee, Zyte API, Firecrawl), else in the request's address
+Your key goes in a header where the API takes one (ScrapingBee, Zyte API, Firecrawl, Bright Data), else in the request's address
 (ZenRows, ScraperAPI, SerpApi); either way it is never shown in the run log or kept with a run's recording.
+
+### Bright Data
+
+Bright Data reads pages through its Web Unlocker API and searches Google through its SERP API, with one API key. Both
+answer at `POST https://api.brightdata.com/request`, and each request names a **zone** of your Bright Data account: a Web
+Unlocker zone for pages, a SERP API zone for search. A connection uses the zones you name in Settings > Providers; with
+none named, Bright Data's default names for an account's first zone of each, `web_unlocker1` and `serp_api1`. The check
+lists your active zones and says whether those two are among them. A zone the account does not have, or one of another
+product (a SERP API zone asked for a page), takes the connection out of the run, saying which zone.
+
+- **Pages** are read as served first (`format: raw`), Bright Data unblocking them as it needs; a page with no text without
+  its JavaScript is asked again rendered in a browser (`render: "true"`). A read Bright Data reports blocked (its
+  `reject_block`, `captcha` or `http_status` in `x-brd-error-code`) is tried once more, rendered, on another of its peers;
+  the site's own 404, in `x-brd-status-code`, is final. A country goes with any read (`country`). A domain the zone does not
+  take (a premium domain on a zone without them) is final for that page.
+- **Search**: web, news (`tbm=nws`), videos (`tbm=vid`) and Google Maps (places with their address, phone, website,
+  category, rating, reviews and weekly hours), each as Google's parsed results (`brd_json=1`). A country (`gl`), a place
+  finer than a country (`uule`, its canonical name; a Maps search names it in its words) and a language (`hl`) go with
+  each search, and a next web results page is asked by its first result (`start`). A Maps search gives its first page.
+  It has no jobs search. Google gives some web and news results as its own redirect links (`google.com/goto`), which lead
+  to the page only in a browser: those results are left out, and the run log says so once.
+- **What it costs**: Bright Data bills the requests it delivers, the same price with or without JavaScript rendered, and
+  none it answers with an error of its own (`x-brd-error`): each delivered request is metered as one call at your rate.
 
 ### The built-in fetcher
 
@@ -225,11 +252,12 @@ added together.
   the plan, so set yours in `app/Config/providers.yml` (`usd_per_1000_*`, the price of a thousand credits or searches; the
   shipped figures are placeholders until you do); the built-in fetcher is free.
 - **The page and search APIs** are metered by what each says it billed, in its own credits (ScrapingBee, ZenRows,
-  ScraperAPI, Firecrawl) or a price a call (SerpApi, Zyte API), at the rates in `app/Config/providers.yml`. The shipped
-  rates are estimates from each provider's public prices on 2026-11-30, its entry plan: ScrapingBee $19 for 75,000
-  credits, ZenRows $19 for 45,000, Firecrawl $19 for 5,000, ScraperAPI $49 for 100,000, SerpApi $25 for 1,000 searches;
-  Zyte API pay as you go for a mid-tier site, $0.44 for 1,000 requests and $4.02 for 1,000 browser requests
-  (`usd_per_1000_js_calls`). Set your plan's own. Their credits are never added to Ujeebu's.
+  ScraperAPI, Firecrawl) or a price a call (SerpApi, Zyte API, Bright Data), at the rates in `app/Config/providers.yml`.
+  The shipped rates are estimates from each provider's public prices on 2026-11-30, its entry plan: ScrapingBee $19 for
+  75,000 credits, ZenRows $19 for 45,000, Firecrawl $19 for 5,000, ScraperAPI $49 for 100,000, SerpApi $25 for 1,000
+  searches; Zyte API pay as you go for a mid-tier site, $0.44 for 1,000 requests and $4.02 for 1,000 browser requests
+  (`usd_per_1000_js_calls`); Bright Data pay as you go (2026-12-01), $1.50 for 1,000 Web Unlocker or SERP API requests.
+  Set your plan's own. Their credits are never added to Ujeebu's.
 - **Before the plan**: a new search first reads your request with the AI planner (one call) and asks you up to three
   questions where it leaves something open; nothing else is spent until you answer them or choose **Use your best
   guesses**. A name it still cannot place is then looked up with your search and page connections (one web search and at

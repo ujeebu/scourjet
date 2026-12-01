@@ -116,13 +116,13 @@ class SetupController extends AppController
     private const AI = ['anthropic' => 'anthropic', 'openai' => 'openai', 'compatible' => 'compatible'];
 
     /** The setup's web search choices, in the order it offers them (each a connection of its adapter's name), and none. */
-    public const SEARCH = ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl', 'none'];
+    public const SEARCH = ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl', 'brightdata', 'none'];
 
     /** The setup's page reading choices, in the order it offers them (each a connection of its adapter's name; the fetcher's is fetcher). */
-    public const PAGES = ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'builtin'];
+    public const PAGES = ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'brightdata', 'builtin'];
 
     /** The providers whose key the setup asks for (its search and page choices, and the AI's), by their names. */
-    private const KEYED = ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'anthropic', 'openai'];
+    private const KEYED = ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'brightdata', 'anthropic', 'openai'];
 
     /** @return array<string,mixed> */
     private function keyVars(array $errors = [], array $values = []): array
@@ -259,6 +259,9 @@ class SetupController extends AppController
     /** POST /first-run/check/firecrawl */
     public function checkFirecrawl(): string { return $this->check('firecrawl'); }
 
+    /** POST /first-run/check/brightdata: its zones list, free (the zones a new connection uses: Bright Data's default names). */
+    public function checkBrightdata(): string { return $this->check('brightdata'); }
+
     /** One check, on click: the line shown under the key (HTMX swaps it in). */
     private function check(string $provider): string
     {
@@ -283,6 +286,7 @@ class SetupController extends AppController
                 'zyte' => KeyChecks::zyte($key),
                 'scraperapi' => KeyChecks::scraperapi($key),
                 'firecrawl' => KeyChecks::firecrawl($key),
+                'brightdata' => KeyChecks::brightdata($key),
                 'compatible' => KeyChecks::compatible($post('endpoint'), $key, $post('planner_model'), $post('reader_model')),
                 default => KeyChecks::ujeebu($key),
             };

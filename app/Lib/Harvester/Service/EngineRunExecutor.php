@@ -58,8 +58,8 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
 
     /**
      * The last pass's calls to each page and search provider billed in dollars (a provider of its own credits or of its calls:
-     * Serper, SerpApi, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl; the built-in fetcher at no cost), and their dollars
-     * at the plan's rates, by connection; Ujeebu's are its credits, said apart, and a data API's are its own.
+     * Serper, SerpApi, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data; the built-in fetcher at no cost), and their
+     * dollars at the plan's rates, by connection; Ujeebu's are its credits, said apart, and a data API's are its own.
      *
      * @return array<string, array{requests: int, usd: float}>
      */

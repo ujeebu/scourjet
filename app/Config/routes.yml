@@ -60,6 +60,7 @@ POST:
   /first-run/check/zyte: setup/checkZyte
   /first-run/check/scraperapi: setup/checkScraperapi
   /first-run/check/firecrawl: setup/checkFirecrawl
+  /first-run/check/brightdata: setup/checkBrightdata
   /login: localAccess/login
   /logout: localAccess/logout
   /settings/password: localAccess/changePassword

@@ -232,7 +232,8 @@ class SettingsController extends AppController
 
     /**
      * POST /settings/connections: a connection added or changed (its name, provider, key or the environment variable that
-     * holds it, its address, and for an OpenAI-compatible endpoint its models, its rates and its JSON mode). A new connection
+     * holds it, its address, for an OpenAI-compatible endpoint its models, its rates and its JSON mode, for Bright Data its
+     * Web Unlocker and SERP API zones). A new connection
      * joins the end of every role its provider can hold, unless the roles were set by hand.
      */
     public function saveConnection(): string
@@ -262,6 +263,14 @@ class SettingsController extends AppController
                 }
             }
             $options['json'] = $in('json') === 'object' ? 'object' : '';
+        } elseif ($adapter === 'brightdata') {
+            // The zones its requests go to: empty, Bright Data's default names for an account's first zones.
+            foreach (['zone', 'serp_zone'] as $z) {
+                if ($in($z) !== '' && \App\Lib\Harvester\Provider\BrightDataProvider::zoneName($in($z)) === null) {
+                    $errors[$z] = 'Name the zone as Bright Data shows it: letters, digits, _ and -, like ' . ($z === 'zone' ? 'web_unlocker1' : 'serp_api1') . '.';
+                }
+                $options[$z] = $in($z);
+            }
         } elseif (in_array($adapter, ['anthropic', 'openai'], true)) {
             foreach (['planner_model', 'reader_model'] as $m) {
                 $model = $in($m);

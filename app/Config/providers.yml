@@ -14,7 +14,10 @@
 # entry plan (ScrapingBee Hobby, $19 for 75,000 credits; ZenRows Build, $19 for 45,000; Firecrawl Hobby, $19 for 5,000;
 # ScraperAPI Hobby, $49 for 100,000; SerpApi Starter, $25 for 1,000 searches; Serper, $50 for 50,000), and Zyte API's pay
 # as you go for a tier 3 site ($0.44 for 1,000 HTTP requests, $4.02 for 1,000 browser requests; tiers 1 to 5 run from
-# $0.13 to $1.27 and $1.01 to $16.08).
+# $0.13 to $1.27 and $1.01 to $16.08). Bright Data's, checked 2026-12-01, is its pay as you go: $1.50 for 1,000 Web
+# Unlocker or SERP API requests, the same with JavaScript rendered, billed for the requests it delivers only (premium domains
+# cost more). Its zones (options: zone, the Web Unlocker zone; serp_zone, the SERP API zone) are the connection's, else
+# Bright Data's default names for an account's first zone of each.
 instances:
   ujeebu-prod: { type: ujeebu,     label: Ujeebu,     base_uri: "https://api.ujeebu.com",  key_env: UJEEBU_PROD_KEY, usd_per_1000_credits: 1.0, default_exit_country: US }
   serper:      { type: serper,     label: Serper,     base_uri: "https://google.serper.dev", key_env: SERPER_API_KEY, usd_per_1000_calls: 1.0 }
@@ -24,10 +27,11 @@ instances:
   zenrows:     { type: zenrows,    label: ZenRows,    base_uri: "https://api.zenrows.com/v1", key_env: ZENROWS_API_KEY, usd_per_1000_credits: 0.4222 }
   zyte:        { type: zyte,       label: Zyte API,   base_uri: "https://api.zyte.com/v1", key_env: ZYTE_API_KEY, usd_per_1000_calls: 0.44, usd_per_1000_js_calls: 4.02 }
   firecrawl:   { type: firecrawl,  label: Firecrawl,  base_uri: "https://api.firecrawl.dev/v2", key_env: FIRECRAWL_API_KEY, usd_per_1000_credits: 3.8 }
+  brightdata:  { type: brightdata, label: Bright Data, base_uri: "https://api.brightdata.com", key_env: BRIGHTDATA_API_KEY, usd_per_1000_calls: 1.5, options: { zone: web_unlocker1, serp_zone: serp_api1 } }
   builtin:     { type: builtin,    label: Built-in fetcher, opt_in_env: SCOURJET_BUILTIN_FETCHER, usd_per_1000_calls: 0.0 }
 
 # The page and search APIs a self-hosted install connects in Settings > Providers (SerpApi, ScrapingBee, ZenRows, Zyte API,
-# Firecrawl) are priced here by their type and put in the roles by Settings\Routing: they join none of the chains below.
+# Firecrawl, Bright Data) are priced here by their type and put in the roles by Settings\Routing: they join none of the chains below.
 endpoints:                 # which instances are AVAILABLE per endpoint; list order = default priority
   serp:    [ujeebu-prod, serper]      # Ujeebu leads every chain
   scrape:  [ujeebu-prod, scraperapi, builtin]

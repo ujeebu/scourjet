@@ -66,7 +66,7 @@ final class ProviderIconsTest extends TestCase
     public function test_anything_unknown_falls_back_to_the_generic_endpoint_icon(): void
     {
         $generic = ProviderIcons::svg('compatible');
-        $this->assertSame($generic, ProviderIcons::svg('brightdata'));
+        $this->assertSame($generic, ProviderIcons::svg('brave'));
         $this->assertSame($generic, ProviderIcons::svg(''));
         $this->assertSame($generic, ProviderIcons::preset('Some gateway'));
         $this->assertSame($generic, ProviderIcons::svg('../../../etc/passwd'), 'an id is never a path');

@@ -24,7 +24,7 @@ final class SelfHostedSearch
 
     /** Every variable a combination sets, cleared before and after. */
     public const ENV = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'ANTHROPIC_BASE_URL', 'OPENAI_BASE_URL', 'UJEEBU_PROD_KEY',
-        'SERPER_API_KEY', 'SCRAPERAPI_KEY', 'SERPAPI_API_KEY', 'SCRAPINGBEE_API_KEY', 'ZENROWS_API_KEY', 'ZYTE_API_KEY', 'FIRECRAWL_API_KEY', 'SCOURJET_BUILTIN_FETCHER', 'SCOURJET_FETCH_PRIVATE', 'SJ_SETTINGS_ENV', 'SCOURJET_STORAGE'];
+        'SERPER_API_KEY', 'SCRAPERAPI_KEY', 'SERPAPI_API_KEY', 'SCRAPINGBEE_API_KEY', 'ZENROWS_API_KEY', 'ZYTE_API_KEY', 'FIRECRAWL_API_KEY', 'BRIGHTDATA_API_KEY', 'SCOURJET_BUILTIN_FETCHER', 'SCOURJET_FETCH_PRIVATE', 'SJ_SETTINGS_ENV', 'SCOURJET_STORAGE'];
 
     /** The last service's pass executor (its last pass's AI meter: passMeter()). */
     public static ?EngineRunExecutor $executor = null;
@@ -52,6 +52,7 @@ final class SelfHostedSearch
             'zyte' => ['adapter' => 'zyte', 'key' => 'zyte-fake-key-0123'],
             'scraperapi' => ['adapter' => 'scraperapi', 'key' => 'scraperapi-fake-key-0123'],
             'firecrawl' => ['adapter' => 'firecrawl', 'key' => 'firecrawl-fake-key-0123'],
+            'brightdata' => ['adapter' => 'brightdata', 'key' => 'brightdata-fake-key-0123'],
             'anthropic' => ['adapter' => 'anthropic', 'key' => 'sk-ant-fake-key', 'base_url' => $fake->anthropicBase()],
             'openai' => ['adapter' => 'openai', 'key' => 'sk-oa-fake-key', 'base_url' => $fake->openaiBase()],
             // A model on the person's own machine (Ollama's OpenAI-compatible API): no key, its calls free by its rates.
@@ -92,6 +93,8 @@ final class SelfHostedSearch
                 'roles' => ['serp' => ['serper'], 'page' => ['scraperapi'], 'js_page' => ['scraperapi'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
             'Firecrawl for search and pages, Anthropic' => ['connections' => $pick(['firecrawl', 'anthropic']),
                 'roles' => ['serp' => ['firecrawl'], 'page' => ['firecrawl'], 'js_page' => ['firecrawl'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
+            'Bright Data for search and pages, Anthropic' => ['connections' => $pick(['brightdata', 'anthropic']),
+                'roles' => ['serp' => ['brightdata'], 'page' => ['brightdata'], 'js_page' => ['brightdata'], 'crawl' => [], 'planner' => $ai('anthropic'), 'reader' => $ai('anthropic')]],
         ];
     }
 

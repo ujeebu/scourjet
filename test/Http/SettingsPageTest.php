@@ -110,11 +110,27 @@ class SettingsPageTest extends ScourjetHttpTestCase
              ->assertSee('runs no JavaScript')
              ->assertDontSee('Coming in 1.1')
              ->getBody();
-        foreach (['serpapi' => 'SerpApi', 'scrapingbee' => 'ScrapingBee', 'zenrows' => 'ZenRows', 'zyte' => 'Zyte API', 'scraperapi' => 'ScraperAPI', 'firecrawl' => 'Firecrawl'] as $a => $label) {
+        foreach (['serpapi' => 'SerpApi', 'scrapingbee' => 'ScrapingBee', 'zenrows' => 'ZenRows', 'zyte' => 'Zyte API', 'scraperapi' => 'ScraperAPI', 'firecrawl' => 'Firecrawl',
+                  'brightdata' => 'Bright Data'] as $a => $label) {
             $this->assertStringContainsString('<option value="' . $a . '">' . $label . ' · ', $html, $label);
         }
-        $this->assertStringNotContainsString('<option value="brightdata"', $html);
+        $this->assertStringNotContainsString('<option value="brave"', $html);
+        $this->assertStringContainsString('<input name="zone" value="" placeholder="web_unlocker1"', $html, 'Bright Data\'s zones, its default names shown');
+        $this->assertStringContainsString('<input name="serp_zone" value="" placeholder="serp_api1"', $html);
         $this->assertStringContainsString('<option value="http://localhost:11434/v1">Ollama</option>', $html, 'the endpoint presets');
+    }
+
+    public function test_a_bright_data_connection_keeps_its_zones_and_a_pass_sends_its_requests_to_them(): void
+    {
+        $this->post('/settings/connections', ['adapter' => 'brightdata', 'id' => 'brightdata', 'key_env' => 'BRD_TOKEN', 'zone' => 'unlocker_eu', 'serp_zone' => ''])->assertRedirect();
+        $c = $this->routing()->connection('brightdata');
+        $this->assertSame(['BRD_TOKEN', ['zone' => 'unlocker_eu']], [$c?->keyEnv, $c?->options]);
+        $inst = $this->routing()->catalog()->instance('brightdata');
+        $this->assertSame(['brightdata', 'https://api.brightdata.com', ['zone' => 'unlocker_eu', 'serp_zone' => 'serp_api1'], 1.5],
+            [$inst->type, $inst->baseUri, $inst->options, $inst->costRate], 'its own Web Unlocker zone, the default SERP zone, providers.yml\'s rate');
+        $this->post('/settings/connections', ['adapter' => 'brightdata', 'id' => 'brightdata', 'key' => 'brd-key-1234567', 'zone' => 'not a zone!'])->assertOk()
+            ->assertSee('Name the zone as Bright Data shows it');
+        $this->assertSame(['zone' => 'unlocker_eu'], $this->routing()->connection('brightdata')?->options, 'nothing saved');
     }
 
     public function test_each_connection_and_the_provider_choice_show_the_providers_icon_beside_its_name(): void
@@ -153,7 +169,7 @@ class SettingsPageTest extends ScourjetHttpTestCase
         // No connection can search the web: the providers that can, each with its icon before its name.
         $serp = substr($html, $at = (int) strpos($html, 'id="role-serp"'), (int) strpos($html, '</fieldset>', $at) - $at);
         $served = implode(', ', array_map(static fn(string $a, string $label): string => '<span class="pname">' . ProviderIcons::svg($a) . $label . '</span>',
-            ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl'], ['Ujeebu', 'Serper', 'SerpApi', 'ScrapingBee', 'Firecrawl']));
+            ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl', 'brightdata'], ['Ujeebu', 'Serper', 'SerpApi', 'ScrapingBee', 'Firecrawl', 'Bright Data']));
         $this->assertStringContainsString('Served by ' . $served . ': add a connection', $serp);
     }
 

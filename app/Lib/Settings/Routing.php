@@ -34,11 +34,11 @@ final class Routing
 
     /**
      * The default order of each role, by adapter: Ujeebu first; then the search APIs (Serper, SerpApi), then the page APIs
-     * that also search (ScrapingBee, Firecrawl); the page APIs, the built-in fetcher last.
+     * that also search (ScrapingBee, Firecrawl, Bright Data); the page APIs, the built-in fetcher last.
      */
-    private const ORDER = ['serp' => ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl'],
-        'page' => ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'builtin'],
-        'js_page' => ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl'], 'crawl' => ['ujeebu'],
+    private const ORDER = ['serp' => ['ujeebu', 'serper', 'serpapi', 'scrapingbee', 'firecrawl', 'brightdata'],
+        'page' => ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'brightdata', 'builtin'],
+        'js_page' => ['ujeebu', 'scrapingbee', 'zenrows', 'zyte', 'scraperapi', 'firecrawl', 'brightdata'], 'crawl' => ['ujeebu'],
         'planner' => ['anthropic', 'openai', 'compatible'], 'reader' => ['anthropic', 'openai', 'compatible']];
 
     /** The search types a search provider may serve, in the words Settings use for a missing one. */
@@ -320,7 +320,8 @@ final class Routing
     /**
      * The provider catalog a pass builds its chains from (Provider\ProviderResolver): one instance per data connection (its
      * name the connection's id, its key in its variable: envName), the chains the roles' (serp, scrape: page reading, js,
-     * crawl). Each adapter's price and default country are providers.yml's for its type.
+     * crawl). Each adapter's price and default country are providers.yml's for its type; the zones an adapter sends its
+     * requests to (Adapters' zones: Bright Data's) are the connection's, else the adapter's defaults.
      */
     public function catalog(): ProviderCatalog
     {
@@ -345,6 +346,14 @@ final class Routing
             } else {
                 $row['key_env'] = $c->envName();
                 $row['base_uri'] = $c->address();
+            }
+            $zones = (array) (Adapters::of($c->adapter)['zones'] ?? []);
+            if ($zones !== []) {
+                $row['options'] = [];
+                foreach ($zones as $option => $default) {
+                    $named = is_scalar($c->options[$option] ?? null) ? trim((string) $c->options[$option]) : '';
+                    $row['options'][(string) $option] = $named !== '' ? $named : (string) $default;
+                }
             }
             $instances[$c->id] = $row;
         }

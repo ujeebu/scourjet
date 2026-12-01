@@ -24,6 +24,8 @@
 set -u
 
 SJ_VERSION='1.0.0-beta.1'
+# The install guide of this version, by address: an install made with the one-line command has no docs folder.
+SJ_DOCS="https://github.com/ujeebu/scourjet/blob/v$SJ_VERSION/docs/self-hosted/install.md"
 # Where the image comes from, stamped by the release (deploy/selfhost/release-assets.sh); all empty in the repository's
 # copy, which builds the source tree it sits in (or takes --source or --image):
 #   SJ_IMAGE          a published image, <registry>/<name>:<version>@sha256:<manifest-list digest>: pulled;
@@ -45,7 +47,7 @@ warn() { printf 'warning: %s\n' "$*" >&2; }
 die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-    cat <<'EOF'
+    cat <<EOF
 ScourJet installer (1.0 beta)
 
   sh install.sh [options]
@@ -62,7 +64,7 @@ ScourJet installer (1.0 beta)
   --dry-run          check, then print what would be written and run; change nothing, print no secret
   --help             this text
 
-Run again in the same folder to upgrade. docs/self-hosted/install.md has the rest (backup, restore, uninstall).
+Run again in the same folder to upgrade. The rest (backup, restore, uninstall): $SJ_DOCS
 EOF
 }
 
@@ -129,7 +131,7 @@ need_value() {
 
 check_system() {
     step "Checking this machine"
-    [ "$(uname -s)" = Linux ] || die "the 1.0 beta installs on Linux only (Docker Engine). On macOS or Windows, see docs/self-hosted/install.md, \"Other systems\"."
+    [ "$(uname -s)" = Linux ] || die "the 1.0 beta installs on Linux only (Docker Engine). On macOS or Windows, see $SJ_DOCS#other-systems"
     command -v docker >/dev/null 2>&1 || die "Docker is not installed. Install Docker Engine (https://docs.docker.com/engine/install/), then run this again. This script never installs it."
     case "${DOCKER_HOST:-}" in
         ''|unix://*) ;;
@@ -407,7 +409,7 @@ fresh_install() {
     check_port
     check_disk
     check_folder
-    [ "$BIND" = 127.0.0.1 ] || warn "ScourJet will listen on $BIND:$PORT, not only on this machine. Put a TLS reverse proxy in front of it (docs/self-hosted/install.md, \"Reverse proxy\") and keep the port closed to the internet."
+    [ "$BIND" = 127.0.0.1 ] || warn "ScourJet will listen on $BIND:$PORT, not only on this machine. Put a TLS reverse proxy in front of it ($SJ_DOCS#reverse-proxy) and keep the port closed to the internet."
 
     step "Getting the image"
     # A build takes minutes: asked before it starts, not after.
@@ -432,7 +434,7 @@ fresh_install() {
     image_compose "$IMAGE" | write_file "$DIR/compose.yaml"
     {
         say "# ScourJet settings, written by install.sh $SJ_VERSION on $(date -u '+%Y-%m-%d %H:%M UTC'). Keep this file private (mode 600)."
-        say "# Change a setting here, then run: docker compose up -d (docs/self-hosted/install.md, \"Settings\")."
+        say "# Change a setting here, then run: docker compose up -d ($SJ_DOCS#settings)."
         say "COMPOSE_PROJECT_NAME=$NAME"
         say "SCOURJET_IMAGE=$IMAGE"
         say "SCOURJET_BIND=$BIND"
@@ -463,7 +465,7 @@ write_marker() {
 start_stack() {
     if ! dc up -d --wait --wait-timeout 180; then
         dc logs --no-color --tail 40 app >&2 || true
-        die "ScourJet did not become healthy. Its log is above; docs/self-hosted/install.md, \"Troubleshooting\"."
+        die "ScourJet did not become healthy. Its log is above; $SJ_DOCS#troubleshooting"
     fi
 }
 
@@ -483,7 +485,8 @@ print_link() {
     say ""
     say "ScourJet needs an AI (Anthropic, OpenAI, or an OpenAI-compatible endpoint such as a model on your own machine) and a"
     say "way to read the web: one Ujeebu key for search and pages (Ujeebu makes ScourJet), or the page and search APIs you"
-    say "already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi), or the built-in fetcher for pages."
+    say "already use (ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data, Serper, SerpApi), or the built-in"
+    say "fetcher for pages."
     say "Each provider bills you directly."
     say "You choose them in the browser; you can also add them later."
     if [ -n "${SSH_CONNECTION:-}" ] && [ -z "$PUBLIC_URL" ]; then
@@ -491,7 +494,9 @@ print_link() {
         set -- $SSH_CONNECTION
         say ""
         say "You are on this machine over SSH. On your own computer, run this first, then open the link there:"
-        say "    ssh -N -L $PORT:127.0.0.1:$PORT $(id -un)@${3:-this-server}"
+        say "    ssh -N -o ExitOnForwardFailure=yes -L $PORT:127.0.0.1:$PORT $(id -un)@${3:-this-server}"
+        say "Use port $PORT on both ends: ScourJet answers only on localhost:$PORT. If it is taken on your computer, free it, or set"
+        say "SCOURJET_PORT in $DIR/.env to a port free on both, run docker compose up -d there, and make a new link (below)."
     fi
     say "A new link, if this one expires: cd $DIR && docker compose exec app scourjet setup:token"
 }
@@ -499,15 +504,19 @@ print_link() {
 print_after() {
     sj_img="$(env_value "$DIR/.env" SCOURJET_IMAGE)"
     sj_name="$(env_value "$DIR/.env" COMPOSE_PROJECT_NAME)"
+    # After an upgrade the image before it is kept to go back to: the uninstall names it too.
+    sj_prev="$(env_value "$DIR/.env" SCOURJET_IMAGE_PREVIOUS)"
+    [ "$sj_prev" != "$sj_img" ] || sj_prev=''
     cat <<EOF
 
 Day to day, from $DIR:
     docker compose ps        docker compose logs -f app        docker compose stop        docker compose start
 Upgrade: run a newer release's install.sh with --dir $DIR
-Backup, restore and settings: docs/self-hosted/install.md
+Backup, restore and settings: $SJ_DOCS
 Uninstall (the data stays in the volume ${sj_name}_data; .env and backups/ stay in $DIR):
-    cd $DIR && docker compose down && docker image rm $sj_img
+    cd $DIR && docker compose down && docker image rm $sj_img${sj_prev:+ $sj_prev}
 To delete the data too: cd $DIR && docker compose down --volumes, then remove $DIR
+Docker keeps the image build's cache: docker builder prune frees it (for every image built on this machine).
 EOF
 }
 
@@ -651,7 +660,7 @@ upgrade() {
     if docker run --rm --network none "$IMAGE" scourjet help 2>/dev/null | grep -q '^ *migrate '; then
         step "This version changes the storage format: running scourjet migrate (the backup above is the way back)"
         if ! dc run --rm --no-deps -T app scourjet migrate; then
-            die "the migration failed; ScourJet stays stopped. To go back: set SCOURJET_IMAGE=$sj_old in $DIR/.env, restore $sj_backup (docs/self-hosted/install.md, \"Restore\"), then docker compose up -d."
+            die "the migration failed; ScourJet stays stopped. To go back: set SCOURJET_IMAGE=$sj_old in $DIR/.env, restore $sj_backup ($SJ_DOCS#backup-and-restore), then docker compose up -d."
         fi
     fi
 
@@ -661,7 +670,7 @@ upgrade() {
     write_marker "$sj_recorded"
     say ""
     say "Upgraded to $IMAGE_VERSION. To go back: set SCOURJET_IMAGE to the SCOURJET_IMAGE_PREVIOUS value in $DIR/.env, then"
-    say "docker compose up -d; if the new version changed your data, restore $sj_backup first (docs/self-hosted/install.md)."
+    say "docker compose up -d; if the new version changed your data, restore $sj_backup first ($SJ_DOCS#backup-and-restore)."
     print_link
     print_after
 }

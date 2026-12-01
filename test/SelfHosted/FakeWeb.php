@@ -9,8 +9,9 @@ use App\Lib\Harvester\Http\{HttpResponse, HttpTransport};
  * each answering in its own API's shape: Ujeebu (GET /serp, /markdown, /scrape, credits in Ujb-credits), Serper (POST
  * /search), SerpApi (GET /search), ScrapingBee (GET /api/v1/ for a page, /api/v1/store/google for a search, Spb-Cost),
  * ZenRows (GET /v1/, X-Request-Credits), ScraperAPI (GET ?api_key=&url=, the page's HTML, sa-credit-cost), Zyte API (POST
- * /v1/extract, the page in base64 with the site's statusCode) and Firecrawl (POST /v2/scrape and /v2/search, creditsUsed).
- * The built-in fetcher reads the site directly. Every request is kept, with the provider it was sent to.
+ * /v1/extract, the page in base64 with the site's statusCode), Firecrawl (POST /v2/scrape and /v2/search, creditsUsed) and
+ * Bright Data (POST /request: a Google address to its SERP zone, parsed results; a page to its Web Unlocker zone, its HTML
+ * with the site's status in x-brd-status-code). The built-in fetcher reads the site directly. Every request is kept, with the provider it was sent to.
  */
 final class FakeWeb implements HttpTransport
 {
@@ -101,6 +102,15 @@ final class FakeWeb implements HttpTransport
         }
         $host = (string) parse_url($url, PHP_URL_HOST);
         $in = (array) json_decode($body, true);
+        if ($host === 'api.brightdata.com') {
+            $this->requests[] = ['to' => 'brightdata', 'url' => $url . '#' . rawurlencode((string) ($in['url'] ?? '')), 'headers' => $headers];
+            if (str_starts_with((string) ($in['url'] ?? ''), 'https://www.google.com/')) {
+                return new HttpResponse(200, (string) json_encode(['general' => ['search_engine' => 'google'], 'organic' => self::results('link', 'description')]),
+                    ['Content-Type' => 'application/json', 'x-brd-status-code' => '200']);
+            }
+            $page = self::sitePage((string) ($in['url'] ?? ''));
+            return new HttpResponse(200, (string) $page, ['Content-Type' => 'text/html', 'x-brd-status-code' => $page !== null ? '200' : '404']);
+        }
         if ($host === 'api.zyte.com') {
             $this->requests[] = ['to' => 'zyte', 'url' => $url . '#' . rawurlencode((string) ($in['url'] ?? '')), 'headers' => $headers];
             $page = self::sitePage((string) ($in['url'] ?? ''));

@@ -147,7 +147,7 @@
 "It runs in Docker. The installer prints a setup link, and you add your keys in the browser.": "Funciona en Docker. El instalador muestra un enlace de configuración y añades tus claves en el navegador."
 "The self-hosted edition works with": "La edición autoalojada funciona con"
 "Pages and search": "Páginas y búsqueda"
-"Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi and a built-in fetcher": "Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Serper, SerpApi y un lector de páginas integrado"
+"Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data, Serper, SerpApi and a built-in fetcher": "Ujeebu, ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data, Serper, SerpApi y un lector de páginas integrado"
 "AI": "IA"
 "Anthropic, OpenAI, any OpenAI-compatible endpoint and models on your own machine": "Anthropic, OpenAI, cualquier servicio compatible con OpenAI y modelos en tu propio equipo"
 "Ways to run ScourJet": "Formas de usar ScourJet"

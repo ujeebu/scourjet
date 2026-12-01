@@ -4,14 +4,15 @@ namespace App\Test\SelfHosted\Contract;
 use App\Lib\Harvester\CostMeter;
 use App\Lib\Harvester\Http\{HttpResponse, HttpTransport};
 use App\Lib\Harvester\Llm\{ActiveLlmTape, LlmRecorder, LlmReplay, SearchCall};
-use App\Lib\Harvester\Provider\{EscalatingScrapeProvider, FallbackScrapeProvider, FirecrawlProvider, NeedsJavaScript, PageApiProvider, ProviderError,
-    ProviderNotices, ProviderPrice, ScrapeProvider, ScraperApiProvider, ScrapingBeeProvider, ZenRowsProvider, ZyteProvider};
+use App\Lib\Harvester\Provider\{BrightDataProvider, EscalatingScrapeProvider, FallbackScrapeProvider, FirecrawlProvider, NeedsJavaScript, PageApiProvider,
+    ProviderError, ProviderNotices, ProviderPrice, ScrapeProvider, ScraperApiProvider, ScrapingBeeProvider, ZenRowsProvider, ZyteProvider};
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The contract of each page API adapter (ScrapingBee, ZenRows, Zyte API, Firecrawl, ScraperAPI) on answers its API gave
- * (test/fixtures/providers, recorded 2026-11-30, the key taken out) and made-up ones in its shape, with the network blocked:
+ * The contract of each page API adapter (ScrapingBee, ZenRows, Zyte API, Firecrawl, ScraperAPI, Bright Data) on answers its
+ * API gave (test/fixtures/providers, recorded 2026-11-30, Bright Data's 2026-12-01, the key taken out; Bright Data's Web
+ * Unlocker answers in its documented shape, which say so) and made-up ones in its shape, with the network blocked:
  * a page read and metered at what the provider billed; the site's missing page final; a block (the provider's word for it,
  * or a bot verification page) stepped up once to the provider's stronger setting; its own refusals as ProviderErrors by kind,
  * the key never in a message; a time-out sent to the next page provider, saying it may have been charged; a page that needs
@@ -89,6 +90,15 @@ final class PageApiContractTest extends TestCase
                     ['Content-Type' => 'text/html'] + ($credits !== null ? ['sa-credit-cost' => (string) $credits] : [])),
                 'asked' => static fn(ProviderTape $t, int $i): array => [$t->query($i)['render'] === 'true', ($t->query($i)['premium'] ?? '') === 'true'],
                 'rendered_usd' => 10 * 0.49 / 1000, 'stronger_usd' => 10 * 0.49 / 1000, 'blocked_usd' => 0.0, 'rendered_asks' => [true, false],
+            ]],
+            'Bright Data' => [[
+                'make' => static fn(HttpTransport $h, CostMeter $m): PageApiProvider => new BrightDataProvider($h, $m, 'brightdata', self::KEY, ProviderPrice::calls(1.5)),
+                'fixture' => 'brightdata', 'page_usd' => 1.5 / 1000, 'missing_usd' => 1.5 / 1000, 'renders_every_page' => false, 'key_in_address' => false,
+                'answer' => static fn(string $html, ?int $credits = null, bool $rendered = false): HttpResponse => new HttpResponse(200, $html,
+                    ['Content-Type' => 'text/html', 'x-brd-status-code' => '200']),
+                // Rendered in a browser both when the page needs its JavaScript and on the step up after a block (another peer).
+                'asked' => static fn(ProviderTape $t, int $i): array => [($t->json($i)['render'] ?? '') === 'true', ($t->json($i)['render'] ?? '') === 'true'],
+                'rendered_usd' => 1.5 / 1000, 'stronger_usd' => 1.5 / 1000, 'blocked_usd' => 0.0, 'rendered_asks' => [true, true],
             ]],
         ];
     }
@@ -233,6 +243,41 @@ final class PageApiContractTest extends TestCase
         $sa = ProviderTape::of(ProviderTape::recorded('scraperapi-page'));
         (new ScraperApiProvider($sa, new CostMeter(), 'scraperapi', self::KEY))->fetch(self::PAGE, $opts);
         $this->assertSame('uk', $sa->query()['country_code'], 'ScraperAPI says uk for the United Kingdom');
+
+        $bd = ProviderTape::of(ProviderTape::recorded('brightdata-page'));
+        (new BrightDataProvider($bd, new CostMeter(), 'brightdata', self::KEY))->fetch(self::PAGE, $opts);
+        $this->assertSame(['zone' => 'web_unlocker1', 'url' => self::PAGE, 'format' => 'raw', 'country' => 'gb'], $bd->json(), 'Bright Data: its default zone, a country with any read');
+        $this->assertSame('https://api.brightdata.com/request', $bd->sent[0]['url']);
+    }
+
+    public function test_bright_data_names_a_zone_the_account_lacks_or_of_another_product_and_reads_its_own_words_on_a_read(): void
+    {
+        // Recorded: a zone the account does not have (400 before any unlock), a SERP API zone asked for a page (wrong_api).
+        foreach (['brightdata-zone-unknown' => 'has no zone named web_unlocker1', 'brightdata-page-wrong-zone' => 'wrong_api'] as $fixture => $said) {
+            $e = self::failure(fn() => (new BrightDataProvider(ProviderTape::of($fixture), new CostMeter(), 'brightdata', self::KEY))->fetch(self::PAGE));
+            $this->assertInstanceOf(ProviderError::class, $e);
+            $this->assertSame(ProviderError::AUTH, $e->kind, 'this connection cannot serve the run with that zone: ' . $e->getMessage());
+            $this->assertStringContainsString($said, $e->getMessage());
+        }
+        // The connection's own zone is the one asked.
+        $t = ProviderTape::of('brightdata-page');
+        (new BrightDataProvider($t, new CostMeter(), 'brightdata', self::KEY, null, null, 'unlocker_eu'))->fetch(self::PAGE);
+        $this->assertSame('unlocker_eu', $t->json()['zone']);
+        // Its words on a read, in its documented headers: a rate limit, a premium domain the zone does not take (final), a
+        // time-out of its browser (the next provider), a site the protection page of which it could not pass (a block).
+        $brd = static fn(string $code, string $status, string $why): HttpResponse => new HttpResponse(200, '', ['x-brd-error-code' => $code, 'x-brd-status-code' => $status, 'x-brd-error' => $why]);
+        $kinds = [];
+        foreach ([$brd('sr_rate_limit', '429', 'The request was auto-throttled due to low success rate'), $brd('premium', '400', 'Targeting example.com requires Premium permissions'),
+                  $brd('navigation_timeout', '502', 'Navigation timeout @ ' . self::PAGE), $brd('client_10000', '407', 'Auth failed')] as $answer) {
+            $f = self::failure(fn() => (new BrightDataProvider(ProviderTape::of($answer), new CostMeter(), 'brightdata', self::KEY))->fetch(self::PAGE));
+            $kinds[] = $f instanceof ProviderError ? $f->kind : $f::class;
+        }
+        $this->assertSame([ProviderError::THROTTLED, ProviderError::INVALID, ProviderError::SERVER, ProviderError::AUTH], $kinds);
+        $m = new CostMeter();
+        $e = self::failure(fn() => (new BrightDataProvider(ProviderTape::of($brd('http_status', '502', 'response status was rejected: 429 status code')), $m, 'brightdata', self::KEY,
+            ProviderPrice::calls(1.5)))->fetch(self::PAGE));
+        $this->assertSame('blocked', EscalatingScrapeProvider::siteAnswer($e->getMessage()), $e->getMessage());
+        $this->assertSame([1, 0.0], [$m->requests()['brightdata'], $m->totalUsd()], 'counted, never billed: Bright Data bills the requests it delivers');
     }
 
     public function test_the_cost_is_what_the_provider_says_it_billed_else_its_rate_card(): void
@@ -280,6 +325,11 @@ final class PageApiContractTest extends TestCase
             exec('rm -rf ' . escapeshellarg($dir));
         }
         $this->assertTrue(SearchCall::unsaved(ProviderTape::recorded('firecrawl-page-404')), 'a site\'s error inside a 200 is a failed read');
+        $this->assertTrue(SearchCall::unsaved(ProviderTape::recorded('brightdata-page-404')), 'a site\'s status in Bright Data\'s header too');
+        $this->assertTrue(SearchCall::unsaved(ProviderTape::recorded('brightdata-page-blocked')), 'and Bright Data\'s own error on the read');
+        $this->assertFalse(SearchCall::unsaved(ProviderTape::recorded('brightdata-page')));
+        $this->assertSame(['x-brd-status-code' => '502', 'x-brd-error-code' => 'reject_block'],
+            array_intersect_key(SearchCall::response(ProviderTape::recorded('brightdata-page-blocked'))['headers'], ['x-brd-error-code' => 1, 'x-brd-status-code' => 1]));
         $this->assertFalse(SearchCall::unsaved(ProviderTape::recorded('firecrawl-page')));
         $this->assertSame('1', SearchCall::response(ProviderTape::recorded('scrapingbee-page-404'))['headers']['Spb-Cost']);
     }

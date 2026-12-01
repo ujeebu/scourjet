@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "headers": {
+  "x-brd-error": "redirect location was rejected",
+  "x-brd-error-code": "captcha",
+  "x-brd-status-code": "502"
+ },
+ "body": ""
+}

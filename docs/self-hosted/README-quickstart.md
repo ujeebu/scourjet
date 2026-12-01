@@ -6,8 +6,8 @@ ScourJet 1.0 beta runs as one Docker container on Linux. You need Docker Engine 
 memory, 3 GB of free disk for Docker, and providers of your own: an AI (**Anthropic**, **OpenAI**, or an
 OpenAI-compatible endpoint such as a model on your own machine, OpenRouter or Groq) and a way to read the web (one
 **Ujeebu** key for search and pages; Ujeebu makes ScourJet. Or the page and search APIs you already use: ScrapingBee,
-ZenRows, Zyte API, ScraperAPI or Firecrawl for pages, Serper, SerpApi, ScrapingBee or Firecrawl for search, and the
-built-in fetcher for pages at no cost).
+ZenRows, Zyte API, ScraperAPI, Firecrawl or Bright Data for pages, Serper, SerpApi, ScrapingBee, Firecrawl or Bright Data
+for search, and the built-in fetcher for pages at no cost).
 The keys go in the browser, not the terminal, and you can add them
 after a first look at the demo search.
 
@@ -22,15 +22,6 @@ release's own address instead:
 
 ```sh
 curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
-```
-
-To check it before it runs, download `install.sh` and `SHA256SUMS` from the
-[release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), then:
-
-```sh
-sha256sum -c SHA256SUMS --ignore-missing
-less install.sh
-sh install.sh
 ```
 
 Piping to `sh` trusts scourjet.com and the release host with what runs on your machine. To read it first: from the

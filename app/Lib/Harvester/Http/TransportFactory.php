@@ -15,6 +15,13 @@ final class TransportFactory
      */
     public const SEARCH_PATHS = ['/serp', '/search', '/api/v1/store/google', '/v2/search'];
 
+    /**
+     * Bright Data's one endpoint (POST /request), for its pages and its searches alike: the search timeout, since it waits
+     * for a page rendered in a browser or a Google Maps search as long as a search provider does (its error catalog says a
+     * read can wait 30 to 150 seconds before it answers).
+     */
+    public const BRIGHT_DATA_PATH = '/request';
+
     /** The parked change that sends a pass's Ujeebu calls through the Go transport (go/cmd/sjtransport). */
     public const GO_SWITCH = 'go_transport';
 
@@ -35,7 +42,8 @@ final class TransportFactory
         $storage = getenv('SCOURJET_STORAGE') ?: dirname(__DIR__, 4) . '/storage/scourjet';
         return new RetryingTransport(
             // A POST /scrape is a page reveal: the page's load, the reveal's 20 s and a margin.
-            new CurlHttpTransport($h['timeout'], 12, array_fill_keys(self::SEARCH_PATHS, $h['serp_timeout']), ['/scrape' => max($h['timeout'], self::REVEAL_TIMEOUT)]),
+            new CurlHttpTransport($h['timeout'], 12, array_fill_keys(self::SEARCH_PATHS, $h['serp_timeout']),
+                ['/scrape' => max($h['timeout'], self::REVEAL_TIMEOUT), self::BRIGHT_DATA_PATH => $h['serp_timeout']]),
             null,
             3,
             0.25,

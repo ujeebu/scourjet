@@ -12,11 +12,11 @@ The image build installs it from Packagist with the other PHP packages, so there
 
 | | |
 |---|---|
-| System | Linux, 64-bit (x86-64). Other systems: see [Other systems](#other-systems). |
+| System | Linux, 64-bit: x86-64 or ARM64 (aarch64). Other systems: see [Other systems](#other-systems). |
 | Docker | Docker Engine with the Compose plugin **2.20 or later**, on this machine (not a remote Docker context). The installer never installs Docker and never uses sudo. |
 | Memory | 2 GB. The container is capped at 1.5 GB by default (one search pass at a time). |
-| Disk | 3 GB free where Docker keeps its images (the image is about 600 MB; building it takes about as much again in base images and build layers), plus room for your data. |
-| Accounts | An AI (**Anthropic**, **OpenAI**, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read pages (**Ujeebu**, which also searches and makes ScourJet; or ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl or the built-in fetcher, with Serper, SerpApi, ScrapingBee or Firecrawl to search). Each bills you directly. You choose them in the browser after the install, or later: [providers.md](providers.md). |
+| Disk | 3 GB free where Docker keeps its images (the image takes about 850 MB; building it leaves about 1.2 GB more in Docker's build cache), plus room for your data. |
+| Accounts | An AI (**Anthropic**, **OpenAI**, or an OpenAI-compatible endpoint: a model on your own machine, OpenRouter, Groq...) and a way to read pages (**Ujeebu**, which also searches and makes ScourJet; or ScrapingBee, ZenRows, Zyte API, ScraperAPI, Firecrawl, Bright Data or the built-in fetcher, with Serper, SerpApi, ScrapingBee, Firecrawl or Bright Data to search). Each bills you directly. You choose them in the browser after the install, or later: [providers.md](providers.md). |
 | Network | The install downloads the release's source and builds the image on this machine, which downloads the base images (Docker Hub), Debian's packages and the PHP packages (Packagist). After that ScourJet calls only your providers, Ujeebu's public site guides once a day once you have added a Ujeebu key, and the free data APIs a search uses (the full list is on the `/privacy` page of your install). No telemetry, no update check. |
 
 Members of the `docker` group are root-equivalent on the machine: give that group only to people you would give root.
@@ -77,7 +77,8 @@ Signatures are not checked by the installer in the beta (see [Supply chain](#sup
    `.scourjet-install` (what it installed). The secrets in `.env` are made by `scourjet env:init` inside the image.
 4. **Starts it** (`docker compose up -d --wait`) and waits until it is healthy.
 5. **Prints the setup link**: `http://localhost:<port>/setup#t=...`. It works once, for 60 minutes. Run over SSH, it
-   also prints the `ssh -L` line that brings the port to your own computer.
+   also prints the `ssh -L` line that brings the port to your own computer, on the same port: ScourJet answers only on
+   `localhost:<port>`.
 
 No provider key is asked for in the terminal.
 
@@ -237,6 +238,11 @@ this folder brings everything back. To delete everything:
 cd ~/scourjet && docker compose down --volumes && cd .. && rm -rf ~/scourjet
 ```
 
+Two things stay in Docker either way. After an upgrade, the image before it, kept to go back to (`SCOURJET_IMAGE_PREVIOUS`
+in `.env`): `docker image rm "$(sed -n 's/^SCOURJET_IMAGE_PREVIOUS=//p' .env)"` removes it (before you delete the folder).
+And the build's cache (about 1.2 GB): `docker builder prune` frees it, for every image built on this machine, not only
+ScourJet's.
+
 ## Reverse proxy
 
 To reach ScourJet from other machines, keep it on 127.0.0.1 and put a TLS reverse proxy in front. ScourJet always
@@ -368,8 +374,8 @@ is intact, not who made it.
 
 The 1.0 beta supports Linux with Docker Engine. Docker Desktop on macOS or Windows, WSL2, OrbStack, Colima, rootless
 Docker and Podman are **unverified**: the image may work there, but the installer refuses anything but Linux, and the
-manual install above is at your own risk. The image is built for linux/amd64 (both base images also publish
-linux/arm64).
+manual install above is at your own risk. The installer builds the image for the machine it runs on: linux/amd64,
+or linux/arm64 on a 64-bit ARM machine (both base images publish both).
 
 Running from source without Docker (PHP 8.4 with intl, zip, pcntl, gd and mbstring, `composer install`, `php -S` with
 the router and the scheduler from cron) is for developers: it runs in development mode, without the sign-in gate unless
@@ -380,6 +386,7 @@ the router and the scheduler from cron) is for developers: it runs in developmen
 | What you see | What to do |
 |---|---|
 | `port 8080 is already in use` | pick another: `--port 8181` |
+| Over SSH, the `ssh -L` line stops with `Address already in use`, or the browser says "ScourJet does not answer on this address" | ScourJet answers only on `localhost:<port>`, the port it was installed with, so the tunnel uses that port on your computer too. Free it there, or set `SCOURJET_PORT` in `.env` to a port free on both machines, run `docker compose up -d`, and, before setup is done, make a new setup link (`docker compose exec app scourjet setup:token`). |
 | `Docker does not answer` | start Docker (`systemctl status docker`), or add your user to the `docker` group (root-equivalent) |
 | The install waits, then "did not become healthy" | `docker compose logs app`: the lines starting `scourjet: not serving:` say why |
 | `not serving: The storage folder /data/storage is not writable` | the data volume was replaced by a folder of your own: it must belong to uid 10001 (`chown -R 10001:10001` that folder), or go back to the named volume |

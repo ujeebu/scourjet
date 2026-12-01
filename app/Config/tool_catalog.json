@@ -1845,6 +1845,116 @@
         "when": "self-hosted only"
       }
     },
+    "brightdata:scrape": {
+      "endpoint": "brightdata",
+      "label": "Bright Data page reads",
+      "returns": "page",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "a page's HTML through Bright Data's Web Unlocker API, with the user's own key: read as served first, rendered in a browser when it needs its JavaScript, rendered on another peer after a block",
+      "credits": {
+        "usd_per_1000_calls": 1.5,
+        "source": "providers.yml (the install's own rate): Bright Data's pay as you go, billed for the requests it delivers"
+      },
+      "seconds": {
+        "typical": 8,
+        "source": "not measured"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the page reading and JavaScript pages roles, when a Bright Data connection holds them",
+        "when": "self-hosted only"
+      }
+    },
+    "brightdata:search": {
+      "endpoint": "brightdata",
+      "label": "Bright Data web searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google web results through Bright Data's SERP API, with the user's own key (results Google gives as its own redirect links are left out)",
+      "credits": {
+        "usd_per_1000_calls": 1.5,
+        "source": "providers.yml (the install's own rate): Bright Data's pay as you go, billed for the requests it delivers"
+      },
+      "seconds": {
+        "typical": 3,
+        "source": "measured 2026-12-01, 2 to 4 seconds a search"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the web search of the web search role, when a Bright Data connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "brightdata:news": {
+      "endpoint": "brightdata",
+      "label": "Bright Data news searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google News results through Bright Data's SERP API: title, link, source, date",
+      "credits": {
+        "usd_per_1000_calls": 1.5,
+        "source": "providers.yml (the install's own rate): Bright Data's pay as you go, billed for the requests it delivers"
+      },
+      "seconds": {
+        "typical": 10,
+        "source": "measured 2026-12-01, 2 to 11 seconds a search"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the news search of the web search role, when a Bright Data connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "brightdata:maps": {
+      "endpoint": "brightdata",
+      "label": "Bright Data maps searches",
+      "returns": "rows",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google Maps places through Bright Data's SERP API as rows: name, address, phone, website, category, rating, reviews, weekly hours, coordinates (the first page of each search)",
+      "credits": {
+        "usd_per_1000_calls": 1.5,
+        "source": "providers.yml (the install's own rate): Bright Data's pay as you go, billed for the requests it delivers"
+      },
+      "seconds": {
+        "typical": 25,
+        "source": "measured 2026-12-01, 17 to 60 seconds a search"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the maps search of the web search role, when a Bright Data connection holds it",
+        "when": "self-hosted only"
+      }
+    },
+    "brightdata:videos": {
+      "endpoint": "brightdata",
+      "label": "Bright Data videos searches",
+      "returns": "links",
+      "editions": [
+        "self_hosted"
+      ],
+      "what": "Google video results through Bright Data's SERP API: title, link, snippet, duration",
+      "credits": {
+        "usd_per_1000_calls": 1.5,
+        "source": "providers.yml (the install's own rate): Bright Data's pay as you go, billed for the requests it delivers"
+      },
+      "seconds": {
+        "typical": 5,
+        "source": "measured 2026-12-01"
+      },
+      "engine_use": {
+        "status": "used",
+        "how": "the videos search of the web search role, when a Bright Data connection holds it",
+        "when": "self-hosted only"
+      }
+    },
     "builtin:fetch": {
       "endpoint": "builtin",
       "label": "Built-in fetcher page reads",

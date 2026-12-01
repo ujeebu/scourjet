@@ -42,7 +42,7 @@ The licences cover code and data, not trademarks. "ScourJet", "Ujeebu" and their
 is based on ScourJet, but do not use the names or logos in a way that suggests your version is ours or endorsed by us.
 
 The other providers' names and marks shown in Settings and setup (Anthropic, OpenAI, Serper, SerpApi, ScrapingBee,
-ZenRows, Zyte, ScraperAPI, Firecrawl, Ollama, LM Studio, vLLM, OpenRouter, Groq, Mistral, Together, Gemini) belong to their
+ZenRows, Zyte, ScraperAPI, Firecrawl, Bright Data, Ollama, LM Studio, vLLM, OpenRouter, Groq, Mistral, Together, Gemini) belong to their
 owners. They are used only to identify those services,
 and their use implies no endorsement. Where each icon comes from, and under which licence, is in
 [app/Static/img/providers/SOURCES.md](app/Static/img/providers/SOURCES.md).

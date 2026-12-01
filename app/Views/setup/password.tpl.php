@@ -22,5 +22,5 @@ $inv = static fn(string $k): string => isset($errors[$k]) ? ' aria-invalid="true
     </label>
     <button class="btn wide" type="submit" data-busy="Saving…">Save password</button>
   </form>
-  <p class="hint">Lost it later? On this machine, <code>scourjet password</code> sets a new one.</p>
+  <p class="hint">Lost it later? On this machine, in the install folder, <code>docker compose exec app scourjet password</code> sets a new one.</p>
 </section>

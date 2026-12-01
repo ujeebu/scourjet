@@ -5,7 +5,7 @@ final class ProviderInstance
 {
     public function __construct(
         public readonly string $name,
-        public readonly string $type,        // an adapter's catalog type: ujeebu, serper, scraperapi, scrapingbee, zenrows, zyte, firecrawl, serpapi, builtin
+        public readonly string $type,        // an adapter's catalog type: ujeebu, serper, scraperapi, scrapingbee, zenrows, zyte, firecrawl, serpapi, brightdata, builtin
         public readonly string $keyEnv,
         public readonly ?string $baseUri,    // ujeebu only
         public readonly string $costBasis,   // 'usd_per_1000_credits' | 'usd_per_1000_calls'
@@ -16,6 +16,8 @@ final class ProviderInstance
         public readonly ?string $defaultExitCountry = null,
         /** The price of a thousand calls that render the page in a browser, when it differs (providers.yml `usd_per_1000_js_calls`). */
         public readonly ?float $jsCostRate = null,
+        /** What the adapter is told besides its key and address (providers.yml or the connection's `options`): Bright Data's zones, zone and serp_zone. @var array<string, string> */
+        public readonly array $options = [],
     ) {}
 
     /** What one of its calls costs in dollars, by its plan's rates. */

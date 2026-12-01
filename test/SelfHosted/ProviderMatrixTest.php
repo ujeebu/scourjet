@@ -62,7 +62,7 @@ final class ProviderMatrixTest extends TestCase
             'independent: Serper, the built-in fetcher, a local endpoint', 'URL only: the built-in fetcher and a local endpoint, no key at all',
             'mixed: Serper then Ujeebu, the fetcher then Ujeebu, Anthropic plans, a gateway reads', 'Ujeebu with OpenAI', 'Ujeebu with a local endpoint',
             'Serper, the built-in fetcher, Anthropic', 'ScrapingBee for search and pages, Anthropic', 'SerpApi, ZenRows, OpenAI', 'Serper, Zyte API, Anthropic',
-            'Serper, ScraperAPI, Anthropic', 'Firecrawl for search and pages, Anthropic'];
+            'Serper, ScraperAPI, Anthropic', 'Firecrawl for search and pages, Anthropic', 'Bright Data for search and pages, Anthropic'];
         return array_combine($names, array_map(static fn(string $n): array => [$n], $names));
     }
 

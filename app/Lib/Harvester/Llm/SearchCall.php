@@ -74,6 +74,8 @@ final class SearchCall
         // data.metadata.statusCode): a site that answered an error is a failed read too.
         $site = is_array($json) ? ($json['statusCode'] ?? $json['data']['metadata']['statusCode'] ?? null) : null;
         if (is_numeric($site) && (int) $site >= 400) { return true; }
+        // A page API that says the read's status and its own error in headers (Bright Data's x-brd-status-code, x-brd-error).
+        if ($r->header('x-brd-error') !== null || (int) ($r->header('x-brd-status-code') ?? 0) >= 400) { return true; }
         if (is_array($json) && (array_key_exists('markdown', $json) || array_key_exists('fit_markdown', $json))) {
             foreach (['markdown', 'fit_markdown'] as $k) {
                 if (array_key_exists($k, $json) && \App\Lib\Harvester\Read\PageCache::looksBlocked(is_string($json[$k]) ? $json[$k] : '')) { return true; }
@@ -117,8 +119,10 @@ final class SearchCall
         $parsed = json_decode($r->body, true);
         $headers = [];
         // The credits a page API billed and the site's own status, where it says them in headers (ScrapingBee, ZenRows,
-        // ScraperAPI): a replay meters and reads the answer as the run did.
-        foreach (['Content-Type', 'Ujb-credits', 'Retry-After', 'Spb-Cost', 'Spb-Initial-Status-Code', 'X-Request-Credits', 'sa-credit-cost', 'sa-statusCode'] as $h) {
+        // ScraperAPI), and Bright Data's status and its own word on the request: a replay meters and reads the answer as the
+        // run did.
+        foreach (['Content-Type', 'Ujb-credits', 'Retry-After', 'Spb-Cost', 'Spb-Initial-Status-Code', 'X-Request-Credits', 'sa-credit-cost', 'sa-statusCode',
+                  'x-brd-status-code', 'x-brd-error', 'x-brd-error-code', 'x-brd-err-code', 'x-brd-err-msg'] as $h) {
             $v = $r->header($h);
             if ($v !== null) { $headers[$h] = $v; }
         }

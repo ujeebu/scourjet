@@ -109,6 +109,7 @@ final class ProviderResolver
             'zenrows' => new ZenRowsProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
             'zyte' => new ZyteProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
             'firecrawl' => new FirecrawlProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri),
+            'brightdata' => new BrightDataProvider($this->http, $this->meter, $inst->name, $key, $inst->price(), $inst->baseUri, $inst->options['zone'] ?? null, $inst->options['serp_zone'] ?? null),
             // Its own transport (plain HTTP to the sites, pinned and paced per site), never the pass's provider transport.
             'builtin' => BuiltinFetchProvider::forPass($this->env, $this->meter, $inst->name),
             default => throw new \InvalidArgumentException("Unknown provider type: {$inst->type}"),

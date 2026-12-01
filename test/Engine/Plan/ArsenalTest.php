@@ -132,6 +132,11 @@ final class ArsenalTest extends TestCase
             ['serp' => ['bee'], 'page' => ['fc'], 'js_page' => ['fc'], 'crawl' => []]);
         $this->assertSame(['search', 'news'], $bee->searchTypes(), 'ScrapingBee\'s Google Search API: web and news');
         $this->assertStringContainsString('(a page read costs about $0.0038 through Firecrawl, plus its reading AI)', $bee->promptText());
+
+        $brd = $arsenal(['brd' => ['adapter' => 'brightdata', 'key' => 'brd-1234567']], ['serp' => ['brd'], 'page' => ['brd'], 'js_page' => ['brd'], 'crawl' => []]);
+        $this->assertSame(['search', 'news', 'maps', 'videos'], $brd->searchTypes(), 'Bright Data\'s SERP API: no jobs search');
+        $this->assertStringContainsString("\n- maps_search: Google Maps places through Bright Data's SERP API as rows", $brd->promptText());
+        $this->assertStringContainsString('(a page read costs about $0.0015 through Bright Data, plus its reading AI)', $brd->promptText());
     }
 
     public function test_serper_searches_and_ujeebu_pages_have_the_site_searches(): void

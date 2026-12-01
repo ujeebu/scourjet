@@ -92,7 +92,7 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
         <input name="id" value="<?= $h($v('id')) ?>" placeholder="the provider's name, like openrouter" autocomplete="off" pattern="[a-z0-9][a-z0-9-]{0,31}">
       </label>
     </div>
-    <div class="fgrid" data-for="ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl anthropic openai compatible">
+    <div class="fgrid" data-for="ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl brightdata anthropic openai compatible">
       <label class="field"><span>API key</span>
         <input type="password" name="key" autocomplete="off" placeholder="Paste the key (optional for an endpoint on your own machine)"<?= $inv('key') ?>>
         <?= $err('key') ?>
@@ -102,7 +102,7 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
         <?= $err('key_env') ?>
       </label>
     </div>
-    <label class="field" data-for="compatible ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl anthropic openai"><span>Address (an OpenAI-compatible endpoint's; for the others, empty: the provider's own)</span>
+    <label class="field" data-for="compatible ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl brightdata anthropic openai"><span>Address (an OpenAI-compatible endpoint's; for the others, empty: the provider's own)</span>
       <input name="base_url" value="<?= $h($v('base_url')) ?>" placeholder="http://localhost:11434/v1" autocomplete="off" list="sj-conn-presets"<?= $inv('base_url') ?>>
       <datalist id="sj-conn-presets">
         <?php foreach ((array) (Adapters::of('compatible')['presets'] ?? []) as $name => $url): ?><option value="<?= $h($url) ?>"><?= $h($name) ?></option><?php endforeach ?>
@@ -117,6 +117,16 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
       <label class="field"><span>Reader model</span>
         <input name="reader_model" value="<?= $h($v('reader_model')) ?>" placeholder="empty: the provider's default (required on an endpoint)" autocomplete="off" list="sj-conn-models"<?= $inv('reader_model') ?>>
         <?= $err('reader_model') ?>
+      </label>
+    </div>
+    <div class="fgrid" data-for="brightdata">
+      <label class="field"><span>Web Unlocker zone (pages)</span>
+        <input name="zone" value="<?= $h($v('zone')) ?>" placeholder="<?= $h(\App\Lib\Harvester\Provider\BrightDataProvider::ZONE) ?>" autocomplete="off" pattern="[A-Za-z0-9_\-]{1,64}"<?= $inv('zone') ?>>
+        <?= $err('zone') ?>
+      </label>
+      <label class="field"><span>SERP API zone (search)</span>
+        <input name="serp_zone" value="<?= $h($v('serp_zone')) ?>" placeholder="<?= $h(\App\Lib\Harvester\Provider\BrightDataProvider::SERP_ZONE) ?>" autocomplete="off" pattern="[A-Za-z0-9_\-]{1,64}"<?= $inv('serp_zone') ?>>
+        <?= $err('serp_zone') ?>
       </label>
     </div>
     <datalist id="sj-conn-models">
@@ -140,6 +150,7 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
     <p class="hint" data-for="zyte">Zyte API reads pages. A page is read as served first and in Zyte's browser when it needs its JavaScript or the site blocks the plain read; a browser request is priced higher.</p>
     <p class="hint" data-for="scraperapi">ScraperAPI reads pages. A page is read as served first and rendered with JavaScript only when it needs it; a read the site blocks is tried once more on its premium proxies, which cost more credits.</p>
     <p class="hint" data-for="firecrawl">Firecrawl reads every page rendered and searches the web and news. A read the site blocks is tried once more on its enhanced proxies.</p>
+    <p class="hint" data-for="brightdata">Bright Data reads pages through its Web Unlocker API and searches Google through its SERP API: web, news, maps and videos. Each goes to a zone of your account: empty, the default names of an account's first zones (web_unlocker1, serp_api1). A page is read as served first and rendered only when it needs its JavaScript; a read the site blocks is tried once more, rendered.</p>
     <div><button type="submit" class="btn" data-busy="Saving…">Save connection</button></div>
     <script>
     // Only the fields of the provider chosen (without JavaScript, all of them).

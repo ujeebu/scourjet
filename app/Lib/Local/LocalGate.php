@@ -30,7 +30,8 @@ use Psr\Http\Server\RequestHandlerInterface;
  *     - Everything else: before setup, to /setup; after, an admin session or /login?next= (HTMX: HX-Redirect; the API,
  *       JSON and the live stream: 401).
  *  6. A signed-in write that starts a pass or a plan: refused while maintenance is on ("ScourJet is being updated"); a new
- *     search, refused while the Anthropic or Ujeebu key is missing (setup's "Later": the demo and every page stay open).
+ *     search, refused while the AI or a way to read pages is missing (LocalKeys::missing(); setup's "Later": the demo and
+ *     every page stay open).
  * Then the action runs with LocalSession set, and the gate writes the cookie it asked for (a visitor with none gets a
  * pre-sign-in one on /setup and /login, for the form's CSRF token). Answers say no-store unless they set their own caching.
  */

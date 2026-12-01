@@ -8,9 +8,9 @@ use App\Lib\Harvester\Read\{HtmlText, PageCache, PageCountry};
 
 /**
  * A page API that reads pages for ScourJet with the person's own key (ScraperAPI, ScrapingBee, ZenRows, Zyte API,
- * Firecrawl): one request a read, kept with the run's recording (SearchCall::page: a read that failed or gave a block page
- * is kept, so a replay answers it the same way) and metered at the plan's price (ProviderPrice), by what the provider says
- * it billed. What a read asks for, in the options every page provider takes:
+ * Firecrawl, Bright Data): one request a read, kept with the run's recording (SearchCall::page: a read that failed or gave a
+ * block page is kept, so a replay answers it the same way) and metered at the plan's price (ProviderPrice), by what the
+ * provider says it billed. What a read asks for, in the options every page provider takes:
  *  - js: the page rendered in a browser. Without it, a provider that renders on demand reads the HTML as served, and a page
  *    with no text without its JavaScript is NeedsJavaScript: the role chain asks the JavaScript pages role, which renders it
  *    (FallbackScrapeProvider); a provider that renders every page (Firecrawl) reads it the same either way;

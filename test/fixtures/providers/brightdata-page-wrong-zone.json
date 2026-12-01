@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "headers": {
+  "x-brd-error-code": "wrong_api",
+  "x-brd-error": "This target URL isn't supported with SERP API, use the Web Unlocker product for targeting this URL",
+  "x-brd-status-code": "400"
+ },
+ "body": "This target URL isn't supported with SERP API, use the Web Unlocker product for targeting this URL"
+}

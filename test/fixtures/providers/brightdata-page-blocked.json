@@ -1,0 +1,10 @@
+{
+ "note": "Bright Data's documented answer shape (Web Unlocker API error codes, docs.brightdata.com): not recorded, the account had no Web Unlocker zone",
+ "status": 200,
+ "headers": {
+  "x-brd-error": "captcha or protection page found",
+  "x-brd-error-code": "reject_block",
+  "x-brd-status-code": "502"
+ },
+ "body": ""
+}

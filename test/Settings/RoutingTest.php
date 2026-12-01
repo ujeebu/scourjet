@@ -46,15 +46,16 @@ final class RoutingTest extends TestCase
         $c = ['fc' => ['adapter' => 'firecrawl', 'key' => 'fc-1234567'], 'zyte' => ['adapter' => 'zyte', 'key' => 'zy-1234567'],
             'bee' => ['adapter' => 'scrapingbee', 'key' => 'sb-1234567'], 'serpapi' => ['adapter' => 'serpapi', 'key' => 'sa-1234567'],
             'zr' => ['adapter' => 'zenrows', 'key' => 'zr-1234567'], 'sapi' => ['adapter' => 'scraperapi', 'key' => 'sc-1234567'],
-            'fetcher' => ['adapter' => 'builtin'], 'serper' => ['adapter' => 'serper', 'key' => 'srp-1234567'], 'claude' => ['adapter' => 'anthropic', 'key' => 'sk-ant-1234567']];
+            'brd' => ['adapter' => 'brightdata', 'key' => 'brd-1234567'], 'fetcher' => ['adapter' => 'builtin'], 'serper' => ['adapter' => 'serper', 'key' => 'srp-1234567'], 'claude' => ['adapter' => 'anthropic', 'key' => 'sk-ant-1234567']];
         $r = self::routing($c);
-        $this->assertSame(['serper', 'serpapi', 'bee', 'fc'], $r->role('serp'), 'the search APIs, then the page APIs that also search');
-        $this->assertSame(['bee', 'zr', 'zyte', 'sapi', 'fc', 'fetcher'], $r->role('page'), 'the page APIs, the built-in fetcher last');
-        $this->assertSame(['bee', 'zr', 'zyte', 'sapi', 'fc'], $r->role('js_page'));
+        $this->assertSame(['serper', 'serpapi', 'bee', 'fc', 'brd'], $r->role('serp'), 'the search APIs, then the page APIs that also search');
+        $this->assertSame(['bee', 'zr', 'zyte', 'sapi', 'fc', 'brd', 'fetcher'], $r->role('page'), 'the page APIs, the built-in fetcher last');
+        $this->assertSame(['bee', 'zr', 'zyte', 'sapi', 'fc', 'brd'], $r->role('js_page'));
         $this->assertSame(['search', 'maps', 'news', 'jobs', 'videos'], $r->searchTypes(), 'SerpApi serves what Serper lacks');
         $this->assertTrue($r->pagesStartPlain(), 'ScrapingBee renders a page only when it needs its JavaScript');
         $this->assertFalse(self::routing(['fc' => $c['fc']])->pagesStartPlain(), 'Firecrawl renders every page');
         $this->assertTrue(self::routing(['zyte' => $c['zyte']])->pagesStartPlain());
+        $this->assertTrue(self::routing(['brd' => $c['brd']])->pagesStartPlain(), 'Bright Data renders a page when asked');
         $this->assertSame(['ujeebu', 'bee'], self::routing(['bee' => $c['bee'], 'ujeebu' => ['adapter' => 'ujeebu', 'key' => 'ujb-1234567']])->role('page'), 'Ujeebu first');
         // Each connection becomes a catalog instance of its type, priced as providers.yml prices that type.
         $cat = $r->catalog();
@@ -62,6 +63,8 @@ final class RoutingTest extends TestCase
         $this->assertSame(['usd_per_1000_calls', 0.44, 4.02], [$cat->instance('zyte')->costBasis, $cat->instance('zyte')->costRate, $cat->instance('zyte')->jsCostRate]);
         $this->assertSame(['usd_per_1000_calls', 25.0], [$cat->instance('serpapi')->costBasis, $cat->instance('serpapi')->costRate]);
         $this->assertSame('https://api.firecrawl.dev/v2', $cat->instance('fc')->baseUri);
+        $this->assertSame(['usd_per_1000_calls', 1.5, ['zone' => 'web_unlocker1', 'serp_zone' => 'serp_api1']],
+            [$cat->instance('brd')->costBasis, $cat->instance('brd')->costRate, $cat->instance('brd')->options], 'Bright Data: its default zones when the connection names none');
         $this->assertSame('sb-1234567', $r->env()[$cat->instance('bee')->keyEnv]);
         $built = (new \App\Lib\Harvester\Provider\ProviderResolver($cat, new \App\Lib\Harvester\Http\ArrayHttpTransport(), new \App\Lib\Harvester\CostMeter(), $r->env()))->resolve($r->selection());
         $this->assertInstanceOf(\App\Lib\Harvester\Provider\FallbackScrapeProvider::class, $built->scrape);
@@ -139,7 +142,7 @@ final class RoutingTest extends TestCase
         $this->assertSame('gq-123', Connection::fromArray('a', ['adapter' => 'compatible', 'key_env' => 'GROQ_TOKEN'], $env)?->key);
         $this->assertSame('', Connection::fromArray('a', ['adapter' => 'compatible', 'key_env' => 'SJ_DB_PASSWORD'], $env)?->key, 'never another of the install\'s variables');
         $this->assertNull(Connection::fromArray('Bad Id', ['adapter' => 'openai'], []));
-        $this->assertNull(Connection::fromArray('a', ['adapter' => 'brightdata'], []), 'an adapter ScourJet does not ship');
+        $this->assertNull(Connection::fromArray('a', ['adapter' => 'brave'], []), 'an adapter ScourJet does not ship');
     }
 
     public function test_the_ai_models_the_code_names_go_to_the_role_and_model_the_install_chose(): void
@@ -168,8 +171,8 @@ final class RoutingTest extends TestCase
             }
         }
         $later = Adapters::later();
-        foreach (['Bright Data', 'Brave Search', 'SearXNG'] as $l) { $this->assertContains($l, $later); }
-        foreach (['ScraperAPI', 'Firecrawl', 'Zyte API'] as $l) { $this->assertNotContains($l, $later, $l . ' ships'); }
+        foreach (['Brave Search', 'SearXNG'] as $l) { $this->assertContains($l, $later); }
+        foreach (['ScraperAPI', 'Firecrawl', 'Zyte API', 'Bright Data'] as $l) { $this->assertNotContains($l, $later, $l . ' ships'); }
         foreach ($later as $l) { $this->assertFalse(Adapters::exists(strtolower(strtok($l, ' '))), 'no dead option: ' . $l); }
     }
 
@@ -178,7 +181,7 @@ final class RoutingTest extends TestCase
         $this->dir = TestDir::make('sj_routing_');
         $store = new RoutingStore(new SettingsStore($this->dir));
         $this->assertSame('Give the connection a name of lower-case letters, digits and dashes.', $store->put('Bad', ['adapter' => 'openai', 'key' => 'k']));
-        $this->assertSame('Choose a provider ScourJet supports.', $store->put('x', ['adapter' => 'brightdata', 'key' => 'k']));
+        $this->assertSame('Choose a provider ScourJet supports.', $store->put('x', ['adapter' => 'brave', 'key' => 'k']));
         $this->assertSame('OpenAI: add its key.', $store->put('gpt', ['adapter' => 'openai']));
         $this->assertNull($store->put('gpt', ['adapter' => 'openai', 'key' => 'sk-oa-1234567']));
         $this->assertNull($store->put('gpt', ['adapter' => 'openai', 'label' => 'Team OpenAI', 'key' => '']), 'a blank key keeps the saved one');

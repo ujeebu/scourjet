@@ -17,7 +17,7 @@ final class ProviderIcons
     /** Each adapter's and each endpoint preset's icon file (a preset by its name in lower case, letters and digits only). */
     public const FILES = [
         'ujeebu' => 'ujeebu', 'serper' => 'search', 'serpapi' => 'listsearch', 'scrapingbee' => 'hexagon', 'zenrows' => 'rows', 'zyte' => 'braces',
-        'scraperapi' => 'code', 'firecrawl' => 'flame', 'builtin' => 'globe', 'anthropic' => 'anthropic', 'openai' => 'openai', 'compatible' => 'plug',
+        'scraperapi' => 'code', 'firecrawl' => 'flame', 'brightdata' => 'sun', 'builtin' => 'globe', 'anthropic' => 'anthropic', 'openai' => 'openai', 'compatible' => 'plug',
         'ollama' => 'ollama', 'lmstudio' => 'lmstudio', 'vllm' => 'vllm', 'openrouter' => 'openrouter', 'groq' => 'groq', 'mistral' => 'mistral',
         'together' => 'together', 'gemini' => 'gemini',
     ];

@@ -27,6 +27,7 @@ The files were reduced to their drawing: the title, role, sizes and colours were
 | `braces.svg` | Zyte API | Drawn for ScourJet: a neutral glyph of braces. The provider's own mark is not used | AGPL-3.0, with the app |
 | `code.svg` | ScraperAPI | Drawn for ScourJet: a neutral glyph of angle brackets. The provider's own mark is not used | AGPL-3.0, with the app |
 | `flame.svg` | Firecrawl | Drawn for ScourJet: a neutral flame glyph. The provider's own mark is not used | AGPL-3.0, with the app |
+| `sun.svg` | Bright Data | Drawn for ScourJet: a neutral glyph of a sun. The provider's own mark is not used | AGPL-3.0, with the app |
 | `globe.svg` | The built-in fetcher | Drawn for ScourJet | AGPL-3.0, with the app |
 | `plug.svg` | An OpenAI-compatible endpoint, and any provider without an icon | Drawn for ScourJet | AGPL-3.0, with the app |
 
