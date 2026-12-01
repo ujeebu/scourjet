@@ -1,0 +1,16 @@
+# A pull request for each new Taphra release on Packagist (taphra/*), so a framework fix reaches ScourJet as soon as it is
+# published. Other dependencies are updated by hand with the release that needs them.
+version: 2
+updates:
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    allow:
+      - dependency-name: "taphra/*"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "taphra"
+    commit-message:
+      prefix: "Taphra"
