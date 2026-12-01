@@ -4,8 +4,9 @@
 // beside a wide table, the controls big enough to tap on a phone. At 1440: pointing at another value moves the trace and
 // its text to that value's page, leaving the table puts it back. On a phone: the header's menu opens with the links,
 // Sign in and the action, Escape closes it. The hero's motion: it plays once and ends with every mark lit and every
-// reading shown; reduced motion and scripts off show that final state at once. Records script errors, CSP refusals and
-// cookies. Chrome and the waits: cdp.mjs.
+// reading shown; reduced motion and scripts off show that final state at once. Running it yourself: the install command
+// wraps inside its box at every width, Copy shows where the browser can copy and puts the command on the clipboard, and on
+// a phone each way to run ScourJet is a card. Records script errors, CSP refusals and cookies. Chrome and the waits: cdp.mjs.
 // Usage: node landing.mjs <chrome> <origin> <profileDir> <axePath> [shotsDir]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { launch, until as waitFor } from './cdp.mjs';
@@ -67,7 +68,12 @@ const view = `(() => {
     anim: !!document.querySelector('.lb-anim'), lit: document.querySelectorAll('.lb-sentence .lb-m.on').length,
     marks: document.querySelectorAll('.lb-sentence .lb-m').length, readsOn: document.querySelectorAll('.lb-read.on').length,
     readsShown: [...document.querySelectorAll('.lb-read')].every(r => getComputedStyle(r).opacity === '1'),
-    small: window.innerWidth < 600 ? small : [] }; })()`;
+    small: window.innerWidth < 600 ? small : [],
+    cmdFits: (() => { const p = document.querySelector('[data-lb-cmd]'); return !!p && p.scrollWidth <= p.clientWidth; })(),
+    copyShown: (() => { const c = document.querySelector('[data-lb-copy]'); return !!c && !!c.offsetParent; })(),
+    ways: [...document.querySelectorAll('.lb-ways-t tbody tr')].map(tr => getComputedStyle(tr).display),
+    waysFit: (() => { const t = document.querySelector('.lb-ways-t'), s = document.querySelector('#self-host');
+      return !!t && t.getBoundingClientRect().right <= s.getBoundingClientRect().right + 0.5; })() }; })()`;
 
 try {
   browser = await launch(chrome, profile);
@@ -101,6 +107,14 @@ try {
   await move(5, 5);
   await until(`document.querySelector('.lb-pages li[data-p="2"].on') !== null`, 5000);
   out.left = await js(view);
+
+  // Copy: the command, without its prompt, on the clipboard; the button says so.
+  await send('Browser.grantPermissions', { origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+  const [cx, cy] = await centre('[data-lb-copy]');
+  await clickAt(cx, cy);
+  out.copied = await until(`document.querySelector('[data-lb-copy]').textContent === 'Copied'`, 5000);
+  out.clipboard = await js(`navigator.clipboard.readText().catch(e => 'unread: ' + e.message)`);
+  await shot('landing-en-1440-self-host');
 
   // On a phone: the menu opens with the links, Sign in and the action, and Escape closes it.
   await size(390, 844);

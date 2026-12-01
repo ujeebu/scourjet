@@ -23,20 +23,28 @@ Members of the `docker` group are root-equivalent on the machine: give that grou
 
 ## Install
 
-The front door is **download, check, read, run**. From the
-[release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), download `install.sh` and `SHA256SUMS`,
-then:
+One command:
+
+```sh
+curl -fsSL https://scourjet.com/install.sh | sh
+```
+
+`https://scourjet.com/install.sh` sends to `install.sh` on the newest release on GitHub, pre-releases included. To pin a
+version, use that release's own address:
+
+```sh
+curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
+```
+
+Either way the installer checks the source it downloads against the checksum built into it (below). Piping to `sh`
+trusts scourjet.com and the release host with what runs on your machine. To read the script first, **download, check,
+read, run**: from the [release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), download
+`install.sh` and `SHA256SUMS`, then:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing   # install.sh: OK
 less install.sh                            # read what it does (about 700 lines of sh)
 sh install.sh
-```
-
-The convenience form trusts the release host with what runs on your machine:
-
-```sh
-curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
 ```
 
 **The image is built on your machine.** The release's `install.sh` names its source tarball
@@ -349,10 +357,12 @@ upgraded by hand, the same steps: `docker compose exec app scourjet maintenance 
 ## Supply chain
 
 Release assets are versioned and immutable: `install.sh`, `compose.yaml`, the source tarball and `SHA256SUMS` over the
-three. `install.sh` names the source tarball by its SHA-256 and builds nothing else (a release that publishes an image
-names it by its manifest-list digest); it checks the image's platform. The build inputs are pinned (base image
-digests, `composer.lock`); Debian's packages come from the base image's Debian release at build time. The installer
-does not verify signatures in the beta: checking `SHA256SUMS` proves the download is intact, not who made it.
+three. `https://scourjet.com/install.sh` only redirects to `install.sh` on a release of `github.com/ujeebu/scourjet`,
+never to another host, repository or file. `install.sh` names the source tarball by its SHA-256 and builds nothing
+else (a release that publishes an image names it by its manifest-list digest); it checks the image's platform. The
+build inputs are pinned (base image digests, `composer.lock`); Debian's packages come from the base image's Debian
+release at build time. The installer does not verify signatures in the beta: checking `SHA256SUMS` proves the download
+is intact, not who made it.
 
 ## Other systems
 

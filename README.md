@@ -22,8 +22,21 @@ built-in fetcher for pages at no cost).
 The keys go in the browser, not the terminal, and you can add them
 after a first look at the demo search.
 
-**Download, check, read, run.** From the [release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1),
-download `install.sh` and `SHA256SUMS`, then:
+**Install** with one command:
+
+```sh
+curl -fsSL https://scourjet.com/install.sh | sh
+```
+
+`https://scourjet.com/install.sh` sends to `install.sh` on the newest release on GitHub. To pin this version, use the
+release's own address instead:
+
+```sh
+curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
+```
+
+To check it before it runs, download `install.sh` and `SHA256SUMS` from the
+[release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), then:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
@@ -31,16 +44,20 @@ less install.sh
 sh install.sh
 ```
 
-Or, trusting the release host with what runs on your machine:
+Piping to `sh` trusts scourjet.com and the release host with what runs on your machine. To read it first: from the
+[release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), download `install.sh` and `SHA256SUMS`,
+then:
 
 ```sh
-curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
+sha256sum -c SHA256SUMS --ignore-missing
+less install.sh
+sh install.sh
 ```
 
-The installer checks the machine, downloads the release's source (checked against the SHA-256 it carries) and builds
-the image on your machine (a few minutes the first time), writes `~/scourjet`
-(`compose.yaml` and a private `.env` with new secrets), starts ScourJet on `127.0.0.1:8080` and prints a one-time
-setup link. Open it, choose the admin password, add your keys (or **Later**), and open the demo. From a clone,
+The installer checks the machine, downloads the release's source and checks it against the checksum built into the
+installer (a download that differs is refused), builds the image on your machine (a few minutes the first time), writes
+`~/scourjet` (`compose.yaml` and a private `.env` with new secrets), starts ScourJet on `127.0.0.1:8080` and prints a
+one-time setup link. Open it, choose the admin password, add your keys (or **Later**), and open the demo. From a clone,
 `sh deploy/selfhost/install.sh` builds the clone instead. `sh install.sh --dry-run` shows what it would do and changes
 nothing; `--port`, `--dir` and `--public-url` (behind a TLS reverse proxy) are the options you are most likely to need.
 
