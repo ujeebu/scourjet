@@ -3,9 +3,9 @@
 What ScourJet uses from others, and under which licence. ScourJet itself is AGPL-3.0, with the exceptions in
 [LICENSING.md](LICENSING.md). Every licence below can be combined with the AGPL-3.0; none was found that cannot.
 
-The files that live in this repository (data files, front-end assets, fonts, the bundled Taphra framework) are listed
-in [NOTICE](NOTICE). The dependencies below are not stored here: Composer, Go and pip download them at install or
-build time, and each brings its own licence file. An image or archive that bundles them (a Docker image with
+The files that live in this repository (data files, front-end assets, fonts) are listed in [NOTICE](NOTICE). The
+dependencies below, the Taphra framework among them, are not stored here: Composer, Go and pip download them at install
+or build time, and each brings its own licence file. An image or archive that bundles them (a Docker image with
 `vendor/`, for example) carries those licence files with it.
 
 This list comes from `composer.lock`, `go/go.mod` and `deploy/models/requirements.txt`. It is a summary, not legal
@@ -46,7 +46,7 @@ advice.
 | symfony/service-contracts | v3.7.0 | MIT |  |
 | symfony/string | v8.1.0 | MIT |  |
 | symfony/yaml | v7.4.24 | MIT |  |
-| taphra/taphra | 1.0.0 | MIT | Bundled in `lib/taphra` (path package): the Taphra 1.0 release, which includes taphra/ai, billing, container, crypt, db, l10n and validator; [github.com/taphra/taphra](https://github.com/taphra/taphra). |
+| taphra/taphra | 1.0.0 | MIT | The framework ScourJet is built on, from Packagist: the Taphra 1.0 release, which includes taphra/ai, billing, container, crypt, db, l10n and validator; [github.com/taphra/taphra](https://github.com/taphra/taphra), [taphra.dev](https://taphra.dev). |
 
 ### Development only (not needed to run ScourJet)
 

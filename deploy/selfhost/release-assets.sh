@@ -9,8 +9,10 @@
 #                               file name or time in it, so the same tag gives the same file);
 #   install.sh                  stamped with the version, the tarball's download address on the release page and its
 #                               SHA-256: it downloads that tarball, checks it and builds the image on the person's machine
-#                               (the beta's way). With --image (once an image is published, by tag and manifest-list
-#                               digest) it is stamped with that image too, and pulls it instead of building;
+#                               (the beta's way; the build installs the PHP packages, Taphra among them, from Packagist as
+#                               the tarball's composer.lock names them, so the lock may name no path package). With
+#                               --image (once an image is published, by tag and manifest-list digest) it is stamped with
+#                               that image too, and pulls it instead of building;
 #   compose.yaml                as the image ships it;
 #   SHA256SUMS                  over the three.
 # The version is install.sh's SJ_VERSION, and must be the Dockerfile's SCOURJET_VERSION; the tag is v<version> unless
@@ -72,6 +74,15 @@ else
     rm -f "$list"
 fi
 tar -tzf "$out/$tarball" | grep -qx "scourjet-$version/Dockerfile" || { echo "$tarball has no Dockerfile: the archive failed" >&2; exit 1; }
+# The image build installs every PHP package, Taphra included, from Packagist: a path package (a folder on the machine
+# that made the lock) cannot be installed there.
+lock="$(tar -xzOf "$out/$tarball" "scourjet-$version/composer.lock" 2>/dev/null)" \
+    || { rm -f "$out/$tarball"; echo "$tarball has no composer.lock: the image build installs the PHP packages by it" >&2; exit 1; }
+if printf '%s\n' "$lock" | grep -Eq '"type": *"path"'; then
+    rm -f "$out/$tarball"
+    echo "composer.lock names a path package: the image build installs every package, Taphra included, from Packagist (require it from there and update the lock first)" >&2
+    exit 1
+fi
 sha="$(sha256sum "$out/$tarball" | cut -d' ' -f1)"
 url="https://github.com/$repo/releases/download/v$version/$tarball"
 

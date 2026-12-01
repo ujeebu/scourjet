@@ -7,9 +7,8 @@ by running the search again on a schedule and showing what changed.
 
 ![The demo search: 40 research papers in a table; the selected value shows the page it came from](docs/images/demo-rows.png)
 
-ScourJet 1.0 is a **beta**. It runs on your own machine, on your own keys. It is built on
-[Taphra](https://github.com/taphra/taphra), an open-source PHP framework ([taphra.dev](https://taphra.dev)), bundled under
-`lib/taphra`.
+ScourJet 1.0 is a **beta**. It runs on your own machine, on your own keys. It is built on Taphra
+([github.com/taphra/taphra](https://github.com/taphra/taphra), [taphra.dev](https://taphra.dev)).
 
 <!-- From docs/self-hosted/README-quickstart.md: keep the two the same. -->
 ## Run it on your own machine
@@ -120,7 +119,8 @@ A hosted edition of ScourJet, built on this same code, runs at [scourjet.com](ht
   version as a service for others asks you to offer them its source.
 - The data-API descriptions, the recipe format with the starter set of site recipes, and the SDKs: **Apache-2.0**
   ([LICENSE-APACHE](LICENSE-APACHE)), free to reuse in any program.
-- The bundled [Taphra](https://github.com/taphra/taphra) framework (`lib/taphra`): **MIT**.
+- [Taphra](https://github.com/taphra/taphra), the framework it is built on, is a separate package under **MIT**:
+  Composer installs it from Packagist (`taphra/taphra`), and it is not stored in this repository.
 
 Copyright (C) 2026 Prodacity LLC. [LICENSING.md](LICENSING.md) lists which licence covers which path, and the names
 and logos, which the licences do not cover.

@@ -8,7 +8,7 @@ extension points and never edits or forks a core file, so the two editions never
 
 | Path | What |
 |---|---|
-| `app/`, `bin/` (workers, scheduler, maintenance), `lib/taphra`, `go/`, `deploy/models/`, `test/` | the open core |
+| `app/`, `bin/` (workers, scheduler, maintenance), `go/`, `deploy/models/`, `test/` | the open core (built on Taphra, `taphra/taphra` from Packagist) |
 
 A tree without an overlay, like this one, is the self-hosted edition: every extension point answers with its
 self-hosted default, below.

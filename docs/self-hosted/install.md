@@ -6,7 +6,7 @@ upgrade, backups, the reverse proxy and the uninstall. The sign-in gate, the set
 [gate-and-setup.md](gate-and-setup.md).
 
 ScourJet is built on [Taphra](https://github.com/taphra/taphra), an open-source PHP framework ([taphra.dev](https://taphra.dev)).
-The source tree bundles it under `lib/taphra` and the image includes it, so there is nothing else to install.
+The image build installs it from Packagist with the other PHP packages, so there is nothing else to install.
 
 ## Requirements
 
@@ -312,16 +312,18 @@ under one supervisor, in one process namespace (Stop finds a search's worker pro
 
 ### Building the image
 
-The installer builds it (above). By hand, from the public source tree (it includes [Taphra](https://github.com/taphra/taphra) under `lib/taphra`):
+The installer builds it (above). By hand, from the public source tree (the build installs the PHP packages,
+[Taphra](https://github.com/taphra/taphra) among them, from Packagist):
 
 ```sh
 docker build -t scourjet:local .
 sh deploy/selfhost/install.sh --image scourjet:local
 ```
 
-The base images are pinned by digest in the `Dockerfile`, the PHP packages by `composer.lock`. The build fails if an
-extension ScourJet needs is missing or `password_hash` lacks Argon2id. Docker keeps the build's layers to make the next
-build faster: `docker builder prune` frees that space (for every image built on this machine, not only ScourJet's).
+The base images are pinned by digest in the `Dockerfile`, the PHP packages (Taphra included) by `composer.lock`. The
+build fails if an extension ScourJet needs is missing or `password_hash` lacks Argon2id. Docker keeps the build's
+layers to make the next build faster: `docker builder prune` frees that space (for every image built on this machine,
+not only ScourJet's).
 
 ## Manual install, without the script
 

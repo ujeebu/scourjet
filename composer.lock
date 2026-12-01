@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "11c95ca04d5894e3e0db008d038045f0",
+    "content-hash": "0f900522ff382d72e3f82088cb77737a",
     "packages": [
         {
             "name": "doctrine/inflector",
@@ -2050,10 +2050,16 @@
         {
             "name": "taphra/taphra",
             "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/taphra/taphra.git",
+                "reference": "855331cdb1ac106e799872caaa34737a3951e2a3"
+            },
             "dist": {
-                "type": "path",
-                "url": "lib/taphra",
-                "reference": "516e2e60ecf05f78f9362d647d0543c46a864a52"
+                "type": "zip",
+                "url": "https://api.github.com/repos/taphra/taphra/zipball/855331cdb1ac106e799872caaa34737a3951e2a3",
+                "reference": "855331cdb1ac106e799872caaa34737a3951e2a3",
+                "shasum": ""
             },
             "require": {
                 "doctrine/inflector": "^2.1",
@@ -2111,9 +2117,10 @@
             },
             "type": "library",
             "autoload": {
+                "files": [
+                    "taphra/src/helpers.php"
+                ],
                 "psr-4": {
-                    "Taphra\\Ai\\": "packages/ai/src/",
-                    "Taphra\\Billing\\": "packages/billing/src/",
                     "Taphra\\": [
                         "taphra/src/",
                         "packages/container/src/",
@@ -2121,29 +2128,19 @@
                         "packages/db/src/",
                         "packages/l10n/src/",
                         "packages/validator/src/"
-                    ]
-                },
-                "files": [
-                    "taphra/src/helpers.php"
-                ]
+                    ],
+                    "Taphra\\Ai\\": "packages/ai/src/",
+                    "Taphra\\Billing\\": "packages/billing/src/"
+                }
             },
-            "autoload-dev": {
-                "classmap": [
-                    "test/fixtures/app/Config/",
-                    "test/fixtures/app/Controllers/",
-                    "test/fixtures/app/DataStores/",
-                    "test/fixtures/app/Helpers/",
-                    "test/fixtures/app/Lib/",
-                    "test/fixtures/app/Models/"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "authors": [
                 {
                     "name": "Prodacity LLC",
-                    "homepage": "https://taphra.dev"
+                    "homepage": "https://prodacity.com"
                 }
             ],
             "description": "A full-stack PHP framework: MVC, database layer, auth, queues, AI providers, tool-use agents and an MCP server.",
@@ -2159,15 +2156,12 @@
                 "psr-7"
             ],
             "support": {
-                "issues": "https://github.com/taphra/taphra/issues",
-                "source": "https://github.com/taphra/taphra",
                 "docs": "https://taphra.dev/docs/",
-                "security": "https://github.com/taphra/taphra/security/policy"
+                "issues": "https://github.com/taphra/taphra/issues",
+                "security": "https://github.com/taphra/taphra/security/policy",
+                "source": "https://github.com/taphra/taphra"
             },
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
+            "time": "2026-11-30T21:34:00+00:00"
         }
     ],
     "packages-dev": [

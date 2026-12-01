@@ -96,7 +96,7 @@ final class Cli
         $url = self::baseUrl() . '/setup#t=' . $token;
         if ($this->json) { return $this->say(['url' => $url, 'token' => $token, 'expires_at' => $now + SetupState::TOKEN_TTL]); }
         fwrite($this->out, "Open this link within 60 minutes to set up ScourJet:\n\n  {$url}\n\n"
-            . "It works once. You will need an Anthropic key and a Ujeebu key. For a new link, run: scourjet setup:token\n");
+            . "It works once. You will need an AI (a key, or a model on your own machine) and a way to read the web (a Ujeebu key, or the page and search APIs you already use). For a new link, run: scourjet setup:token\n");
         return self::OK;
     }
 

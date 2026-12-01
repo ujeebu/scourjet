@@ -10,7 +10,8 @@ use PHPUnit\Framework\TestCase;
  * release's copy (stamped by release-assets.sh) downloads its source tarball, checks it and builds it, or pulls the image a
  * release stamps; --source builds a folder or a tarball; a copy with nothing to build or pull says so. And release-assets.sh
  * itself: the source tarball of the tag, or of an exported tree's source files (the same file twice), install.sh stamped
- * with its address and checksum, SHA256SUMS.
+ * with its address and checksum, SHA256SUMS; a source without composer.lock, or whose lock names a path package, is refused
+ * (the image build installs every package, Taphra included, from Packagist).
  */
 class InstallerSourceTest extends TestCase
 {
@@ -138,7 +139,7 @@ class InstallerSourceTest extends TestCase
     public function test_release_assets_from_an_exported_tree_hold_its_source_files_only(): void
     {
         $tree = $this->dir . '/export';
-        foreach (['Dockerfile', 'composer.json', 'deploy/selfhost/install.sh', 'deploy/selfhost/compose.yaml', 'deploy/selfhost/release-assets.sh'] as $f) {
+        foreach (['Dockerfile', 'composer.json', 'composer.lock', 'deploy/selfhost/install.sh', 'deploy/selfhost/compose.yaml', 'deploy/selfhost/release-assets.sh'] as $f) {
             @mkdir(dirname("$tree/$f"), 0775, true);
             copy($this->root . '/' . $f, "$tree/$f");
         }
@@ -173,13 +174,27 @@ class InstallerSourceTest extends TestCase
         $this->assertStringContainsString('--ref needs a git checkout', $said);
         [, $code, $said] = $run("$tree/assets");
         $this->assertSame(2, $code, 'the tarball would hold itself');
+
+        // A lock that names a path package (a folder on the machine that made it, as a bundled framework was) cannot be
+        // installed by the image build, which takes every package, Taphra included, from Packagist: refused, no tarball.
+        file_put_contents("$tree/composer.lock", json_encode(['packages' => [
+            ['name' => 'taphra/taphra', 'version' => '1.0.0', 'dist' => ['type' => 'path', 'url' => 'lib/taphra']],
+        ]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        [, $code, $said] = $run($this->dir . '/a4');
+        $this->assertSame(1, $code, $said);
+        $this->assertStringContainsString('composer.lock names a path package', $said);
+        $this->assertFileDoesNotExist($this->dir . '/a4/scourjet-' . self::VERSION . '.tar.gz');
+        unlink("$tree/composer.lock");
+        [, $code, $said] = $run($this->dir . '/a5');
+        $this->assertSame(1, $code, $said);
+        $this->assertStringContainsString('has no composer.lock', $said);
     }
 
     public function test_release_assets_make_the_source_tarball_and_stamp_the_installer(): void
     {
         if (trim((string) shell_exec('command -v git')) === '') { $this->markTestSkipped('release-assets.sh needs git'); }
         $repo = $this->dir . '/repo';
-        foreach (['Dockerfile', 'composer.json', 'deploy/selfhost/install.sh', 'deploy/selfhost/compose.yaml', 'deploy/selfhost/release-assets.sh'] as $f) {
+        foreach (['Dockerfile', 'composer.json', 'composer.lock', 'deploy/selfhost/install.sh', 'deploy/selfhost/compose.yaml', 'deploy/selfhost/release-assets.sh'] as $f) {
             @mkdir(dirname("$repo/$f"), 0775, true);
             copy($this->root . '/' . $f, "$repo/$f");
         }

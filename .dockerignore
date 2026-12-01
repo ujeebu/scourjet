@@ -1,5 +1,5 @@
-# The image's build context: only what the Dockerfile copies (composer files, lib/, app/, bin/, the licences, deploy/selfhost/).
-# Never local state, secrets or a dev vendor/ (its Taphra links point outside the tree).
+# The image's build context: only what the Dockerfile copies (composer files, app/, bin/, the licences, deploy/selfhost/).
+# Never local state, secrets or a dev vendor/ (the image installs its own from Packagist).
 .git
 .github
 .claude

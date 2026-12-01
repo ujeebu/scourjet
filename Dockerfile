@@ -4,9 +4,9 @@
 #   docker build -t scourjet:local .            (from the public export tree: the repository root)
 #
 # Inputs are pinned: both base images by their multi-platform index digest (the tag beside it is for people), the PHP
-# packages by composer.lock, Taphra by the copy under lib/taphra. Debian's packages (nginx, tini, the libraries of the
-# extensions) come from the base image's Debian release at build time. Builds with the classic builder and with
-# BuildKit; both bases publish linux/amd64 and linux/arm64.
+# packages, Taphra (taphra/taphra from Packagist) among them, by composer.lock. Debian's packages (nginx, tini, the
+# libraries of the extensions) come from the base image's Debian release at build time. Builds with the classic builder
+# and with BuildKit; both bases publish linux/amd64 and linux/arm64.
 #
 # At run time (compose.yaml): uid 10001, read-only root, tmpfs for /tmp, /run/scourjet and app/tmp, the data volume at
 # /data, no capabilities, no Docker socket. docs/self-hosted/install.md says the rest.
@@ -36,7 +36,7 @@ RUN set -eux; \
     php -r 'foreach (["intl", "zip", "pcntl", "gd", "mbstring", "curl", "sodium", "posix", "Zend OPcache"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "missing extension $e\n"); exit(1); } } if (!defined("PASSWORD_ARGON2ID")) { fwrite(STDERR, "no PASSWORD_ARGON2ID\n"); exit(1); }'; \
     nginx -v; tini --version
 
-# ── The application: code and vendor/ (no dev packages), Taphra installed from lib/taphra ──
+# ── The application: code and vendor/ (no dev packages), installed by composer from Packagist, Taphra included ──
 FROM base AS build
 ENV COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_HOME=/tmp/composer COMPOSER_CACHE_DIR=/tmp/composer/cache
 # unzip keeps the packages' file modes (this stage is not shipped).
@@ -44,14 +44,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /app
 COPY composer.json composer.lock ./
-COPY lib/ lib/
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
 COPY app/ app/
 COPY bin/ bin/
 RUN set -eux; \
     composer dump-autoload --no-dev --optimize --no-interaction; \
-    # vendor/ holds copies of the path packages (symlink false): lib/ is not needed at run time.
-    rm -rf lib /tmp/composer; \
+    rm -rf /tmp/composer; \
     # app/tmp (Taphra's caches and logs) is a tmpfs at run time; the folders are there without it too.
     mkdir -p app/tmp/Log app/tmp/Filecache; \
     test -f vendor/taphra/taphra/taphra/bootstrap.php

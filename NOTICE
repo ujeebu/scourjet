@@ -2,15 +2,12 @@ ScourJet
 Copyright (C) 2026 Prodacity LLC
 
 ScourJet is licensed under the GNU Affero General Public License, version 3 (see LICENSE), except for the parts
-named in LICENSING.md, which are licensed under the Apache License 2.0 (see LICENSE-APACHE) or the MIT License.
+named in LICENSING.md, which are licensed under the Apache License 2.0 (see LICENSE-APACHE).
 
 This repository includes the following third-party works, each under its own licence. The list of Composer, Go and
-Python dependencies, which are downloaded at install time and not stored here, is in THIRD-PARTY.md.
+Python dependencies, which are downloaded at install time and not stored here, is in THIRD-PARTY.md: the Taphra
+framework (taphra/taphra, MIT License, Copyright (c) 2019-2026 Prodacity LLC) is one of them.
 
-
-Taphra framework
-  lib/taphra/
-  Copyright (c) 2019-2026 Prodacity LLC. MIT License (lib/taphra/LICENSE).
 
 Public Suffix List
   app/Config/engine/public_suffix_list.dat

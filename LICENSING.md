@@ -1,7 +1,9 @@
 # Licensing
 
 ScourJet is open source. Most of it is under the GNU Affero General Public License, version 3 (AGPL-3.0); a few
-parts that other programs are meant to reuse are under the Apache License 2.0; the bundled framework is under MIT.
+parts that other programs are meant to reuse are under the Apache License 2.0. The framework it is built on, Taphra, is
+a separate package under the MIT License: Composer installs it from Packagist (`taphra/taphra`), and it is not stored
+in this repository ([THIRD-PARTY.md](THIRD-PARTY.md) lists it with the other dependencies).
 
 Copyright (C) 2026 Prodacity LLC.
 
@@ -13,7 +15,6 @@ Copyright (C) 2026 Prodacity LLC.
 | `app/Config/data_apis/*.json`: the data-API descriptions (how ScourJet reads a public data API, as data), and their documentation (`docs/self-hosted/data-sources.md`) | Apache-2.0 | [LICENSE-APACHE](LICENSE-APACHE) |
 | `app/Config/knowledge/ujeebu/`: the recipe format (the shape of `recipes.json` and `sites.json`) and the starter set of site recipes in it, with the API description they come with (`swagger.json`) | Apache-2.0 | [LICENSE-APACHE](LICENSE-APACHE) |
 | SDKs for ScourJet's API, wherever they are published | Apache-2.0 | [LICENSE-APACHE](LICENSE-APACHE) |
-| `lib/taphra/`: the Taphra framework, bundled | MIT | [lib/taphra/LICENSE](lib/taphra/LICENSE) |
 | Third-party files and data in the tree (the public suffix list, ISO and CLDR data, htmx, fonts, the provider icons in `app/Static/img/providers/`) | their own licences | [NOTICE](NOTICE), [THIRD-PARTY.md](THIRD-PARTY.md) and [app/Static/img/providers/SOURCES.md](app/Static/img/providers/SOURCES.md) |
 
 The code that reads the Apache-2.0 files (the data-API runner, the recipe reader) is part of the engine and stays

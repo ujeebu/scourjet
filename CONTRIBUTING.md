@@ -11,8 +11,8 @@ Thanks for helping. This guide is short on purpose.
 ## Licence of contributions and the CLA
 
 ScourJet is released under the GNU Affero General Public License v3 ([LICENSE](LICENSE)). A few parts are under the
-Apache License 2.0 and the bundled Taphra framework is under MIT; [LICENSING.md](LICENSING.md) lists which. A
-contribution to a file is released under that file's licence.
+Apache License 2.0; [LICENSING.md](LICENSING.md) lists which. A contribution to a file is released under that file's
+licence.
 
 Before we can merge your first pull request, you sign our Contributor License Agreement ([docs/legal/CLA.md](docs/legal/CLA.md)),
 once, for all your contributions. The CLA bot ([.github/workflows/cla.yml](.github/workflows/cla.yml)) comments on your
@@ -32,7 +32,8 @@ writing to [support@ujeebu.com](mailto:support@ujeebu.com) first.
 ## Setting up
 
 You need PHP 8.4 with the `mbstring`, `intl`, `zip`, `pcntl`, `gd` and `pdo_sqlite` extensions, and Composer.
-Everything else, including the Taphra framework (`lib/taphra`), is in the repository or comes from Composer.
+Everything else is in the repository or comes from Composer, the Taphra framework included (`taphra/taphra`, from
+Packagist).
 
 ```bash
 composer install
@@ -53,8 +54,8 @@ reaped. Some tests need more and skip, each saying why, when it is missing:
 The Go layer (`go/`, optional) has its own tests: `cd go && go test ./...`; the ones that need PostgreSQL skip
 without it.
 
-To change the framework, edit `lib/taphra` and run `composer install` again (the packages are copied into
-`vendor/`, not linked).
+A change to the framework itself goes to Taphra's own repository,
+[github.com/taphra/taphra](https://github.com/taphra/taphra); ScourJet takes it with its next release from Packagist.
 
 ## Making a change
 
