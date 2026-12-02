@@ -13,6 +13,8 @@ $pick = static fn(string $key, int $fallback): int => (is_numeric($b[$key] ?? nu
 $llmCap = (float) ($b['llm_budget_monthly_usd'] ?? 0);
 $hostedCost = \App\Lib\Account\CostDisplay::hosted();
 $plateauRead = \App\Lib\Engine\EngineChoice::of((array) ($dataset['sources'] ?? [])) === \App\Lib\Engine\EngineChoice::V1;
+// Credits mean something here (hosted, or a Ujeebu key: CreditsService::apply): else no credit cap nor "ask me past" in credits.
+$credited = \App\Lib\Credits\CreditsService::apply((string) ($dataset['workspaceId'] ?? 'default'));
 $v = [
     'max_rows' => $pick('max_rows', (int) $limits['max_rows']),
     'max_credits' => $pick('max_credits', (int) $limits['max_credits']),
@@ -30,18 +32,18 @@ $timeLimit = \App\Lib\Harvester\Domain\TimeLimit::ofBudget($b);
 [$timeN, $timeUnit] = \App\Lib\Harvester\Domain\TimeLimit::formValue($timeLimit);
 $groups = [
     'Size and spend' => [
-        ['max_rows', 'Row cap', 1, 'rows'], ['max_credits', 'Max credits', 1, 'credits'],
+        ['max_rows', 'Row cap', 1, 'rows'], ...($credited ? [['max_credits', 'Max credits', 1, 'credits']] : []),
         ['max_cycles', 'Max runs', 1, 'runs'],
     ],
-    'Ask me first' => [['ask_credits', 'Past', 1, 'credits'], ['ask_minutes', 'Or past', 1, 'min']],
-    'Each month' => [['max_credits_monthly', 'Monthly credits', 0, '0 = none']],
+    'Ask me first' => [...($credited ? [['ask_credits', 'Past', 1, 'credits'], ['ask_minutes', 'Or past', 1, 'min']] : [['ask_minutes', 'Past', 1, 'min']])],
+    'Each month' => $credited ? [['max_credits_monthly', 'Monthly credits', 0, '0 = none']] : [],
     'Reading' => [...($plateauRead ? [['plateau_tolerance_pct', 'Plateau tolerance', 1, '%']] : []), ['cache_ttl_days', 'Reuse saved pages for', 1, 'days', (int) ($cacheTtlMax ?? \App\Lib\Harvester\Read\PageRetention::MAX_SETTING)]],
 ];
 // Hosted, credits include AI wherever they are shown, and the search's credit limits count them that way (LimitCredits).
 $hints = [
     'Size and spend' => 'The search stops at a cap. A run also ends at its time limit.' . ($hostedCost ? ' Credits include AI.' : ''),
     'Ask me first' => 'The search asks you before a run would go past these.' . ($hostedCost ? ' Credits include AI.' : ''),
-    'Each month' => $hostedCost ? 'AI use is charged in credits from your balance, so the credit limits cover it.' : 'Both reset each month. 0 means no cap.',
+    'Each month' => $hostedCost ? 'AI use is charged in credits from your balance, so the credit limits cover it.' : ($credited ? 'Both reset each month. 0 means no cap.' : 'It resets each month. 0 means no cap.'),
     'Reading' => ($plateauRead ? 'A run ends once that share of seeds finds nothing new. ' : '') . 'A page newer than this is read from its saved copy, not paid for twice; Find more and scheduled repeats read pages fresh.',
 ];
 ?>
@@ -50,10 +52,10 @@ $hints = [
   <?= $card('limits', 'Limits each time it starts') ?>
     <dl class="sum">
       <dt>Rows</dt><dd>up to <span class="n"><?= $n($v['max_rows']) ?></span></dd>
-      <dt>Credits</dt><dd>up to <span class="n"><?= $n($v['max_credits']) ?></span> · ask me past <span class="n"><?= $n($v['ask_credits']) ?></span></dd>
+      <?php if ($credited): ?><dt>Credits</dt><dd>up to <span class="n"><?= $n($v['max_credits']) ?></span> · ask me past <span class="n"><?= $n($v['ask_credits']) ?></span></dd><?php endif ?>
       <dt>Time</dt><dd>stops after <span class="n"><?= $h(\App\Lib\Harvester\Domain\TimeLimit::said($timeLimit)) ?></span> · ask me past <span class="n"><?= $n($v['ask_minutes']) ?></span> min</dd>
       <dt>Runs</dt><dd>up to <span class="n"><?= $n($v['max_cycles']) ?></span></dd>
-      <dt>Monthly</dt><dd><?= $v['max_credits_monthly'] > 0 ? 'up to <span class="n">' . $n($v['max_credits_monthly']) . '</span> credits' : 'no credit cap' ?><?php if (!$hostedCost): ?> · <?= $llmCap > 0 ? 'AI up to $' . $h(number_format($llmCap, 2)) : 'no AI cap' ?><?php endif ?></dd>
+      <dt>Monthly</dt><dd><?php if ($credited): ?><?= $v['max_credits_monthly'] > 0 ? 'up to <span class="n">' . $n($v['max_credits_monthly']) . '</span> credits' : 'no credit cap' ?><?php endif ?><?php if (!$hostedCost): ?><?= $credited ? ' · ' : '' ?><?= $llmCap > 0 ? 'AI up to $' . $h(number_format($llmCap, 2)) : 'no AI cap' ?><?php endif ?></dd>
       <dt>Reading</dt><dd><?php if ($plateauRead): ?>a run ends when <span class="n"><?= (int) $v['plateau_tolerance_pct'] ?></span>% of seeds find nothing new · <?php endif ?>saved pages reused for <span class="n"><?= $n($v['cache_ttl_days']) ?></span> <?= $v['cache_ttl_days'] === 1 ? 'day' : 'days' ?></dd>
     </dl>
     <?= $savedNote('limits', $active ? 'The search uses them from its next run.' : 'Applies from the next run.') ?>
@@ -76,7 +78,8 @@ $hints = [
           <?php endif ?>
           <?php if ($legend === 'Each month' && !$hostedCost): ?>
           <label class="field"><span>LLM cap per month</span>
-            <span class="unit"><input type="number" name="budget[llm_budget_monthly_usd]" min="0" step="0.5" value="<?= $h(rtrim(rtrim(number_format($llmCap, 2, '.', ''), '0'), '.')) ?>" inputmode="decimal"><small>$ · 0 = none</small></span>
+            <span class="unit"><input type="number" name="budget[llm_budget_monthly_usd]" min="0" step="0.01" value="<?= $h(\App\Lib\Account\Dollars::field($llmCap)) ?>" inputmode="decimal"<?= isset($errors['llm_budget_monthly_usd']) ? ' aria-invalid="true"' : '' ?>><small>$ · 0 = none</small></span>
+            <?= $err('llm_budget_monthly_usd') ?>
           </label>
           <?php endif ?>
         </div>

@@ -115,12 +115,19 @@ class CostsPageTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('#Total <small>· 3 searches</small></span><span class="num n credits">60 credits</span><span class="num n llm">\$1\.50</span>#', $body);
     }
 
-    /** A dataset with $n runs (all stored as cycle 1, as a search's passes are), one day apart. */
+    /**
+     * A dataset with $n runs (all stored as cycle 1, as an older record's passes are), one day apart, and the first one's 10
+     * rows (a run alone with its number counts its rows as the table has them; runs sharing one say their summaries).
+     */
     private function seedCycles(int $n): string
     {
         $svc = RunServiceFactory::fileBacked($this->tmpDir);
         RunServiceProvider::set($svc);
         $ds = $svc->createCustomDataset(WorkspaceContext::default(), 'Dentists in Rabat', [['name' => 'name', 'type' => 'string']]);
+        $rows = new \App\Lib\Harvester\Repository\File\FileRowRepository($this->tmpDir . '/rows');
+        for ($r = 0; $r < 10; $r++) {
+            $rows->saveWithNextRev(new \App\Lib\Harvester\Domain\DatasetRow("row$r", $ds->id, 1, ['name' => "Dentist $r"], [], [], 50, 'pending', null, "name:$r"));
+        }
         $runs = new \App\Lib\Harvester\Repository\File\FileRunRepository($this->tmpDir . '/runs');
         for ($i = 1; $i <= $n; $i++) {
             $day = sprintf('2026-10-%02d', $i);
@@ -166,6 +173,28 @@ class CostsPageTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('/\.cbars \.cb \{[^}]*max-width: 36px/', (string) file_get_contents(dirname(__DIR__, 2) . '/app/Static/css/sj.css'), 'a bar never fills the card');
     }
 
+    public function test_per_cycle_chart_counts_the_rows_the_table_has_never_the_leads_held_past_the_row_limit(): void
+    {
+        // The run stored 17 (its summary's newRows): 8 results, 8 leads held past the row limit, 1 cut by the person.
+        $svc = RunServiceFactory::fileBacked($this->tmpDir);
+        RunServiceProvider::set($svc);
+        $ds = $svc->createCustomDataset(WorkspaceContext::default(), 'Bike shops in Utrecht', [['name' => 'name', 'type' => 'string']]);
+        $rows = new \App\Lib\Harvester\Repository\File\FileRowRepository($this->tmpDir . '/rows');
+        for ($i = 0; $i < 17; $i++) {
+            [$state, $reason, $notes] = match (true) {
+                $i < 8 => ['pending', null, []],
+                $i < 16 => ['cut', \App\Lib\Harvester\Service\RelevanceCuts::HELD, [\App\Lib\Harvester\Service\RelevanceCuts::HELD_NOTE => ['cut' => true]]],
+                default => ['cut', 'not a repair shop', []],
+            };
+            $rows->saveWithNextRev(new \App\Lib\Harvester\Domain\DatasetRow("b$i", $ds->id, 1, ['name' => "Shop $i"], [], [], 50, $state, $reason, "name:$i", notes: $notes));
+        }
+        (new \App\Lib\Harvester\Repository\File\FileRunRepository($this->tmpDir . '/runs'))->save(new \App\Lib\Harvester\Domain\Run(
+            'run1', $ds->id, 'pv1', 1, \App\Lib\Harvester\Domain\RunStatus::Complete, '2026-12-02T09:00:00Z', '2026-12-02T09:01:00Z', ['newRows' => 17], null));
+        [$chart] = $this->cycleChart();
+        $this->assertStringContainsString('title="Run 1, 2026-12-02: 8 new rows"', $chart);
+        $this->assertStringContainsString('<b class="cv n">8</b>', $chart);
+    }
+
     public function test_per_cycle_chart_with_twelve_cycles_numbers_each_bar_once(): void
     {
         $this->seedCycles(12);
@@ -207,6 +236,39 @@ class CostsPageTest extends ScourjetHttpTestCase
         $body = $this->get('/usage')->assertOk()->getBody();
         $this->assertStringContainsString('<b class="pname">' . \App\Lib\Settings\ProviderIcons::svg('ujeebu') . 'Ujeebu</b>', $body);
         $this->assertStringContainsString('<b>Data providers</b>', $body, 'the blended meter names no provider: no icon');
+    }
+
+    /**
+     * A self-hosted install on Serper and ScrapingBee, no Ujeebu (QA A-2): Usage said 0 credits and "No spend yet" by provider
+     * although its runs recorded what each provider cost. It says their dollars, by provider and by search, and no credit figure.
+     */
+    public function test_without_ujeebu_the_providers_spend_is_said_in_dollars_by_provider_and_never_as_credits(): void
+    {
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['connections' => [
+            'serper' => ['adapter' => 'serper', 'key' => 'serper-key-1234567'], 'scrapingbee' => ['adapter' => 'scrapingbee', 'key' => 'bee-key-1234567'],
+        ]]);
+        $svc = RunServiceFactory::fileBacked($this->tmpDir);
+        RunServiceProvider::set($svc);
+        $ds = $svc->createCustomDataset(WorkspaceContext::default(), 'Public libraries in Delft', [['name' => 'name', 'type' => 'string']]);
+        $runs = new \App\Lib\Harvester\Repository\File\FileRunRepository($this->tmpDir . '/runs');
+        $at = gmdate('Y-m-d\TH:i:s\Z');
+        $runs->save(new \App\Lib\Harvester\Domain\Run('run1', $ds->id, 'pv1', 1, \App\Lib\Harvester\Domain\RunStatus::Complete, $at, $at,
+            ['newRows' => 4, 'credits' => 0, 'providers' => ['serper' => ['requests' => 3, 'usd' => 0.03], 'scrapingbee' => ['requests' => 6, 'usd' => 0.02]]], null));
+        (new \App\Lib\Harvester\Repository\File\FileCostRepository($this->tmpDir . '/cost'))->record(new \App\Lib\Harvester\Domain\CostEntry('ai1', $ds->id, 'run1', 'LLM', 'llm:tokens', 10.0, $at));
+
+        $body = $this->get('/usage')->assertOk()->getBody();
+        $this->assertStringContainsString('<div class="k">Provider cost</div>', $body);
+        $this->assertMatchesRegularExpression('#<div class="k">Provider cost</div>\s*<div class="v n">\$0\.05</div>#', $body);
+        $this->assertStringNotContainsString('Credits used', $body);
+        $this->assertStringNotContainsString('No spend yet.', $body);
+        $this->assertStringContainsString('<h3>Daily provider cost</h3>', $body);
+        $this->assertStringContainsString('<h3>Where your spend went</h3>', $body);
+        $byProvider = substr($body, (int) strpos($body, '<h3>By provider</h3>'));
+        $this->assertMatchesRegularExpression('#Serper</b>\s*<span class="num n">\$0\.03</span>\s*<span class="pct n">60%</span>#', $byProvider);
+        $this->assertMatchesRegularExpression('#ScrapingBee</b>\s*<span class="num n">\$0\.02</span>\s*<span class="pct n">40%</span>#', $byProvider);
+        $this->assertMatchesRegularExpression('#<span class="num n credits">\$0\.05</span>\s*<span class="num n llm">\$0\.01</span>#', $body, 'the search: its providers, its AI');
+        $this->assertDoesNotMatchRegularExpression('#\d credits?\b#', strip_tags(substr($body, (int) strpos($body, 'id="usage-credits"'), (int) strpos($body, 'id="usage-storage"') - (int) strpos($body, 'id="usage-credits"'))),
+            'no credit figure anywhere on the tab');
     }
 
     public function test_long_search_names_are_shortened_on_a_word_boundary_with_the_full_name_in_a_title(): void

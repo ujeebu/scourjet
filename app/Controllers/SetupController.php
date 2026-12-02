@@ -130,7 +130,7 @@ class SetupController extends AppController
         $store = RoutingStore::app();
         $r = $store->routing();
         $s = (new SettingsStore())->get('default');
-        $budget = (int) ($s['llm']['budget_monthly_usd'] ?? 0);
+        $budget = (float) ($s['llm']['budget_monthly_usd'] ?? 0);
         $has = static fn(string $id): bool => ($r->connection($id)?->key ?? '') !== '';
         $compat = $r->connection('compatible');
         $firstAi = $r->attempts('planner')[0][0] ?? null;
@@ -147,7 +147,7 @@ class SetupController extends AppController
             'plannerModel' => (string) ($values['planner_model'] ?? ($compat?->options['planner_model'] ?? '')),
             'readerModel' => (string) ($values['reader_model'] ?? ($compat?->options['reader_model'] ?? '')),
             'free' => array_key_exists('free', $values) ? (bool) $values['free'] : ($compat?->rates() === [0.0, 0.0]),
-            'budget' => (string) ($values['ai_limit'] ?? ($budget > 0 ? $budget : self::DEFAULT_AI_LIMIT)),
+            'budget' => (string) ($values['ai_limit'] ?? ($budget > 0 ? \App\Lib\Account\Dollars::field($budget) : self::DEFAULT_AI_LIMIT)),
         ];
     }
 
@@ -196,7 +196,9 @@ class SetupController extends AppController
                 'options' => ['reader_model' => $in('reader_model'), 'planner_model' => $in('planner_model') ?: $in('reader_model')]
                     + (!empty($_POST['free']) ? ['rates' => ['input' => 0, 'output' => 0]] : [])];
         }
-        if ($limit === '' || !is_numeric($limit) || (float) $limit < 0 || (float) $limit > 100000) { $errors['ai_limit'] = 'Give a number of dollars, like 10. 0 means no limit.'; }
+        // Dollars and cents (Dollars::limit: "10", "2.50"), never more than two decimals.
+        $amount = \App\Lib\Account\Dollars::limit($limit);
+        if ($amount === null) { $errors['ai_limit'] = 'Give an amount in dollars, like 10 or 2.50. 0 means no limit.'; }
         if ($errors !== []) {
             return $this->localPage('keys', $this->keyVars($errors, ['mode' => $mode, 'search' => $search, 'pages' => $pages, 'ai' => $ai, 'ai_limit' => $limit,
                 'endpoint' => $in('endpoint'), 'planner_model' => $in('planner_model'), 'reader_model' => $in('reader_model'), 'free' => !empty($_POST['free'])]), 'Choose your providers', 422);
@@ -222,7 +224,7 @@ class SetupController extends AppController
                 'reader' => array_map(static fn(string $id): array => ['connection' => $id, 'model' => ''], $one($ai)),
             ]);
         }
-        (new SettingsStore())->save('default', ['llm' => ['budget_monthly_usd' => (int) round((float) $limit)]]);
+        (new SettingsStore())->save('default', ['llm' => ['budget_monthly_usd' => $amount ?? 0]]);
         return $this->redirectTo('/first-run/finish');
     }
 

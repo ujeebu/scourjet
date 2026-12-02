@@ -40,7 +40,7 @@ elseif ($tab === 'llm'):
       <p class="hint">Blocks new runs once this month's AI spend reaches it. 0 = off. Calls at rates ScourJet does not know (an OpenAI-compatible endpoint with no rates set) are capped by tokens instead, each run. The AI's providers and models are in <a href="/settings?tab=routing">Routing</a>.</p>
       <div class="money">
         <span aria-hidden="true">$</span>
-        <input type="number" name="budget_monthly_usd" min="0" step="1" aria-label="Monthly AI limit in dollars" value="<?= $h((string) ($values['budget_monthly_usd'] ?? ($llm['budget_monthly_usd'] ?? 0))) ?>"<?= $inv('budget_monthly_usd') ?>>
+        <input type="number" name="budget_monthly_usd" min="0" step="0.01" inputmode="decimal" aria-label="Monthly AI limit in dollars" value="<?= $h(isset($values['budget_monthly_usd']) ? (string) $values['budget_monthly_usd'] : \App\Lib\Account\Dollars::field((float) ($llm['budget_monthly_usd'] ?? 0))) ?>"<?= $inv('budget_monthly_usd') ?>>
         <span class="hint">/ month &middot; 0 = no limit</span>
       </div>
       <?= $err('budget_monthly_usd') ?>

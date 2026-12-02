@@ -61,7 +61,7 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertStringContainsString('New searches start once you choose the AI and add a way to read pages.', $out['home']['why']);
             $this->assertTrue($out['home']['start'], 'Start is off');
             $this->assertSame('/first-run/keys', $out['home']['link']);
-            $this->assertSame(['When a search plans or runs', 'On its own', 'Never', 'Kept on this machine', 'Robots'], $out['privacy']);
+            $this->assertSame(['When a search plans or runs', 'On its own', 'When you install or upgrade', 'Never', 'Kept on this machine', 'Robots'], $out['privacy']);
             $this->assertContains('Sign out', $out['menu']);
             $this->assertContains('What leaves this machine', $out['menu']);
             $this->assertSame('You are signed out.', trim($out['signedOut']));

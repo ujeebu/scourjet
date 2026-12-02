@@ -47,17 +47,16 @@ $sameName = $userKey && $identity !== null && $keyCols === [$identity];
       </form>
     <?php endif ?>
     <?= $savedNote('duplicates-rule', $active ? 'The next run merges the rows found so far that match, then searches.' : 'Applies from the next run, to the rows found so far too.') ?>
-    <?php if (is_array($review ?? null)): ?>
+    <?php if (is_array($review ?? null) || $saved === 'duplicates'): ?>
     <div class="dup-review" id="dup-review">
-      <?php (static function (string $datasetId, array $plan): void { include __DIR__ . '/_duplicates_preview.tpl.php'; })($datasetId, $review); ?>
-    </div>
-    <?php elseif ($saved === 'duplicates'): ?>
-    <div class="dup-review" id="dup-review">
-      <?php if (($duplicatesDismissed ?? null) !== null): $nd = (int) $duplicatesDismissed; ?>
+      <?php if ($saved !== 'duplicates'): ?>
+      <?php elseif (($duplicatesDismissed ?? null) !== null): $nd = (int) $duplicatesDismissed; ?>
       <p class="msg ok" role="status"><?= $nd === 1 ? 'Dismissed 1 pair. Its rows stay apart and are not offered again.' : 'Dismissed ' . $nd . ' pairs. Their rows stay apart and are not offered again.' ?></p>
       <?php else: ?>
       <p class="msg ok" role="status"><?= ($duplicatesMerged ?? 0) === 1 ? 'Merged 1 pair of rows.' : 'Merged ' . (int) ($duplicatesMerged ?? 0) . ' pairs of rows.' ?><?= ($duplicatesSkipped ?? 0) > 0 ? ' ' . (int) $duplicatesSkipped . ((int) $duplicatesSkipped === 1 ? ' pair changed since the preview and was left as it is.' : ' pairs changed since the preview and were left as they are.') : '' ?></p>
       <?php endif ?>
+      <?php /* After a likely pair's answer, the pairs left to answer (RunService::mergeLikelyPairs, DuplicateCheck::dismiss). */ ?>
+      <?php if (is_array($review ?? null)) { (static function (string $datasetId, array $plan): void { include __DIR__ . '/_duplicates_preview.tpl.php'; })($datasetId, $review); } ?>
     </div>
     <?php endif ?>
   </section>

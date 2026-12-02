@@ -184,6 +184,21 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $this->get('/datasets/' . $id)->assertOk()->assertSee('Stopped by you');
     }
 
+    public function test_a_plan_cancelled_before_its_first_run_says_what_planning_spent(): void
+    {
+        // A self-hosted install's bookstores in Montréal: cancelled at the plan, the card said "nothing was read or spent"
+        // beside the $0.02 of AI planning had used (QA A-7).
+        $id = $this->seed(['status' => 'waiting']);
+        (new \App\Lib\Harvester\Repository\File\FileCostRepository($this->tmpDir . '/cost'))->record(new \App\Lib\Harvester\Domain\CostEntry(
+            'plan1', $id, '', 'LLM', \App\Lib\Harvester\Service\BudgetLedger::PLANNING_OP, 20.0, gmdate('Y-m-d\TH:i:s\Z')));
+        $this->post('/datasets/' . $id . '/search/stop')->assertRedirect('/datasets/' . $id);
+        $this->assertSame(['done', 'stopped_by_user', 0], [$this->state($id)->status, $this->state($id)->stopReason, $this->state($id)->passes]);
+        $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
+        $this->assertStringContainsString('Cancelled before it ran', $body);
+        $this->assertStringContainsString('Stopped by you before the first run. Planning used $0.02 of AI; nothing else was read or spent. Find more starts it from the same plan.', $body);
+        $this->assertStringNotContainsString('so nothing was read or spent', $body);
+    }
+
     public function test_approve_continues_search(): void
     {
         $id = $this->seed([

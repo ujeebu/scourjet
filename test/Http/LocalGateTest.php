@@ -148,7 +148,10 @@ class LocalGateTest extends ScourjetHttpTestCase
         $this->assertSame('/setup', $this->browse('GET', '/searches', [], ['HX-Request' => 'true'])->getHeader('HX-Redirect'));
         $this->assertSame(401, $this->browse('GET', '/searches/palette.json')->getStatus());
         $this->browse('GET', '/health')->assertOk();
-        $this->browse('GET', '/privacy')->assertOk()->assertSee('What leaves this machine')->assertSee('No telemetry');
+        $this->browse('GET', '/privacy')->assertOk()->assertSee('What leaves this machine')->assertSee('No telemetry')
+            // What installing downloads, as the installer does it (QA A-10): the source archive, checked, built here.
+            ->assertSee("downloads the release's source archive from GitHub and checks it against the checksum it carries, then builds the ScourJet image on this machine", false)
+            ->assertDontSee('downloads only the ScourJet image');
         $setup = $this->browse('GET', '/setup')->assertOk()->assertSee('ScourJet needs three things')->assertSee('An AI:')->assertSee('A web search:')->assertSee('A page reader:')->assertSee('ScrapingBee');
         $this->assertSame('no-store', $setup->getHeader('Cache-Control'));
         $this->assertStringContainsString('/js/setup.js', $setup->getBody());
@@ -287,7 +290,7 @@ class LocalGateTest extends ScourjetHttpTestCase
         $again->assertSee('Saved. Paste a new key to replace it');
         $this->browse('GET', '/first-run/finish')->assertDontSee('New searches start once you add');
         $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'recommended', 'anthropic' => 'has space inside', 'ai_limit' => 'x'])->assertStatus(422)
-            ->assertSee('does not look like an Anthropic key')->assertSee('Give a number of dollars');
+            ->assertSee('does not look like an Anthropic key')->assertSee('Give an amount in dollars, like 10 or 2.50');
     }
 
     public function test_the_keys_step_shows_each_providers_icon_before_its_name(): void

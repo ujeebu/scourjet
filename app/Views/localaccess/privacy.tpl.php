@@ -7,7 +7,9 @@
  * daily only once a Ujeebu key is set, the key never sent with them, and a failed copy never replaces a good one
  * (bin/scourjet-scheduler.php, Harvester\Knowledge\KnowledgeSync::allowed);
  * the model lists daily (ModelCatalog::refreshAll); AI recordings 90 days (harvester.yml llm.retention_days); the planning
- * log off self-hosted (Engine\Log\LogSwitch); page reveals off unless the parked switch is on (so not named here).
+ * log off self-hosted (Engine\Log\LogSwitch); page reveals off unless the parked switch is on (so not named here); what installing
+ * downloads (deploy/selfhost/install.sh: the release's source archive checked against its SHA-256, the Dockerfile's base images
+ * by digest, Debian's packages and composer.lock's, or a published image by digest).
  * Change this page when any of them changes. Vars ($vv): signedIn.
  */
 extract((array) ($vv ?? []));
@@ -33,9 +35,14 @@ extract((array) ($vv ?? []));
     <li><b>Notifications you set up</b>: email through the mail server you enter, and the webhook address you enter.</li>
   </ul>
 
+  <h2>When you install or upgrade</h2>
+  <ul>
+    <li><b>The installer</b> downloads the release's source archive from GitHub and checks it against the checksum it carries, then builds the ScourJet image on this machine. The build downloads its two base images (PHP and Composer, each pinned by its digest), Debian's packages and the PHP packages named in the release's lock file. A release that publishes its image is pulled instead, by its digest.</li>
+  </ul>
+
   <h2>Never</h2>
   <ul>
-    <li>No telemetry, no usage statistics and no update check. Installing downloads only the ScourJet image.</li>
+    <li>No telemetry, no usage statistics and no update check.</li>
   </ul>
 
   <h2>Kept on this machine</h2>

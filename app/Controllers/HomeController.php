@@ -78,6 +78,8 @@ class HomeController extends AppController
             'prompt'   => mb_substr(trim(is_scalar($in['prompt'] ?? null) ? (string) $in['prompt'] : ''), 0, $flashed ? SearchesController::FLASH_PROMPT_MAX : SearchesController::PROMPT_BACK_MAX),
             'maxRows'  => max(0, (int) (is_scalar($in['max_rows'] ?? null) ? $in['max_rows'] : 0)),
             'askCredits' => max(0, (int) (is_scalar($in['ask_credits'] ?? null) ? $in['ask_credits'] : 0)),
+            // Credits mean something here (hosted, or a Ujeebu key): else no "Ask me past N credits" (CreditsService::apply).
+            'creditsApply' => \App\Lib\Credits\CreditsService::apply($this->resolveWorkspace()->id),
             // The run's time limit a refused start chose (one of the form's choices, else the default: the view decides).
             'maxSeconds' => max(0, (int) (is_scalar($in['max_seconds'] ?? null) ? $in['max_seconds'] : 0)),
             'stopAfter' => is_scalar($in['stop_after'] ?? null) ? mb_substr(trim((string) $in['stop_after']), 0, 24) : '',

@@ -15,8 +15,29 @@ class HomePageTest extends ScourjetHttpTestCase
         return $svc;
     }
 
+    /** The install has a Ujeebu key: its credits are metered, so the composer asks past a number of them. */
+    private function ujeebu(): void
+    {
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['providers' => ['ujeebu' => 'test-key-never-used']]);
+    }
+
+    public function test_without_ujeebu_the_composer_asks_past_no_credits(): void
+    {
+        // A self-hosted install on Serper and ScrapingBee (QA A-2): they bill in their own units, so no credit is metered.
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['connections' => [
+            'serper' => ['adapter' => 'serper', 'key' => 'serper-key-1234567'], 'scrapingbee' => ['adapter' => 'scrapingbee', 'key' => 'bee-key-1234567'],
+        ]]);
+        $this->svc();
+        $body = $this->get('/')->assertOk()->getBody();
+        $this->assertStringNotContainsString('name="limits[ask_credits]"', $body);
+        $this->assertStringNotContainsString('Ask me past', $body);
+        $this->assertStringContainsString('name="limits[max_rows]"', $body);
+        $this->assertStringContainsString("(form.elements['limits[ask_credits]'] || {}).value", $body, 'the draft is kept without it');
+    }
+
     public function test_root_renders_home_composer_not_redirect(): void
     {
+        $this->ujeebu();
         $this->svc();
         $this->get('/')
              ->assertOk()
@@ -155,6 +176,7 @@ class HomePageTest extends ScourjetHttpTestCase
 
     public function test_the_composer_offers_the_run_time_limit_as_a_free_form_time_showing_20_min(): void
     {
+        $this->ujeebu();
         $this->svc();
         $body = $this->get('/')->assertOk()->getBody();
         $this->assertStringContainsString('<label class="limit">Stop after <input class="n t" type="text" name="limits[stop_after]" value="20 min" size="7" maxlength="24" '

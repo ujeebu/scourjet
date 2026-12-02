@@ -9,7 +9,10 @@
  *            $perDataset (each: name,id,used,monthly,lines[label,credits; self-hosted an action's AI: usd instead;
  *            hosted an action whose debit is held: note "not charged yet"]), $hostedTotal (hosted: the searches' credits added up),
  *            $daily ([day,credits]), $entries, $byKey (hosted, API open: each key's month),
- *            $unattributed (self-hosted: data credits no line names a provider for, said apart from the providers)
+ *            $unattributed (self-hosted: data credits no line names a provider for, said apart from the providers),
+ *            $creditsApply (false self-hosted without a Ujeebu key or any credit recorded: the page says its spend in dollars,
+ *            never a credit figure), $byProviderUsd (self-hosted: each search and page provider's dollars and calls, the
+ *            runs' records), $providerUsd (their sum), $dailyUsd ([day, usd]: their dollars a day)
  */
 $monthlyTotal = $monthlyTotal ?? 0.0;
 $usedTotal    = $usedTotal ?? 0.0;
@@ -31,6 +34,10 @@ foreach ($projects as $p) { if (($p['id'] ?? '') === $selected) { $selectedName 
 $n0 = fn($v): string => number_format((float) $v, 0);
 $llmUsd = $llmUsd ?? 0.0;
 $usd = static fn($v): string => \App\Lib\Account\Dollars::amount((float) $v);   // the one money formatter: "$0.42", "under $0.01"
+// Self-hosted with providers that bill in their own units (no Ujeebu key, no credit recorded): every figure in dollars.
+$dollars = !$isHosted && !($creditsApply ?? true);
+$byProviderUsd = array_values(array_filter((array) ($byProviderUsd ?? []), static fn($p): bool => is_array($p) && (float) ($p['usd'] ?? 0) > 0));
+$providerUsd = (float) ($providerUsd ?? 0.0);
 
 // The passes, in the words of the rest of the app: run, ran to the end, running now; and the passes
 // that stopped at a limit (a pass's credit or time limit, the monthly cap).
@@ -42,13 +49,20 @@ $cards = \App\Lib\Account\CostDisplay::hosted() ? [
     ['label' => 'Credits used',      'value' => $hostedTotal !== null ? $n0($hostedTotal) : $n0($usedTotal), 'sub' => 'searches and AI, from your balance'],
     ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
     $passesCard, $limitCard,
+] : ($dollars ? [
+    ['label' => 'Provider cost',     'value' => $usd($providerUsd), 'sub' => 'search and page providers, at their rates'],
+    ['label' => 'LLM cost',          'value' => $usd($llmUsd), 'sub' => 'your model, billed by your provider'],
+    ['label' => 'Cost a row',        'value' => ($totalRows ?? 0) > 0 ? $usd(($providerUsd + $llmUsd) / (int) $totalRows) : $usd(0), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
+    $passesCard, $limitCard,
 ] : [
     ['label' => 'Credits used',      'value' => $n0($usedTotal), 'sub' => 'data providers, counted and capped'],
     ['label' => 'LLM cost',          'value' => $usd($llmUsd), 'sub' => 'your model, billed by your provider'],
     ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
     $passesCard, $limitCard,
-];
+]);
 
+// The daily chart: the providers' dollars a day without credits, else the credits.
+if ($dollars) { $daily = array_map(static fn(array $d): array => ['day' => $d['day'], 'credits' => (float) $d['usd']], (array) ($dailyUsd ?? [])); }
 $dailyMax = 0.0;
 foreach ($daily as $d) { $dailyMax = max($dailyMax, (float) $d['credits']); }
 
@@ -56,7 +70,9 @@ $provTotal = array_sum($byProvider);
 
 // "Where your credits went" must scale to hundreds of projects: biggest spenders first
 // (the answer is above the fold), then cap the visible set with a "show all" expander.
-usort($perDataset, fn($a, $b) => ((float) ($b['used'] ?? 0)) <=> ((float) ($a['used'] ?? 0)));
+usort($perDataset, $dollars
+    ? fn($a, $b) => ((float) ($b['providersUsd'] ?? 0) + (float) ($b['llm'] ?? 0)) <=> ((float) ($a['providersUsd'] ?? 0) + (float) ($a['llm'] ?? 0))
+    : fn($a, $b) => ((float) ($b['used'] ?? 0)) <=> ((float) ($a['used'] ?? 0)));
 $costCap   = 10;      // rows shown before "Show all"
 $costScroll = 12;     // longer than this and the list scrolls inside its card
 $costTotal = count($perDataset);
@@ -91,7 +107,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
   </div>
 
   <div class="tabrow usage-tabs" role="tablist" aria-label="<?= ta('Usage') ?>">
-    <a href="#credits" role="tab" id="usage-tab-credits" aria-controls="usage-credits" aria-selected="true"><?= $h(t('Credits')) ?></a>
+    <a href="#credits" role="tab" id="usage-tab-credits" aria-controls="usage-credits" aria-selected="true"><?= $h($dollars ? 'Spend' : t('Credits')) ?></a>
     <a href="#storage" role="tab" id="usage-tab-storage" aria-controls="usage-storage" aria-selected="false" tabindex="-1"><?= $h(t('Storage')) ?></a>
   </div>
 
@@ -133,10 +149,10 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
     <!-- Charts -->
     <div class="split flat sect">
       <div class="panel divr">
-        <div class="ph"><h3>Daily credits</h3><span class="hint n">last 14 days</span></div>
+        <div class="ph"><h3><?= $dollars ? 'Daily provider cost' : 'Daily credits' ?></h3><span class="hint n">last 14 days</span></div>
         <div class="bars soft">
           <?php foreach ($daily as $d): $hp = $dailyMax > 0 ? max(2, (int) round((float) $d['credits'] / $dailyMax * 100)) : 2; ?>
-            <div title="<?= $h($d['day'] . ': ' . $n0($d['credits']) . ' credits') ?>"><i style="height:<?= $hp ?>%"></i></div>
+            <div title="<?= $h($d['day'] . ': ' . ($dollars ? $usd($d['credits']) : $n0($d['credits']) . ' credits')) ?>"><i style="height:<?= $hp ?>%"></i></div>
           <?php endforeach ?>
         </div>
         <div class="barsx n"><span><?= $h($daily[0]['day'] ?? '') ?></span><span><?= $h(end($daily)['day'] ?? '') ?></span></div>
@@ -169,7 +185,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
     <!-- Breakdown: by dataset + by provider -->
     <div class="split wide flat sect">
       <div class="divr">
-        <div class="ph bandh"><h3>Where your credits went</h3><span class="hint n">by search</span></div>
+        <div class="ph bandh"><h3><?= $dollars ? 'Where your spend went' : 'Where your credits went' ?></h3><span class="hint n">by search</span></div>
         <?php if (empty($perDataset)): ?>
           <p class="empty-p">No spend yet. Approve a plan and run a search to see costs here.</p>
         <?php else: ?>
@@ -179,23 +195,29 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
               <input id="sj-cost-list-filter" type="search" placeholder="Filter searches by name" autocomplete="off">
             </div>
           <?php endif ?>
-          <div class="dshead<?= $isHosted ? ' one' : '' ?>"><span>Search</span><span class="num">Credits</span><?php if (!$isHosted): ?><span class="num">LLM</span><?php endif ?></div>
+          <div class="dshead<?= $isHosted ? ' one' : '' ?>"><span>Search</span><span class="num"><?= $dollars ? 'Providers' : 'Credits' ?></span><?php if (!$isHosted): ?><span class="num">LLM</span><?php endif ?></div>
           <div class="costlist<?= $costTotal > $costScroll ? ' scroll' : '' ?>" id="sj-cost-list" data-cap="<?= $costCap ?>">
             <?php foreach ($perDataset as $idx => $p): ?>
               <div class="sj-cost-ds dsrow<?= $isHosted ? ' one' : '' ?>" data-name="<?= $h(mb_strtolower((string) ($p['fullName'] ?? $p['name']))) ?>"<?= $idx >= $costCap ? ' data-cost-extra="1" hidden' : '' ?>>
                 <div class="top">
                   <div class="mn">
                     <?php if (!empty($p['deleted'])): ?><span class="dsgone"><?= $h($p['name']) ?></span><?php else: ?><a href="/datasets/<?= $h($p['id']) ?>" title="<?= $h($p['fullName'] ?? $p['name']) ?>"><?= $h($p['name']) ?></a><?php endif ?>
-                    <small class="n"><?= $h($n0($p['monthly'])) ?> credits this month<?= (string) ($p['perRow'] ?? '') !== '' ? ' · ' . $h($p['perRow']) : '' ?></small>
+                    <small class="n"><?php if ($dollars): ?><?= $h($usd($p['providersMonthUsd'] ?? 0)) ?> of providers this month<?php else: ?><?= $h($n0($p['monthly'])) ?> credits this month<?= (string) ($p['perRow'] ?? '') !== '' ? ' · ' . $h($p['perRow']) : '' ?><?php endif ?></small>
                   </div>
-                  <span class="num n credits"><?= $h($n0($p['shown'] ?? $p['used'])) ?> credits</span>
+                  <span class="num n credits"><?= $dollars ? $h($usd($p['providersUsd'] ?? 0)) : $h($n0($p['shown'] ?? $p['used'])) . ' credits' ?></span>
                   <?php if (!$isHosted): ?><span class="num n llm"><?= $h($usd($p['llm'] ?? 0)) ?></span><?php endif ?>
                 </div>
-                <?php $base = (float) ($p['shown'] ?? $p['used']); foreach ($p['lines'] as $ln): $lw = !isset($ln['usd']) && !isset($ln['note']) && $base > 0 ? max(3, (int) round((float) $ln['credits'] / $base * 100)) : 0; ?>
+                <?php
+                  // Each step's share of the search's spend: its credits of the credits, or in dollars its dollars of the dollars.
+                  $base = $dollars ? (float) ($p['providersUsd'] ?? 0) + (float) ($p['llm'] ?? 0) : (float) ($p['shown'] ?? $p['used']);
+                  foreach ($p['lines'] as $ln):
+                    $lw = isset($ln['note']) || $base <= 0 ? 0 : ($dollars ? (isset($ln['usd']) ? max(3, (int) round((float) $ln['usd'] / $base * 100)) : 0)
+                      : (!isset($ln['usd']) ? max(3, (int) round((float) $ln['credits'] / $base * 100)) : 0));
+                ?>
                   <div class="opline">
                     <div class="nm"><?= $h($ln['label']) ?></div>
                     <div class="bar thin"><i style="width:<?= $lw ?>%"></i></div>
-                    <div class="num n"><?= isset($ln['note']) ? $h($ln['note']) : (isset($ln['usd']) ? ((float) $ln['credits'] > 0 ? $h($n0($ln['credits'])) . ' credits and ' : '') . $h($usd($ln['usd'])) : $h($n0($ln['credits'])) . ' credits') ?></div>
+                    <div class="num n"><?= isset($ln['note']) ? $h($ln['note']) : (isset($ln['usd']) ? ((float) $ln['credits'] > 0 ? $h($n0($ln['credits'])) . ' credits and ' : '') . $h($usd($ln['usd'])) : ($dollars && (float) $ln['credits'] <= 0 ? $h($usd(0)) : $h($n0($ln['credits'])) . ' credits')) ?></div>
                   </div>
                 <?php endforeach ?>
               </div>
@@ -208,7 +230,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
             </div>
           <?php endif ?>
           <div class="totalrow">
-            <span>Total <small>· <?= $costTotal ?> <?= $costTotal === 1 ? 'search' : 'searches' ?></small></span><span class="num n credits"><?= $h($n0($hostedTotal ?? $usedTotal)) ?> credits</span><?php if (!$isHosted): ?><span class="num n llm"><?= $h($usd($llmUsd)) ?></span><?php endif ?>
+            <span>Total <small>· <?= $costTotal ?> <?= $costTotal === 1 ? 'search' : 'searches' ?></small></span><span class="num n credits"><?= $dollars ? $h($usd($providerUsd)) : $h($n0($hostedTotal ?? $usedTotal)) . ' credits' ?></span><?php if (!$isHosted): ?><span class="num n llm"><?= $h($usd($llmUsd)) ?></span><?php endif ?>
           </div>
         <?php endif ?>
       </div>
@@ -225,9 +247,27 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
         ?>
         <div class="ph bandh"><h3><?= $isHosted ? 'By kind' : 'By provider' ?></h3><span class="hint n"><?= $isHosted ? 'all searches' : 'where it went' ?></span></div>
         <div class="panel">
-          <?php if ($provTotal <= 0): ?>
+          <?php if ($dollars): /* the providers' dollars, by provider: credits are no unit of theirs */ ?>
+            <?php if ($providerUsd <= 0 && $llmUsd <= 0): ?>
+              <p class="hint">No spend yet.</p>
+            <?php elseif ($providerUsd > 0): ?>
+              <div class="pstack">
+                <?php foreach ($byProviderUsd as $i => $pv): ?><i class="pc<?= $i % 5 ?>" style="width:<?= (int) round((float) $pv['usd'] / $providerUsd * 100) ?>%"></i><?php endforeach ?>
+              </div>
+              <div class="legend">
+                <?php foreach ($byProviderUsd as $i => $pv): ?>
+                  <div>
+                    <span class="sw pc<?= $i % 5 ?>"></span>
+                    <b<?= ($ic = $provIcon((string) $pv['adapter'])) !== '' ? ' class="pname"' : '' ?>><?= $ic ?><?= $h($pv['label']) ?></b>
+                    <span class="num n"><?= $h($usd($pv['usd'])) ?></span>
+                    <span class="pct n"><?= (int) round((float) $pv['usd'] / $providerUsd * 100) ?>%</span>
+                  </div>
+                <?php endforeach ?>
+              </div>
+            <?php endif ?>
+          <?php elseif ($provTotal <= 0 && ($isHosted || $byProviderUsd === [])): ?>
             <p class="hint">No spend yet.</p>
-          <?php else: ?>
+          <?php elseif ($provTotal > 0): ?>
             <div class="pstack">
               <?php $i = 0; foreach ($byProvider as $prov => $cr): $w = (int) round($cr / $provTotal * 100); ?>
                 <i class="pc<?= $i % 5 ?>" style="width:<?= $w ?>%"></i>
@@ -242,6 +282,18 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
                   <span class="pct n"><?= $pct ?>%</span>
                 </div>
               <?php $i++; endforeach ?>
+            </div>
+          <?php endif ?>
+          <?php if (!$dollars && !$isHosted && $byProviderUsd !== []): /* providers that bill in their own units, beside Ujeebu's credits */ ?>
+            <div class="legend llmline">
+              <?php foreach ($byProviderUsd as $pv): ?>
+                <div>
+                  <span class="sw pc4"></span>
+                  <b<?= ($ic = $provIcon((string) $pv['adapter'])) !== '' ? ' class="pname"' : '' ?>><?= $ic ?><?= $h($pv['label']) ?></b>
+                  <span class="num n"><?= $h($usd($pv['usd'])) ?></span>
+                  <span class="pct n">total</span>
+                </div>
+              <?php endforeach ?>
             </div>
           <?php endif ?>
           <?php $unattributed = (float) ($unattributed ?? 0.0); if (!$isHosted && $unattributed >= 0.5): ?>
@@ -271,6 +323,8 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
         <?php endif ?>
         <?php if ($isHosted): ?>
         <p class="note-p">Credits used by Ujeebu's APIs for your searches, plus the AI that reads the pages, charged in credits from the same balance. Your balance and invoices are on <a href="/account">Billing and usage</a>.</p>
+        <?php elseif ($dollars): ?>
+        <p class="note-p">Your search and page providers bill you directly, in their own units: their cost here is what each run's calls came to at their rates. <b>LLM tokens</b> are billed by your own model provider (free if you run a local model).</p>
         <?php else: ?>
         <p class="note-p">Data-provider credits are passed through at cost. ScourJet adds no markup; it only meters and caps them. <b>LLM tokens are separate:</b> billed by your own model provider (free if you run a local model), so they are shown in dollars and are <em>not</em> metered against your credit cap.</p>
         <?php endif ?>

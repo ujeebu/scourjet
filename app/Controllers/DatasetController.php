@@ -1376,6 +1376,11 @@ class DatasetController extends AppController
         if (isset($_POST['name']) && trim((string) $_POST['name']) === '') {
             $errors['name'] = 'Name cannot be empty.';
         }
+        // The search's monthly AI cap: dollars and cents (Dollars::limit), never more than two decimals.
+        $llmCap = is_array($_POST['budget'] ?? null) ? ($_POST['budget']['llm_budget_monthly_usd'] ?? null) : null;
+        if ($llmCap !== null && \App\Lib\Account\Dollars::limit($llmCap) === null) {
+            $errors['llm_budget_monthly_usd'] = 'Give an amount in dollars, like 2 or 0.35. 0 means no cap.';
+        }
         if ($errors) {
             if (!$this->isHtmx()) {
                 return $this->redirectTo('/datasets/' . rawurlencode($id) . '?err=settings#details=setup');
@@ -1533,8 +1538,8 @@ class DatasetController extends AppController
             $budget['max_credits_monthly'] = max(0, (int) $post['max_credits_monthly']);
         }
         // This search's monthly LLM cap (USD, 0 = none): gates its runs independently of the workspace's.
-        if (isset($post['llm_budget_monthly_usd']) && is_scalar($post['llm_budget_monthly_usd'])) {
-            $budget['llm_budget_monthly_usd'] = max(0.0, round((float) $post['llm_budget_monthly_usd'], 2));
+        if (isset($post['llm_budget_monthly_usd']) && ($cap = \App\Lib\Account\Dollars::limit($post['llm_budget_monthly_usd'])) !== null) {
+            $budget['llm_budget_monthly_usd'] = (float) $cap;
         }
         // Plateau tolerance (%): end a pass once this share of planned seeds finds nothing new.
         if (isset($post['plateau_tolerance_pct']) && is_scalar($post['plateau_tolerance_pct'])) {
@@ -2056,10 +2061,25 @@ class DatasetController extends AppController
      */
     private function duplicatesReview(\App\Lib\Harvester\Service\RunService $svc, string $id): string
     {
+        return $this->setupPane($svc, $id, ['review' => $this->reviewPlan($svc, $id)]) . $this->dupesLine($svc, $id);
+    }
+
+    /**
+     * Review's dry run (RunService::rematch), kept as the line's pairs, and the rows that may be one entity the rules keep
+     * apart (LikelyDuplicates: one website, one street address), offered beside them ($plan['likely']).
+     *
+     * @return array<string, mixed>
+     */
+    private function reviewPlan(\App\Lib\Harvester\Service\RunService $svc, string $id): array
+    {
         $rev = $svc->rowRev($id);
         $plan = $svc->rematch($id, true);
-        $svc->duplicateCheck()->keep($id, array_map(static fn(array $m): array => [(string) $m['keep'], (string) $m['merged']], $plan['merges']), $rev, true);
-        return $this->setupPane($svc, $id, ['review' => $plan]) . $this->dupesLine($svc, $id);
+        $checks = $svc->duplicateCheck();
+        $pairs = array_map(static fn(array $m): array => [(string) $m['keep'], (string) $m['merged']], $plan['merges']);
+        $likely = $checks->likely($id, $pairs);
+        $checks->keep($id, $pairs, $rev, true, 0, $likely);
+        $plan['likely'] = \App\Lib\Harvester\Service\LikelyDuplicates::describe($likely, $svc->rows($id, ['includeCut' => true]), $svc->getDataset($id));
+        return $plan;
     }
 
     /** The workbook's duplicates line (#wb-dupes) as it stands, out of band: an answer from the Setup pane puts it back. */
@@ -2073,7 +2093,9 @@ class DatasetController extends AppController
      * POST /datasets/{id}/duplicates: the answer to the pairs Review listed (`pairs[]` = "keep:merged"). Merge (the default):
      * exactly those pairs, each re-validated against a fresh plan; a stale pair is skipped (RunService::mergeDuplicatePairs;
      * marks decide which row of a pair survives). `answer=dismiss`: those pairs are kept apart for good, never offered or merged
-     * again (DuplicateCheck::dismiss). Either way the workbook's line goes until a later pass finds others. Answers the Setup
+     * again (DuplicateCheck::dismiss). Either way the workbook's line goes until a later pass finds others. `kind=likely`: a
+     * pair that may be one entity the rules keep apart (LikelyDuplicates), merged as asked (RunService::mergeLikelyPairs) or
+     * kept apart, and the pairs left to answer shown again. Answers the Setup
      * pane with what was done, the line out of band and, after a merge, the grid told to catch up (sj:rows-changed); without
      * JS, back to the open sheet.
      */
@@ -2094,13 +2116,24 @@ class DatasetController extends AppController
             if (count($parts) === 2 && preg_match('/^[A-Za-z0-9_-]+$/', $parts[0]) === 1 && preg_match('/^[A-Za-z0-9_-]+$/', $parts[1]) === 1) { $pairs[] = $parts; }
         }
         $checks = $svc->duplicateCheck();
+        // A likely pair (one website, one street address: LikelyDuplicates), answered on its own: merged as asked, or kept apart.
+        $likely = ($_POST['kind'] ?? '') === 'likely';
         if (($_POST['answer'] ?? '') === 'dismiss') {
-            $extra = ['saved' => 'duplicates', 'duplicatesDismissed' => $checks->dismiss($id, $pairs)];
+            $extra = ['saved' => 'duplicates', 'duplicatesDismissed' => $checks->dismiss($id, $pairs, $likely)];
+        } elseif ($likely) {
+            $done = $svc->mergeLikelyPairs($id, $pairs);
+            $extra = ['saved' => 'duplicates', 'duplicatesMerged' => $done['merged'], 'duplicatesSkipped' => $done['skipped']];
+            if ($done['merged'] > 0) { $this->header('HX-Trigger', 'sj:rows-changed'); }
         } else {
             $done = $svc->mergeDuplicatePairs($id, $pairs);
             $checks->merged($id);
             $extra = ['saved' => 'duplicates', 'duplicatesMerged' => count($done['merges']), 'duplicatesSkipped' => (int) ($done['skipped'] ?? 0)];
             if ($done['merges'] !== []) { $this->header('HX-Trigger', 'sj:rows-changed'); }
+        }
+        // A likely pair answered: the pairs left to answer follow what was done.
+        if ($likely) {
+            $left = $this->reviewPlan($svc, $id);
+            if ($left['merges'] !== [] || $left['likely'] !== []) { $extra['review'] = $left; }
         }
         if (!$this->isHtmx()) {
             return $this->redirectTo('/datasets/' . rawurlencode($id) . '#details=setup');

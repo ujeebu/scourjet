@@ -137,6 +137,19 @@ final class SpendCopyTest extends TestCase
         $this->assertSame('', SpendCopy::planningUsed($this->oldPending($this->hosted)), 'an old record\'s, not charged yet: the header says it');
     }
 
+    /** A plan cancelled before its first run: what planning spent said beside "nothing else", never "nothing was spent" (QA A-7). */
+    public function test_a_search_cancelled_before_it_ran_says_what_planning_spent(): void
+    {
+        $this->assertSame('Stopped by you before the first run. Planning used $0.05 of AI; nothing else was read or spent.',
+            SpendCopy::cancelledBeforeRun($this->pending($this->self)));
+        $this->assertSame('Stopped by you before the first run. Planning used 100 credits; nothing else was read or spent.',
+            SpendCopy::cancelledBeforeRun($this->pending($this->hosted)));
+        $this->assertSame('Stopped by you before the first run, so nothing was read or spent.',
+            SpendCopy::cancelledBeforeRun($this->pending($this->hosted, planningUsd: 0.0)), 'planning used nothing');
+        $this->assertSame('Stopped by you before the first run, so nothing was read. Planning used AI, not priced yet.',
+            SpendCopy::cancelledBeforeRun($this->pending(new SpendPricing(true, null))), 'hosted with no price: said without a figure');
+    }
+
     public function test_the_next_run(): void
     {
         $hostedSummary = $this->pending($this->hosted);

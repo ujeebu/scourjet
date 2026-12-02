@@ -34,6 +34,15 @@ final class NotificationServiceTest extends TestCase
         $this->assertStringNotContainsString('plateau', $r['body']);
     }
 
+    public function test_a_column_no_row_has_a_value_in_is_said_with_the_finish(): void
+    {
+        $r = static fn(string $e, array $cols): array => NotificationService::inappRecord($e, ['id' => 'd1', 'name' => 'Bike shops'], ['summary' => ['newRows' => 8, 'stopReason' => 'max_rows', 'emptyColumns' => $cols]]);
+        $this->assertSame('Bike shops: Found 8 rows. Reached your row limit. No row has a value for Independent.', $r('run_complete', ['Independent'])['body']);
+        $this->assertSame('Bike shops: Found 8 rows. Reached your row limit. No row has a value for Independent or Opening hours.', $r('run_complete', ['Independent', 'Opening hours'])['body']);
+        $this->assertSame('Bike shops: Found 8 rows. Reached your row limit.', $r('run_complete', [])['body']);
+        $this->assertStringNotContainsString('No row has', $r('needs_decision', ['Independent'])['body'], 'a decision asks its question alone');
+    }
+
     public function test_records_written_before_kind_existed_still_present(): void
     {
         $p = NotificationStore::present(['id' => 'x', 'event' => 'cap_halt', 'title' => 'Budget cap reached', 'body' => 'b', 'datasetId' => 'd 1']);

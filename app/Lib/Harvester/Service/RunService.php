@@ -292,6 +292,32 @@ final class RunService
         return (new Rematch($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->run($datasetId, false, $pairs);
     }
 
+    /**
+     * Merge these likely pairs (LikelyDuplicates: one website, one street address, which the rules keep apart) the person
+     * chose to merge from Review, each checked against the rows as they stand now: a pair no longer likely (a row cut, merged
+     * or changed meanwhile, the pair dismissed) is skipped. The marks decide which row survives, or keep the two apart
+     * (Rows::mergeRows). The pairs answered leave the duplicates line.
+     *
+     * @param list<array{0: string, 1: string}> $pairs
+     * @return array{merged: int, skipped: int}
+     */
+    public function mergeLikelyPairs(string $datasetId, array $pairs): array
+    {
+        $checks = $this->duplicateCheck();
+        $now = [];
+        foreach ($checks->likely($datasetId, []) as $p) { $now[DuplicateCheck::pairKey($p[0], $p[1])] = true; }
+        $merged = 0;
+        $skipped = 0;
+        foreach ($pairs as $p) {
+            [$a, $b] = [(string) ($p[0] ?? ''), (string) ($p[1] ?? '')];
+            if (!isset($now[DuplicateCheck::pairKey($a, $b)])) { $skipped++; continue; }
+            $this->rows->mergeRows($datasetId, $a, $b, $outcome);
+            $outcome === 'merged' ? $merged++ : $skipped++;
+        }
+        $checks->likelyAnswered($datasetId, $pairs);
+        return ['merged' => $merged, 'skipped' => $skipped];
+    }
+
     /** The look for duplicates after each pass, and what Review does with its pairs (DuplicateCheck). */
     public function duplicateCheck(): DuplicateCheck
     {

@@ -160,6 +160,13 @@
     while (ul.children.length > 3) ul.removeChild(ul.firstChild);
     if (end) toEnd();
   });
+  // A running run's new rows as the table has them (the stream's run_rows frames): its block's "N new rows so far".
+  document.addEventListener('sj:run-rows', function (e) {
+    var f = e.detail || {}, box = document.getElementById('cc-run-' + String(f.run || ''));
+    var el = box && box.querySelector('[data-cc-run-rows]'), n = Number(f.rows);
+    if (!el || !isFinite(n)) return;
+    el.textContent = n.toLocaleString('en-US') + (n === 1 ? ' new row' : ' new rows');
+  });
   // "Show the log": the run's lines in Activity's Full log, over the table (activity-log.js): too long for the feed.
   function openRunLog(btn) {
     if (window.sjActivityLog) window.sjActivityLog.open(btn.getAttribute('data-cc-log') || '', btn);

@@ -70,6 +70,36 @@ final class CreditsService
     }
 
     /**
+     * Whether credits mean anything on this install: hosted (one balance in credits), or self-hosted with a Ujeebu key (its
+     * credits are metered and capped), or with no search or page provider yet (Ujeebu's credits are what it offers). With
+     * other search and page providers alone, each bills in its own units: their cost is said in dollars
+     * (Usage\ProviderSpend), and a credit cap, an "ask me past" in credits or a credit estimate is none.
+     */
+    public static function apply(string $workspaceId, ?self $credits = null): bool
+    {
+        return \App\Lib\Account\Edition::isHosted() || ($credits ?? new self())->hasProviderKey($workspaceId) || self::otherProviders() === [];
+    }
+
+    /**
+     * The install's search and page providers other than Ujeebu that can be used (a key where one is needed), by their names
+     * in Settings: they bill the person directly, their balances read from Settings, Providers (Check). [] hosted.
+     *
+     * @return list<string>
+     */
+    public static function otherProviders(?string $storageDir = null): array
+    {
+        if (\App\Lib\Account\Edition::isHosted()) { return []; }
+        $out = [];
+        foreach (\App\Lib\Settings\Routing::forInstall($storageDir)->connections() as $c) {
+            if (in_array($c->adapter, ['ujeebu', 'builtin'], true) || !$c->usable()) { continue; }
+            foreach (array_diff(\App\Lib\Settings\Adapters::ROLES, \App\Lib\Settings\Adapters::AI_ROLES) as $role) {
+                if (\App\Lib\Settings\Adapters::serves($c->adapter, $role)) { $out[$c->label] = true; break; }
+            }
+        }
+        return array_map('strval', array_keys($out));
+    }
+
+    /**
      * Cached balance only — NEVER triggers a network fetch. Used by the nav
      * widget, which renders on every page; the Credits page calls balance()
      * (with forceRefresh) to actually hit /account and warm this cache.

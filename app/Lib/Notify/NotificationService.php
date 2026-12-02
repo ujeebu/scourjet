@@ -131,6 +131,8 @@ final class NotificationService
         if (is_string($summary['zeroPages'] ?? null) && trim($summary['zeroPages']) !== '') { $why = trim($summary['zeroPages']); }
         // The decision it asks for, when it is a search's (its passes carry the search's id; the
         // plan-ready card's is the dataset's search as it is announced).
+        // A column no result has a value in (a criterion's column nothing could read): said plainly after the rest.
+        $empty = \App\Lib\Harvester\Service\ResultRows::emptySentence(array_values(array_filter((array) ($summary['emptyColumns'] ?? []), 'is_string')));
         $decision = DecisionNotices::ofEvent($event, $summary);
         $searchId = (string) ($summary['search_id'] ?? ($event === 'plan_ready' ? ($dataset['search']['id'] ?? '') : ''));
         if ($searchId === '') { $decision = null; }
@@ -140,8 +142,8 @@ final class NotificationService
             $event === 'run_failed'     => ['failed', 'Your search stopped on an error', $why !== '' ? $why . '.' : 'It stopped before it could finish.'],
             // Out of credits, a search's: it needs the person (top up, then Retry), and says so.
             $decision === DecisionNotices::TOP_UP => ['decision', "You're out of credits", "Stopped at {$rowsTxt}. Top up, then Retry to carry on."],
-            $event === 'cap_halt'       => ['stopped', 'Your search stopped', "Stopped at {$rowsTxt}." . ($why !== '' ? ' ' . $why . '.' : '')],
-            default                     => ['finished', 'Your search finished', "Found {$rowsTxt}." . ($why !== '' ? ' ' . $why . '.' : '')],
+            $event === 'cap_halt'       => ['stopped', 'Your search stopped', "Stopped at {$rowsTxt}." . ($why !== '' ? ' ' . $why . '.' : '') . ($empty !== '' ? ' ' . $empty : '')],
+            default                     => ['finished', 'Your search finished', "Found {$rowsTxt}." . ($why !== '' ? ' ' . $why . '.' : '') . ($empty !== '' ? ' ' . $empty : '')],
         };
         return [
             'event'     => $event,

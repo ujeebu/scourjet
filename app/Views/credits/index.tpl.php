@@ -3,7 +3,8 @@
  * Credits (community) — Ujeebu balance + buy/free links + metered usage.
  *
  * Available: $balance (CreditsService::balance shape), $monthlyUsed, $allTimeUsed,
- *            $signupUrl, $pricingUrl, $dashUrl
+ *            $signupUrl, $pricingUrl, $dashUrl, $others (the install's other search and page providers, by name: they bill
+ *            the person directly), $monthlyUsd, $allTimeUsd (what their calls cost, in dollars, the runs' records)
  */
 $balance     = $balance ?? ['hasKey' => false];
 $monthlyUsed = $monthlyUsed ?? 0.0;
@@ -12,6 +13,11 @@ $signupUrl   = $signupUrl ?? 'https://ujeebu.com/signup';
 $pricingUrl  = $pricingUrl ?? 'https://ujeebu.com/#pricing';
 $dashUrl     = $dashUrl ?? 'https://ujeebu.com/dashboard';
 $h = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$others      = array_values(array_map('strval', (array) ($others ?? [])));
+$usd         = static fn($v): string => \App\Lib\Account\Dollars::amount((float) $v);
+// No Ujeebu key and no credit ever metered: the install's providers bill in their own units, said in dollars.
+$inDollars   = !($balance['hasKey'] ?? false) && (float) $allTimeUsed <= 0 && $others !== [];
+$names       = static fn(array $n): string => count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : (string) ($n[0] ?? '');
 
 $hasKey    = $balance['hasKey'] ?? false;
 // Credits reflect the Ujeebu account only (QA-preferred). Other providers don't expose a
@@ -34,7 +40,17 @@ $ujIcon    = \App\Lib\Settings\ProviderIcons::svg('ujeebu');
     <a class="btn" href="<?= $h($pricingUrl) ?>" target="_blank" rel="noopener"><?= $ujIcon ?>Buy credits on Ujeebu</a>
   </div>
 
-  <?php if (!$hasKey): ?>
+  <?php if (!$hasKey && $others !== []): ?>
+    <!-- Other providers connected, no Ujeebu key: they bill directly; their balances are checked in Settings -->
+    <div class="card panel stk">
+      <h3><?= $h($names($others)) ?> <?= count($others) > 1 ? 'bill' : 'bills' ?> you directly</h3>
+      <p class="hint">Check <?= count($others) > 1 ? 'their balances' : 'its balance' ?> in Settings. What <?= count($others) > 1 ? 'their' : 'its' ?> calls cost is in Usage.</p>
+      <div class="actions">
+        <a class="btn ghost" href="/settings?tab=providers">Check balances</a>
+        <a class="btn ghost" href="/usage">See usage</a>
+      </div>
+    </div>
+  <?php elseif (!$hasKey): ?>
     <!-- No key: connect / free-key prompt -->
     <div class="card panel stk">
       <h3>Connect a scraping provider to see your balance</h3>
@@ -69,6 +85,16 @@ $ujIcon    = \App\Lib\Settings\ProviderIcons::svg('ujeebu');
   <div class="stk">
     <h3>Metered in ScourJet</h3>
     <div class="card panel flush metrics">
+      <?php if ($inDollars): ?>
+      <div class="metric">
+        <div class="v n"><?= $h($usd($monthlyUsd ?? 0)) ?></div>
+        <div class="s">provider cost this month</div>
+      </div>
+      <div class="metric">
+        <div class="v n"><?= $h($usd($allTimeUsd ?? 0)) ?></div>
+        <div class="s">provider cost all time</div>
+      </div>
+      <?php else: ?>
       <div class="metric">
         <div class="v n"><?= $h(number_format($monthlyUsed, 0)) ?></div>
         <div class="s">credits used this month</div>
@@ -77,7 +103,10 @@ $ujIcon    = \App\Lib\Settings\ProviderIcons::svg('ujeebu');
         <div class="v n"><?= $h(number_format($allTimeUsed, 0)) ?></div>
         <div class="s">credits used all time</div>
       </div>
+      <?php endif ?>
     </div>
+    <?php if ($others === []): ?>
     <p class="hint">Other providers are supported too: add their keys in Settings. ScourJet never marks up provider costs; it only meters and caps them per dataset.</p>
+    <?php endif ?>
   </div>
 </div>

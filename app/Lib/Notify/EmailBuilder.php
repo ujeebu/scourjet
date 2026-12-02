@@ -68,7 +68,9 @@ final class EmailBuilder
         $names   = \App\Lib\Harvester\Service\SearchCopy::searchName((string) ($dataset['name'] ?? ''), (string) ($dataset['objective'] ?? ''), 80);
         $name    = $names['full'] !== '' ? $names['full'] : 'Your search';
         $summary = (array) ($run['summary'] ?? []);
-        $rows    = (int) ($dataset['search']['rows'] ?? $dataset['stats']['rows'] ?? $summary['newRows'] ?? 0);
+        // A search's end (SearchLoop: its summary counts its passes) says the rows its passes found as the table has them
+        // (ResultRows); the search's own total counts the leads held past the row limit too.
+        $rows    = (int) (isset($summary['passes'], $summary['newRows']) ? $summary['newRows'] : ($dataset['search']['rows'] ?? $dataset['stats']['rows'] ?? $summary['newRows'] ?? 0));
         $credits = (int) round((float) ($summary['credits'] ?? 0));
         $rowsTxt = number_format($rows) . ' row' . ($rows === 1 ? '' : 's');
         $base    = rtrim($this->appUrl, '/');
@@ -95,6 +97,10 @@ final class EmailBuilder
         // A pass that read no page says why in plain words.
         if (is_string($summary['zeroPages'] ?? null) && trim($summary['zeroPages']) !== '') {
             $lines = [$lines[0], rtrim(trim($summary['zeroPages']), '.') . '.'];
+        }
+        // A column no result has a value in (a criterion's column nothing could read): said plainly.
+        if ($kind !== 'decision') {
+            $lines[] = \App\Lib\Harvester\Service\ResultRows::emptySentence(array_values(array_filter((array) ($summary['emptyColumns'] ?? []), 'is_string')));
         }
         $lines = array_values(array_filter($lines, static fn(string $l): bool => $l !== ''));
         $cta = match ($kind) {

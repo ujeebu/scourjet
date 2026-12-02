@@ -205,6 +205,26 @@ final class SearchStreamTest extends TestCase
         $this->assertSame('Dr Late', $rows[0]['rows'][0]['cells'][0]);
     }
 
+    public function test_the_live_runs_new_rows_come_as_they_are_found_and_again_whenever_they_change(): void
+    {
+        // A self-hosted install's library search: its run's line said "0 new rows so far" while the table showed 3, then 4.
+        [$id, $sid] = $this->dataset('running');
+        $this->row($id, 'Earlier result', 1);
+        $this->pass($id, 'r2', $sid, 2);
+        $this->row($id, 'Leeszaal Noord', 2);
+        $g = $this->frames($id, 0, -1, 4);
+        $frames = [json_decode($g->current(), true)];
+        $g->next();
+        while ($g->valid() && count($this->ofKind($frames, 'run_rows')) < 1) { $frames[] = json_decode($g->current(), true); $g->next(); }
+        $this->assertSame([['kind' => 'run_rows', 'run' => 'r2', 'rows' => 1]], $this->ofKind($frames, 'run_rows'), 'the run going on: its own rows only');
+
+        $this->row($id, 'Leeszaal Zuid', 2);
+        $this->row($id, 'Leeszaal Plein', 2);
+        $rest = [];
+        while ($g->valid()) { $rest[] = json_decode($g->current(), true); $g->next(); }
+        $this->assertSame([['kind' => 'run_rows', 'run' => 'r2', 'rows' => 3]], $this->ofKind($rest, 'run_rows'), 'said again once it changed, once');
+    }
+
     public function test_row_ids_sort_in_creation_order(): void
     {
         $ids = [];

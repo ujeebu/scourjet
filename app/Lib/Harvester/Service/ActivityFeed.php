@@ -93,6 +93,7 @@ final class ActivityFeed
         };
 
         $errors = [];      // host => its last error text, to tell a site that refused us from one that gave nothing
+        $checked = null;   // the last "Checked N rows" line said on its own: [its index in $out, the rows checked, those the gate kept]
         foreach ($events as $e) {
             $msg = trim((string) ($e['message'] ?? ''));
             if ($msg === '') { continue; }
@@ -137,8 +138,20 @@ final class ActivityFeed
                 if ($block !== null) { $block['left'] += max(0, (int) $m[2] - (int) $m[1]); continue; }
                 $flushSearches(); $flushLookups();
                 $kept = (int) $m[1]; $all = (int) $m[2];
-                $out[] = ['ts' => $ts, 'kind' => 'step', 'text' => 'Checked ' . self::count($all, 'row', 'rows') . ': '
-                    . ($kept === $all ? 'all kept' : ($kept === 0 ? 'none matched' : $kept . ' kept'))];
+                $out[] = ['ts' => $ts, 'kind' => 'step', 'text' => self::checkedLine($all, $kept)];
+                $checked = [count($out) - 1, $all, $kept];
+                continue;
+            }
+            // What became of the rows past the gate (RowFates, bookkeeping the Log shows): the rows the row check, or one of
+            // the request's checks, left out after the gate were not kept either. The line that said they were says so.
+            if (($fates = \App\Lib\Harvester\Campaign\RowFates::parse($msg)) !== null) {
+                $left = (int) ($fates[\App\Lib\Harvester\Campaign\RowFates::ROW_CHECK] ?? 0) + (int) ($fates[\App\Lib\Harvester\Campaign\RowFates::FAILS_REQUEST] ?? 0);
+                if ($block !== null) { $block['left'] += $left; continue; }
+                if ($checked !== null && $left > 0) {
+                    [$at, $all, $kept] = $checked;
+                    $out[$at]['text'] = self::checkedLine($all, max(0, $kept - $left));
+                }
+                $checked = null;
                 continue;
             }
             if (preg_match('/^enriching: (.+)$/s', $msg, $m)) {
@@ -340,6 +353,12 @@ final class ActivityFeed
     private static function words(string $s): string
     {
         return (string) preg_replace_callback('/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/', static fn(array $m): string => str_replace('_', ' ', $m[0]), $s);
+    }
+
+    /** "Checked 8 rows: all kept", "Checked 8 rows: 6 kept", "Checked 3 rows: none matched". */
+    private static function checkedLine(int $all, int $kept): string
+    {
+        return 'Checked ' . self::count($all, 'row', 'rows') . ': ' . ($kept === $all ? 'all kept' : ($kept === 0 ? 'none matched' : $kept . ' kept'));
     }
 
     private static function filled(int $n): string

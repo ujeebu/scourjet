@@ -55,7 +55,8 @@ final class CommandFeed
         if ($mine !== []) {
             $columns = Workbook::columns($ds);
             foreach ($svc->rows($ds->id) as $r) {
-                if ($r->reviewState === 'cut') { continue; }
+                // The rows the table shows as found (ResultRows): a row waiting for the person's check is none yet.
+                if (!ResultRows::is($r)) { continue; }
                 $byCycle[$r->cycle]['rows'] = ($byCycle[$r->cycle]['rows'] ?? 0) + 1;
                 if (Workbook::gridRow($r, $columns)['complete']) { $byCycle[$r->cycle]['complete'] = ($byCycle[$r->cycle]['complete'] ?? 0) + 1; }
             }

@@ -534,6 +534,20 @@ final class FrontierRoundsTest extends TestCase
         $this->assertSame('None of the 2 searches returned a result to read', $why);
     }
 
+    public function test_a_pass_that_met_its_target_from_the_searches_own_records_says_nothing_was_unreadable(): void
+    {
+        // A self-hosted install's bike shops in Utrecht: 8 rows from Maps places met the row target, and the bell said "The
+        // search returned 20 results, none of them readable" beside them.
+        $tally = ['searches' => 1, 'results' => 20, 'listings' => 0, 'not_sources' => 0, 'off_limits' => 0];
+        $this->assertNull(CampaignOrchestrator::zeroPagesReason($tally, 'target_rows', 8), 'its target met: reading none did not matter');
+        // Short of its target, the rows from those records: what its read for more skipped, tied to that read.
+        $this->assertSame('No page was read for more rows: of the 20 results the search returned, 20 were already read or left out as sources that gave nothing',
+            CampaignOrchestrator::zeroPagesReason($tally, 'complete', 5));
+        // No row at all: as before.
+        $this->assertSame('The search returned 20 results, none of them readable: 20 were already read or left out as sources that gave nothing',
+            CampaignOrchestrator::zeroPagesReason($tally, 'complete', 0));
+    }
+
     public function test_query_cursor_expands_once(): void
     {
         $disc = new Discoverer($this->serp(['q' => ['https://dir.test/list']]), $this->reader(['https://dir.test/list' => ['A', 'B']]), $this->pager(1));

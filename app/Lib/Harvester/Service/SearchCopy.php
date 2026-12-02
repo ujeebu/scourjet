@@ -248,7 +248,7 @@ final class SearchCopy
         }
         usort($weak, static fn($a, $b) => [$b[0], $a[1]] <=> [$a[0], $b[1]]);
         foreach (array_slice($weak, 0, 2) as [, $name, $filled, $total]) {
-            $out[] = (100 - self::percentFilled($filled, $total)) . '% of rows have no ' . ($labels[$name] ?? $name);
+            $out[] = $filled === 0 ? 'No row has a value for ' . ($labels[$name] ?? $name) : (100 - self::percentFilled($filled, $total)) . '% of rows have no ' . ($labels[$name] ?? $name);
         }
         if ($blocked > 0) {
             $out[] = $plural($blocked, "source couldn't be read", "sources couldn't be read") . '. See Sources';

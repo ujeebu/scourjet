@@ -356,6 +356,10 @@
         // Details listens (details.js): new Log lines while it is folded or on another tab put a dot on its rail.
         try { document.dispatchEvent(new CustomEvent('sj:activity', { detail: f })); } catch (err) { /* old browsers */ }
       }
+      else if (f.kind === 'run_rows') {
+        // The run going on: its new rows as the table has them, for its block in the command center (cc.js).
+        try { document.dispatchEvent(new CustomEvent('sj:run-rows', { detail: f })); } catch (err) { /* old browsers */ }
+      }
       else if (f.kind === 'log') {
         // A planning step (no run yet): the Log adds it under "Planning" (details.js); the cursor goes with it.
         if (f.log && typeof f.log.seq === 'number' && f.log.seq > planCursor) planCursor = f.log.seq;

@@ -255,6 +255,11 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $a1 = $this->addRun($id, 2, 'searchA', RunStatus::Complete, ['newRows' => 12, 'credits' => 40.0, 'stopReason' => 'complete']);
         $a2 = $this->addRun($id, 3, 'searchA', RunStatus::Complete, ['newRows' => 7, 'credits' => 30.0]);
         $b1 = $this->addRun($id, 4, 'searchB', RunStatus::Halted, ['newRows' => 3, 'credits' => 9.0, 'stopReason' => 'deadline']);
+        // Each run's rows as the table has them: run 2 kept its 12, run 3 stored 7 and one more held past the row limit (a lead).
+        for ($i = 0; $i < 12; $i++) { $this->addRow($id, 2, ['name' => "Clinic A$i"]); }
+        for ($i = 0; $i < 7; $i++) { $this->addRow($id, 3, ['name' => "Clinic B$i"]); }
+        (new FileRowRepository($this->tmpDir . '/rows'))->save(new DatasetRow('held1', $id, 3, ['name' => 'Clinic held'], [], [], 50, 'cut',
+            \App\Lib\Harvester\Service\RelevanceCuts::HELD, 'held1', notes: [\App\Lib\Harvester\Service\RelevanceCuts::HELD_NOTE => ['cut' => true]]));
 
         $body = $this->tab($id, 'runs')->assertOk()->getBody();
 
@@ -578,6 +583,33 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertStringContainsString(' hidden', $this->dupesLine($this->get('/datasets/' . $id)->getBody())[0]);
     }
 
+    public function test_review_offers_rows_at_one_street_address_one_pair_at_a_time(): void
+    {
+        // Two libraries at one full address (QA A-3): the rules keep two names apart; Review offers them, merged or kept apart.
+        $id = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Public libraries in Delft', [
+            ['name' => 'Library name', 'type' => 'string', 'role' => 'identity', 'required' => true],
+            ['name' => 'Street address', 'type' => 'string'],
+        ], ['mode' => 'search', 'serp_location' => 'Delft, Netherlands'])->id;
+        $this->svc->updateDataset($id, ['search' => SearchState::fresh([])->with(['status' => 'done'])->toArray()]);
+        $a = $this->addRow($id, 1, ['Library name' => 'Leeszaal Plein', 'Street address' => 'Stadsplein 10, 2611 XY Delft, Nederland'], 'maps.google.com', true);
+        $b = $this->addRow($id, 1, ['Library name' => 'Plein Bibliotheek', 'Street address' => 'Stadsplein 10, 2611 XY Delft, Nederland'], 'maps.google.com', true);
+        $this->addRow($id, 1, ['Library name' => 'Leeszaal Noord', 'Street address' => 'Noordweg 20, 2625 XA Delft, Nederland'], 'maps.google.com', true);
+        $this->svc->duplicateCheck()->afterPass($id);
+        $this->assertSame('1 row may be a duplicate · Review', $this->dupesLine($this->get('/datasets/' . $id)->getBody())[1]);
+
+        $r = $this->htmx('GET', '/datasets/' . $id . '/details/setup?review=duplicates')->assertOk()
+            ->assertSee('1 pair of rows may be one entity. Each stays two rows unless you merge it.')
+            ->assertSee('Leeszaal Plein')->assertSee('Plein Bibliotheek')->assertSee('The same street address: ')
+            ->assertSee('name="kind" value="likely"')->assertSee('name="pairs[]" value="' . $a . ':' . $b . '"')
+            ->assertSee('>Keep apart</button>')->assertDontSee('No duplicates found among the stored rows.');
+        $this->assertCount(3, $this->svc->rows($id), 'nothing merged by looking');
+
+        $r = $this->htmx('POST', '/datasets/' . $id . '/duplicates', ['kind' => 'likely', 'pairs' => [$a . ':' . $b], 'answer' => 'merge'])->assertOk()
+            ->assertSee('Merged 1 pair of rows.')->assertHeader('HX-Trigger', 'sj:rows-changed');
+        $this->assertStringContainsString(' hidden', $this->dupesLine($r->getBody())[0]);
+        $this->assertCount(2, $this->svc->rows($id));
+    }
+
     public function test_settings_tab_redirects_to_details_setup(): void
     {
         $id = $this->seed();
@@ -594,6 +626,39 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->addRun($id, 1, null);
         $this->post('/datasets/' . $id . '/settings', ['objective' => 'Something else'])->assertRedirect();
         $this->assertSame('Find orthodontists only', $this->svc->getDataset($id)->objective);
+    }
+
+    public function test_the_searchs_ai_cap_takes_dollars_and_cents(): void
+    {
+        // A self-hosted install's search cap stepped by $0.50: $0.35 could not be set.
+        $id = $this->seed();
+        $this->tab($id, 'setup')->assertOk()->assertSee('name="budget[llm_budget_monthly_usd]" min="0" step="0.01"');
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['llm_budget_monthly_usd' => '0.35']])->assertRedirect();
+        $this->assertSame(0.35, (float) $this->budget($id)['llm_budget_monthly_usd']);
+        $this->tab($id, 'setup')->assertSee('AI up to $0.35')->assertSee('name="budget[llm_budget_monthly_usd]" min="0" step="0.01" value="0.35"');
+        $r = $this->htmx('POST', '/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['llm_budget_monthly_usd' => '0.355']])->assertOk()
+            ->assertSee('Give an amount in dollars, like 2 or 0.35. 0 means no cap.');
+        $this->assertSame(0.35, (float) $this->budget($id)['llm_budget_monthly_usd'], 'refused: the cap kept');
+    }
+
+    public function test_limits_ask_past_and_cap_credits_only_where_credits_are_metered(): void
+    {
+        $id = $this->seed();
+        // A self-hosted install on Serper and ScrapingBee, no Ujeebu (QA A-2): no credit is metered, so none is capped or asked past.
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['connections' => [
+            'serper' => ['adapter' => 'serper', 'key' => 'serper-key-1234567'], 'scrapingbee' => ['adapter' => 'scrapingbee', 'key' => 'bee-key-1234567'],
+        ]]);
+        $body = $this->tab($id, 'setup')->assertOk()->getBody();
+        $limits = substr($body, (int) strpos($body, 'id="ss-limits"'));
+        $limits = substr($limits, 0, (int) strpos($limits, 'class="ssec"', 20) ?: strlen($limits));
+        foreach (['budget[max_credits]', 'budget[ask_credits]', 'budget[max_credits_monthly]', '<dt>Credits</dt>', 'credit cap'] as $none) {
+            $this->assertStringNotContainsString($none, $limits, $none);
+        }
+        $this->assertStringContainsString('budget[ask_minutes]', $limits);
+        $this->assertStringContainsString('budget[llm_budget_monthly_usd]', $limits);
+        // With a Ujeebu key: its credits are capped and asked past.
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['providers' => ['ujeebu' => 'test-key-never-used']]);
+        $this->tab($id, 'setup')->assertOk()->assertSee('budget[max_credits]')->assertSee('budget[ask_credits]')->assertSee('<dt>Credits</dt>');
     }
 
     public function test_per_project_llm_cap_and_plateau_and_run_time_persist(): void

@@ -101,6 +101,11 @@ class RunsViewBrowserTest extends TestCase
         $runs = new FileRunRepository($this->storage . '/runs');
         $runs->save($done);
         $runs->save($live);
+        // The finished run's 12 rows: a run block says the rows of its own the table has.
+        $rows = new \App\Lib\Harvester\Repository\File\FileRowRepository($this->storage . '/rows');
+        for ($i = 0; $i < 12; $i++) {
+            $rows->saveWithNextRev(new \App\Lib\Harvester\Domain\DatasetRow("c$i", $ds->id, 1, ['name' => "Clinic $i"], [], [], 50, 'pending', null, "name:$i"));
+        }
         $costs = new FileCostRepository($this->storage . '/cost');
         $costs->record(new CostEntry(bin2hex(random_bytes(8)), $ds->id, $done->id, 'ujeebu', 'discover:page', 1234.0, gmdate('Y-m-d\TH:i:s\Z', $now - 1100)));
         $costs->record(new CostEntry(bin2hex(random_bytes(8)), $ds->id, $done->id, 'LLM', 'llm:tokens', 370.0, gmdate('Y-m-d\TH:i:s\Z', $now - 1100)));

@@ -360,6 +360,44 @@ final class SearchLoopTest extends TestCase
         $this->assertCount(2, (new \App\Lib\Notify\NotificationStore($this->dir))->all('default'));
     }
 
+    public function test_the_bell_counts_the_rows_the_table_has_never_the_leads_held_past_the_row_limit(): void
+    {
+        // Two passes of 3 rows against a row limit of 5: the pass end holds the sixth as a lead (cut, not exported).
+        $exec = $this->executor($this->passes(3, 10.0));
+        [$svc, $id] = $this->ready($exec);
+
+        $state = $this->loop($svc)->begin($id, ['max_rows' => 5]);
+
+        $this->assertSame(6, $state->rows, 'the engine stored six');
+        $this->assertCount(5, $svc->rows($id), 'the table has five');
+        $notes = (new \App\Lib\Notify\NotificationStore($this->dir))->all('default');
+        $this->assertCount(1, $notes);
+        $this->assertSame('find things: Found 5 rows. Reached your row limit.', $notes[0]['body']);
+    }
+
+    public function test_the_finish_says_plainly_a_column_no_row_has_a_value_in(): void
+    {
+        // A self-hosted install's bike shops (QA A-4): the plan's criterion made an Independent column nothing could read; the
+        // run finished Done with every Independent cell empty and nothing said.
+        $exec = $this->executor(function (int $call, callable $onEvent, callable $onRow): array {
+            for ($i = 0; $i < 3; $i++) { $onRow(['name' => "Shop $i", 'phone' => '+31 30 230 200' . $i], ['url' => "https://maps.example/$i"]); }
+            return ['credits' => 0.0, 'stopReason' => 'complete'];
+        });
+        $svc = RunServiceFactory::fileBacked($this->dir, null, $exec, false, new FileCancellationStore($this->dir . '/cancel'));
+        $ds = $svc->createCustomDataset(WorkspaceContext::default(), 'Independent bicycle repair shops in Utrecht', [
+            ['name' => 'name', 'type' => 'string', 'required' => true], ['name' => 'phone', 'type' => 'phone'], ['name' => 'independent', 'type' => 'boolean'],
+        ]);
+        $plans = new FilePlanVersionRepository($this->dir . '/plans');
+        $pv = new PlanVersion(bin2hex(random_bytes(8)), $ds->id, 1, 1, ['queries' => ['q']], PlanStatus::Draft, [], [], [], null, null);
+        $plans->save($pv);
+        $svc->approvePlan($pv->id);
+
+        $this->loop($svc)->begin($ds->id, ['max_rows' => 3]);
+
+        $notes = (new \App\Lib\Notify\NotificationStore($this->dir))->all('default');
+        $this->assertSame('Independent bicycle repair shops in Utrecht: Found 3 rows. Reached your row limit. No row has a value for Independent.', $notes[0]['body']);
+    }
+
     public function test_the_bell_hears_every_search_end_and_decision_whatever_the_routing(): void
     {
         // The stored routing has no in-app channel (as on an install set up before it was always on).
@@ -893,7 +931,7 @@ final class SearchLoopTest extends TestCase
         $this->assertSame(1, $s['open_sources']);
         $this->assertSame([
             '1 source was still adding entities when the run limit hit',
-            '100% of rows have no Email',
+            'No row has a value for Email',
             '80% of rows have no Website',
             "1 source couldn't be read. See Sources",
             'Find more continues from where this search stopped',

@@ -108,7 +108,7 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
     </fieldset>
 
     <label class="field"><span>Monthly AI limit</span>
-      <span class="lbudget">$ <input type="number" name="ai_limit" min="0" step="1" inputmode="numeric" value="<?= $h($budget) ?>" required<?= $inv('ai_limit') ?>></span>
+      <span class="lbudget">$ <input type="number" name="ai_limit" min="0" step="0.01" inputmode="decimal" value="<?= $h($budget) ?>" required<?= $inv('ai_limit') ?>></span>
       <?= $err('ai_limit') ?>
     </label>
     <p class="lkey-note">Your searches' text, queries, page addresses and page text go to these providers (with a model of your own and the built-in fetcher, only to the sites read). The monthly AI limit is ScourJet's own check before each AI step, not a cap at your AI provider: set one there too. Settings, Providers and Routing hold more connections and their order.</p>

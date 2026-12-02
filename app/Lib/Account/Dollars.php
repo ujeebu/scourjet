@@ -20,6 +20,30 @@ final class Dollars
         return self::say($usd, 'about ');
     }
 
+    /** The most a limit typed in dollars may be (a typo of a few zeros is refused, never saved). */
+    public const LIMIT_MAX = 100000;
+
+    /**
+     * A limit the person typed in dollars and cents ("10", "2.5", "0.35", "$2.50"): its amount, a whole number of dollars as
+     * an int, else a float to the cent; null when it is no such amount (a word, below 0, more than two decimals, above
+     * LIMIT_MAX). The form's field and the server read it alike.
+     */
+    public static function limit(mixed $typed): int|float|null
+    {
+        $s = trim(ltrim(trim(is_scalar($typed) ? (string) $typed : ''), '$'));
+        if (preg_match('/^(\d{1,6})(?:\.(\d{1,2}))?$/', $s, $m) !== 1) { return null; }
+        $cents = (int) $m[1] * 100 + (int) str_pad($m[2] ?? '', 2, '0');
+        if ($cents > self::LIMIT_MAX * 100) { return null; }
+        return $cents % 100 === 0 ? intdiv($cents, 100) : $cents / 100;
+    }
+
+    /** A limit as its field shows it: "10", "2.50", "0.35". */
+    public static function field(float $usd): string
+    {
+        $usd = round(max(0.0, $usd), 2);
+        return fmod($usd, 1.0) === 0.0 ? (string) (int) $usd : number_format($usd, 2, '.', '');
+    }
+
     private static function say(float $usd, string $about): string
     {
         $usd = round($usd, 6);   // float noise: an exact cent stays a cent

@@ -25,10 +25,9 @@ final class RunGroups
     public function of(Dataset $ds): array
     {
         $current = (string) ($ds->search['id'] ?? '');
-        $rowsByCycle = [];
-        foreach ($this->svc->rows($ds->id, ['includeCut' => true]) as $r) { $rowsByCycle[$r->cycle] = ($rowsByCycle[$r->cycle] ?? 0) + 1; }
-
         $all = $this->svc->runs($ds->id);   // newest first
+        // Each run's rows as the table has them (ResultRows): never the leads held past the row limit, nor the rows cut.
+        $found = ResultRows::perRun($all, $this->svc->rows($ds->id, ['includeCut' => true]));
         $spend = $this->spentByRun($ds, $all);
         $groups = [];
         foreach ($all as $r) {
@@ -49,7 +48,7 @@ final class RunGroups
                     'status'  => $r->status->value,
                     'live'    => $live,
                     'date'    => $start !== false ? gmdate('M j', $start) : '',
-                    'rows'    => isset($s['newRows']) ? (int) $s['newRows'] : (int) ($rowsByCycle[$r->cycle] ?? 0),
+                    'rows'    => (int) ($found[$r->id] ?? 0),
                     'spend'   => $spend[$r->id] ?? '',
                     'seconds' => ($start !== false && $end !== false) ? max(0, $end - $start) : null,
                     'end'     => SearchCopy::passEnd($r->haltReason ?? ($s['stopReason'] ?? null), $r->status->value, $s),

@@ -341,11 +341,12 @@ class SettingsController extends AppController
     /** POST /settings/llm: the monthly AI limit (USD, 0 = none): the Costs gauge and the run gate. */
     public function saveLlm(): string
     {
-        $limit = (string) ($_POST['budget_monthly_usd'] ?? '0');
-        if (!is_numeric($limit) || (float) $limit < 0) {
-            return $this->settingsResponse('llm', ['budget_monthly_usd' => 'Give a number of dollars, like 10. 0 means no limit.'], $_POST, null);
+        // Dollars and cents (Dollars::limit: "10", "2.50", "0.35"), never more than two decimals.
+        $limit = \App\Lib\Account\Dollars::limit($_POST['budget_monthly_usd'] ?? '0');
+        if ($limit === null) {
+            return $this->settingsResponse('llm', ['budget_monthly_usd' => 'Give an amount in dollars, like 10 or 2.50. 0 means no limit.'], $_POST, null);
         }
-        $this->store()->save($this->resolveWorkspace()->id, ['llm' => ['budget_monthly_usd' => max(0, (int) round((float) $limit))]]);
+        $this->store()->save($this->resolveWorkspace()->id, ['llm' => ['budget_monthly_usd' => $limit]]);
         return $this->settingsResponse('llm', [], $_POST, 'AI limit saved.');
     }
 

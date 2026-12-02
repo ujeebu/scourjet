@@ -67,7 +67,9 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
         </details>
         <div class="crow">
           <label class="limit">Up to <input class="n" type="text" inputmode="numeric" name="limits[max_rows]" value="<?= $maxRows ?>" size="5" aria-label="Maximum rows"> rows</label>
+          <?php if ($creditsApply ?? true): /* self-hosted on providers that bill in their own units: no credit to ask past */ ?>
           <label class="limit">Ask me past <input class="n" type="text" inputmode="numeric" name="limits[ask_credits]" value="<?= $askCredits ?>" size="5" aria-label="Ask me past this many credits"> credits</label>
+          <?php endif ?>
           <label class="limit">Stop after <input class="n t" type="text" name="limits[stop_after]" value="<?= $h($stopAfter) ?>" size="7" maxlength="24" placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"<?= !empty($timeRefused) ? ' aria-invalid="true"' : '' ?>></label>
           <span class="grow"></span>
           <?php if ($blocked !== null): ?><span class="hint go-why">No search can start now</span><?php endif ?>
@@ -114,7 +116,7 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
   // finds it in place. Per-viewer convenience only: the server never relies on it.
   var KEY = 'sj-home-draft', time = form.elements['limits[stop_after]'];
   function save() {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ p: prompt.value, r: form.elements['limits[max_rows]'].value, c: form.elements['limits[ask_credits]'].value, st: time.value, cols: cols })); } catch (e) {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ p: prompt.value, r: form.elements['limits[max_rows]'].value, c: (form.elements['limits[ask_credits]'] || {}).value, st: time.value, cols: cols })); } catch (e) {}
   }
   function restore() {
     if (prompt.value.trim()) return;
@@ -123,7 +125,7 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
     if (!d || !d.p) return;
     prompt.value = d.p;
     if (d.r) form.elements['limits[max_rows]'].value = d.r;
-    if (d.c) form.elements['limits[ask_credits]'].value = d.c;
+    if (d.c && form.elements['limits[ask_credits]']) form.elements['limits[ask_credits]'].value = d.c;
     // The time limit as it was typed (st; the server reads it: a time it cannot read is refused, with the request kept). A
     // draft from before it was typed (t, in seconds) leaves the one shown.
     if (typeof d.st === 'string' && d.st.trim()) time.value = d.st.slice(0, 24);

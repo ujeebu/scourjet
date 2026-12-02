@@ -79,6 +79,10 @@ class CommandCenterBrowserTest extends TestCase
             if ($step === 'line') {
                 $events->append(new RunEvent(bin2hex(random_bytes(8)), $set['running']->id, $events->nextSeq($set['running']->id), gmdate('Y-m-d\TH:i:s\Z', \App\Lib\Clock::now()),
                     RunStage::Discover, 'progress', 'Reading clinics.example: 6 new', 25.0, ['credits_total' => 25.0]));
+                // And a row of the run going on: its block's new rows follow the table (the stream's run_rows frames).
+                $rid = RunService::newRowId();
+                (new FileRowRepository($this->storage . '/rows'))->saveWithNextRev(new DatasetRow($rid, $set['running']->datasetId, 2, ['name' => 'Clinic C', 'phone' => '+212 522 00 00 03'],
+                    ['host' => 'clinics.example', 'url' => 'https://clinics.example/c'], [], 80, 'pending', null, $rid));
             } elseif ($step === 'limit') {
                 $limits = AssistLimits::under($this->storage);
                 for ($k = 0; $k < 40 && $limits->take($set['done'], 'someone-' . $k) === null; $k++) {}
@@ -116,6 +120,8 @@ class CommandCenterBrowserTest extends TestCase
             $this->assertSame(['run two line 1', 'run two line 2', 'run two line 3'], $r['lines'], $say);
             $this->assertTrue($at['live'], $say);
             $this->assertSame(['run two line 2', 'run two line 3', 'Reading clinics.example: 6 new'], $at['liveLines'], $say);
+            // Its new rows follow the table as the stream finds them, never "0 new rows so far" beside rows (QA A-8).
+            $this->assertSame('1 new row', $at['liveRows'], $say);
             // The running block's spend changes while it runs, from the stream (spec item 1): run 1's 120 and the live 25.
             $this->assertTrue($at['liveSpend'], $say);
             $this->assertSame(['block' => '25 credits so far', 'header' => 'Spent 145 credits so far'], $at['liveSpendText'], $say);

@@ -14,7 +14,7 @@
   ?>
     <?php if (($wb['stopReason'] ?? '') === 'stopped_by_user' && (int) ($wb['passes'] ?? 0) === 0): ?>
     <h3>Cancelled before it ran</h3>
-    <p>Stopped by you before the first run, so nothing was read or spent. Find more starts it from the same plan.</p>
+    <p><?= $h($wb['cancelled'] ?? 'Stopped by you before the first run, so nothing was read or spent.') ?> Find more starts it from the same plan.</p>
     <?php else: ?>
     <h3>Nothing found yet</h3>
     <?php foreach (($wb['why'] ?? []) as $why): ?><p class="msg info" role="status" dir="auto"><?= $h($why) ?>.</p><?php endforeach ?>

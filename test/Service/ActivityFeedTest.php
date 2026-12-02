@@ -147,6 +147,33 @@ class ActivityFeedTest extends TestCase
         ]));
     }
 
+    public function test_a_row_the_row_check_left_out_after_the_gate_is_not_counted_as_kept(): void
+    {
+        // A self-hosted install's library search (Delft): the gate passed 4, the row check left one out, 3 were stored.
+        $this->assertSame([
+            'Searched the web for "openbare bibliotheek Delft"',
+            'Checked 4 rows: 3 kept',
+            '1 of 4 rows the gate passed were left out by the row check, not stored: "Stadsbibliotheek" (maps.google.com): its values look made up',
+        ], self::texts([
+            'search: openbare bibliotheek Delft',
+            'scoring: 4 of 4 rows passed the gate',
+            ['notice', '1 of 4 rows the gate passed were left out by the row check, not stored: "Stadsbibliotheek" (maps.google.com): its values look made up.'],
+            'rows past the gate: 4; stored 3; not stored: row_check 1',
+        ]));
+        // On a site's pages: the rows the row check left out are the entries that did not match, and the site's line stays one.
+        $this->assertSame(['Read library-list.example: 1 new row, 2 already found (1 entry did not match)'], self::texts([
+            'discovering https://www.library-list.example/contact.html, page 1 (4 found)',
+            'scoring: 4 of 4 rows passed the gate',
+            'rows past the gate: 4; stored 1, merged 2; not stored: row_check 1',
+            'page 1 of www.library-list.example: 1 new, 2 merged',
+        ]));
+        // Rows not stored for another reason than a check (the row target met on the page) were still kept by the checks.
+        $this->assertSame(['Checked 5 rows: all kept'], self::texts([
+            'scoring: 5 of 5 rows passed the gate',
+            'rows past the gate: 5; stored 3; not stored: target_met 2',
+        ]));
+    }
+
     public function test_a_site_walked_from_a_seed_reads_as_one_line_and_its_notes_follow_it(): void
     {
         $lines = ActivityFeed::lines(self::ev([

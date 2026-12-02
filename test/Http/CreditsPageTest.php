@@ -54,6 +54,30 @@ class CreditsPageTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('#1,300</div>\s*<div class="s">credits used all time#', $body);
     }
 
+    /**
+     * A self-hosted install on Serper and ScrapingBee, no Ujeebu (QA A-2): Credits said to connect a scraping provider while
+     * ScrapingBee was connected, and counted 0 credits. It names the providers that bill directly and says their cost in dollars.
+     */
+    public function test_without_ujeebu_the_connected_providers_are_named_and_their_cost_said_in_dollars(): void
+    {
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['connections' => [
+            'serper' => ['adapter' => 'serper', 'key' => 'serper-key-1234567'], 'scrapingbee' => ['adapter' => 'scrapingbee', 'key' => 'bee-key-1234567'],
+        ]]);
+        $svc = RunServiceProvider::resolve();
+        $ds = $svc->createCustomDataset(\App\Lib\Harvester\Domain\WorkspaceContext::default(), 'Public libraries in Delft', [['name' => 'name', 'type' => 'string', 'required' => true]]);
+        $at = gmdate('Y-m-d\TH:i:s\Z', \App\Lib\Clock::now());
+        (new \App\Lib\Harvester\Repository\File\FileRunRepository($this->tmpDir . '/runs'))->save(new \App\Lib\Harvester\Domain\Run('run1', $ds->id, 'pv1', 1,
+            \App\Lib\Harvester\Domain\RunStatus::Complete, $at, $at, ['providers' => ['serper' => ['requests' => 3, 'usd' => 0.03], 'scrapingbee' => ['requests' => 6, 'usd' => 0.02]]], null));
+
+        $body = $this->get('/credits')->assertOk()->getBody();
+        $this->assertStringNotContainsString('Connect a scraping provider', $body);
+        $this->assertStringContainsString('Serper and ScrapingBee bill you directly', $body);
+        $this->assertStringContainsString('href="/settings?tab=providers">Check balances</a>', $body);
+        $this->assertMatchesRegularExpression('#\$0\.05</div>\s*<div class="s">provider cost this month#', $body);
+        $this->assertStringNotContainsString('credits used this month', $body);
+        $this->assertStringNotContainsString('Other providers are supported too', $body);
+    }
+
     public function test_community_nav_shows_credits_not_billing(): void
     {
         // The shell nav slot is "Credits" (with href /credits) in community.

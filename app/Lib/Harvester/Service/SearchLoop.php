@@ -1278,10 +1278,24 @@ final class SearchLoop
             default                                   => 'run_complete',
         };
         $run = $last->toArray();
+        // The rows it found as the table shows them and the export has them (ResultRows): never the leads the pass ends held
+        // past the row limit, nor the rows a check cut, which its passes stored and $state->rows counts.
         $run['summary'] = array_replace((array) ($run['summary'] ?? []), [
-            'newRows' => $state->rows, 'credits' => $state->credits, 'passes' => $state->passes, 'stopReason' => $state->stopReason,
+            'newRows' => $this->foundBy($datasetId, $state), 'credits' => $state->credits, 'passes' => $state->passes, 'stopReason' => $state->stopReason,
+            // The columns no result has a value in (a criterion's column nothing could read): said plainly with the finish.
+            'emptyColumns' => ResultRows::emptyColumns($this->runs()->getDataset($datasetId), $this->runs()->rows($datasetId, ['includeCut' => true])),
         ]);
         $this->runs()->notifySearchEvent($event, $datasetId, $run);
+    }
+
+    /** The results the search's own passes found (ResultRows), as the table has them now: its passes' rows not cut. */
+    private function foundBy(string $datasetId, SearchState $state): int
+    {
+        $cycles = [];
+        foreach ($this->runs()->runs($datasetId) as $r) {
+            if (($r->summary['search_id'] ?? null) === $state->id) { $cycles[] = $r->cycle; }
+        }
+        return ResultRows::ofCycles($this->runs()->rows($datasetId, ['includeCut' => true]), $cycles);
     }
 
     /** Cancel the active pass (if any) with $reason and fold whatever it did into the totals. */

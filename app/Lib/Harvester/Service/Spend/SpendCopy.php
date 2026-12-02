@@ -182,6 +182,24 @@ final class SpendCopy
     }
 
     /**
+     * A search the person stopped before its first run (the nothing-found card's "Cancelled before it ran"): no page was read,
+     * and what planning used is said, charged when it was done ("Planning used $0.02 of AI; nothing else was read or spent."),
+     * never "nothing was spent" beside it. Hosted without a price, said without a figure.
+     */
+    public static function cancelledBeforeRun(SpendSummary $s): string
+    {
+        $part = $s->planningPart();
+        if ($part === null) { return 'Stopped by you before the first run, so nothing was read or spent.'; }
+        if ($s->search->hosted && ($part->unpriced || $part->credits <= 0)) {
+            return 'Stopped by you before the first run, so nothing was read. Planning used AI, not priced yet.';
+        }
+        $used = $s->search->hosted ? CostDisplay::credits($part->credits) : Dollars::amount($part->aiUsd) . ' of AI';
+        // Planning was not all it spent (a question asked of the assistant): the header says the rest.
+        if (!$s->onlyPlanning()) { return 'Stopped by you before the first run, so nothing was read. Planning used ' . $used . '.'; }
+        return 'Stopped by you before the first run. Planning used ' . $used . '; nothing else was read or spent.';
+    }
+
+    /**
      * A figure that is all planning, as the header says it: "1,480 credits on planning, about $0.36" hosted ("on planning, AI
      * not priced yet" without a price), "$0.12 of AI on planning" self-hosted.
      */

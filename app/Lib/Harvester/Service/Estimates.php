@@ -295,11 +295,19 @@ final class Estimates
      * Measured credits and seconds per page fetched (fresh reads only — saved copies are free —
      * proxy step-ups and searches included in the credits): this search's recent passes, else
      * the dataset's earlier runs, else what the host knowledge measured on the hosts of the
-     * dataset's frontier (any host when none of those), else DEFAULT_CREDITS_PER_PAGE.
+     * dataset's frontier (any host when none of those), else DEFAULT_CREDITS_PER_PAGE. A self-hosted install whose search
+     * and page providers bill in their own units (no Ujeebu key: Credits\CreditsService::apply) meters no credit: none a page.
      *
      * @return array{0: float, 1: float}
      */
     public function perPage(Dataset $ds): array
+    {
+        [$credits, $seconds] = $this->measuredPerPage($ds);
+        return [\App\Lib\Credits\CreditsService::apply($ds->workspaceId) ? $credits : 0.0, $seconds];
+    }
+
+    /** perPage(), its credits whatever the install's providers. @return array{0: float, 1: float} */
+    private function measuredPerPage(Dataset $ds): array
     {
         $recent = array_slice(array_values(array_filter((array) ($ds->search['passLog'] ?? []), static fn($p) => (int) ($p['pages'] ?? 0) > 0)), -5);
         $pages = array_sum(array_map(static fn($p) => (int) $p['pages'], $recent));

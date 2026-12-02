@@ -4,7 +4,7 @@ namespace App\Controllers;
 
 use App\Lib\Harvester\Service\RunServiceProvider;
 use App\Lib\Harvester\Service\Spend\SpendRoot;
-use App\Lib\Harvester\Service\Usage\SearchUsage;
+use App\Lib\Harvester\Service\Usage\{ProviderSpend, SearchUsage};
 
 /**
  * Costs screen — aggregated workspace cost overview, shaped to the mock:
@@ -61,13 +61,29 @@ class CostsController extends AppController
         // Each search's figures (SearchUsage), added up: its totals the command center's (SpendSummary), its steps its own.
         // LLM is the AI: the person's own model bill self-hosted (shown in dollars, not metered against the credit cap),
         // credits from the balance hosted; led->monthly is the cap, not a spend.
+        // Self-hosted, the install's own search and page providers (every one but Ujeebu, whose credits the cost lines count):
+        // their dollars as each run recorded them (ProviderSpend), never turned into credits.
+        $routing = $isHosted ? null : \App\Lib\Settings\Routing::forInstall();
+        $month = gmdate('Y-m', time());
+        $providerSpend = [];   // connection => {usd, requests}, every search
+        $providerOf = [];      // search id => [its providers' spend, their dollars this month]
+        $allRuns = [];
         $usages = [];
         foreach ($datasets as $ds) {
             $runs = $svc->runs($ds->id);
             $u = SearchUsage::of($ds, $svc->cost('dataset', $ds->id), $runs, count($svc->rows($ds->id)), $spendOf->of($ds, $runs), $spend, $pricing, $aiCredits, time());
             $liveCredits += $isHosted ? $u->hostedCredits : $u->dataCredits;
             $usages[] = $u;
+            if ($isHosted) { continue; }
+            $mine = ProviderSpend::ofRuns($runs);
+            $providerOf[$ds->id] = [$mine, ProviderSpend::total(ProviderSpend::ofRuns($runs, $month))];
+            foreach ($mine as $id => $p) {
+                $cur = $providerSpend[$id] ?? ['usd' => 0.0, 'requests' => 0];
+                $providerSpend[$id] = ['usd' => $cur['usd'] + $p['usd'], 'requests' => $cur['requests'] + $p['requests']];
+            }
+            array_push($allRuns, ...$runs);
         }
+        uasort($providerSpend, static fn(array $a, array $b): int => $b['usd'] <=> $a['usd']);
         // The searches deleted since still count, as "Deleted search" (their figures and cost lines are kept, no content):
         // the month's usage stays what it was. Not when the page is scoped to one search.
         if ($selected === '') {
@@ -78,7 +94,15 @@ class CostsController extends AppController
         }
         foreach ($usages as $u) {
             $unattributed += $u->unattributed;
-            $perDataset[] = $u->entry;
+            $entry = $u->entry;
+            // Its own providers' dollars beside its credits and AI, each a line of its steps.
+            [$mine, $monthUsd] = $providerOf[(string) $entry['id']] ?? [[], 0.0];
+            $entry['providersUsd'] = ProviderSpend::total($mine);
+            $entry['providersMonthUsd'] = $monthUsd;
+            foreach ($mine as $id => $p) {
+                if ($p['usd'] > 0) { $entry['lines'][] = ['label' => ProviderSpend::label((string) $id, $routing), 'credits' => 0.0, 'usd' => $p['usd']]; }
+            }
+            $perDataset[] = $entry;
             $usedTotal += $u->dataCredits;
             $llmUsd += $u->aiUsd;
             $hostedTotal += $u->hostedCredits;
@@ -118,7 +142,9 @@ class CostsController extends AppController
         $perCycleName = $targetDs !== null ? $nameOf($targetDs)['short'] : '';
         $perCycleFull = $targetDs !== null ? $nameOf($targetDs)['full'] : '';
         if ($targetDs !== null) {
-            $perCycleRows = self::perCycleSeries($svc->runs($targetDs->id));
+            // Each run's rows as the table has them (ResultRows: the leads held past the row limit and the rows cut aside).
+            $perCycleRows = self::perCycleSeries($svc->runs($targetDs->id),
+                \App\Lib\Harvester\Service\ResultRows::byCycle($svc->rows($targetDs->id, ['includeCut' => true])));
         }
 
         return $this->page('index', [
@@ -149,6 +175,13 @@ class CostsController extends AppController
             'selected'       => $selected,
             'llmUsd'         => $llmUsd,
             'storage'        => $storage,
+            // Self-hosted: credits are Ujeebu's unit (CreditsService::apply). Without a Ujeebu key, and no credits recorded
+            // before, the page says what was spent in dollars: its providers' and its AI, never a credit figure.
+            'creditsApply'   => $isHosted || \App\Lib\Credits\CreditsService::apply($w->id) || $usedTotal > 0,
+            'byProviderUsd'  => array_map(static fn(string $id, array $p): array => ['label' => ProviderSpend::label($id, $routing),
+                'adapter' => ProviderSpend::adapter($id, $routing), 'usd' => $p['usd'], 'requests' => $p['requests']], array_keys($providerSpend), array_values($providerSpend)),
+            'providerUsd'    => ProviderSpend::total($providerSpend),
+            'dailyUsd'       => ProviderSpend::daily($allRuns, time()),
         ]);
     }
 
@@ -217,20 +250,27 @@ class CostsController extends AppController
      * order they ran (a dataset can hold several runs with the same cycle number, so the
      * stored cycle is not a usable label). Only the latest PER_CYCLE_MAX are kept.
      *
+     * A run's new rows are its rows as the table and the export have them ($results, ResultRows::byCycle: not the leads held
+     * past the row limit, nor the rows cut), when its number is its own; a run sharing its number with another (an older
+     * record) says what its summary stored.
+     *
      * @param iterable<\App\Lib\Harvester\Domain\Run> $runs
+     * @param array<int, int>|null $results the results by run number (null: each run's summary)
      * @return list<array{n:int, date:string, newRows:int}>
      */
-    public static function perCycleSeries(iterable $runs): array
+    public static function perCycleSeries(iterable $runs, ?array $results = null): array
     {
         $rs = [];
         foreach ($runs as $r) { $rs[] = $r; }
         usort($rs, fn($a, $b) => [(string) ($a->startedAt ?? ''), (int) $a->cycle] <=> [(string) ($b->startedAt ?? ''), (int) $b->cycle]);
+        $perCycle = array_count_values(array_map(static fn($r): int => (int) $r->cycle, $rs));
         $out = [];
         foreach ($rs as $i => $run) {
+            $own = $results !== null && ($perCycle[(int) $run->cycle] ?? 0) === 1;
             $out[] = [
                 'n'       => $i + 1,
                 'date'    => substr((string) ($run->startedAt ?? ''), 0, 10),
-                'newRows' => (int) ($run->summary['newRows'] ?? 0),
+                'newRows' => $own ? (int) ($results[(int) $run->cycle] ?? 0) : (int) ($run->summary['newRows'] ?? 0),
             ];
         }
         return array_slice($out, -self::PER_CYCLE_MAX);

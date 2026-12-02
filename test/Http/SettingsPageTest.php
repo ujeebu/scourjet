@@ -230,7 +230,22 @@ class SettingsPageTest extends ScourjetHttpTestCase
         $this->get('/settings?tab=llm')->assertOk()->assertSee('Monthly AI limit')->assertSee('capped by tokens');
         $this->post('/settings/llm', ['budget_monthly_usd' => '25'])->assertRedirect();
         $this->assertSame(25, (new SettingsStore($this->tmpDir))->get('default')['llm']['budget_monthly_usd']);
-        $this->post('/settings/llm', ['budget_monthly_usd' => '-3'])->assertOk()->assertSee('Give a number of dollars');
+        $this->post('/settings/llm', ['budget_monthly_usd' => '-3'])->assertOk()->assertSee('Give an amount in dollars, like 10 or 2.50. 0 means no limit.');
+    }
+
+    public function test_the_ai_limit_takes_dollars_and_cents(): void
+    {
+        // A self-hosted install's limit was whole dollars only: $2.35 could not be set.
+        $this->get('/settings?tab=llm')->assertOk()->assertSee('name="budget_monthly_usd" min="0" step="0.01" inputmode="decimal"');
+        $this->post('/settings/llm', ['budget_monthly_usd' => '2.35'])->assertRedirect();
+        $this->assertSame(2.35, (new SettingsStore($this->tmpDir))->get('default')['llm']['budget_monthly_usd']);
+        $this->get('/settings?tab=llm')->assertOk()->assertSee('value="2.35"');
+        $this->post('/settings/llm', ['budget_monthly_usd' => '2.5'])->assertRedirect();
+        $this->get('/settings?tab=llm')->assertOk()->assertSee('value="2.50"');
+        foreach (['2.355', 'ten', '1e3', '100001'] as $bad) {
+            $this->post('/settings/llm', ['budget_monthly_usd' => $bad])->assertOk()->assertSee('Give an amount in dollars, like 10 or 2.50.');
+            $this->assertSame(2.5, (new SettingsStore($this->tmpDir))->get('default')['llm']['budget_monthly_usd'], $bad . ': refused, the limit kept');
+        }
     }
 
     public function test_badge_shows_community(): void

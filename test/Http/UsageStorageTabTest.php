@@ -51,6 +51,8 @@ class UsageStorageTabTest extends ScourjetHttpTestCase
 
     public function test_the_page_has_a_credits_tab_and_a_storage_tab_and_keeps_its_credits_content(): void
     {
+        // An install with a Ujeebu key: its credits are metered (without one, the tab says the providers' spend in dollars).
+        (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['providers' => ['ujeebu' => 'test-key-never-used']]);
         $page = $this->get('/usage')->assertOk()->getBody();
         $this->assertMatchesRegularExpression('#<div class="tabrow usage-tabs" role="tablist" aria-label="Usage">\s*'
             . '<a href="\#credits" role="tab" id="usage-tab-credits" aria-controls="usage-credits" aria-selected="true">Credits</a>\s*'

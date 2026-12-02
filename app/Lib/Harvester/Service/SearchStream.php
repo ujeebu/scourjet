@@ -32,6 +32,9 @@ use App\Lib\Harvester\Domain\DatasetRow;
  *       run events of this search's current pass only; `log` is the line as the Log shows it (spec 2.4): its run's
  *       id (key) and number on screen (run), its seq, time, "stage.type", the message as the page may show it
  *       (LogRedactor, the same as the Log tab, at most 4,000 characters), credits and whether it is an error
+ *   {"kind":"run_rows","run":..,"rows":..}
+ *       the run going on and its new rows as the table has them (ResultRows: its own rows, none cut or waiting for a check),
+ *       on the first poll and whenever they change: its block in the command center says them ("4 new rows so far")
  *   {"kind":"log","log":{key,run:null,seq,...}}
  *       a planning step (PlanningLog), for the Log's "Planning" lines while the search plans: those after
  *       $planAfter (null: from now on, no backlog)
@@ -105,6 +108,7 @@ final class SearchStream
         $signature = null;
         $status = '';
         $lastSent = $clock();
+        $runRows = null;   // [the run going on, its new rows] as last sent (run_rows)
 
         for ($polls = 0; $polls < $maxPolls; $polls++) {
             try {
@@ -170,6 +174,16 @@ final class SearchStream
             }
 
             $pass = $snap['pass'];
+            // The run going on: its new rows as the table has them (ResultRows), when they change (its block's "N new rows so far").
+            if ($pass !== null && in_array($pass->status->value, ['running', 'queued'], true)) {
+                $found = 0;
+                foreach ($snap['rows'] as $r) { if ($r->cycle === $pass->cycle && ResultRows::is($r)) { $found++; } }
+                if ($runRows !== [$pass->id, $found]) {
+                    $runRows = [$pass->id, $found];
+                    yield self::json(['kind' => 'run_rows', 'run' => $pass->id, 'rows' => $found]);
+                    $sent++;
+                }
+            }
             if ($pass !== null) {
                 if ($eventsRun !== null && $eventsRun !== $pass->id) { $eventsAfter = -1; }
                 $eventsRun = $pass->id;

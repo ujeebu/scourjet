@@ -23,14 +23,15 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
     <p class="cc-you" dir="auto"><span class="sr-only">You asked: </span><?= nl2br($h($it['text'])) ?></p>
   <?php elseif ($it['type'] === 'run'):
     // How it stands (CommandFeed: "done" only for a run that finished; the run the search stopped in is "stopped").
+    // A running one's new rows follow the table as the stream finds them (cc.js: the stream's run_rows frames).
     $parts = $it['live']
-        ? ['running', $n($it['rows'], 'new row', 'new rows') . ' so far']
-        : [(string) $it['state'], $n($it['rows'], 'row', 'rows') . ', ' . number_format($it['complete']) . ' complete'];
+        ? [$h('running'), '<span data-cc-run-rows>' . $h($n($it['rows'], 'new row', 'new rows')) . '</span> so far']
+        : [$h((string) $it['state']), $h($n($it['rows'], 'row', 'rows') . ', ' . number_format($it['complete']) . ' complete')];
     $runName = (string) ($it['name'] ?? 'Run ' . (int) $it['n']);
     $spend = (string) ($it['spend'] ?? '');
   ?>
     <section class="cc-run<?= $it['live'] ? ' live' : '' ?>" id="cc-run-<?= $h($it['id']) ?>" data-run-id="<?= $h($it['id']) ?>" data-run-n="<?= (int) $it['n'] ?>" aria-label="<?= $h($runName) ?>">
-      <p class="cc-run-h"><?php if ($it['live']): ?><span class="dot run" aria-hidden="true"></span><?php endif ?><b><?= $h($runName) ?></b> <span><?= $h(implode(' · ', $parts)) ?><?php if ($spend !== ''): ?> · <span data-cc-run-spend><?= $h($spend) ?></span><?php endif ?></span></p>
+      <p class="cc-run-h"><?php if ($it['live']): ?><span class="dot run" aria-hidden="true"></span><?php endif ?><b><?= $h($runName) ?></b> <span><?= implode(' · ', $parts) ?><?php if ($spend !== ''): ?> · <span data-cc-run-spend><?= $h($spend) ?></span><?php endif ?></span></p>
       <?php if ($it['live']): ?>
       <ul class="cc-lines" data-cc-lines><?php foreach ($it['lines'] as $l): ?><li dir="auto"<?= $l['err'] ? ' class="err"' : '' ?> data-seq="<?= (int) $l['seq'] ?>"><?= $h(mb_strimwidth($l['msg'], 0, 140, '…')) ?></li><?php endforeach ?></ul>
       <?php endif ?>

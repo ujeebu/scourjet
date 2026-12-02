@@ -773,9 +773,7 @@ final class Workbook
         // Rows a check left unconfirmed (RowChecks): no results until the person checks them, counted apart.
         $needsCheck = 0;
         $columns = self::columns($ds);
-        $byCycle = [];   // the rows each run added, cut ones too (a run without its summary's newRows yet: RunGroups)
         foreach ($rows as $r) {
-            $byCycle[$r->cycle] = ($byCycle[$r->cycle] ?? 0) + 1;
             if ($r->reviewState === 'cut') { $cut++; continue; }
             if (RowChecks::needsCheck($r)) { $needsCheck++; continue; }
             $count++;
@@ -795,9 +793,8 @@ final class Workbook
         // card's and the decision's too) and the cost a row, from the ledger and the live pass's own events, priced once.
         $pricing = ($this->pricing)();
         $summary = SpendSummary::forDataset($this->ledger, $ds, $runs, $pricing, $events, $passLive ? $pass->id : null);
-        $newRows = [];
-        foreach ($runs as $r) { $newRows[$r->id] = isset($r->summary['newRows']) ? (int) $r->summary['newRows'] : (int) ($byCycle[$r->cycle] ?? 0); }
-        $spend = $summary->view($count, $newRows);
+        // Each run's new rows as the table has them (ResultRows): never the leads held past the row limit, nor the rows cut.
+        $spend = $summary->view($count, ResultRows::perRun($runs, $rows));
         $ready = $this->ready($ds, $s, $spend, $summary, $runs, $count);
         // While a plan waits with the card's estimate, the strip's estimate line says the card's price (one estimator).
         if (is_array($ready['estimate'] ?? null)) { $spend['next'] = SpendCopy::nextLabel($summary->nextRun) . $ready['estimate']['about']; }
@@ -855,6 +852,8 @@ final class Workbook
             'active'     => $active,
             'legacy'     => $legacy,
             'stopReason' => $s?->stopReason,
+            // A search the person stopped before its first run: what planning spent, beside nothing read (the nothing-found card).
+            'cancelled'  => $zero && $s?->stopReason === 'stopped_by_user' && $passes === 0 ? Spend\SpendCopy::cancelledBeforeRun($summary) : null,
             'error'      => $s?->error,
             'pending'    => $s?->pending,
             // Why it ended, in plain words: the stop reason, else the error code ('' = none).

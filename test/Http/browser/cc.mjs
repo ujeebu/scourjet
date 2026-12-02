@@ -100,6 +100,8 @@ try {
     await play(`${i} line`);
     o.live = await until(`[...document.querySelectorAll('#cc-feed .cc-run.live [data-cc-lines] li')].some(l => l.textContent === 'Reading clinics.example: 6 new')`, 30000);
     o.liveLines = await js(`[...document.querySelectorAll('#cc-feed .cc-run.live [data-cc-lines] li')].map(l => l.textContent)`);
+    await until(`(document.querySelector('#cc-feed .cc-run.live [data-cc-run-rows]') || {}).textContent === '1 new row'`, 30000);
+    o.liveRows = await js(`(document.querySelector('#cc-feed .cc-run.live [data-cc-run-rows]') || {}).textContent`);
     // The running block follows the live pass's spend from the stream's state frames (cc-spend-live.js), with no reload
     // and no new feed: that line carried 25 credits.
     o.liveSpend = await until(`(document.querySelector('#cc-feed .cc-run.live [data-cc-run-spend]') || {}).textContent === '25 credits so far'`, 30000);

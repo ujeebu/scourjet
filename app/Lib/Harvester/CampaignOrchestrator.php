@@ -447,7 +447,7 @@ final class CampaignOrchestrator implements OrchestratorRunner
         }
         // A pass that read no page says why, in plain words (not "plateau").
         $zeroPages = array_sum($diagnostics->freshPages()) + $details->fetched() + $fill->pages() === 0 && $diagnostics->pagesWalked() === 0
-            ? self::zeroPagesReason($this->discoverer->searchTally(), $stop) : null;
+            ? self::zeroPagesReason($this->discoverer->searchTally(), $stop, $tally->total()) : null;
         if ($zeroPages !== null) { $events->notice($zeroPages); }
         $unreadLine = $diagnostics->unread()->line();
         if ($unreadLine !== null) { $events->notice($unreadLine); }
@@ -776,14 +776,17 @@ final class CampaignOrchestrator implements OrchestratorRunner
 
     /**
      * Why a pass read no page, from what its searches gave (Discoverer::searchTally); null when it
-     * ran no search either.
+     * ran no search either, and when reading none did not matter: it met its row target (from the
+     * searches' own records, a Maps place's, a data API's). A pass that stored rows from those
+     * records short of its target says what its read for more found, never that nothing was readable.
      *
      * @param array{searches: int, results: int, listings: int, not_sources: int, off_limits: int} $t
+     * @param int $rows the rows the pass stored
      */
-    private static function zeroPagesReason(array $t, string $stop): ?string
+    public static function zeroPagesReason(array $t, string $stop, int $rows = 0): ?string
     {
         $n = $t['searches'];
-        if ($n === 0) { return null; }
+        if ($n === 0 || $stop === 'target_rows') { return null; }
         $searches = $n === 1 ? 'the search' : "the {$n} searches";
         if ($t['results'] === 0) {
             return $n === 1 ? 'The search returned no result to read' : 'None of ' . $searches . ' returned a result to read';
@@ -794,7 +797,10 @@ final class CampaignOrchestrator implements OrchestratorRunner
             if ($t['off_limits'] > 0) { $parts[] = $t['off_limits'] . ' are on sites blocked for scraping'; }
             $rest = $t['results'] - $t['not_sources'] - $t['off_limits'];
             if ($rest > 0) { $parts[] = $rest . ' were already read or left out as sources that gave nothing'; }
-            return ucfirst($searches) . ' returned ' . $t['results'] . ' ' . ($t['results'] === 1 ? 'result' : 'results') . ', none of them readable: ' . implode('; ', $parts);
+            $results = $t['results'] . ' ' . ($t['results'] === 1 ? 'result' : 'results');
+            // Its rows came from the searches' own records: the pages it tried to read for more are what it skipped.
+            if ($rows > 0) { return 'No page was read for more rows: of the ' . $results . ' ' . $searches . ' returned, ' . implode('; ', $parts); }
+            return ucfirst($searches) . ' returned ' . $results . ', none of them readable: ' . implode('; ', $parts);
         }
         return ucfirst($searches) . ' found ' . $t['listings'] . ' ' . ($t['listings'] === 1 ? 'page' : 'pages') . " to read, but the pass stopped ({$stop}) before reading any";
     }

@@ -48,6 +48,20 @@ final class EmailBuilderTest extends TestCase
         $this->assertSame('Search finished: X (1 row)', $viaPass['subject']);
     }
 
+    public function test_a_search_end_says_the_rows_the_table_has_not_the_rows_its_passes_stored(): void
+    {
+        // SearchLoop's announcement: its passes stored 17 (9 held past the row limit as leads); the table and the export have 8.
+        $m = (new EmailBuilder(''))->build('run_complete', ['id' => 'd', 'name' => 'Bike shops', 'search' => ['rows' => 17], 'stats' => ['rows' => 8]],
+            ['summary' => ['newRows' => 8, 'passes' => 1, 'stopReason' => 'max_rows']]);
+        $this->assertSame('Search finished: Bike shops (8 rows)', $m['subject']);
+        $this->assertStringContainsString('It found 8 rows.', $m['text']);
+        // A column no result has a value in (a criterion's column nothing could read) is said plainly (QA A-4).
+        $m = (new EmailBuilder(''))->build('run_complete', ['id' => 'd', 'name' => 'Bike shops'],
+            ['summary' => ['newRows' => 8, 'passes' => 1, 'stopReason' => 'max_rows', 'emptyColumns' => ['Independent']]]);
+        $this->assertStringContainsString('No row has a value for Independent.', $m['text']);
+        $this->assertStringContainsString('No row has a value for Independent.', $m['html']);
+    }
+
     public function test_names_are_escaped_in_html_and_cannot_break_the_subject(): void
     {
         $evil = "<script>alert(1)</script> \"Q\" &\r\nBcc: x@example.com";

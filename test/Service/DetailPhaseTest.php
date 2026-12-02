@@ -300,6 +300,25 @@ final class DetailPhaseTest extends TestCase
         $this->assertSame([], $this->detailReads());
     }
 
+    public function test_an_install_whose_providers_bill_in_their_own_units_estimates_no_credit(): void
+    {
+        // A self-hosted install on Serper and ScrapingBee, no Ujeebu (QA A-2): no credit is metered, so none is estimated.
+        [$svc, $id] = $this->ready();
+        $was = getenv('SCOURJET_STORAGE');
+        putenv('SCOURJET_STORAGE=' . $this->dir);
+        try {
+            (new \App\Lib\Settings\SettingsStore($this->dir))->save('default', ['connections' => [
+                'serper' => ['adapter' => 'serper', 'key' => 'serper-key-1234567'], 'scrapingbee' => ['adapter' => 'scrapingbee', 'key' => 'bee-key-1234567'],
+            ]]);
+            $this->assertSame(0.0, $svc->perPage($svc->getDataset($id))[0]);
+            // With a Ujeebu key beside them: its credits are metered, so estimated.
+            (new \App\Lib\Settings\SettingsStore($this->dir))->save('default', ['providers' => ['ujeebu' => 'test-key-never-used']]);
+            $this->assertSame(RunService::DEFAULT_CREDITS_PER_PAGE, $svc->perPage($svc->getDataset($id))[0]);
+        } finally {
+            putenv($was === false ? 'SCOURJET_STORAGE' : 'SCOURJET_STORAGE=' . $was);
+        }
+    }
+
     public function test_estimate_uses_measured_credits_per_page_with_proxy(): void
     {
         // No history anywhere: a conservative 10 credits a page.

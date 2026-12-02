@@ -73,7 +73,7 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $id = FirstLookStates::looking($this->tmpDir);
         $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
         $this->assertStringContainsString('data-plan-waits="look"', $page, 'the page knows a look runs (the feed comes again when it ends)');
-        $this->assertMatchesRegularExpression('#<b>First look</b> <span>running · 3 new rows so far#', $page, 'the feed names the look, never as a run');
+        $this->assertMatchesRegularExpression('#<b>First look</b> <span>running · <span data-cc-run-rows>3 new rows</span> so far#', $page, 'the feed names the look, never as a run');
         $this->assertStringNotContainsString('Run 1', $page, 'nor anywhere else');
         $this->assertStringNotContainsString('Run 2', $page);
         $this->assertMatchesRegularExpression('#<div class="cc-said cc-plan"><span class="cc-who">The plan for the run</span><section class="plancard" id="plan-card" aria-labelledby="pc-title" data-plan-card>#', $page,
@@ -104,7 +104,7 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
         $s = $this->state($id);
         $this->assertSame(['state' => FirstLook::SKIPPED], $s->sample);
         $this->assertStringNotContainsString('id="plan-card"', $this->feed($id), 'no card waits');
-        $this->assertMatchesRegularExpression('#<b>First look</b> <span>running · 3 new rows so far#', $this->feed($id), 'its pass started as the look and says so; the run goes on after it');
+        $this->assertMatchesRegularExpression('#<b>First look</b> <span>running · <span data-cc-run-rows>3 new rows</span> so far#', $this->feed($id), 'its pass started as the look and says so; the run goes on after it');
     }
 
     public function test_once_the_look_ended_its_rows_show_with_cut_and_a_note_as_in_the_table_and_proceed_is_on(): void
