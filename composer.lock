@@ -2049,16 +2049,16 @@
         },
         {
             "name": "taphra/taphra",
-            "version": "1.0.1",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/taphra/taphra.git",
-                "reference": "da1a49894b0c257827c220cc571dba26857f4c61"
+                "reference": "158684127464264c5ac4140efeb4191165d6d141"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/taphra/taphra/zipball/da1a49894b0c257827c220cc571dba26857f4c61",
-                "reference": "da1a49894b0c257827c220cc571dba26857f4c61",
+                "url": "https://api.github.com/repos/taphra/taphra/zipball/158684127464264c5ac4140efeb4191165d6d141",
+                "reference": "158684127464264c5ac4140efeb4191165d6d141",
                 "shasum": ""
             },
             "require": {
@@ -2161,7 +2161,7 @@
                 "security": "https://github.com/taphra/taphra/security/policy",
                 "source": "https://github.com/taphra/taphra"
             },
-            "time": "2026-12-01T21:55:14+00:00"
+            "time": "2026-12-03T10:24:33+00:00"
         }
     ],
     "packages-dev": [
