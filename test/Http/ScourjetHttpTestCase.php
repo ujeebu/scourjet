@@ -45,8 +45,8 @@ abstract class ScourjetHttpTestCase extends HttpTestCase
     /**
      * The app's own pipeline (app/Static/indexcommon.php) less CORS, the security headers and the
      * JSON body parser: the edition's routes, the production error shield and route guard (pass-throughs in dev), the
-     * edition's gate (self-hosted, LocalGate: a pass-through in dev unless SCOURJET_LOCAL_GATE is on; hosted, HostedGate),
-     * then the app's dispatcher.
+     * edition's gate (self-hosted, LocalGate: a pass-through in dev unless SCOURJET_LOCAL_GATE is on; hosted, HostedGate and
+     * the visit counts), then the app's dispatcher.
      */
     protected function buildPipeline(): \Taphra\Http\MiddlewarePipeline
     {

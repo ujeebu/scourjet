@@ -46,6 +46,7 @@ class ShareController extends AppController
         }
         $rec = ShareStore::installed()->create($id, $ws, $made['copy'], Clock::now(), (int) Thresholds::get('share.days'));
         $limits->created($ws);
+        \App\Lib\Edition\Extensions::pages()->productEvent('share', ['ws' => $ws, 'dataset' => $id]);   // for the admin pages (hosted)
         return $this->dialogBody($id, (string) $rec['token'], ['', ''], 200, $made);
     }
 

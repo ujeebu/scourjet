@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The daily retention sweep on fixture files with a fake clock (Sunday 29 November 2026, 12:00 UTC): saved pages go 30 days
  * after they were read in a search that never runs again, AI recordings past 90 days, share copies once their link expired
- * (or was revoked), and what a deleted search left; the rest stays. Once a day, a dry run deletes nothing, and the log line
+ * (or was revoked), what a deleted search left, and runs' worker logs past 8 weeks; the rest stays. Once a day, a dry run deletes nothing, and the log line
  * says counts and bytes only.
  */
 final class RetentionSweepTest extends TestCase
@@ -178,6 +178,26 @@ final class RetentionSweepTest extends TestCase
         $this->assertStringContainsString('Dr. A', (string) file_get_contents($marks));
     }
 
+    public function test_worker_logs_go_8_weeks_after_their_last_write_when_hosted_and_a_newer_one_stays(): void
+    {
+        $this->search(self::A);
+        $old = [$this->file('run-old.run.log', 50, 57), $this->file('run-old.pass-end.log', 20, 60)];
+        $young = [$this->file('run-new.run.log', 40, 55), $this->file('run-new.pass-end.log', 10, 1)];
+        $other = $this->file('notes.log', 5, 90);
+        $self = $this->sweep()->run();
+        $this->assertSame(['files' => 0, 'bytes' => 0], $self['logs']);
+        foreach ($old as $f) { $this->assertFileExists($f, 'a self-hosted install keeps its worker logs'); }
+        $dry = $this->sweep(true)->run(true);
+        $this->assertSame(['files' => 2, 'bytes' => 70], $dry['logs']);
+        foreach ($old as $f) { $this->assertFileExists($f, 'a dry run deletes nothing'); }
+        $r = $this->sweep(true)->run();
+        $this->assertSame(['files' => 2, 'bytes' => 70], $r['logs']);
+        foreach ($old as $f) { $this->assertFileDoesNotExist($f); }
+        foreach ($young as $f) { $this->assertFileExists($f); }
+        $this->assertFileExists($other, 'only the runs\' worker logs');
+        $this->assertSame(56, RetentionSweep::LOG_DAYS, 'the privacy notice: application logs, 8 weeks');
+    }
+
     public function test_once_a_day_and_its_log_line_says_counts_and_bytes_only(): void
     {
         $this->search(self::A);
@@ -187,7 +207,7 @@ final class RetentionSweepTest extends TestCase
         $this->assertNull($this->sweep(false, $this->now + 3600)->daily(), 'not again within the day');
         $this->assertNotNull($this->sweep(false, $this->now + 23 * 3600)->daily());
         $line = RetentionSweep::said($first);
-        $this->assertSame("retention sweep removed: saved pages 1 file(s), 2.0 MB, in 1 search(es); AI recordings 0 file(s), 0.0 MB; share links 0 (0 file(s), 0.0 MB); deleted searches' files 0 file(s), 0.0 MB, of 0 search(es), with 0 mark(s) and 0 notification(s)", $line);
+        $this->assertSame("retention sweep removed: saved pages 1 file(s), 2.0 MB, in 1 search(es); AI recordings 0 file(s), 0.0 MB; share links 0 (0 file(s), 0.0 MB); deleted searches' files 0 file(s), 0.0 MB, of 0 search(es), with 0 mark(s) and 0 notification(s); worker logs 0 file(s), 0.0 MB", $line);
         $this->assertStringNotContainsString(self::A, $line, 'no search is named');
         $this->assertStringStartsWith('retention sweep (dry run, nothing deleted) would remove:', RetentionSweep::said($first, true));
     }

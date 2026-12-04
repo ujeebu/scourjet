@@ -179,6 +179,7 @@ $nav = [
       <a href="/why-scourjet">Why ScourJet</a>
       <a href="/examples">Examples</a>
       <?php if (!empty($hosted['help'])): ?><a href="/help"<?= $path === '/help' ? ' aria-current="page"' : '' ?>>Help</a><?php endif ?>
+      <?php if (!empty($hosted['admin'])): ?><a href="/admin/analytics"<?= str_starts_with($path, '/admin/') ? ' aria-current="page"' : '' ?>>Admin</a><?php endif ?>
       <hr>
       <form method="post" action="/signout" class="menu-form">
         <input type="hidden" name="_csrf" value="<?= $h($hosted['csrf']) ?>">

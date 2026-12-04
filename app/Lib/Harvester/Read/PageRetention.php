@@ -56,7 +56,8 @@ final class PageRetention
         return max(1, $this->deleteAfterDays);
     }
 
-    private function hosted(): bool
+    /** Whether this install is the hosted edition (the constructor's answer, else the edition's). */
+    public function hosted(): bool
     {
         return $this->hosted ?? Edition::isHosted();
     }

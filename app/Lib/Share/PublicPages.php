@@ -27,7 +27,7 @@ final class PublicPages
      */
     public static function ownSearchHref(string $request): string
     {
-        if (Edition::isHosted() && \App\Lib\Edition\Extensions::accounts()->accountId() === null) { return '/signup'; }
+        if (Edition::isHosted() && \App\Lib\Edition\Extensions::accounts()->accountId() === null) { return \App\Lib\Edition\Extensions::pages()->publicLink('/signup'); }   // with the visit's source
         return '/?prompt=' . rawurlencode(mb_substr(trim($request), 0, 2000));
     }
 
@@ -46,12 +46,20 @@ final class PublicPages
         return '';
     }
 
-    /** The mailto: link of "Report this page" for the page at $url, '' when there is no address. */
+    /**
+     * The mailto: link of "Report this page" for the page at $url, '' when there is no address. Its body asks for what a notice
+     * about content needs (the terms, section 9; the EU Digital Services Act, Art. 16(2)): the page's address, already filled
+     * in, what is wrong with it and why, the sender's name (not needed for a report of sexual content involving a minor), and
+     * a statement that the report is accurate and complete. The sender's address comes with the email.
+     */
     public static function reportHref(string $url): string
     {
         $to = self::reportAddress();
         if ($to === '') { return ''; }
-        return 'mailto:' . $to . '?subject=' . rawurlencode('Report of a ScourJet page') . '&body=' . rawurlencode("Page: " . $url . "\n\nWhat is wrong with it:\n");
+        $body = "Page: " . $url . "\n\nWhat is wrong with it, and why it is illegal or breaks the terms:\n\n\n"
+            . "Your name (not needed for a report of sexual content involving a minor):\n\n"
+            . "I believe the information in this report is accurate and complete.\n";
+        return 'mailto:' . $to . '?subject=' . rawurlencode('Report of a ScourJet page') . '&body=' . rawurlencode($body);
     }
 
     /** A stored UTC time as a page says the day, in the page's language: "21 November 2026", "21 novembre 2026"; '' when it is not one. */

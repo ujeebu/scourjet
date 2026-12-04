@@ -21,4 +21,6 @@ final class NoPages implements Pages
     public function startNoticeShown(): void {}
     public function startNoticeShownOnPage(): bool { return false; }
     public function topupOutcome(bool $cancelled): string { return ''; }
+    public function productEvent(string $event, array $facts): void {}
+    public function publicLink(string $href): string { return $href; }
 }

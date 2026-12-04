@@ -150,7 +150,8 @@ $pipeline
     ->pipe(new \App\Lib\Production\RouteGuard())
     // The edition's front door (Edition\AccountsProvider::middleware): self-hosted, Host, Origin and CSRF on every write, the
     // admin's signed session and setup until it is done (App\Lib\Local\LocalGate; dev mode without SCOURJET_LOCAL_GATE: passes
-    // through); hosted, the session, CSRF, sign-in, workspace ownership and the API's key.
+    // through); hosted, the session, CSRF, sign-in, workspace ownership and the API's key, then the public pages' visit counts,
+    // without cookies, and their click beacon.
     ->pipe(new \App\Lib\Edition\EditionGate())
     // Taphra's dispatcher, logging an action's exception in production.
     ->pipe(new \App\Lib\Production\AppActionDispatcher());

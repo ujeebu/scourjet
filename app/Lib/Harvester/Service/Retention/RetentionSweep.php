@@ -21,6 +21,9 @@ use App\Lib\Share\ShareStore;
  *   that no longer exists, with its frozen copy and view count (ShareStore::sweep).
  * - What a search deleted before Delete removed everything (or a file a stopped worker wrote after it) left: every file of
  *   a search with no record, as Delete removes it (SearchPurge::orphans), once a day has gone by since the last write.
+ * - Worker logs (hosted edition only): each run's worker output (<run>.run.log, <run>.pass-end.log, at the storage's root)
+ *   last written more than LOG_DAYS ago, as the notice's "Application logs: 8 weeks" says; a search's Delete removes them
+ *   sooner. A self-hosted install keeps them.
  *
  * Every path is built from a checked search id or share token inside the storage; nothing outside it is looked at. What
  * each part removed is said in counts and bytes, never a name or content.
@@ -30,6 +33,9 @@ final class RetentionSweep
     private const DAY = 86400;
     private const SAFE = '/^[A-Za-z0-9_-]{1,64}$/';
     private const STAMP = 'retention-last-attempt';
+
+    /** Days a run's worker log is kept after its last write (the privacy notice: application logs, 8 weeks). */
+    public const LOG_DAYS = 56;
 
     /** @var callable(): int */
     private $clock;
@@ -73,7 +79,8 @@ final class RetentionSweep
      *
      * @return array{pages: array{searches: int, files: int, bytes: int}, recordings: array{files: int, bytes: int},
      *               shares: array{links: int, files: int, bytes: int},
-     *               deleted_searches: array{searches: int, files: int, bytes: int, marks: int, notifications: int}}
+     *               deleted_searches: array{searches: int, files: int, bytes: int, marks: int, notifications: int},
+     *               logs: array{files: int, bytes: int}}
      */
     public function run(bool $dryRun = false): array
     {
@@ -122,7 +129,33 @@ final class RetentionSweep
         $exists = static fn(string $id): bool => preg_match(self::SAFE, $id) === 1 && is_file($s . '/datasets/' . $id . '.json');
         $out['shares'] = is_dir($s . '/shares') ? ShareStore::in($s)->sweep($now, $exists, $dryRun, array_keys($orphaned)) : ['links' => 0, 'files' => 0, 'bytes' => 0];
         $out['deleted_searches'] = $orphans;
+        // A dry run left the orphans' worker logs in place: they were counted with them, so not again here.
+        $orphanRuns = [];
+        foreach ($orphaned as $runIds) { foreach ((array) $runIds as $r) { $orphanRuns[(string) $r] = true; } }
+        // Hosted edition only: its privacy notice states 8 weeks; a self-hosted install's logs are its operator's to keep.
+        $out['logs'] = $this->pages->hosted() ? $this->workerLogs($s, $now - self::LOG_DAYS * self::DAY, $dryRun, $orphanRuns) : ['files' => 0, 'bytes' => 0];
         return $out;
+    }
+
+    /**
+     * The runs' worker logs at the storage's root last written before $before: deleted (or, in a dry run, counted). Only a
+     * plain file whose run id is letters, digits, - and _ is looked at; the runs in $skip are passed over.
+     * @param array<string, true> $skip @return array{files: int, bytes: int}
+     */
+    private function workerLogs(string $s, int $before, bool $dryRun, array $skip = []): array
+    {
+        $gone = ['files' => 0, 'bytes' => 0];
+        foreach ([...(glob($s . '/*.run.log') ?: []), ...(glob($s . '/*.pass-end.log') ?: [])] as $f) {
+            $id = preg_replace('/\.(run|pass-end)\.log$/', '', basename($f));
+            if (!is_string($id) || preg_match(self::SAFE, $id) !== 1 || isset($skip[$id]) || is_link($f) || !is_file($f)) { continue; }
+            $t = @filemtime($f);
+            if ($t === false || $t >= $before) { continue; }
+            $bytes = (int) @filesize($f);
+            if (!$dryRun && !@unlink($f)) { continue; }
+            $gone['files']++;
+            $gone['bytes'] += $bytes;
+        }
+        return $gone;
     }
 
     /** What a sweep removed, said in counts and bytes (the scheduler's log line). @param array<string, array<string, int>> $r run()'s */
@@ -133,11 +166,13 @@ final class RetentionSweep
         $rec = $r['recordings'];
         $sh = $r['shares'];
         $o = $r['deleted_searches'];
+        $l = $r['logs'] ?? ['files' => 0, 'bytes' => 0];
         return ($dryRun ? 'retention sweep (dry run, nothing deleted) would remove: ' : 'retention sweep removed: ')
             . "saved pages {$p['files']} file(s), {$mb($p['bytes'])}, in {$p['searches']} search(es); "
             . "AI recordings {$rec['files']} file(s), {$mb($rec['bytes'])}; "
             . "share links {$sh['links']} ({$sh['files']} file(s), {$mb($sh['bytes'])}); "
-            . "deleted searches' files {$o['files']} file(s), {$mb($o['bytes'])}, of {$o['searches']} search(es), with {$o['marks']} mark(s) and {$o['notifications']} notification(s)";
+            . "deleted searches' files {$o['files']} file(s), {$mb($o['bytes'])}, of {$o['searches']} search(es), with {$o['marks']} mark(s) and {$o['notifications']} notification(s); "
+            . "worker logs {$l['files']} file(s), {$mb($l['bytes'])}";
     }
 
     /** The search's budget (its Limits), [] when its record cannot be read. @return array<string, mixed> */

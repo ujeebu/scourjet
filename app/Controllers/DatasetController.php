@@ -364,7 +364,7 @@ class DatasetController extends AppController
         $asked = \App\Lib\Harvester\Understanding\Assignment::pendingQuestions($pending);
         if ($asked === []) { return ''; }   // it waits on no question now (a stale form, a double click)
         if (!empty($_POST['best_guesses'])) {
-            $svc->skipQuestions($id);
+            if ($svc->skipQuestions($id)) { self::questionsAnswered($svc, $id, 0, count($asked)); }
             return '';
         }
         $picked = is_array($_POST['answers'] ?? null) ? $_POST['answers'] : [];
@@ -379,7 +379,7 @@ class DatasetController extends AppController
         }
         if ($answers === []) { return 'answers_missing'; }
         try {
-            $svc->answerQuestions($id, $answers);
+            if ($svc->answerQuestions($id, $answers)) { self::questionsAnswered($svc, $id, count($answers), count($asked) - count($answers)); }
         } catch (\App\Lib\Harvester\Policy\ContentRefused | \App\Lib\Harvester\Policy\PolicyUnavailable | \App\Lib\Harvester\Service\AiActionRefused $e) {
             $this->answerRefused = true;
             \App\Lib\Harvester\Policy\PolicyFlash::app()->put($svc->getDataset($id)->workspaceId, ['typed_map' => $own] + self::refusalField($e, 'msg err pc-q-err'),
@@ -408,7 +408,7 @@ class DatasetController extends AppController
             $answer = $other !== '' ? $other : (is_scalar($_POST['answer'] ?? null) ? trim((string) $_POST['answer']) : '');
             if ($answer === '') { return 'answer_empty'; }
             try {
-                $svc->answerQuestion($id, $answer);
+                if ($svc->answerQuestion($id, $answer)) { self::questionsAnswered($svc, $id, 1, 0); }
             } catch (\App\Lib\Harvester\Policy\ContentRefused | \App\Lib\Harvester\Policy\PolicyUnavailable | \App\Lib\Harvester\Service\AiActionRefused $e) {
                 // The usage policy refuses it (or it could not be checked, or paid for): nothing was saved, nothing planned. The plan
                 // card, drawn again after the answer, says why under the question and keeps the person's own words in their box:
@@ -1260,6 +1260,18 @@ class DatasetController extends AppController
         return \App\Lib\Harvester\Service\SearchCopy::exportFileName($ds, $id);
     }
 
+    /** For the admin pages (hosted): a search's rows exported from the app (Edition\Pages::productEvent). */
+    private static function exported(\App\Lib\Harvester\Service\RunService $svc, string $id, string $format): void
+    {
+        \App\Lib\Edition\Extensions::pages()->productEvent('export', ['ws' => $svc->getDataset($id)->workspaceId, 'dataset' => $id, 'format' => $format, 'via' => 'ui']);
+    }
+
+    /** For the admin pages (hosted): a new search's questions answered, the rest left to their best guess. */
+    private static function questionsAnswered(\App\Lib\Harvester\Service\RunService $svc, string $id, int $answered, int $guesses): void
+    {
+        \App\Lib\Edition\Extensions::pages()->productEvent('questions', ['ws' => $svc->getDataset($id)->workspaceId, 'dataset' => $id, 'answered' => $answered, 'guesses' => max(0, $guesses)]);
+    }
+
     /**
      * The download-token cookie for an export answer: sj_dl=<token>, Path=/, SameSite=Lax, a minute,
      * readable by the page (not HttpOnly: sj.js watches for it), Secure over https. Null unless the
@@ -1297,6 +1309,7 @@ class DatasetController extends AppController
             $lines = [implode("\t", array_map($cell, $table['header']))];
             foreach ($table['rows'] as $row) { $lines[] = implode("\t", array_map($cell, $row)); }
             $text = implode("\n", $lines) . "\n";
+            self::exported($svc, $id, 'tsv');
             http_response_code(200);
             $this->header('Content-Type', 'text/plain; charset=utf-8');
             $this->header('Content-Length', (string) strlen($text));
@@ -1334,6 +1347,7 @@ class DatasetController extends AppController
         $this->header('Content-Type', $format === 'xlsx'
             ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv; charset=utf-8');
         $file = self::exportFileName($svc->getDataset($id), $id) . '.' . $format;
+        self::exported($svc, $id, $format);
         // A native browser download (a plain link, no script): attachment with both filename forms
         // (RFC 6266 / 5987), never cached, never sniffed into something the browser shows.
         $this->header('Content-Disposition', 'attachment; filename="' . $file . '"; filename*=UTF-8\'\'' . rawurlencode($file));

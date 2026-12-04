@@ -72,4 +72,17 @@ interface Pages
 
     /** Where a person goes back to after the edition's checkout ($cancelled: its cancel address). */
     public function topupOutcome(bool $cancelled): string;
+
+    /**
+     * What a person did on the core's pages, for the edition's admin pages: export {ws, dataset, format, via}, share {ws,
+     * dataset}, questions {ws, dataset, answered, guesses}. Ids and counts only, never a request's text, a row or an address;
+     * a record that fails never fails what it records. Nothing self-hosted. @param array<string, scalar> $facts
+     */
+    public function productEvent(string $event, array $facts): void;
+
+    /**
+     * $href, a path on this site that a public page links, with where the visit came from when the edition keeps it (a query
+     * value, never a cookie); as it is self-hosted.
+     */
+    public function publicLink(string $href): string;
 }
