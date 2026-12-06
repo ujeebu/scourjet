@@ -2,6 +2,7 @@
 namespace App\Test\Knowledge;
 
 use App\Lib\Harvester\Http\ArrayHttpTransport;
+use App\Lib\Harvester\Http\HttpTransport;
 use App\Lib\Harvester\Http\HttpResponse;
 use App\Lib\Harvester\Knowledge\KnowledgeSync;
 use App\Lib\Harvester\Knowledge\UjeebuKnowledge;
@@ -44,6 +45,113 @@ class KnowledgeSyncTest extends TestCase
     private function load(): UjeebuKnowledge
     {
         return UjeebuKnowledge::load($this->storage, $this->bundle);
+    }
+
+    private const SECRET = '9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0';
+
+    /** A transport that answers by URL and records every request's URL and headers. */
+    private function recorder(array $byUrl): HttpTransport
+    {
+        return new class($byUrl) implements HttpTransport {
+            /** @var list<array{0:string,1:array<string,string>}> */
+            public array $seen = [];
+            public function __construct(private array $byUrl) {}
+            public function get(string $url, array $headers = []): HttpResponse
+            {
+                $this->seen[] = [$url, $headers];
+                return $this->byUrl[$url] ?? new HttpResponse(404, 'not found');
+            }
+            public function post(string $url, array $headers = [], string $body = ''): HttpResponse
+            {
+                return $this->get($url, $headers);
+            }
+        };
+    }
+
+    public function test_with_the_secret_it_reads_the_internal_feeds_sending_the_secret_only_to_them(): void
+    {
+        [$s, $r, $w] = $this->feeds();
+        $http = $this->recorder([
+            KnowledgeSync::INTERNAL_FEEDS['sites'] => new HttpResponse(200, json_encode($s)),
+            KnowledgeSync::INTERNAL_FEEDS['recipes'] => new HttpResponse(200, json_encode($r)),
+            KnowledgeSync::FEEDS['swagger'] => new HttpResponse(200, json_encode($w)),
+        ]);
+        $res = KnowledgeSync::run($this->storage, $http, $this->bundle, self::SECRET);
+        $this->assertTrue($res['ok'], (string) $res['error']);
+        $urls = array_column($http->seen, 0);
+        $this->assertSame([KnowledgeSync::INTERNAL_FEEDS['sites'], KnowledgeSync::INTERNAL_FEEDS['recipes'], 'https://ujeebu.com/swagger.json'], $urls);
+        foreach ($http->seen as [$url, $headers]) {
+            if (str_contains($url, '.internal.json')) {
+                $this->assertSame('Bearer ' . self::SECRET, $headers['Authorization'] ?? null, $url);
+            } else {
+                $this->assertArrayNotHasKey('Authorization', $headers, 'the secret never goes to a public URL: ' . $url);
+            }
+            $this->assertStringNotContainsString(self::SECRET, $url, 'never in a URL');
+        }
+        // the copy names its sources, never the secret
+        $dir = $this->storage . '/versions/' . $res['version'];
+        $meta = json_decode((string) file_get_contents($dir . '/meta.json'), true);
+        $this->assertSame(KnowledgeSync::INTERNAL_FEEDS, $meta['sources']);
+        foreach (glob($dir . '/*') as $f) {
+            $this->assertStringNotContainsString(self::SECRET, (string) file_get_contents($f), basename($f));
+        }
+        // the synced recipes still match pages by URL
+        $this->assertNotEmpty(array_filter(json_decode((string) file_get_contents($dir . '/recipes.json'), true)['recipes'], fn($x) => !empty($x['url_pattern'])));
+    }
+
+    public function test_without_the_secret_it_reads_the_public_feeds_with_no_credentials(): void
+    {
+        [$s, $r, $w] = $this->feeds();
+        $http = $this->recorder([
+            KnowledgeSync::FEEDS['sites'] => new HttpResponse(200, json_encode($s)),
+            KnowledgeSync::FEEDS['recipes'] => new HttpResponse(200, json_encode($r)),
+            KnowledgeSync::FEEDS['swagger'] => new HttpResponse(200, json_encode($w)),
+        ]);
+        $res = KnowledgeSync::run($this->storage, $http, $this->bundle, '');
+        $this->assertTrue($res['ok'], (string) $res['error']);
+        $this->assertSame(array_values(KnowledgeSync::FEEDS), array_column($http->seen, 0));
+        foreach ($http->seen as [, $headers]) {
+            $this->assertArrayNotHasKey('Authorization', $headers);
+        }
+        // a value too short to be a secret is no secret
+        putenv(KnowledgeSync::SECRET_ENV . '=short');
+        try {
+            $this->assertSame('', KnowledgeSync::secret());
+            putenv(KnowledgeSync::SECRET_ENV . '=' . self::SECRET);
+            $this->assertSame(self::SECRET, KnowledgeSync::secret());
+            $this->assertSame(KnowledgeSync::INTERNAL_FEEDS, KnowledgeSync::feeds(KnowledgeSync::secret()));
+        } finally {
+            putenv(KnowledgeSync::SECRET_ENV);
+        }
+    }
+
+    public function test_a_refused_or_pattern_less_internal_feed_keeps_the_previous_copy_and_never_falls_back_to_the_public_feeds(): void
+    {
+        [$s, $r, $w] = $this->feeds();
+        $first = KnowledgeSync::run($this->storage, $this->http($s, $r, $w), $this->bundle, '');
+        $this->assertTrue($first['ok'], (string) $first['error']);
+        $http = $this->recorder([KnowledgeSync::INTERNAL_FEEDS['sites'] => new HttpResponse(401, '{"ok":false,"error":"Bad or missing feed key."}')]);
+        $res = KnowledgeSync::run($this->storage, $http, $this->bundle, self::SECRET);
+        $this->assertFalse($res['ok']);
+        $this->assertStringContainsString('HTTP 401', (string) $res['error']);
+        $this->assertStringContainsString(KnowledgeSync::SECRET_ENV, (string) $res['error']);
+        $this->assertStringNotContainsString(self::SECRET, (string) $res['error']);
+        $this->assertSame([KnowledgeSync::INTERNAL_FEEDS['sites']], array_column($http->seen, 0), 'no public feed asked instead');
+        $this->assertSame($first['version'], $this->load()->version());
+        // an internal recipes feed without any url_pattern (a public copy served by mistake) is refused too
+        $bare = $r;
+        foreach ($bare['recipes'] as $i => $x) {
+            unset($bare['recipes'][$i]['url_pattern']);
+        }
+        $http = $this->recorder([
+            KnowledgeSync::INTERNAL_FEEDS['sites'] => new HttpResponse(200, json_encode($s)),
+            KnowledgeSync::INTERNAL_FEEDS['recipes'] => new HttpResponse(200, json_encode($bare)),
+            KnowledgeSync::FEEDS['swagger'] => new HttpResponse(200, json_encode($w)),
+        ]);
+        $res = KnowledgeSync::run($this->storage, $http, $this->bundle, self::SECRET);
+        $this->assertFalse($res['ok']);
+        $this->assertStringContainsString('no url_pattern', (string) $res['error']);
+        $this->assertSame($first['version'], $this->load()->version());
     }
 
     public function test_sync_writes_new_version_and_switches_current(): void

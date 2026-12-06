@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 class InstallerSourceTest extends TestCase
 {
-    private const VERSION = '1.0.0-beta.1';
+    private const VERSION = '1.0.0-beta.2';
     private string $dir;
     private string $root;
 

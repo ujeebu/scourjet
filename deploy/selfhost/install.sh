@@ -23,7 +23,7 @@
 
 set -u
 
-SJ_VERSION='1.0.0-beta.1'
+SJ_VERSION='1.0.0-beta.2'
 # The install guide of this version, by address: an install made with the one-line command has no docs folder.
 SJ_DOCS="https://github.com/ujeebu/scourjet/blob/v$SJ_VERSION/docs/self-hosted/install.md"
 # Where the image comes from, stamped by the release (deploy/selfhost/release-assets.sh); all empty in the repository's

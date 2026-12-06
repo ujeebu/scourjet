@@ -1,11 +1,14 @@
 <?php
 /**
- * Sync Ujeebu's public site/recipe knowledge base (public GETs, no credentials).
+ * Sync Ujeebu's site/recipe knowledge base: the public feeds (no credentials), or, with UJEEBU_RECIPES_FEED_SECRET in the
+ * environment or the SCOURJET_ENV_FILE file, Ujeebu's internal feeds that carry the recipe URL patterns and search
+ * templates (KnowledgeSync::INTERNAL_FEEDS).
  *
  * Usage: php bin/scourjet-knowledge-sync.php <storageDir>   write a new versioned copy under <storageDir>/knowledge/ujeebu
  *        php bin/scourjet-knowledge-sync.php --bundle       refresh the bundled snapshot in app/Config/knowledge/ujeebu
  */
 require __DIR__ . '/../vendor/autoload.php';
+\App\Lib\Production\EnvFile::loadOrExit('bin/scourjet-knowledge-sync.php');   // SCOURJET_ENV_FILE, when set (on the server: the feed secret)
 
 use App\Lib\Harvester\Http\CurlHttpTransport;
 use App\Lib\Harvester\Knowledge\KnowledgeSync;
@@ -34,4 +37,4 @@ if (!$res['ok']) {
     fwrite(STDERR, 'knowledge sync failed (previous copy kept): ' . $res['error'] . "\n");
     exit(1);
 }
-fwrite(STDOUT, 'knowledge synced: ' . $res['version'] . ' ' . json_encode($res['changes']) . "\n");
+fwrite(STDOUT, 'knowledge synced: ' . $res['version'] . ' (' . (KnowledgeSync::secret() !== '' ? 'internal' : 'public') . ' feeds) ' . json_encode($res['changes']) . "\n");

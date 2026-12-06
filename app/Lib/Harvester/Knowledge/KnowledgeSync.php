@@ -6,9 +6,17 @@ use App\Lib\Harvester\Http\HttpTransport;
 use App\Lib\Harvester\Repository\File\AtomicFile;
 
 /**
- * Fetches Ujeebu's public feeds (no credentials) into a new versioned copy under
- * <storage>/versions/<id>, then switches <storage>/current to it. A feed that fails validation
- * never replaces a good copy. Only the newest KEEP copies are kept.
+ * Fetches Ujeebu's feeds into a new versioned copy under <storage>/versions/<id>, then switches
+ * <storage>/current to it. A feed that fails validation never replaces a good copy. Only the newest
+ * KEEP copies are kept.
+ *
+ * Which feeds (Ujeebu, Dec 6 2026): Ujeebu serves its recipe URL patterns and search templates (url_pattern, search
+ * url_template / pagination / host_var) to its own servers through INTERNAL_FEEDS, so it can take them out of the public
+ * sites.json and recipes.json without breaking the hosted edition (today the public feeds still carry them, for
+ * self-hosted installs). An install holding the shared secret UJEEBU_RECIPES_FEED_SECRET (the hosted edition) reads
+ * INTERNAL_FEEDS, sending the secret as Authorization: Bearer (never in a URL, a log line or the copy's meta.json). With
+ * the secret set, a refused or pattern-less internal feed fails the sync (the previous copy stays): it never falls back
+ * to the public feeds. Without it the public feeds are read (no credentials).
  *
  * Who syncs (allowed()): the hosted edition, and a self-hosted install with a Ujeebu key. Without a key a self-hosted
  * install keeps the guides it ships with (the public tree's starter set, bin/knowledge-starter.php) and fetches nothing.
@@ -20,6 +28,14 @@ final class KnowledgeSync
         'recipes' => 'https://ujeebu.com/scrape/recipes.json',
         'swagger' => 'https://ujeebu.com/swagger.json',
     ];
+    /** Ujeebu's feeds with the URL data (url_pattern, search url_template / pagination / host_var), for UJEEBU_RECIPES_FEED_SECRET holders. */
+    public const INTERNAL_FEEDS = [
+        'sites' => 'https://ujeebu.com/scrape/sites.internal.json',
+        'recipes' => 'https://ujeebu.com/scrape/recipes.internal.json',
+        'swagger' => 'https://ujeebu.com/swagger.json',
+    ];
+    /** The environment variable holding the internal feeds' shared secret (the same value as Ujeebu's RECIPES_FEED_SECRET). */
+    public const SECRET_ENV = 'UJEEBU_RECIPES_FEED_SECRET';
     public const SITES_VERSION = 'ujb.site-guide/v1';
     public const KEEP = 3;
     /** Seconds between two attempts of the scheduler's sync (daily()). */
@@ -74,15 +90,16 @@ final class KnowledgeSync
             return ['ok' => false, 'line' => 'knowledge sync failed: ' . $e->getMessage()];
         }
         return $sync['ok']
-            ? ['ok' => true, 'line' => "knowledge synced: {$sync['version']}"]
+            ? ['ok' => true, 'line' => "knowledge synced: {$sync['version']} (" . (self::secret() !== '' ? 'internal' : 'public') . ' feeds)']
             : ['ok' => false, 'line' => "knowledge sync failed (previous copy kept): {$sync['error']}"];
     }
 
     /**
      * @return array{ok:bool,version:string,changes:array{sites_added:list<string>,sites_removed:list<string>,status_changed:list<string>,recipes_added:list<string>,recipes_removed:list<string>,search_types:list<string>},error:?string}
      */
-    public static function run(string $storageDir, HttpTransport $http, ?string $bundleDir = null): array
+    public static function run(string $storageDir, HttpTransport $http, ?string $bundleDir = null, ?string $secret = null): array
     {
+        $secret ??= self::secret();
         $storageDir = rtrim($storageDir, '/');
         if (!is_dir($storageDir) && !@mkdir($storageDir, 0775, true) && !is_dir($storageDir)) {
             return self::failure("could not create {$storageDir}");
@@ -95,7 +112,7 @@ final class KnowledgeSync
             return self::failure('sync already running');
         }
         try {
-            return self::runLocked($storageDir, $http, $bundleDir);
+            return self::runLocked($storageDir, $http, $bundleDir, $secret);
         } finally {
             flock($lock, LOCK_UN);
             fclose($lock);
@@ -109,12 +126,12 @@ final class KnowledgeSync
     }
 
     /** @return array{ok:bool,version:string,changes:array,error:?string} */
-    private static function runLocked(string $storageDir, HttpTransport $http, ?string $bundleDir): array
+    private static function runLocked(string $storageDir, HttpTransport $http, ?string $bundleDir, string $secret): array
     {
         $bundleDir ??= dirname(__DIR__, 3) . '/Config/knowledge/ujeebu';
         $empty = ['sites_added' => [], 'sites_removed' => [], 'status_changed' => [], 'recipes_added' => [], 'recipes_removed' => [], 'search_types' => []];
         try {
-            $feeds = self::fetch($http);
+            $feeds = self::fetch($http, $secret);
         } catch (\Throwable $e) {
             return ['ok' => false, 'version' => '', 'changes' => $empty, 'error' => $e->getMessage()];
         }
@@ -127,7 +144,7 @@ final class KnowledgeSync
         try {
             $id = self::newId($storageDir . '/versions');
             $dir = $storageDir . '/versions/' . $id;
-            self::writeCopy($dir, $feeds, $id);
+            self::writeCopy($dir, $feeds, $id, self::feeds($secret));
             $after = UjeebuKnowledge::fromDir($dir);
             AtomicFile::write($storageDir . '/current', $id);
             self::prune($storageDir . '/versions', $id);
@@ -141,26 +158,45 @@ final class KnowledgeSync
     }
 
     /** Fetch and validate the feeds, then write them as the bundled snapshot (used by `--bundle`). */
-    public static function writeBundle(string $bundleDir, HttpTransport $http): string
+    public static function writeBundle(string $bundleDir, HttpTransport $http, ?string $secret = null): string
     {
-        $feeds = self::fetch($http);
+        $secret ??= self::secret();
+        $feeds = self::fetch($http, $secret);
         $id = 'bundle-' . gmdate('Y-m-d', Clock::now());
-        self::writeCopy(rtrim($bundleDir, '/'), $feeds, $id);
+        self::writeCopy(rtrim($bundleDir, '/'), $feeds, $id, self::feeds($secret));
         return $id;
     }
 
+    /** The internal feeds' secret from the environment ('' when unset or too short to be one). */
+    public static function secret(): string
+    {
+        $v = trim((string) getenv(self::SECRET_ENV));
+        return strlen($v) >= 32 ? $v : '';
+    }
+
+    /** The feed URLs read with $secret: the internal ones with a secret, else the public ones. @return array<string,string> */
+    public static function feeds(string $secret): array
+    {
+        return $secret !== '' ? self::INTERNAL_FEEDS : self::FEEDS;
+    }
+
     /** @return array{sites:array,recipes:array,swagger:array} decoded, validated feeds */
-    private static function fetch(HttpTransport $http): array
+    private static function fetch(HttpTransport $http, string $secret = ''): array
     {
         $raw = [];
-        foreach (self::FEEDS as $key => $url) {
+        foreach (self::feeds($secret) as $key => $url) {
+            $headers = ['Accept' => 'application/json'];
+            if ($secret !== '' && $url !== self::FEEDS[$key]) {
+                $headers['Authorization'] = 'Bearer ' . $secret;   // only to Ujeebu's internal feeds, never a public URL
+            }
             try {
-                $res = $http->get($url, ['Accept' => 'application/json']);
+                $res = $http->get($url, $headers);
             } catch (\Throwable $e) {
                 throw new \RuntimeException("{$key} feed unreachable: " . $e->getMessage(), 0, $e);
             }
             if (!$res->ok()) {
-                throw new \RuntimeException("{$key} feed answered HTTP {$res->status}");
+                $why = $secret !== '' && in_array($res->status, [401, 404], true) ? ' (internal feed: check ' . self::SECRET_ENV . ' against Ujeebu\'s RECIPES_FEED_SECRET)' : '';
+                throw new \RuntimeException("{$key} feed answered HTTP {$res->status}{$why}");
             }
             $data = $res->json();
             if ($data === null) {
@@ -177,14 +213,17 @@ final class KnowledgeSync
         if (!is_array($raw['recipes']['recipes'] ?? null) || $raw['recipes']['recipes'] === []) {
             throw new \RuntimeException('recipes feed lists no recipes');
         }
+        if ($secret !== '' && !array_filter($raw['recipes']['recipes'], fn($r) => is_array($r) && !empty($r['url_pattern']))) {
+            throw new \RuntimeException('internal recipes feed has no url_pattern (a public copy?): previous copy kept');
+        }
         if (UjeebuKnowledge::serpFrom($raw['swagger'])['search_types'] === []) {
             throw new \RuntimeException('swagger feed has no /serp search_type');
         }
         return $raw;
     }
 
-    /** @param array{sites:array,recipes:array,swagger:array} $feeds */
-    private static function writeCopy(string $dir, array $feeds, string $id): void
+    /** @param array{sites:array,recipes:array,swagger:array} $feeds @param array<string,string> $sources the feed URLs (never a secret) */
+    private static function writeCopy(string $dir, array $feeds, string $id, array $sources): void
     {
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new \RuntimeException("Could not create {$dir}");
@@ -195,7 +234,7 @@ final class KnowledgeSync
         AtomicFile::writeJson($dir . '/meta.json', [
             'version' => $id,
             'synced_at' => gmdate('Y-m-d\TH:i:s\Z', Clock::now()),
-            'sources' => self::FEEDS,
+            'sources' => $sources,
             'feed_version' => $feeds['sites']['version'],
         ]);
     }

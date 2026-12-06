@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  */
 class InstallerOutputTest extends TestCase
 {
-    private const VERSION = '1.0.0-beta.1';
+    private const VERSION = '1.0.0-beta.2';
     private const DOCS = 'https://github.com/ujeebu/scourjet/blob/v' . self::VERSION . '/docs/self-hosted/install.md';
     private string $dir;
     private string $root;
@@ -47,7 +47,7 @@ class InstallerOutputTest extends TestCase
                     case "$all" in
                         *".Os"*) echo "linux/amd64" ;;
                         *".Id"*) echo "sha256:$(printf 'ab%.0s' $(seq 32))" ;;
-                        *"image.version"*) echo "1.0.0-beta.1" ;;
+                        *"image.version"*) echo "1.0.0-beta.2" ;;
                         *) ;;
                     esac ;;
                 "run --rm")

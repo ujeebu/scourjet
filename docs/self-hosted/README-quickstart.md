@@ -21,11 +21,11 @@ curl -fsSL https://scourjet.com/install.sh | sh
 release's own address instead:
 
 ```sh
-curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
+curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.2/install.sh | sh
 ```
 
 Piping to `sh` trusts scourjet.com and the release host with what runs on your machine. To read it first: from the
-[release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), download `install.sh` and `SHA256SUMS`,
+[release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.2), download `install.sh` and `SHA256SUMS`,
 then:
 
 ```sh

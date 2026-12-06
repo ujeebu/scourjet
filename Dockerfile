@@ -56,7 +56,7 @@ RUN set -eux; \
 
 # ── The image ──
 FROM base
-ARG SCOURJET_VERSION=1.0.0-beta.1
+ARG SCOURJET_VERSION=1.0.0-beta.2
 LABEL org.opencontainers.image.title="ScourJet" \
       org.opencontainers.image.description="Describe the data you need, get a table of rows with their sources (self-hosted)" \
       org.opencontainers.image.version="${SCOURJET_VERSION}" \

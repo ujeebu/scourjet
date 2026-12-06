@@ -33,12 +33,12 @@ curl -fsSL https://scourjet.com/install.sh | sh
 version, use that release's own address:
 
 ```sh
-curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.1/install.sh | sh
+curl -fsSL https://github.com/ujeebu/scourjet/releases/download/v1.0.0-beta.2/install.sh | sh
 ```
 
 Either way the installer checks the source it downloads against the checksum built into it (below). Piping to `sh`
 trusts scourjet.com and the release host with what runs on your machine. To read the script first, **download, check,
-read, run**: from the [release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.1), download
+read, run**: from the [release page](https://github.com/ujeebu/scourjet/releases/tag/v1.0.0-beta.2), download
 `install.sh` and `SHA256SUMS`, then:
 
 ```sh
@@ -48,15 +48,15 @@ sh install.sh
 ```
 
 **The image is built on your machine.** The release's `install.sh` names its source tarball
-(`scourjet-1.0.0-beta.1.tar.gz`, on the same release page) and its SHA-256. The installer downloads it, refuses it if the
-checksum differs, unpacks it and builds the image with the `Dockerfile` in it, as `scourjet:1.0.0-beta.1`. The first
+(`scourjet-1.0.0-beta.2.tar.gz`, on the same release page) and its SHA-256. The installer downloads it, refuses it if the
+checksum differs, unpacks it and builds the image with the `Dockerfile` in it, as `scourjet:1.0.0-beta.2`. The first
 build takes a few minutes. Running the same installer again reuses that image.
 
 Other ways to get the image:
 
 - **From a clone** (or the unpacked tarball): `sh deploy/selfhost/install.sh` builds the tree it sits in, as
   `scourjet:local`. Running it again after a change rebuilds and upgrades (with a backup first).
-- **From a tarball you already have**: `sh install.sh --source scourjet-1.0.0-beta.1.tar.gz` (checked against the
+- **From a tarball you already have**: `sh install.sh --source scourjet-1.0.0-beta.2.tar.gz` (checked against the
   release's checksum; a different file is built only after a warning).
 - **An image of your own**: `--image IMAGE`.
 - A later release that publishes an image stamps its `install.sh` with it, by tag and manifest-list digest, and the
