@@ -363,7 +363,11 @@
 
 # ── Sign in, sign-up and the waitlist ───────────────────────────────────────────────────────────────────
 "Sign in to ScourJet": "Inicia sesión en ScourJet"
-"Sign in with Google, GitHub, your password or a code sent to your email.": "Inicia sesión con Google, GitHub, tu contraseña o un código que te llega por correo."
+"Continue with Google": "Continuar con Google"
+"Continue with GitHub": "Continuar con GitHub"
+"Continue with email": "Continuar con tu correo"
+"or": "o"
+"Sign in with Ujeebu": "Iniciar sesión con Ujeebu"
 "Signing in…": "Iniciando sesión…"
 "New here? <signup>Create an account</signup>": "¿Aún no tienes cuenta? <signup>Crea una cuenta</signup>"
 "Sign-in didn't finish. Try again.": "No se completó el inicio de sesión. Inténtalo de nuevo."

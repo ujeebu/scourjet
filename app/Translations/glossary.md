@@ -21,8 +21,11 @@ uses it (`php bin/l10n-check.php` lists the entries; the review page `bin/l10n-r
   (Typography). Apostrophe `’`. "le Web" with a capital W, "e-mail".
 - Spanish: `¿...?` around every question, `«...»` for quotes, "la web" in lower case.
 - scourjet.com's screens name no Ujeebu, no API and no scraping (the operator, 2026-12-06): a newcomer learns what Ujeebu is from
-  the welcome email. Only the footer's "ScourJet is made by Ujeebu", the "by ujeebu" mark beside the logo and the legal
-  pages name it; the self-hosted edition's providers are named where they are a choice (the home page's self-hosted part).
+  the welcome email. Only the footer's "ScourJet is made by Ujeebu", the "by ujeebu" mark beside the logo, the sign-in
+  page's "Sign in with Ujeebu" button (a sign-in name like Google's, the operator, 2026-12-06) and the legal pages name it;
+  the self-hosted edition's providers are named where they are a choice (the home page's self-hosted part).
+- Sign-in buttons say it the way each language's sign-in pages do: "Continuer avec Google", "Continuar con Google"; the
+  email one is "Continuer par e-mail", "Continuar con tu correo".
 
 ## Names that stay as they are
 
