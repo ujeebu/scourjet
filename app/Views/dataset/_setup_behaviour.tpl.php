@@ -1,8 +1,8 @@
 <?php
 /**
- * Setup, Behaviour: Schedule (its repeats), Reading pages (fill in missing details), each a card with its own form, and
- * Providers: the install's routing every search runs on (self-hosted: Settings, Routing, each connection with its icon:
- * ProviderIcons; hosted: Ujeebu), read only. The schedule is not read by a
+ * Setup, Behaviour: Schedule (its repeats), Reading pages (fill in missing details), each a card with its own form, and,
+ * self-hosted, Providers: the install's routing every search runs on (Settings, Routing, each connection with its icon:
+ * ProviderIcons), read only; hosted has no Providers card. The schedule is not read by a
  * pass, so it saves with no question while one runs. No "After each run" card: nothing sends a
  * search's rows anywhere yet, so a webhook is not offered (a search's stored `delivery` is kept as
  * it is, and nothing reads it but LogRedactor). Nor "Skip a repeat when nothing changed": no repeat reads
@@ -92,13 +92,7 @@ $freqNames = ['daily' => 'daily', 'weekly' => 'weekly', 'monthly' => 'monthly'];
     </form>
   </section>
 
-  <?php if (\App\Lib\Account\Edition::isHosted()): /* hosted: every pass reads through Ujeebu (HostedEnvironment::providerSelection), so there is nothing to choose */ ?>
-  <?= $card('providers', 'Providers', false) ?>
-    <dl class="sum">
-      <dt>Providers</dt><dd>Ujeebu, for every search</dd>
-    </dl>
-  </section>
-  <?php else: ?>
+  <?php if (!\App\Lib\Account\Edition::isHosted()): /* hosted: no Providers card; every pass reads through the account provider (HostedEnvironment::providerSelection), so there is nothing to choose, and the page names no provider (the operator, 2026-12-06) */ ?>
   <?= $card('providers', 'Providers', false) ?>
     <dl class="sum">
       <?php foreach ((array) ($routingRoles ?? []) as $rr): $conns = (array) ($rr['conns'] ?? []); ?>

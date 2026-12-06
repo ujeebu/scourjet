@@ -209,7 +209,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
 
       <div>
         <?php
-          // Hosted: every credit is Ujeebu's, so the split that says something is searches and pages
+          // Hosted: every credit is the account provider's, so the split that says something is searches and pages
           // against the AI that reads them. Self-hosted: by provider, as the cost lines record it.
           if ($isHosted) {
               $aiShare = max(0, (int) ($hostedTotal ?? 0) - (int) round((float) $usedTotal));
@@ -294,7 +294,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
         </div>
         <?php endif ?>
         <?php if ($isHosted): ?>
-        <p class="note-p">Credits used by Ujeebu's APIs for your searches, plus the AI that reads the pages, charged in credits from the same balance. Your balance and invoices are on <a href="/account">Billing and usage</a>.</p>
+        <p class="note-p">Credits used by your searches, plus the AI that reads the pages, all from your balance. Your balance and invoices are on <a href="/account">Billing and usage</a>.</p>
         <?php elseif ($dollars): ?>
         <p class="note-p">Your search and page providers bill you directly, in their own units: their cost here is what each run's calls came to at their rates. <b>LLM tokens</b> are billed by your own model provider (free if you run a local model).</p>
         <?php else: ?>

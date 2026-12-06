@@ -48,4 +48,17 @@ final class ToolNamesTest extends TestCase
         $this->assertSame('plain searches: result links to read', (new ToolNames(ToolCatalog::fromParts(null, ['tools' => ['serp:search' => ['endpoint' => '/serp',
             'label' => 'plain searches', 'what' => 'result links to read']]])))->of('web', ''), 'no provider file: the tool alone');
     }
+
+    /** scourjet.com names no provider (the operator, 2026-12-06), as the plan card's Reading lines: an answer can't either. */
+    public function test_the_hosted_edition_names_the_tool_without_its_provider(): void
+    {
+        if (!\App\Lib\Edition\OverlayLoader::present()) { $this->markTestSkipped('the hosted edition needs its overlay'); }
+        putenv('SCOURJET_EDITION=hosted');
+        try {
+            $this->assertSame('plain searches: result links to read', self::names()->of('web', ''));
+            $this->assertSame('other searches: results through another provider', self::names()->of('step', 'other.search|'));
+        } finally {
+            putenv('SCOURJET_EDITION');
+        }
+    }
 }

@@ -227,7 +227,7 @@ final class RetryingTransport implements HttpTransport
                 $this->paused[$host] = true;
                 if (!$this->keyCapped) {
                     $this->keyCapped = true;
-                    $this->notices[] = 'Monthly limit reached for this ScourJet key: the pass stops here';
+                    $this->notices[] = 'Monthly limit reached for this account: the pass stops here';
                     error_log('SJ http: ' . $host . ' answered that this key reached its monthly cap; the pass stops (not retried)');
                 }
                 return $resp;
@@ -275,7 +275,7 @@ final class RetryingTransport implements HttpTransport
             $this->paused[$host] = true;
             if (!$this->keyCapped) {
                 $this->keyCapped = true;
-                $this->notices[] = 'Monthly limit reached for this ScourJet key: the pass stops here';
+                $this->notices[] = 'Monthly limit reached for this account: the pass stops here';
                 error_log('SJ http: ' . $host . ' answered that this key reached its monthly cap; the pass stops (not retried)');
             }
         }

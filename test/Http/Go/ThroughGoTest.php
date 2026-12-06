@@ -91,7 +91,7 @@ final class ThroughGoTest extends TestCase
         $t = $this->transport(['/v1/call' => [FakeGoSocket::notSent('key_capped', 429, '{"message":"This key reached its cap"}')]], null, true);
         $t->get('https://api.ujeebu.test/serp?search=x', ['ApiKey' => 'k']);
         $this->assertTrue($t->keyCapReached());
-        $this->assertContains('Monthly limit reached for this ScourJet key: the pass stops here', $t->drainNotices());
+        $this->assertContains('Monthly limit reached for this account: the pass stops here', $t->drainNotices());
     }
 
     public function test_a_read_through_the_transport_is_reserved_booked_and_acknowledged(): void

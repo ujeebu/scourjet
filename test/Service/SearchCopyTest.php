@@ -108,6 +108,19 @@ final class SearchCopyTest extends TestCase
         $this->assertSame('Reading x.example from the page HTML.', SearchCopy::notice('Reading x.example from the page HTML.'));
     }
 
+    public function test_the_hosted_edition_names_no_provider_in_a_notice(): void
+    {
+        if (!\App\Lib\Edition\OverlayLoader::present()) { $this->markTestSkipped('the hosted edition needs its overlay'); }
+        // scourjet.com names no provider (the operator, 2026-12-06); a site that limits requests is still named.
+        putenv('SCOURJET_EDITION=hosted');
+        try {
+            $this->assertSame('Paused for 60s: too many requests at once', SearchCopy::notice('Ujeebu rate limit: waiting 60s'));
+            $this->assertSame('Paused for 5s: api.example.com is limiting requests', SearchCopy::notice('api.example.com rate limit: waiting 5s'));
+        } finally {
+            putenv('SCOURJET_EDITION');
+        }
+    }
+
     public function test_filled_and_missing_shares_add_up_to_100(): void
     {
         $this->assertSame(66, SearchCopy::percentFilled(2, 3));

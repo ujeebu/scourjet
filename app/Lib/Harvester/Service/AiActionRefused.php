@@ -48,7 +48,7 @@ final class AiActionRefused extends \RuntimeException
             'out_of_credits' => "You're out of credits. Top up on Billing and usage.",
             'unavailable' => \App\Lib\Edition\Extensions::billing()->balanceUnreadMessage(),
             'not_verified' => 'Enter the code we emailed you first, then try again.',
-            'account_blocked' => 'Your Ujeebu account is blocked. See your Ujeebu dashboard for the reason.',
+            'account_blocked' => 'Your account is blocked. See Invoices and plans for the reason.',
             'llm_budget' => $hosted ? 'This workspace reached its monthly AI limit. Try again next month.'
                 : 'This workspace reached its monthly AI limit. Raise it in Settings, or wait until next month.',
             'llm_budget_project' => $hosted ? 'This search reached its monthly AI limit. Try again next month.'

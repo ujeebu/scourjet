@@ -33,9 +33,9 @@ final class SearchCopy
         'monthly_cap'     => "Reached this search's monthly credit limit",
         'out_of_credits'  => "You're out of credits",
         'ai_cap'          => 'A run reached the AI limit for one run, so the search stopped',
-        // Hosted: the ScourJet key's own monthly cap, and an account Ujeebu blocked (Account\KeyLimits).
-        'key_cap'         => 'Your ScourJet key reached its monthly limit, so the search stopped',
-        'account_blocked' => 'Your Ujeebu account is blocked, so the search stopped',
+        // Hosted: the ScourJet key's own monthly cap, and an account the provider blocked (Account\KeyLimits), as the account's.
+        'key_cap'         => 'Your account reached its monthly limit, so the search stopped',
+        'account_blocked' => 'Your account is blocked, so the search stopped',
         'llm_budget'      => 'Reached the monthly LLM budget',
         'llm_budget_project' => "Reached this search's monthly LLM limit",
         'llm_unavailable' => 'The planning service is unavailable',
@@ -200,7 +200,9 @@ final class SearchCopy
     public static function notice(string $message): string
     {
         if (preg_match('/^(.+) rate limit: waiting (\d+)s$/', trim($message), $m)) {
-            return "Paused for {$m[2]}s: {$m[1]} is limiting requests";
+            // Hosted names no provider (the operator, 2026-12-06): its page provider's limit is "too many requests at once".
+            return $m[1] === 'Ujeebu' && \App\Lib\Account\Edition::isHosted() ? "Paused for {$m[2]}s: too many requests at once"
+                : "Paused for {$m[2]}s: {$m[1]} is limiting requests";
         }
         // The notes a run started with are the person's own words: shown as they wrote them.
         return str_starts_with(trim($message), 'Started with your ') ? trim($message) : self::runWords(trim($message));

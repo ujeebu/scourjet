@@ -175,7 +175,7 @@ $nav = [
       </nav>
       <hr>
       <?php if ($hosted !== null): ?>
-      <a href="<?= $h($hosted['dashboardUrl']) ?>" target="_blank" rel="noopener">Ujeebu dashboard</a>
+      <a href="<?= $h($hosted['dashboardUrl']) ?>" target="_blank" rel="noopener">Invoices and plans</a>
       <a href="/why-scourjet">Why ScourJet</a>
       <a href="/examples">Examples</a>
       <?php if (!empty($hosted['help'])): ?><a href="/help"<?= $path === '/help' ? ' aria-current="page"' : '' ?>>Help</a><?php endif ?>

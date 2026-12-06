@@ -20,12 +20,14 @@ uses it (`php bin/l10n-check.php` lists the entries; the review page `bin/l10n-r
 - French typography: write a plain space before `:` `;` `?` and inside `« »`; the page turns it into the right no-break space
   (Typography). Apostrophe `’`. "le Web" with a capital W, "e-mail".
 - Spanish: `¿...?` around every question, `«...»` for quotes, "la web" in lower case.
+- scourjet.com's screens name no Ujeebu, no API and no scraping (the operator, 2026-12-06): a newcomer learns what Ujeebu is from
+  the welcome email. Only the footer's "ScourJet is made by Ujeebu", the "by ujeebu" mark beside the logo and the legal
+  pages name it; the self-hosted edition's providers are named where they are a choice (the home page's self-hosted part).
 
 ## Names that stay as they are
 
 ScourJet, Ujeebu, ScourJet by Ujeebu (the email sender), ChatGPT, Gemini, Perplexity, Google, Maps, Jobs, News, GitHub,
-CSV, XLSX, API, HTTP, MCP, PDF, OpenAlex, arXiv, TED. The label of a button on Ujeebu's own site stays in English, in quotes
-(« Email me a code instead »), because that site is in English.
+CSV, XLSX, API, HTTP, MCP, PDF, OpenAlex, arXiv, TED.
 
 ## Terms
 
@@ -81,5 +83,5 @@ CSV, XLSX, API, HTTP, MCP, PDF, OpenAlex, arXiv, TED. The label of a button on U
   copy, translated with their marks (`<find>`, `<check>`, `<col>`: what to find, what every row is checked against, a
   column); keep each mark around the same words in the translation.
 - An example's title and introduction (written by the admin in English) and every value of its table (as collected).
-- Sign in with Ujeebu's own pages, verification, the onboarding and the signed-in app (for now), the API, MCP and the
-  agent files.
+- The account provider's own sign-in pages, verification, the onboarding and the signed-in app (for now), the API, MCP and
+  the agent files.

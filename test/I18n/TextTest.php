@@ -66,8 +66,8 @@ class TextTest extends TestCase
         $this->assertSame('ScourJet is made by <a href="https://ujeebu.com">Ujeebu</a>.', th('ScourJet is made by {ujeebu}.', ['ujeebu' => '<a href="https://ujeebu.com">Ujeebu</a>']));
         $this->assertSame("Fish &amp; chips &lt;b&gt; it's \"x\"", th("Fish & chips <b> it's \"x\""), 'quotes stay as written, markup is escaped');
         Lang::set('fr');
-        $this->assertSame('Vous utilisez déjà Ujeebu ? <a href="/fr/signin">Connectez-vous</a>',
-            str_replace("\u{202F}", ' ', th('Already use Ujeebu? <signin>Sign in</signin>', ['signin' => '<a href="/fr/signin">'])));
+        $this->assertSame('Vous avez déjà un compte ? <a href="/fr/signin">Connectez-vous</a>',
+            str_replace("\u{202F}", ' ', th('Already have an account? <signin>Sign in</signin>', ['signin' => '<a href="/fr/signin">'])));
         $this->assertSame('<b class="n">25</b> lignes', th('{count, plural, one {<b>#</b> row} other {<b>#</b> rows}}', ['b' => '<b class="n">', 'count' => 25]));
         $this->assertSame('Filtrer les lignes', ta('Filter rows'));
         Lang::set('en');

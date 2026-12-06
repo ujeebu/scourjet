@@ -9,7 +9,8 @@ use App\Lib\Harvester\Provider\ProviderCatalog;
  * typed search, a step's tool, a site's own search) named from the tool knowledge base (Knowledge\ToolCatalog: its label and
  * what it gives) and the provider that leads its endpoint's chain (Provider\ProviderCatalog, providers.yml). So a plan with
  * the tool serp.jobs says "Google Jobs searches through Ujeebu: Google Jobs postings as rows: ...", from data, never from a
- * list in code. A chip that names no tool (a site, a seed page) has none.
+ * list in code; hosted, "Google Jobs searches: Google Jobs postings as rows: ..." (no provider). A chip that names no tool (a
+ * site, a seed page) has none.
  */
 final class ToolNames
 {
@@ -48,7 +49,9 @@ final class ToolNames
         if ($t === null) { return ''; }
         $what = trim((string) ($t['what'] ?? ''));
         $what = mb_strlen($what) > self::WHAT_MAX ? rtrim(mb_substr($what, 0, self::WHAT_MAX - 3), ' ,;:') . '...' : $what;
-        $by = $this->provider((string) ($t['endpoint'] ?? ''));
+        // The hosted edition names no provider (as the plan card's Reading lines, PlanReading; the operator, 2026-12-06), so an
+        // answer can't either.
+        $by = \App\Lib\Account\Edition::isHosted() ? '' : $this->provider((string) ($t['endpoint'] ?? ''));
         return trim((string) $t['label']) . ($by !== '' ? ' through ' . $by : '') . ($what !== '' ? ': ' . $what : '');
     }
 
