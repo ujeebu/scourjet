@@ -196,7 +196,14 @@ class SetupController extends AppController
                 'options' => ['reader_model' => $in('reader_model'), 'planner_model' => $in('planner_model') ?: $in('reader_model')]
                     + (!empty($_POST['free']) ? ['rates' => ['input' => 0, 'output' => 0]] : [])];
         }
-        // Dollars and cents (Dollars::limit: "10", "2.50"), never more than two decimals.
+        // Dollars and cents (Dollars::limit: "10", "2.50"), never more than two decimals. A model on your own hardware costs
+        // nothing, so the page hides the limit and sends none: the saved one stays (the default on a new install), ready for a
+        // paid AI chosen later in Settings.
+        $freeAi = $mode === 'choose' && $ai === 'compatible' && !empty($_POST['free']);
+        if ($freeAi && $limit === '') {
+            $saved = (float) ((new SettingsStore())->get('default')['llm']['budget_monthly_usd'] ?? 0);
+            $limit = \App\Lib\Account\Dollars::field($saved > 0 ? $saved : (float) self::DEFAULT_AI_LIMIT);
+        }
         $amount = \App\Lib\Account\Dollars::limit($limit);
         if ($amount === null) { $errors['ai_limit'] = 'Give an amount in dollars, like 10 or 2.50. 0 means no limit.'; }
         if ($errors !== []) {

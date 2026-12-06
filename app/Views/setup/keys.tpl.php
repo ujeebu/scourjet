@@ -107,11 +107,14 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
       </div>
     </fieldset>
 
-    <label class="field"><span>Monthly AI limit</span>
-      <span class="lbudget">$ <input type="number" name="ai_limit" min="0" step="0.01" inputmode="decimal" value="<?= $h($budget) ?>" required<?= $inv('ai_limit') ?>></span>
-      <?= $err('ai_limit') ?>
-    </label>
-    <p class="lkey-note">Your searches' text, queries, page addresses and page text go to these providers (with a model of your own and the built-in fetcher, only to the sites read). The monthly AI limit is ScourJet's own check before each AI step, not a cap at your AI provider: set one there too. Settings, Providers and Routing hold more connections and their order.</p>
+    <div data-ai-limit>
+      <label class="field"><span>Monthly AI limit</span>
+        <span class="lbudget">$ <input type="number" name="ai_limit" min="0" step="0.01" inputmode="decimal" value="<?= $h($budget) ?>" required<?= $inv('ai_limit') ?>></span>
+        <?= $err('ai_limit') ?>
+      </label>
+      <p class="lkey-note">The monthly AI limit is ScourJet's own check before each AI step, not a cap at your AI provider: set one there too.</p>
+    </div>
+    <p class="lkey-note">Your searches' text, queries, page addresses and page text go to these providers (with a model of your own and the built-in fetcher, only to the sites read). Settings, Providers and Routing hold more connections and their order.</p>
     <div class="actions">
       <button class="btn" type="submit" data-busy="Saving…">Save and continue</button>
       <a href="/first-run/finish">Later</a>
@@ -130,8 +133,15 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
         var want = el.getAttribute('data-value');
         el.hidden = !el.getAttribute('data-pick').split(' ').some(function (n) { return val(n) === want; });
       });
+      // A model on your own hardware costs nothing: no monthly AI limit to set (the saved one is kept for a paid AI later).
+      var free = form.querySelector('input[name="free"]');
+      var noCost = mode === 'choose' && val('ai') === 'compatible' && free && free.checked;
+      form.querySelectorAll('[data-ai-limit]').forEach(function (el) {
+        el.hidden = noCost;
+        el.querySelectorAll('input').forEach(function (i) { i.disabled = noCost; });
+      });
     }
-    form.querySelectorAll('input[type=radio]').forEach(function (r) { r.addEventListener('change', show); });
+    form.querySelectorAll('input[type=radio], input[name="free"]').forEach(function (r) { r.addEventListener('change', show); });
     show();
   })();
   </script>

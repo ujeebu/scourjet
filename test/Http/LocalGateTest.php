@@ -5,6 +5,7 @@ namespace App\Test\Http;
 use App\Lib\Harvester\Http\{HttpResponse, HttpTransport};
 use App\Lib\Harvester\Service\{RunServiceFactory, RunServiceProvider};
 use App\Lib\Local\{DemoSearch, KeyChecks, LocalConfig, Maintenance, SessionList, SetupState};
+use App\Controllers\SetupController;
 use App\Lib\Settings\{Routing, SettingsStore};
 use Taphra\Testing\TestResponse;
 
@@ -317,6 +318,22 @@ class LocalGateTest extends ScourjetHttpTestCase
         $this->assertSame(1, substr_count($html, 'id="key-brightdata"'), 'one Bright Data key too');
         $this->assertSame(2, substr_count($html, '<b class="pname">' . $icon('ujeebu') . 'Ujeebu</b>'), 'Recommended\'s block and Choose providers\' block');
         $this->assertStringContainsString('<b class="pname">' . $icon('compatible') . 'OpenAI-compatible endpoint</b>', $html);
+    }
+
+    public function test_a_model_on_your_own_hardware_needs_no_monthly_ai_limit(): void
+    {
+        $t = $this->setUpInstall();
+        $page = $this->browse('GET', '/first-run/keys')->assertOk()->getBody();
+        $this->assertStringContainsString('data-ai-limit', $page, 'the limit is the block the page hides for a free model');
+        // A free model on this network, no limit field sent (the page hides it): saved, with the default limit kept for later.
+        $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'choose', 'search' => 'none', 'pages' => 'builtin', 'ai' => 'compatible',
+            'endpoint' => 'http://gpu.lan:11434/v1', 'reader_model' => 'qwen3.5:9b', 'free' => '1'])->assertRedirect('/first-run/finish');
+        $this->assertSame((float) SetupController::DEFAULT_AI_LIMIT, (float) ((new SettingsStore())->get('default')['llm']['budget_monthly_usd'] ?? -1),
+            'a later paid AI starts with the default limit, not none');
+        // A paid endpoint (not on your own hardware) still needs the limit.
+        $this->browse('POST', '/first-run/keys', ['_csrf' => $t, 'mode' => 'choose', 'search' => 'none', 'pages' => 'builtin', 'ai' => 'compatible',
+            'endpoint' => 'https://openrouter.ai/api/v1', 'reader_model' => 'some/model'])->assertStatus(422)
+            ->assertSee('Give an amount in dollars, like 10 or 2.50. 0 means no limit.');
     }
 
     public function test_the_keys_step_takes_each_shipped_combination(): void

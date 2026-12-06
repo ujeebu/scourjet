@@ -54,6 +54,8 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertSame('Ujeebu accepts this key: 4,800 credits left.', $out['checkUjeebu']);
             $this->assertFalse($out['keyShown'], 'the key typed is never shown back');
             $this->assertSame(['block-scrapingbee', 'block-c_anthropic'], $out['chooseKeys'], 'ScrapingBee for search and pages: one key; the AI\'s');
+            $this->assertSame([true, true, false, true], [$out['limitPaid'], $out['limitCompatible'], $out['limitFree'], $out['limitBack']],
+                'the monthly AI limit hides for a model on your own hardware only');
             $this->assertSame('ScourJet is ready', $h1['finish']);
             $this->assertSame(['demo' => true, 'examples' => 3, 'off' => 1, 'cost' => 'Planning spends a little AI before the plan card; passes spend nothing until Proceed.'], $out['finish']);
             $this->assertStringStartsWith('Demo: research papers on retrieval-augmented generation', $out['demoTitle']);

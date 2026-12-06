@@ -89,6 +89,16 @@ try {
   await js(`['input[name=mode][value=choose]', 'input[name=search][value=scrapingbee]', 'input[name=pages][value=scrapingbee]'].forEach(q => document.querySelector(q).click()), true`);
   out.chooseKeys = await js(`[...document.querySelectorAll('#keys-form .lkey-one')].filter(e => e.offsetParent !== null).map(e => e.id)`);
   await step('keys-choose');
+  // The monthly AI limit: shown for a paid AI, hidden for a model on your own hardware (it costs nothing), shown again after.
+  const limitShown = `(() => { const b = document.querySelector('[data-ai-limit]'); return !!b && b.offsetParent !== null && !b.querySelector('input').disabled; })()`;
+  out.limitPaid = await js(limitShown);
+  await js(`document.querySelector('input[name=ai][value=compatible]').click(), true`);
+  out.limitCompatible = await js(limitShown);
+  await js(`document.querySelector('input[name=free]').click(), true`);
+  out.limitFree = await js(limitShown);
+  await step('keys-free-model');
+  await js(`document.querySelector('input[name=free]').click(), document.querySelector('input[name=ai][value=anthropic]').click(), true`);
+  out.limitBack = await js(limitShown);
   // Later: nothing typed is saved.
   await js(fill('#key-anthropic', '') + ' && ' + fill('#key-ujeebu', ''));
 
