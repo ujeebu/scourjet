@@ -54,8 +54,12 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertSame('Ujeebu accepts this key: 4,800 credits left.', $out['checkUjeebu']);
             $this->assertFalse($out['keyShown'], 'the key typed is never shown back');
             $this->assertSame(['block-scrapingbee', 'block-c_anthropic'], $out['chooseKeys'], 'ScrapingBee for search and pages: one key; the AI\'s');
-            $this->assertSame([true, true, false, true], [$out['limitPaid'], $out['limitCompatible'], $out['limitFree'], $out['limitBack']],
-                'the monthly AI limit hides for a model on your own hardware only');
+            $this->assertTrue($out['limitPaid'], 'a paid AI shows the monthly AI limit');
+            $this->assertSame([false, true], $out['limitCompatibleEmpty'], 'an empty endpoint (the localhost placeholder) is a model of your own: no limit');
+            $this->assertSame([true, false], $out['limitPublic'], 'a public endpoint shows the limit and unticks the box the page ticked');
+            $this->assertSame([false, true], $out['limitLan'], 'an endpoint on the local network ticks the box again');
+            $this->assertSame([true, false], $out['limitUserUnticked'], 'once the person unticks the box, the page stops guessing');
+            $this->assertTrue($out['limitBack'], 'back on a paid AI, the limit shows');
             $this->assertSame('ScourJet is ready', $h1['finish']);
             $this->assertSame(['demo' => true, 'examples' => 3, 'off' => 1, 'cost' => 'Planning spends a little AI before the plan card; passes spend nothing until Proceed.'], $out['finish']);
             $this->assertStringStartsWith('Demo: research papers on retrieval-augmented generation', $out['demoTitle']);

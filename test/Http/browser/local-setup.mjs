@@ -92,12 +92,22 @@ try {
   // The monthly AI limit: shown for a paid AI, hidden for a model on your own hardware (it costs nothing), shown again after.
   const limitShown = `(() => { const b = document.querySelector('[data-ai-limit]'); return !!b && b.offsetParent !== null && !b.querySelector('input').disabled; })()`;
   out.limitPaid = await js(limitShown);
+  // An OpenAI-compatible endpoint left empty (the localhost placeholder) or on the local network is a model of your own: the
+  // page ticks "It runs on my own hardware" itself; a public address unticks it; once the person sets the box, it is theirs.
+  const typeEndpoint = (u) => js(`(() => { const e = document.querySelector('#compat-endpoint'); e.value = ${JSON.stringify(u)}; e.dispatchEvent(new Event('input', {bubbles: true})); return true; })()`);
+  const freeTicked = `document.querySelector('input[name=free]').checked`;
   await js(`document.querySelector('input[name=ai][value=compatible]').click(), true`);
-  out.limitCompatible = await js(limitShown);
-  await js(`document.querySelector('input[name=free]').click(), true`);
-  out.limitFree = await js(limitShown);
+  out.limitCompatibleEmpty = [await js(limitShown), await js(freeTicked)];
   await step('keys-free-model');
-  await js(`document.querySelector('input[name=free]').click(), document.querySelector('input[name=ai][value=anthropic]').click(), true`);
+  await typeEndpoint('https://openrouter.ai/api/v1');
+  out.limitPublic = [await js(limitShown), await js(freeTicked)];
+  await typeEndpoint('http://192.168.1.20:11434/v1');
+  out.limitLan = [await js(limitShown), await js(freeTicked)];
+  await js(`document.querySelector('input[name=free]').click(), true`);
+  await typeEndpoint('http://localhost:11434/v1');
+  out.limitUserUnticked = [await js(limitShown), await js(freeTicked)];
+  await typeEndpoint('');
+  await js(`document.querySelector('input[name=ai][value=anthropic]').click(), true`);
   out.limitBack = await js(limitShown);
   // Later: nothing typed is saved.
   await js(fill('#key-anthropic', '') + ' && ' + fill('#key-ujeebu', ''));

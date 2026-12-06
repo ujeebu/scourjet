@@ -141,7 +141,27 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
         el.querySelectorAll('input').forEach(function (i) { i.disabled = noCost; });
       });
     }
-    form.querySelectorAll('input[type=radio], input[name="free"]').forEach(function (r) { r.addEventListener('change', show); });
+    // An endpoint on this machine or the local network (empty: the localhost placeholder) is a model of your own: tick
+    // "It runs on my own hardware" for the person, and untick it again for a public address, but only if the page ticked it.
+    var endpoint = form.querySelector('#compat-endpoint'), freeBox = form.querySelector('input[name="free"]');
+    function isLocal(u) {
+      var host = (u || '').trim().replace(/^[a-z]+:\/\//i, '').split(/[\/:?#]/)[0].toLowerCase();
+      if (host === '' || host === 'localhost' || host === '[' || host.indexOf('.') === -1 && !/^\[/.test(host)) return true;
+      if (/^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\./.test(host)) return true;
+      if (/\.(local|lan|home|internal)$/.test(host) || /^\[(::1|f[cd])/i.test(u.replace(/^[a-z]+:\/\//i, ''))) return true;
+      return false;
+    }
+    function guessFree() {
+      if (!endpoint || !freeBox || val('ai') !== 'compatible' || freeBox.dataset.user === '1') return;
+      var local = isLocal(endpoint.value);
+      if (local && !freeBox.checked) { freeBox.checked = true; freeBox.dataset.auto = '1'; }
+      else if (!local && freeBox.checked && freeBox.dataset.auto === '1') { freeBox.checked = false; delete freeBox.dataset.auto; }
+    }
+    if (freeBox) freeBox.addEventListener('change', function () { delete freeBox.dataset.auto; freeBox.dataset.user = '1'; });
+    if (endpoint) endpoint.addEventListener('input', function () { guessFree(); show(); });
+    form.querySelectorAll('input[type=radio]').forEach(function (r) { r.addEventListener('change', function () { guessFree(); show(); }); });
+    if (freeBox) freeBox.addEventListener('change', show);
+    guessFree();
     show();
   })();
   </script>
