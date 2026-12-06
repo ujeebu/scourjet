@@ -703,9 +703,9 @@ details.rm[open] { flex-basis: 100%; }
 .panel.flush > .ph { padding: 16px 22px 12px; margin: 0; border-bottom: 1px solid var(--grey-3); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
 .split.wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-.metric { padding: 18px 22px; min-width: 0; }
-.metric + .metric { border-left: 1px solid var(--grey-3); }
+/* Usage's tiles (3 or 4): one row of equal tiles, a hairline between them (the grid's gap over its own grey). */
+.metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; background: var(--grey-3); }
+.metric { padding: 18px 22px; min-width: 0; background: var(--paper); }
 .metric .k { color: var(--grey); font-size: 12px; font-weight: 600; }
 .metric .v { font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.03em; margin-top: 6px; }
 .metric .s { color: var(--grey); font-size: 12px; margin-top: 4px; }
@@ -715,22 +715,11 @@ details.rm[open] { flex-basis: 100%; }
 .barnote { display: flex; justify-content: space-between; gap: 12px; color: var(--grey); font-size: 12px; margin-top: 7px; }
 .bars { display: flex; align-items: flex-end; gap: 5px; height: 110px; }
 .bars > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-.bars > div > i { display: block; min-height: 2px; background: var(--ink); border-radius: 3px 3px 0 0; }
+.bars > div > i { display: block; width: 100%; max-width: 44px; align-self: center; min-height: 2px; background: var(--ink); border-radius: 3px 3px 0 0; }   /* a card-wide chart keeps column-width bars */
 .bars.soft > div > i { background: var(--grey-2); }
 .barsx { display: flex; justify-content: space-between; color: var(--grey); font-size: 11px; margin-top: 8px; }
-.emptynote { display: flex; align-items: center; justify-content: center; height: 110px; margin: 0; color: var(--grey); font-size: 13px; text-align: center; }
-/* New rows per cycle: narrow neutral bars (never a full-width block), the cycle number under
-   each (thinned out past ~12), the value on top while there are few enough to read. */
-.cbars { display: flex; justify-content: center; gap: 6px; height: 128px; padding-top: 16px; }
-.cbars .cb { flex: 1 1 0; min-width: 0; max-width: 36px; display: flex; flex-direction: column; }
-.cbars .ca { flex: 1; display: flex; align-items: flex-end; }
-.cbars .ca i { position: relative; display: block; width: 100%; min-height: 2px; background: var(--ink-2); border-radius: 4px 4px 0 0; }
-.cbars .cb:hover .ca i { background: var(--ink); }
-.cbars .cv { display: none; font-style: normal; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 2px; font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-.cbars.vals .cv { display: block; }
-.cbars .cl { height: 16px; margin-top: 6px; font-size: 11px; color: var(--grey); text-align: center; white-space: nowrap; }
 .dsrow { border-bottom: 1px solid var(--grey-3); padding: 14px 22px 10px; }
-.dsrow .top { display: flex; align-items: flex-end; gap: 12px; }
+.dsrow .top { display: flex; align-items: flex-end; gap: 12px; padding: 0 0 8px; min-height: 0; }   /* not the app bar's .top padding */
 .dsrow .top a { font-weight: 600; color: var(--ink); text-decoration: none; }
 .dsrow .top a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dsrow .top small { display: block; color: var(--grey); font-size: 12px; }
@@ -753,12 +742,15 @@ details.rm[open] { flex-basis: 100%; }
 .totalrow { display: flex; gap: 12px; padding: 13px 22px; font-weight: 600; }
 .totalrow > span:first-child { flex: 1; }
 .totalrow .num { width: 84px; text-align: right; }
+.totalrow .num.credits { width: 120px; }   /* as wide as each search's figure above it */
+/* Hosted, one figure a search (no AI column): it takes the width it needs, on one line. */
+:is(.dsrow.one .top, .totalrow.one) .num.credits { width: auto; white-space: nowrap; }
 .totalrow small { color: var(--grey); font-weight: 500; }
 /* A phone: Usage's list by search keeps its two figures and each step's bar inside the card. */
 @media (max-width: 480px) {
   .dsrow, .dshead, .totalrow { padding-left: 16px; padding-right: 16px; }
   .dsrow .top .num, .dshead .num, .totalrow .num { width: 72px; }
-  .dsrow .top .num.credits, .dshead span.num:nth-child(2) { width: 88px; }
+  .dsrow .top .num.credits, .dshead span.num:nth-child(2), .totalrow .num.credits { width: 88px; }
   .opline { grid-template-columns: minmax(0, 1fr) 36px 88px; gap: 8px; }
 }
 .moreline { padding: 11px 22px; border-bottom: 1px solid var(--grey-3); }
@@ -791,6 +783,24 @@ details.rm[open] { flex-basis: 100%; }
   .store-table :is(th, td):first-child { padding-left: 0; }
   .store-table .num, .store-table .num:last-child { width: auto; text-align: left; }
   .store-table thead tr { border-block: 1px solid var(--grey-3); }
+}
+/* Usage, Storage's gauges over the list: side by side, a hairline between them, one under the other on a phone. Their bars
+   are the provider shares' (.pstack); a part that holds anything keeps a few pixels however small its share. */
+.sgauges { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; background: var(--grey-3);
+  border-radius: calc(var(--r) - 1.5px) calc(var(--r) - 1.5px) 0 0; overflow: hidden; }   /* inside the card's rounded top */
+.sgauge { padding: 18px 22px 20px; min-width: 0; background: var(--paper); }
+.sgauge .ph { flex-wrap: wrap; row-gap: 2px; margin-bottom: 12px; }
+.sgauge .pstack { margin: 0; }
+.sgauge .pstack > i { min-width: 4px; }
+.slegend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 11px; font-size: 12.5px; color: var(--ink-2); }
+.slegend > span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.sfrees { display: grid; grid-template-columns: max-content minmax(48px, 1fr) max-content; align-items: center; gap: 9px 12px; font-size: 12.5px; }
+.sfrees .nm { color: var(--ink-2); }
+.sfrees .pstack { height: 8px; }
+.sfrees .num { text-align: right; font-weight: 600; }
+@media (max-width: 760px) {
+  .sgauges { grid-auto-flow: row; grid-auto-columns: auto; }
+  .sgauge { padding: 16px; }
 }
 .legend { display: flex; flex-direction: column; gap: 11px; }
 .legend > div { display: flex; align-items: center; gap: 8px; }
@@ -951,7 +961,8 @@ details.rm[open] { flex-basis: 100%; }
 @media (max-width: 760px) {
   .split, .split.wide { grid-template-columns: minmax(0, 1fr); }
   .phead :is(h1, h2) { font-size: 32px; }
-  .metric + .metric { border-left: 0; border-top: 1px solid var(--grey-3); }
+  .metrics { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* two a row; an odd last one the whole row */
+  .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ptable, .ptable.conns { grid-template-columns: minmax(0, 1fr) auto; }
   .ptable.head, .ptable .keycol { display: none; }
   .ptable.row > .who { grid-column: 1 / -1; }

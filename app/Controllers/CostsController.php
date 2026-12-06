@@ -8,7 +8,7 @@ use App\Lib\Harvester\Service\Usage\{ProviderSpend, SearchUsage};
 
 /**
  * Costs screen — aggregated workspace cost overview, shaped to the mock:
- * four stat cards, a daily-credits + per-cycle chart row, and a
+ * the stat cards, the daily-credits chart, and a
  * by-dataset (with per-op lines) + by-provider breakdown.
  */
 class CostsController extends AppController
@@ -32,8 +32,11 @@ class CostsController extends AppController
         $nameOf = static fn($d): array => \App\Lib\Harvester\Service\SearchCopy::searchName($d->name, $d->objective);
         $projects = array_map(fn($d) => ['id' => $d->id, 'name' => $nameOf($d)['short'], 'fullName' => $nameOf($d)['full']], $datasets);
         $selected = (string) ($_GET['dataset'] ?? '');
-        // Storage: every search of the workspace, whatever the filter (it scopes the credits only).
-        $storage = self::storage(\App\Lib\Harvester\Service\Usage\StorageMeter::installed()->read($w->id), $datasets, \App\Lib\Clock::now());
+        $isHosted = \App\Lib\Account\CostDisplay::hosted();
+        // Storage: every search of the workspace, whatever the filter (it scopes the credits only). Self-hosted, the disk the
+        // storage is on too; hosted none (no per-account limit there, so no "left").
+        $meter = \App\Lib\Harvester\Service\Usage\StorageMeter::installed();
+        $storage = self::storage($meter->read($w->id), $datasets, \App\Lib\Clock::now(), $isHosted ? null : $meter->disk());
         if ($selected !== '') {
             $datasets = array_values(array_filter($datasets, fn($d) => $d->id === $selected));
         }
@@ -45,8 +48,7 @@ class CostsController extends AppController
         $perDataset = [];
         $allEntries = [];
         $totalRows = 0;
-        $cyclesRun = 0; $cyclesComplete = 0; $cyclesLive = 0; $budgetHalts = 0;
-        $isHosted = \App\Lib\Account\CostDisplay::hosted();
+        $cyclesRun = 0; $cyclesComplete = 0; $cyclesLive = 0;
         $hostedTotal = 0;
         // The one spend truth's sources for this page, made at its composition root (SpendRoot): the price it is said at,
         // and the ledger that names the action lines whose debits are held until Ujeebu confirms their ids (HeldDebits:
@@ -113,7 +115,6 @@ class CostsController extends AppController
             $cyclesRun += $u->runCounts['run'];
             $cyclesComplete += $u->runCounts['complete'];
             $cyclesLive += $u->runCounts['live'];
-            $budgetHalts += $u->runCounts['limit'];
         }
 
         // Month-to-date LLM spend (USD) vs the workspace's monthly LLM budget — the Costs gauge.
@@ -128,31 +129,9 @@ class CostsController extends AppController
 
         usort($allEntries, fn($a, $b) => strcmp((string) ($b['ts'] ?? ''), (string) ($a['ts'] ?? '')));
 
-        // New-rows-per-cycle series for the chart. Use the most recently active dataset in
-        // scope (when a project is selected, $datasets is already filtered to just it). Each
-        // run records summary.newRows; ordering by cycle gives the per-cycle output curve.
-        $targetDs = null; $targetTs = '';
-        foreach ($datasets as $ds) {
-            foreach ($svc->runs($ds->id) as $run) {
-                $ts = (string) ($run->startedAt ?? '');
-                if ($ts >= $targetTs) { $targetTs = $ts; $targetDs = $ds; }
-            }
-        }
-        $perCycleRows = [];
-        $perCycleName = $targetDs !== null ? $nameOf($targetDs)['short'] : '';
-        $perCycleFull = $targetDs !== null ? $nameOf($targetDs)['full'] : '';
-        if ($targetDs !== null) {
-            // Each run's rows as the table has them (ResultRows: the leads held past the row limit and the rows cut aside).
-            $perCycleRows = self::perCycleSeries($svc->runs($targetDs->id),
-                \App\Lib\Harvester\Service\ResultRows::byCycle($svc->rows($targetDs->id, ['includeCut' => true])));
-        }
-
         return $this->page('index', [
             // Hosted, once the API is open: each API key's month (spec 4.5, "a By key line under ScourJet"), for the whole workspace.
             'byKey'          => $selected === '' ? self::byKey($w->id) : [],
-            'perCycleRows'   => $perCycleRows,
-            'perCycleName'   => $perCycleName,
-            'perCycleFull'   => $perCycleFull,
             'llmMtdUsd'      => $llmMtdUsd,
             'llmBudget'      => $llmBudget,
             'usedTotal'      => $usedTotal,
@@ -165,7 +144,6 @@ class CostsController extends AppController
             'cyclesRun'      => $cyclesRun,
             'cyclesComplete' => $cyclesComplete,
             'cyclesLive'     => $cyclesLive,
-            'budgetHalts'    => $budgetHalts,
             'byProvider'     => $byProvider,
             'unattributed'   => $unattributed,
             'perDataset'     => $perDataset,
@@ -188,12 +166,16 @@ class CostsController extends AppController
     /**
      * The Storage tab: the account's figures and one line per search the meter measured that still exists, the biggest
      * first. Read from what StorageMeter stored (after each run and once a day), never from the disk of the searches.
+     * Self-hosted, the disk the storage is on in three parts: the searches' data (what the meter measured), everything else
+     * on that disk, and free. Null hosted, and when the disk could not be read.
      *
      * @param array<string, \App\Lib\Harvester\Service\Usage\SearchStorage> $measured by search id
      * @param list<\App\Lib\Harvester\Domain\Dataset> $datasets the workspace's searches
-     * @return array{totals: array<string, int|null>, rows: list<array{id: string, name: string, fullName: string, kept: int, expiring: int, total: int, next: ?int}>, searches: int}
+     * @param ?array{free: float, total: float} $disk the disk the storage is on (StorageMeter::disk), null: none to show
+     * @return array{totals: array<string, int|null>, rows: list<array{id: string, name: string, fullName: string, kept: int, expiring: int, total: int, next: ?int}>, searches: int,
+     *   disk: ?array{total: int, scourjet: int, other: int, free: int}}
      */
-    public static function storage(array $measured, array $datasets, int $now): array
+    public static function storage(array $measured, array $datasets, int $now, ?array $disk = null): array
     {
         $rows = [];
         $kept = [];
@@ -209,7 +191,20 @@ class CostsController extends AppController
         usort($rows, static fn(array $a, array $b): int => [$b['total'], $a['name']] <=> [$a['total'], $b['name']]);
         $totals = \App\Lib\Harvester\Service\Usage\StorageMeter::totals($kept, $now);
         $totals['next'] = $totals['next'] !== null ? max($totals['next'], $now) : null;
-        return ['totals' => $totals, 'rows' => $rows, 'searches' => count($datasets)];
+        return ['totals' => $totals, 'rows' => $rows, 'searches' => count($datasets), 'disk' => self::diskParts($disk, (int) $totals['used'])];
+    }
+
+    /**
+     * The disk's three parts: ScourJet's (the searches' data, never more than the disk has in use), everything else in use,
+     * and free. @param ?array{free: float, total: float} $disk @return ?array{total: int, scourjet: int, other: int, free: int}
+     */
+    private static function diskParts(?array $disk, int $used): ?array
+    {
+        if ($disk === null) { return null; }
+        $total = (int) $disk['total'];
+        $free = (int) $disk['free'];
+        $mine = min(max(0, $used), $total - $free);
+        return ['total' => $total, 'scourjet' => $mine, 'other' => $total - $free - $mine, 'free' => $free];
     }
 
     /**
@@ -240,40 +235,6 @@ class CostsController extends AppController
             $sum += (float) ($e['credits'] ?? 0);
         }
         return $sum;
-    }
-
-    /** The chart shows at most this many cycles: the latest ones. */
-    public const PER_CYCLE_MAX = 30;
-
-    /**
-     * The "New rows per cycle" series: one bar per run, oldest first, numbered 1..n in the
-     * order they ran (a dataset can hold several runs with the same cycle number, so the
-     * stored cycle is not a usable label). Only the latest PER_CYCLE_MAX are kept.
-     *
-     * A run's new rows are its rows as the table and the export have them ($results, ResultRows::byCycle: not the leads held
-     * past the row limit, nor the rows cut), when its number is its own; a run sharing its number with another (an older
-     * record) says what its summary stored.
-     *
-     * @param iterable<\App\Lib\Harvester\Domain\Run> $runs
-     * @param array<int, int>|null $results the results by run number (null: each run's summary)
-     * @return list<array{n:int, date:string, newRows:int}>
-     */
-    public static function perCycleSeries(iterable $runs, ?array $results = null): array
-    {
-        $rs = [];
-        foreach ($runs as $r) { $rs[] = $r; }
-        usort($rs, fn($a, $b) => [(string) ($a->startedAt ?? ''), (int) $a->cycle] <=> [(string) ($b->startedAt ?? ''), (int) $b->cycle]);
-        $perCycle = array_count_values(array_map(static fn($r): int => (int) $r->cycle, $rs));
-        $out = [];
-        foreach ($rs as $i => $run) {
-            $own = $results !== null && ($perCycle[(int) $run->cycle] ?? 0) === 1;
-            $out[] = [
-                'n'       => $i + 1,
-                'date'    => substr((string) ($run->startedAt ?? ''), 0, 10),
-                'newRows' => $own ? (int) ($results[(int) $run->cycle] ?? 0) : (int) ($run->summary['newRows'] ?? 0),
-            ];
-        }
-        return array_slice($out, -self::PER_CYCLE_MAX);
     }
 
     /**

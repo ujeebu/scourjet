@@ -6,6 +6,7 @@ use App\Lib\Clock;
 use App\Lib\Harvester\Domain\Dataset;
 use App\Lib\Harvester\HarvesterConfig;
 use App\Lib\Harvester\Service\RunQueries;
+use App\Lib\Production\DiskSpace;
 
 /**
  * Each workspace's storage, as StorageReckoning last measured it, kept so the Usage page reads it without looking at the
@@ -112,6 +113,12 @@ final class StorageMeter
         if (is_string($last) && ctype_digit(trim($last)) && $now - (int) trim($last) < 23 * 3600) { return null; }
         @file_put_contents($stamp, (string) $now);
         return $this->refreshAll();
+    }
+
+    /** The disk the storage is on (DiskSpace): its bytes in all and free; null when it cannot be read. @return ?array{free: float, total: float} */
+    public function disk(): ?array
+    {
+        return DiskSpace::at($this->storageDir);
     }
 
     /** The workspace's measured searches, by id. @return array<string, SearchStorage> */

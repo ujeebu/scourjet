@@ -7,9 +7,10 @@ use App\Lib\Harvester\Service\{RunService, RunServiceFactory, RunServiceProvider
 use App\Lib\Harvester\Service\Usage\{SearchStorage, StorageMeter};
 
 /**
- * Usage's tabs: Credits (the page as it was) and Storage (the account's storage as StorageMeter stored it): its figures,
- * the searches biggest first with what each keeps, what expires and when the first of it goes, the first 20 and Show all,
- * the search box and the sort, and the empty states.
+ * Usage's tabs: Credits (the page as it was) and Storage (the account's storage as StorageMeter stored it): its gauges (the
+ * disk the storage is on, what the searches store, what frees up on its own), the searches biggest first with what each
+ * keeps, what expires and when the first of it goes, the first 20 and Show all, the search box and the sort, and the empty
+ * states. The test bootstrap's disk is 50 GB free of 100 GB (DiskSpace's seam).
  */
 class UsageStorageTabTest extends ScourjetHttpTestCase
 {
@@ -59,24 +60,107 @@ class UsageStorageTabTest extends ScourjetHttpTestCase
             . '<a href="\#storage" role="tab" id="usage-tab-storage" aria-controls="usage-storage" aria-selected="false" tabindex="-1">Storage</a>#', $page);
         $credits = substr($page, (int) strpos($page, 'id="usage-credits"'), (int) strpos($page, 'id="usage-storage"') - (int) strpos($page, 'id="usage-credits"'));
         $this->assertStringContainsString('role="tabpanel"', $credits);
-        foreach (['Daily credits', 'New rows per run', 'Where your credits went', 'By provider'] as $kept) {
+        foreach (['Daily credits', 'Where your credits went', 'By provider'] as $kept) {
             $this->assertStringContainsString($kept, $credits, 'the credits content stays on its tab');
         }
+        $this->assertStringNotContainsString('New rows per run', $page);
         $this->assertMatchesRegularExpression('#<div id="usage-storage" role="tabpanel" aria-labelledby="usage-tab-storage" hidden>#', $page, 'Storage opens from its tab');
         $this->assertStringNotContainsString('id="storage"', $page, 'no element the hash link would scroll to');
     }
 
-    public function test_the_stats_say_the_account_s_storage_and_when_it_frees_up(): void
+    /** The gauge titled $title: its HTML up to the next one (or the search box). */
+    private static function gauge(string $panel, string $title): string
+    {
+        $at = strpos($panel, '<h3>' . $title . '</h3>');
+        self::assertNotFalse($at, $title);
+        $end = min(array_filter([strpos($panel, '<div class="sgauge">', $at), strpos($panel, 'class="store-tools', $at)]));
+        return substr($panel, $at, $end - $at);
+    }
+
+    public function test_the_gauges_say_the_disk_what_is_stored_and_when_it_frees_up(): void
     {
         $this->measured(3);   // kept 1+2+3 MB, expiring 0.5+1+1.5 MB on days 1, 2, 3
         $panel = self::panel($this->get('/usage')->assertOk()->getBody());
-        $metric = static fn(string $k, string $v, string $s): string => '#<div class="k">' . preg_quote($k, '#') . '</div>\s*<div class="v n">' . preg_quote($v, '#')
-            . '</div>\s*<div class="s">' . preg_quote($s, '#') . '</div>#';
-        $this->assertMatchesRegularExpression($metric('Storage used', '9 MB', '3 searches'), $panel);
-        $this->assertMatchesRegularExpression($metric('Kept until you delete it', '6 MB', '67% of the total'), $panel);
-        $this->assertMatchesRegularExpression($metric('Expires on its own', '3 MB', 'first on ' . gmdate('j M Y', time() + 86400)), $panel);
-        $this->assertMatchesRegularExpression($metric('Frees up', '3 MB', 'in the next 7 days, 3 MB within 30 days'), $panel);
+        $this->assertStringNotContainsString('class="metrics"', $panel, 'gauges in place of the tiles');
+        $this->assertLessThan(strpos($panel, 'class="store-tools'), strpos($panel, 'class="sgauges"'), 'over the list');
+
+        // The disk (50 GB free of 100 GB): ScourJet's 9 MB, the rest in use, free.
+        $disk = self::gauge($panel, 'Disk');
+        $this->assertStringContainsString('<span class="hint n">100 GB</span>', $disk);
+        $this->assertStringContainsString('<div class="pstack" role="img" aria-label="Disk, 100 GB: 9 MB ScourJet, 50 GB other, 50 GB free">'
+            . '<i class="pc2" style="width:0.01%"></i><i class="pc0" style="width:49.99%"></i><i class="pc4" style="width:50%"></i></div>', $disk);
+        foreach (['9 MB ScourJet', '50 GB other', '50 GB free'] as $said) { $this->assertStringContainsString('</span>' . $said . '</span>', $disk); }
+
+        // What is stored: 6 MB kept until it is deleted, 3 MB that expires on its own, 9 MB in all.
+        $stored = self::gauge($panel, 'What you store');
+        $this->assertStringContainsString('<span class="hint n">9 MB</span>', $stored);
+        $this->assertStringContainsString('<div class="pstack" role="img" aria-label="What you store, 9 MB: 6 MB kept until you delete it, 3 MB expires on its own">'
+            . '<i class="pc2" style="width:66.67%"></i><i class="pc1" style="width:33.33%"></i></div>', $stored);
+        $this->assertStringContainsString('</span>6 MB kept until you delete it</span>', $stored);
+        $this->assertStringContainsString('</span>3 MB expires on its own</span>', $stored);
+
+        // What frees up on its own: all 3 MB within 7 days (so within 30 too), none later; the first tomorrow.
+        $frees = self::gauge($panel, 'Frees up on its own');
+        $this->assertStringContainsString('<span class="hint n">first on ' . gmdate('j M Y', time() + 86400) . '</span>', $frees);
+        $this->assertSame([['Within 7 days', '3 MB', '100'], ['Within 30 days', '3 MB', '100'], ['Later', '0 B', null]], self::frees($frees));
+        $this->assertStringContainsString('aria-label="Within 7 days: 3 MB of 3 MB"', $frees);
+        $this->assertStringContainsString('aria-label="Later: 0 B of 3 MB"', $frees);
         $this->assertDoesNotMatchRegularExpression('/[\x{2013}\x{2014}!]/u', strip_tags($panel), 'no dash or exclamation mark');
+    }
+
+    /** @return list<array{0: string, 1: string, 2: ?string}> each "Frees up" line: its label, its size, its bar's width (null: no bar part) */
+    private static function frees(string $gauge): array
+    {
+        preg_match_all('#<span class="nm">([^<]*)</span>\s*<span class="pstack" role="img" aria-label="[^"]*">(?:<i class="pc1" style="width:([\d.]+)%"></i>)?</span>\s*<span class="num n">([^<]*)</span>#', $gauge, $m, PREG_SET_ORDER);
+        return array_map(static fn(array $x): array => [$x[1], $x[3], $x[2] !== '' ? $x[2] : null], $m);
+    }
+
+    public function test_what_frees_up_within_7_days_within_30_and_later(): void
+    {
+        $in = WorkspaceContext::default();
+        $now = time();
+        $meter = StorageMeter::inStorage($this->tmpDir);
+        foreach ([['Florists in Lyon', [2 => 3, 12 => 1], ], ['Bakeries in Porto', [40 => 4]], ['Notaries in Toulouse', []]] as [$name, $days]) {
+            $ds = $this->svc->createCustomDataset($in, $name, [['name' => 'name', 'type' => 'string']]);
+            $expiring = [];
+            foreach ($days as $d => $mb) { $expiring[gmdate('Y-m-d', $now + $d * 86400)] = $mb * self::MB; }
+            $meter->put($in->id, new SearchStorage($ds->id, 2 * self::MB, $expiring, $days !== [] ? $now + min(array_keys($days)) * 86400 : null, ['data' => self::MB], $now));
+        }
+        $panel = self::panel($this->get('/usage')->assertOk()->getBody());
+        $frees = self::gauge($panel, 'Frees up on its own');
+        // 3 MB in 2 days, 1 MB in 12 and 4 MB in 40: 3 MB within 7 days, 4 MB within 30 (the 7 days' too), 4 MB later, of 8.
+        $this->assertSame([['Within 7 days', '3 MB', '37.5'], ['Within 30 days', '4 MB', '50'], ['Later', '4 MB', '50']], self::frees($frees));
+        $this->assertStringContainsString('aria-label="Within 30 days: 4 MB of 8 MB"', $frees);
+        $this->assertStringContainsString('first on ' . gmdate('j M Y', $now + 2 * 86400), $frees);
+        $this->assertStringContainsString('aria-label="What you store, 14 MB: 6 MB kept until you delete it, 8 MB expires on its own"', $panel);
+    }
+
+    public function test_a_disk_that_cannot_be_read_shows_no_disk_gauge(): void
+    {
+        $this->measured(2);
+        $was = getenv('SCOURJET_TEST_DISK');
+        putenv('SCOURJET_TEST_DISK=' . \App\Lib\Production\DiskSpace::UNREADABLE);
+        try {
+            $panel = self::panel($this->get('/usage')->assertOk()->getBody());
+        } finally {
+            putenv('SCOURJET_TEST_DISK=' . $was);
+        }
+        $this->assertStringNotContainsString('<h3>Disk</h3>', $panel);
+        $this->assertStringNotContainsString('ScourJet', strip_tags($panel));
+        $this->assertSame(2, substr_count($panel, '<div class="sgauge">'), 'what is stored and what frees up still show');
+        $this->assertStringContainsString('<h3>What you store</h3>', $panel);
+        $this->assertStringContainsString('<h3>Frees up on its own</h3>', $panel);
+    }
+
+    public function test_the_disk_gauge_never_says_more_for_scourjet_than_the_disk_has_in_use(): void
+    {
+        $ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Florists in Lyon', [['name' => 'name', 'type' => 'string']]);
+        $m = new SearchStorage($ds->id, 30 * self::MB, [], null, ['data' => 30 * self::MB], time());
+        $read = \App\Controllers\CostsController::storage([$ds->id => $m], [$ds], time(), ['free' => 80.0 * self::MB, 'total' => 100.0 * self::MB]);
+        $this->assertSame(['total' => 100 * self::MB, 'scourjet' => 20 * self::MB, 'other' => 0, 'free' => 80 * self::MB], $read['disk'], 'sparse or not yet flushed files');
+        $read = \App\Controllers\CostsController::storage([$ds->id => $m], [$ds], time(), ['free' => 50.0 * self::MB, 'total' => 100.0 * self::MB]);
+        $this->assertSame(['total' => 100 * self::MB, 'scourjet' => 30 * self::MB, 'other' => 20 * self::MB, 'free' => 50 * self::MB], $read['disk']);
+        $this->assertNull(\App\Controllers\CostsController::storage([$ds->id => $m], [$ds], time())['disk'], 'no reading, no gauge');
     }
 
     public function test_the_list_shows_the_20_biggest_first_with_show_all_a_search_box_and_the_sort(): void
@@ -106,7 +190,12 @@ class UsageStorageTabTest extends ScourjetHttpTestCase
         $panel = self::panel($this->get('/usage')->assertOk()->getBody());
         $this->assertStringNotContainsString('id="sj-store-all"', $panel);
         $this->assertMatchesRegularExpression('#Florists in Lyon</a></td>\s*<td class="num n">1.5 KB</td>\s*<td class="num n">0 B</td>\s*<td class="num n">None</td>#', $panel);
-        $this->assertMatchesRegularExpression('#<div class="k">Expires on its own</div>\s*<div class="v n">0 B</div>\s*</div>#', $panel, 'no first date when nothing expires');
+        // Nothing expires: no bars and no first date under "Frees up on its own", one plain line.
+        $frees = self::gauge($panel, 'Frees up on its own');
+        $this->assertMatchesRegularExpression('#<h3>Frees up on its own</h3></div>\s*<p class="hint">Nothing is set to expire.</p>#', $frees);
+        $this->assertStringNotContainsString('sfrees', $frees);
+        $this->assertStringNotContainsString('first on', $frees);
+        $this->assertStringContainsString('aria-label="What you store, 1.5 KB: 1.5 KB kept until you delete it, 0 B expires on its own"><i class="pc2" style="width:100%"></i></div>', $panel);
     }
 
     public function test_a_deleted_search_is_not_listed(): void
@@ -116,14 +205,14 @@ class UsageStorageTabTest extends ScourjetHttpTestCase
         $panel = self::panel($this->get('/usage')->assertOk()->getBody());
         $this->assertStringContainsString('>Search 01<', $panel);
         $this->assertStringNotContainsString('>Search 02<', $panel);
-        $this->assertMatchesRegularExpression('#<div class="k">Storage used</div>\s*<div class="v n">1.5 MB</div>\s*<div class="s">1 search</div>#', $panel);
+        $this->assertStringContainsString('<h3>What you store</h3><span class="hint n">1.5 MB</span>', $panel);
     }
 
     public function test_the_empty_states(): void
     {
         $panel = self::panel($this->get('/usage')->assertOk()->getBody());
         $this->assertStringContainsString('<p class="empty-p">Nothing stored yet. Your searches show here after their first run.</p>', $panel);
-        $this->assertStringNotContainsString('class="metrics"', $panel);
+        $this->assertStringNotContainsString('class="sgauges"', $panel, 'no gauge, the disk\'s neither');
         $this->assertStringNotContainsString('sj-store-list', $panel);
 
         $this->svc->createCustomDataset(WorkspaceContext::default(), 'Not run yet', [['name' => 'name', 'type' => 'string']]);

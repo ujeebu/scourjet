@@ -115,7 +115,7 @@ final class SearchUsageTest extends TestCase
         $this->assertSame(320, (int) $u->entry['monthly']);
         // Its cost a row over the 4 kept, as its Done strip says it: the command center's 2,081 / 4 = 520.25.
         $this->assertSame('520 credits a row, about $0.52', $u->entry['perRow']);
-        $this->assertSame(['run' => 3, 'complete' => 1, 'live' => 1, 'limit' => 1], $u->runCounts);
+        $this->assertSame(['run' => 3, 'complete' => 1, 'live' => 1], $u->runCounts);
         $this->assertSame(7, $u->rows);
         $this->assertCount(5, $u->lines, 'its lines for the page\'s lists');
         $this->assertSame(['Bakeries in Porto'], array_values(array_unique(array_column($u->lines, 'datasetName'))));

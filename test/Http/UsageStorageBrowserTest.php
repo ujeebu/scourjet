@@ -12,7 +12,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * Usage's Storage tab in a real headless Chrome against the self-hosted router, at 1440 and 390 px, over an account of 40
  * searches of varied sizes and ages measured by the daily refresh (StorageMeter::refreshAll) from files on disk: saved pages
- * and recordings of every age, searches with and without a schedule, their own freshness. The tab opens from its link, from
+ * and recordings of every age, searches with and without a schedule, their own freshness, on a disk of 49 GB with 33 GB free
+ * (DiskSpace's seam). Its gauges (the disk, what is stored, what frees up on its own) sit side by side on a wide screen and one
+ * under the other on a phone, inside the card, each bar an image named by its numbers; the Credits tab's four tiles are one
+ * row on a wide screen and two a row on a phone. The tab opens from its link, from
  * the address (#storage) and with the arrow keys; the search picker shows on Credits only; the list shows the 20 biggest,
  * Show all the rest; the search box finds across the whole list; the sort by next expiry puts the soonest first and the
  * searches with none last; the header stays at the top while the list scrolls; no sideways scroll; no dash or exclamation
@@ -28,6 +31,17 @@ final class UsageStorageBrowserTest extends TestCase
     /** The list's rows a person sees, in order: [name, size, next]. */
     private const SHOWN = "[...document.querySelectorAll('#sj-store-list tbody tr')].filter(r => r.getClientRects().length > 0).map(r => [r.querySelector('a').textContent, +r.dataset.size, r.dataset.next === '' ? null : +r.dataset.next])";
     private const DAY = 86400;
+    /** The disk the server reads: 33 GB free of 49 GB (DiskSpace's seam, MB). */
+    private const DISK = ['SCOURJET_TESTS' => '1', 'SCOURJET_TEST_DISK' => '33792/50176'];
+    /** Each gauge: its title, where it is, and its bars' names and parts (their right edges inside the bar). */
+    private const GAUGES = "(() => { const card = document.getElementById('sj-store').getBoundingClientRect(); return [...document.querySelectorAll('#sj-store .sgauge')].map(g => { const r = g.getBoundingClientRect();
+        return { title: g.querySelector('h3').textContent, left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), inCard: r.left >= card.left - 0.5 && r.right <= card.right + 0.5,
+          bars: [...g.querySelectorAll('[role=img]')].map(b => { const br = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label').replace(/\\u00a0/g, ' '), parts: b.children.length, height: Math.round(br.height),
+            fits: [...b.children].every(i => i.getBoundingClientRect().right <= br.right + 0.5 && i.getBoundingClientRect().width >= 3) }; }),
+          legend: [...g.querySelectorAll('.slegend > span, .sfrees .num')].map(e => e.textContent.replace(/\\u00a0/g, ' ')),
+          legendFits: [...g.querySelectorAll('.slegend > span, .sfrees > span')].every(e => e.getBoundingClientRect().right <= r.right + 0.5) }; }); })()";
+    /** The Credits tab's tiles: their labels and where they are. */
+    private const TILES = "[...document.querySelectorAll('#usage-credits .metric')].map(m => { const r = m.getBoundingClientRect(); return [m.querySelector('.k').textContent, Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })";
 
     /** 40 searches: what was asked, its rows (MB), saved pages [count, KB each, oldest in days], freshness, schedule, recordings [MB, days old]. */
     private const ACCOUNT = [
@@ -137,21 +151,23 @@ final class UsageStorageBrowserTest extends TestCase
         $measured = StorageMeter::inStorage($storage)->read('default');
         $bySize = array_values($measured);
         usort($bySize, static fn($a, $b): int => $b->total() <=> $a->total());
-        $this->server = $this->serveApp($storage);
+        $this->server = $this->serveApp($storage, self::DISK);
 
         $flows = [['name' => 'storage', 'path' => '/usage', 'widths' => self::WIDTHS, 'steps' => [
             ['probe' => 'at-load', 'js' => "[document.getElementById('usage-credits').hidden, document.getElementById('usage-storage').hidden, document.getElementById('usage-tab-credits').getAttribute('aria-selected'), !document.getElementById('sj-cost-filter').hidden]"],
+            ['probe' => 'tiles', 'js' => self::TILES],
             ['shot' => 'credits'],
             ['click' => '#usage-tab-storage'],
             ['wait' => "!document.getElementById('usage-storage').hidden"],
             ['probe' => 'opened', 'js' => "[location.hash, document.getElementById('usage-credits').hidden, document.getElementById('usage-tab-storage').getAttribute('aria-selected'), document.getElementById('usage-tab-storage').tabIndex, document.getElementById('sj-cost-filter').hidden]"],
             ['probe' => 'shown', 'js' => self::SHOWN],
-            ['axe' => 'axe', 'rules' => ['aria-allowed-role', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value', 'button-name', 'label',
+            ['probe' => 'gauges', 'js' => self::GAUGES],
+            ['axe' => 'axe', 'rules' => ['role-img-alt', 'aria-allowed-role', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value', 'button-name', 'label',
                 'link-name', 'td-headers-attr', 'th-has-data-cells', 'duplicate-id-aria', 'nested-interactive']],
             ['probe' => 'sideways', 'js' => self::SCROLL],
             ['probe' => 'styles', 'js' => "(() => { const cs = s => getComputedStyle(document.querySelector(s)); const narrow = innerWidth < 641;
                 return { tabLine: cs('#usage-tab-storage').borderBottomColor === cs('#usage-tab-storage').color, tabWeight: cs('#usage-tab-storage').fontWeight,
-                  value: cs('#sj-store .metric .v').fontSize, label: cs('#sj-store .metric .k').fontSize, cell: cs('#sj-store-list td.nm').fontSize,
+                  value: cs('#sj-store .sgauge h3').fontSize, label: cs('#sj-store .slegend').fontSize, cell: cs('#sj-store-list td.nm').fontSize,
                   sticky: cs(narrow ? '#sj-store-list thead' : '#sj-store-list th').position, headBg: cs('#sj-store-list th').backgroundColor !== 'rgba(0, 0, 0, 0)' || cs('#sj-store-list thead').backgroundColor !== 'rgba(0, 0, 0, 0)',
                   numAlign: cs('#sj-store-list td.num').textAlign, tools: cs('.store-tools').display,
                   nameFull: narrow ? document.querySelector('#sj-store-list td.nm').getBoundingClientRect().width > document.querySelector('#sj-store-list tbody tr').getBoundingClientRect().width * 0.8 : null,
@@ -206,7 +222,17 @@ final class UsageStorageBrowserTest extends TestCase
             $st = $p["styles-$w"];
             $this->assertTrue($st['tabLine'], "$w: the open tab is underlined in its own colour");
             $this->assertSame('600', $st['tabWeight']);
-            $this->assertSame(['30px', '12px', '13.5px', 'sticky', true, 'flex', true], [$st['value'], $st['label'], $st['cell'], $st['sticky'], $st['headBg'], $st['tools'], $st['inCard']], "$w: " . json_encode($st));
+            $this->assertSame(['15px', '12.5px', '13.5px', 'sticky', true, 'flex', true], [$st['value'], $st['label'], $st['cell'], $st['sticky'], $st['headBg'], $st['tools'], $st['inCard']], "$w: " . json_encode($st));
+            $this->gauges($p["gauges-$w"], $w, $measured);
+            $tiles = $p["tiles-$w"];
+            $this->assertSame(['Credits used', 'LLM cost', 'Credits a row', 'Runs'], array_column($tiles, 0), "$w: four tiles, no Stopped at a limit");
+            if ($w === 1440) {
+                $this->assertCount(1, array_unique(array_column($tiles, 2)), '1440: one row');
+                $this->assertLessThanOrEqual(1, max(array_column($tiles, 3)) - min(array_column($tiles, 3)), '1440: of equal tiles');
+            } else {
+                $this->assertSame([$tiles[0][2], $tiles[0][2], $tiles[2][2], $tiles[2][2]], array_column($tiles, 2), '390: two a row');
+                $this->assertSame([$tiles[0][1], $tiles[1][1]], [$tiles[2][1], $tiles[3][1]], '390: in two columns');
+            }
             $this->assertSame($w === 390 ? 'left' : 'right', $st['numAlign'], "$w: the sizes' alignment");
             if ($w === 390) { $this->assertTrue($st['nameFull'], 'a phone gives the name its own line'); }
             $this->assertSame([40, 'Show fewer', 'true'], $p["all-$w"], "$w: Show all");
@@ -248,12 +274,54 @@ final class UsageStorageBrowserTest extends TestCase
         $this->server = $this->serveApp($storage);
         $out = $this->runFlows($this->server, [['name' => 'empty', 'path' => '/usage', 'widths' => self::WIDTHS, 'steps' => [
             ['go' => '/usage?new#storage'],
-            ['probe' => 'empty', 'js' => "[document.getElementById('usage-storage').hidden, document.querySelector('#sj-store .empty-p').textContent, !!document.querySelector('#sj-store .metrics'), " . self::SCROLL . "]"],
+            ['probe' => 'empty', 'js' => "[document.getElementById('usage-storage').hidden, document.querySelector('#sj-store .empty-p').textContent, !!document.querySelector('#sj-store .sgauges'), " . self::SCROLL . "]"],
             ['shot' => 'empty'],
         ]]]);
         $this->assertSame([], $out['errors'], implode("\n", $out['errors']));
         foreach ([1440, 390] as $w) {
             $this->assertSame([false, 'Nothing stored yet. Your searches show here after their first run.', false, 0], $out['probes']["empty-$w"], (string) $w);
+        }
+    }
+
+    /**
+     * The gauges at $w: the disk, what is stored, what frees up, with the measured account's numbers; side by side at 1440, one
+     * under the other at 390; every bar named by its numbers, its parts inside it, its legend inside its gauge.
+     *
+     * @param list<array<string, mixed>> $g the GAUGES probe
+     * @param array<string, \App\Lib\Harvester\Service\Usage\SearchStorage> $measured
+     */
+    private function gauges(array $g, int $w, array $measured): void
+    {
+        $size = static fn(int $b): string => str_replace("\u{00A0}", ' ', \App\Lib\Harvester\Service\Usage\StorageFormat::size($b));
+        $t = StorageMeter::totals($measured, time());
+        $mb = 1048576;
+        $other = (50176 - 33792) * $mb - $t['used'];
+        $this->assertSame(['Disk', 'What you store', 'Frees up on its own'], array_column($g, 'title'), "$w: the three gauges");
+        $this->assertSame(['Disk, 49 GB: ' . $size($t['used']) . ' ScourJet, ' . $size($other) . ' other, 33 GB free'], array_column($g[0]['bars'], 'label'), "$w: the disk");
+        $this->assertSame([$size($t['used']) . ' ScourJet', $size($other) . ' other', '33 GB free'], $g[0]['legend']);
+        $this->assertSame(3, $g[0]['bars'][0]['parts']);
+        $this->assertSame(['What you store, ' . $size($t['used']) . ': ' . $size($t['kept']) . ' kept until you delete it, ' . $size($t['expiring']) . ' expires on its own'],
+            array_column($g[1]['bars'], 'label'), "$w: what is stored");
+        $later = $t['expiring'] - $t['month'];
+        $this->assertSame(['Within 7 days: ' . $size($t['week']) . ' of ' . $size($t['expiring']), 'Within 30 days: ' . $size($t['month']) . ' of ' . $size($t['expiring']),
+            'Later: ' . $size($later) . ' of ' . $size($t['expiring'])], array_column($g[2]['bars'], 'label'), "$w: what frees up");
+        $this->assertSame([$size($t['week']), $size($t['month']), $size($later)], $g[2]['legend']);
+        $this->assertGreaterThan(0, $t['week'], 'some of it goes this week');
+        $this->assertGreaterThan(0, $later, 'and some later');
+        foreach ($g as $one) {
+            $this->assertTrue($one['inCard'], "$w: {$one['title']} inside the card");
+            $this->assertTrue($one['legendFits'], "$w: {$one['title']}'s words inside it");
+            foreach ($one['bars'] as $bar) {
+                $this->assertTrue($bar['fits'], "$w: {$bar['label']}: its parts inside it, none too thin to see");
+                $this->assertGreaterThanOrEqual(8, $bar['height']);
+            }
+        }
+        if ($w === 1440) {
+            $this->assertCount(1, array_unique(array_column($g, 'top')), '1440: side by side');
+            $this->assertLessThanOrEqual(1, max(array_column($g, 'width')) - min(array_column($g, 'width')), '1440: of equal width');
+        } else {
+            $this->assertCount(1, array_unique(array_column($g, 'left')), '390: one under the other');
+            $this->assertCount(3, array_unique(array_column($g, 'top')));
         }
     }
 

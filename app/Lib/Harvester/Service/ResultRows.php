@@ -7,8 +7,7 @@ use App\Lib\Harvester\Domain\DatasetRow;
  * The rows a run found, as the table shows them and the export has them: not cut (by the person, by a check, or held over
  * the row limit as a lead) and not waiting for the person's check (RowChecks). A run's summary counts every row it stored
  * (newRows: the engine's own measure, the leads it stored past the row target too); what the person is told a run or a
- * search found (the bell, the email, the run blocks, Usage's "New rows per run") counts these, by the run that found them
- * (a row's cycle).
+ * search found (the bell, the email, the run blocks) counts these, by the run that found them (a row's cycle).
  */
 final class ResultRows
 {

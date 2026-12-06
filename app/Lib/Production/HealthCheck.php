@@ -142,23 +142,14 @@ final class HealthCheck
 
 
 
-    /** Test seam: SCOURJET_TEST_DISK="<free MB>/<total MB>" stands in for the disk. Read only when SCOURJET_TESTS=1 is set (the test bootstrap and the tests' own child processes set it) and the app is not in production or staging; otherwise ignored, so no environment can hide a full disk where it matters. */
-    public const TEST_DISK_ENV = 'SCOURJET_TEST_DISK';
-
-    /** @return array{free:float,total:float} bytes free and total where $dir is, as the disk says (or as the test seam says) */
+    /** @return array{free:float,total:float} bytes free and total where $dir is, as the disk says (or as DiskSpace's test seam says); [] unread */
     private function diskReading(string $dir): array
     {
         if ($this->disk !== null) {
             $r = ($this->disk)();
             return is_array($r) ? $r : [];
         }
-        $seam = (string) getenv(self::TEST_DISK_ENV);
-        if ($seam !== '' && getenv('SCOURJET_TESTS') === '1' && !AppMode::isProduction() && preg_match('~^(\d+)/(\d+)$~', $seam, $m)) {
-            return ['free' => (float) $m[1] * 1048576, 'total' => (float) $m[2] * 1048576];
-        }
-        $free = @disk_free_space($dir);
-        $total = @disk_total_space($dir);
-        return is_float($free) && is_float($total) ? ['free' => $free, 'total' => $total] : [];
+        return DiskSpace::at($dir) ?? [];
     }
 
     /** @return list<string> */

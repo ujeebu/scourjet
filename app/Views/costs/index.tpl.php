@@ -1,11 +1,11 @@
 <?php
 /**
- * Costs — single-card layout: 4 stat cards, a
- * daily-credits + new-rows-per-pass chart row, and a by-search breakdown (spend by step, CostSteps) +
+ * Costs — single-card layout: 3 or 4 stat cards, the
+ * daily-credits chart, and a by-search breakdown (spend by step, CostSteps) +
  * by-provider breakdown, in the sj.css design system.
  *
  * Available: $monthlyTotal, $usedTotal, $avgPerRow, $totalRows, $cyclesRun,
- *            $cyclesComplete, $cyclesLive, $budgetHalts, $byProvider,
+ *            $cyclesComplete, $cyclesLive, $byProvider,
  *            $perDataset (each: name,id,used,monthly,lines[label,credits; self-hosted an action's AI: usd instead;
  *            hosted an action whose debit is held: note "not charged yet"]), $hostedTotal (hosted: the searches' credits added up),
  *            $daily ([day,credits]), $entries, $byKey (hosted, API open: each key's month),
@@ -20,7 +20,6 @@ $avgPerRow    = $avgPerRow ?? 0.0;
 $cyclesRun    = $cyclesRun ?? 0;
 $cyclesComplete = $cyclesComplete ?? 0;
 $cyclesLive   = $cyclesLive ?? 0;
-$budgetHalts  = $budgetHalts ?? 0;
 $byProvider   = $byProvider ?? [];
 $perDataset   = $perDataset ?? [];
 $daily        = $daily ?? [];
@@ -39,26 +38,24 @@ $dollars = !$isHosted && !($creditsApply ?? true);
 $byProviderUsd = array_values(array_filter((array) ($byProviderUsd ?? []), static fn($p): bool => is_array($p) && (float) ($p['usd'] ?? 0) > 0));
 $providerUsd = (float) ($providerUsd ?? 0.0);
 
-// The passes, in the words of the rest of the app: run, ran to the end, running now; and the passes
-// that stopped at a limit (a pass's credit or time limit, the monthly cap).
+// The passes, in the words of the rest of the app: run, ran to the end, running now.
 $passesCard = ['label' => 'Runs', 'value' => $n0($cyclesRun), 'sub' => $n0($cyclesComplete) . ' ran to the end' . ($cyclesLive > 0 ? ' · ' . $n0($cyclesLive) . ' running' : '')];
-$limitCard  = ['label' => 'Stopped at a limit', 'value' => $n0($budgetHalts), 'sub' => $budgetHalts === 0 ? 'none so far' : 'credit, time or monthly limits'];
 // Hosted: one number in credits (scraping plus AI at the AiCredits formula); no dollars, no LLM budget.
 $hostedTotal = \App\Lib\Account\CostDisplay::hosted() ? (int) ($hostedTotal ?? \App\Lib\Account\CostDisplay::totalCredits((float) $usedTotal, (float) $llmUsd)) : null;
 $cards = \App\Lib\Account\CostDisplay::hosted() ? [
     ['label' => 'Credits used',      'value' => $hostedTotal !== null ? $n0($hostedTotal) : $n0($usedTotal), 'sub' => 'searches and AI, from your balance'],
     ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
-    $passesCard, $limitCard,
+    $passesCard,
 ] : ($dollars ? [
     ['label' => 'Provider cost',     'value' => $usd($providerUsd), 'sub' => 'search and page providers, at their rates'],
     ['label' => 'LLM cost',          'value' => $usd($llmUsd), 'sub' => 'your model, billed by your provider'],
     ['label' => 'Cost a row',        'value' => ($totalRows ?? 0) > 0 ? $usd(($providerUsd + $llmUsd) / (int) $totalRows) : $usd(0), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
-    $passesCard, $limitCard,
+    $passesCard,
 ] : [
     ['label' => 'Credits used',      'value' => $n0($usedTotal), 'sub' => 'data providers, counted and capped'],
     ['label' => 'LLM cost',          'value' => $usd($llmUsd), 'sub' => 'your model, billed by your provider'],
     ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
-    $passesCard, $limitCard,
+    $passesCard,
 ]);
 
 // The daily chart: the providers' dollars a day without credits, else the credits.
@@ -146,40 +143,15 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
     </div>
     <?php endif ?>
 
-    <!-- Charts -->
-    <div class="split flat sect">
-      <div class="panel divr">
-        <div class="ph"><h3><?= $dollars ? 'Daily provider cost' : 'Daily credits' ?></h3><span class="hint n">last 14 days</span></div>
-        <div class="bars soft">
-          <?php foreach ($daily as $d): $hp = $dailyMax > 0 ? max(2, (int) round((float) $d['credits'] / $dailyMax * 100)) : 2; ?>
-            <div title="<?= $h($d['day'] . ': ' . ($dollars ? $usd($d['credits']) : $n0($d['credits']) . ' credits')) ?>"><i style="height:<?= $hp ?>%"></i></div>
-          <?php endforeach ?>
-        </div>
-        <div class="barsx n"><span><?= $h($daily[0]['day'] ?? '') ?></span><span><?= $h(end($daily)['day'] ?? '') ?></span></div>
+    <!-- Daily chart -->
+    <div class="panel sect">
+      <div class="ph"><h3><?= $dollars ? 'Daily provider cost' : 'Daily credits' ?></h3><span class="hint n">last 14 days</span></div>
+      <div class="bars soft">
+        <?php foreach ($daily as $d): $hp = $dailyMax > 0 ? max(2, (int) round((float) $d['credits'] / $dailyMax * 100)) : 2; ?>
+          <div title="<?= $h($d['day'] . ': ' . ($dollars ? $usd($d['credits']) : $n0($d['credits']) . ' credits')) ?>"><i style="height:<?= $hp ?>%"></i></div>
+        <?php endforeach ?>
       </div>
-      <div class="panel">
-        <div class="ph"><h3>New rows per run</h3><span class="hint n"<?= ($perCycleFull ?? '') !== '' ? ' title="' . $h($perCycleFull) . '"' : '' ?>><?= ($perCycleName ?? '') !== '' ? $h(\App\Lib\Harvester\Service\SearchCopy::shorten($perCycleName, 44)) : 'latest search' ?></span></div>
-        <?php $perCycleRows = $perCycleRows ?? []; if (empty($perCycleRows)): ?>
-          <p class="emptynote">No runs yet. Run a search to see how many new rows each run adds.</p>
-        <?php else:
-          $pcMax = 0; foreach ($perCycleRows as $pc) { $pcMax = max($pcMax, (int) $pc['newRows']); }
-          $pcCount = count($perCycleRows);
-          $pcEvery = (int) max(1, ceil($pcCount / 12));   // label at most ~12 passes; the first and last always
-          $pcFirst = $perCycleRows[0]; $pcLast = $perCycleRows[$pcCount - 1];
-          $pcRows = fn(int $v): string => $n0($v) . ' new ' . ($v === 1 ? 'row' : 'rows');
-        ?>
-          <div class="cbars<?= $pcCount <= 12 ? ' vals' : '' ?>" role="img" aria-label="<?= $h('New rows per run, ' . $pcCount . ' ' . ($pcCount === 1 ? 'run' : 'runs') . '. Latest: ' . $pcRows((int) $pcLast['newRows'])) ?>">
-            <?php foreach ($perCycleRows as $i => $pc): $v = (int) $pc['newRows']; $hp = $pcMax > 0 ? max(2, (int) round($v / $pcMax * 100)) : 2;
-              $label = ($i === 0 || $i === $pcCount - 1 || $i % $pcEvery === 0) ? (string) $pc['n'] : ''; ?>
-              <div class="cb" title="<?= $h(\App\Lib\Harvester\Service\FirstLook::runName((int) $pc['n']) . ($pc['date'] !== '' ? ', ' . $pc['date'] : '') . ': ' . $pcRows($v)) ?>">
-                <span class="ca"><i style="height:<?= $hp ?>%"><b class="cv n"><?= $h($n0($v)) ?></b></i></span>
-                <span class="cl n"><?= $h($label) ?></span>
-              </div>
-            <?php endforeach ?>
-          </div>
-          <div class="barsx n"><span>Run</span><span><?= $h($pcFirst['date'] === $pcLast['date'] ? $pcFirst['date'] : $pcFirst['date'] . ' to ' . $pcLast['date']) ?></span></div>
-        <?php endif ?>
-      </div>
+      <div class="barsx n"><span><?= $h($daily[0]['day'] ?? '') ?></span><span><?= $h(end($daily)['day'] ?? '') ?></span></div>
     </div>
 
     <!-- Breakdown: by dataset + by provider -->
@@ -229,7 +201,7 @@ $provIcon = static fn(string $p): string => !$isHosted && \App\Lib\Settings\Adap
               <button type="button" class="textbtn" id="sj-cost-showall" aria-expanded="false" data-total="<?= $costTotal ?>" data-cap="<?= $costCap ?>">Show all <?= $costTotal ?> searches</button>
             </div>
           <?php endif ?>
-          <div class="totalrow">
+          <div class="totalrow<?= $isHosted ? ' one' : '' ?>">
             <span>Total <small>· <?= $costTotal ?> <?= $costTotal === 1 ? 'search' : 'searches' ?></small></span><span class="num n credits"><?= $dollars ? $h($usd($providerUsd)) : $h($n0($hostedTotal ?? $usedTotal)) . ' credits' ?></span><?php if (!$isHosted): ?><span class="num n llm"><?= $h($usd($llmUsd)) ?></span><?php endif ?>
           </div>
         <?php endif ?>

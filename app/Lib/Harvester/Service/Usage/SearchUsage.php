@@ -23,15 +23,12 @@ use App\Lib\Harvester\Service\Spend\{SpendLedger, SpendPricing, SpendSummary};
  */
 final class SearchUsage
 {
-    /** The halt reasons of a pass that stopped at a limit: its credits, its run time, the monthly credit cap. */
-    public const LIMIT_HALTS = ['max_credits', 'deadline', 'credit_cap'];
-
     /**
      * @param array<string,mixed> $entry the page's row of the search (perDataset)
      * @param array<string,float> $providers its data providers' credits by provider, from its lines (no LLM)
      * @param float $unattributed its data credits no line names a provider for (earlier runs, a run going on so far)
      * @param list<array<string,mixed>> $lines its cost lines as arrays, each with the search's name (the page's lists)
-     * @param array{run:int, complete:int, live:int, limit:int} $runCounts its runs: run, ran to the end, going on, stopped at a limit
+     * @param array{run:int, complete:int, live:int} $runCounts its runs: run, ran to the end, going on
      */
     private function __construct(
         public readonly array $entry,
@@ -174,11 +171,12 @@ final class SearchUsage
             $hostedCredits = $hosted ? (int) round($data) + (int) ($aiUsd > 0 ? ($aiCredits($aiUsd) ?? 0) : 0) : 0;
             $u = ['entry' => ['used' => $data, 'shown' => $hosted ? $hostedCredits : $data, 'llm' => $aiUsd, 'perRow' => '', 'lines' => []],
                 'dataCredits' => $data, 'aiUsd' => $aiUsd, 'hostedCredits' => $hostedCredits, 'providers' => self::providers($led),
-                'unattributed' => 0.0, 'runCounts' => ['run' => 0, 'complete' => 0, 'live' => 0, 'limit' => 0]];
+                'unattributed' => 0.0, 'runCounts' => ['run' => 0, 'complete' => 0, 'live' => 0]];
         }
         $entry = (array) ($u['entry'] ?? []);
         if ((float) ($entry['shown'] ?? $entry['used'] ?? 0) <= 0.0 && (float) ($entry['llm'] ?? 0) <= 0.0 && $data <= 0.0 && $aiLedger <= 0.0) { return null; }
-        $runs = array_replace(['run' => 0, 'complete' => 0, 'live' => 0, 'limit' => 0], array_map('intval', (array) ($u['runCounts'] ?? [])));
+        $none = ['run' => 0, 'complete' => 0, 'live' => 0];   // a record kept before may carry more counts: these only
+        $runs = array_intersect_key(array_replace($none, array_map('intval', (array) ($u['runCounts'] ?? []))), $none);
         $runs['live'] = 0;
         return new self(
             [
@@ -311,21 +309,19 @@ final class SearchUsage
     }
 
     /**
-     * Its runs: run, ran to the end, going on now, and stopped at a limit (a pass's credit or time limit, the monthly cap).
-     * A pass its owner stopped, or one that failed, is none of the last three.
+     * Its runs: run, ran to the end, and going on now. A pass that stopped (at a limit, by its owner) or failed is only run.
      *
      * @param list<Run> $runs
-     * @return array{run:int, complete:int, live:int, limit:int}
+     * @return array{run:int, complete:int, live:int}
      */
     private static function runCounts(array $runs): array
     {
-        $n = ['run' => 0, 'complete' => 0, 'live' => 0, 'limit' => 0];
+        $n = ['run' => 0, 'complete' => 0, 'live' => 0];
         foreach ($runs as $run) {
             $n['run']++;
             $st = $run->status->value;
             if ($st === 'complete') { $n['complete']++; }
             elseif ($st === 'running' || $st === 'queued') { $n['live']++; }
-            elseif ($st === 'halted' && in_array((string) $run->haltReason, self::LIMIT_HALTS, true)) { $n['limit']++; }
         }
         return $n;
     }
