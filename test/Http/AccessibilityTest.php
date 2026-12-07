@@ -163,7 +163,7 @@ class AccessibilityTest extends ScourjetHttpTestCase
             $this->assertMatchesRegularExpression('#<div id="wb-state"[^>]*>\s*(<span class="runno" id="wb-run">Run \d+</span>\s*)?<span class="st ' . $cls . '">#', $wb, "$status pill in the workbook toolbar");
         }
         $this->assertStringContainsString('<span class="st err">Stopped</span>', $list, 'an error reads red');
-        $this->assertMatchesRegularExpression('#<span class="st (plan|run|need|paused|done|stopped|err)">#', $home, 'home pills are tinted too');
+        $this->assertMatchesRegularExpression('#<i class="sx-pill (plan|run|need|paused|done|stopped|err)">#', $home, 'home pills are tinted too');
     }
 
     public function test_brand_mark_lockup_and_favicon(): void

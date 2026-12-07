@@ -1,7 +1,8 @@
 // The generic browser driver of the browser tests (BrowserFlows::runFlows), and of the UX audit's harness: headless Chrome
 // over the DevTools protocol (./cdp.mjs), offline. It opens each flow's page at each of its widths and plays its steps.
 //   node flows.mjs <chrome> <plan.json>
-// plan.json: { origin, cookie?, profile, out?, report?, flows: [{ name, path, widths?: [[w, h], ...], steps: [...] }] }
+// plan.json: { origin, cookie?, profile, out?, report?, flows: [{ name, path, widths?: [[w, h], ...], media?, steps: [...] }] }
+// (media: the flow's prefers-color-scheme, 'light' by default or 'dark')
 // Steps:
 //   {js}                      runs an expression in the page (its promise awaited)
 //   {click: sel, after?}      clicks the element (scrolled into view), then waits for htmx to settle
@@ -141,6 +142,7 @@ try {
   for (const f of plan.flows) {
     for (const [w, h] of f.widths || [[1440, 900], [390, 844]]) {
       try {
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: f.media === 'dark' ? 'dark' : 'light' }] });
         await go(f.path, w, h);
         for (const s of f.steps) await step(s, w, h, f);
       } catch (e) { report.errors.push(`${f.name}@${w}: ${e.message}`); }

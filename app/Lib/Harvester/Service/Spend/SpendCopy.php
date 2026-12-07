@@ -55,6 +55,27 @@ final class SpendCopy
     }
 
     /**
+     * The header's words for a list's spend column (Home's Your searches): the figure, then the money on a line under it, with
+     * no "Spent" (the column says it). Hosted ["8,095 credits", "about $1.94"], ["1,802 credits so far", "about $0.43"],
+     * ["1,480 credits on planning", "about $0.36"], ["410 credits", "plus AI, not priced yet"]; self-hosted ["300 credits",
+     * "$0.12 of AI"], the AI alone with no credits. Nothing spent, or an old record's planning still to charge: the header
+     * whole, alone. @return array{0: string, 1: string}
+     */
+    public static function listed(SpendSummary $s): array
+    {
+        $f = $s->search;
+        if ($f->isZero() || ($f->hosted && $s->planningPendingUsd > 0.0)) { return [self::header($s), '']; }
+        $tail = ($f->live ? ' so far' : '') . ($s->onlyPlanning() ? ' on planning' : '');
+        if (!$f->hosted) {
+            $ai = round($f->aiUsd, 6) > 0.0 ? Dollars::amount($f->aiUsd) . ' of AI' : '';
+            return $f->credits === 0 && $ai !== '' ? [$ai . $tail, ''] : [CostDisplay::credits($f->credits) . $tail, $ai];
+        }
+        if (self::aiOnlyUnpriced($f)) { return ['AI' . $tail, 'not priced yet']; }
+        if ($f->unpriced) { return [CostDisplay::credits($f->credits) . $tail, 'plus AI, not priced yet']; }
+        return [CostDisplay::credits($f->credits) . $tail, ($f->money ?? 0.0) > 0.0 ? Dollars::about($f->money) : ''];
+    }
+
+    /**
      * The one short figure beside the command center's status pill (spec item 19), the header's words cut to the figure:
      * hosted "9,159 credits · $2.20" (the money as Dollars::amount says it), "300 credits · AI not priced yet" when the AI
      * can't be priced; self-hosted "570 credits · $0.42 of AI", the AI alone with no credits. Before anything is spent, run

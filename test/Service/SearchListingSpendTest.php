@@ -8,7 +8,7 @@ use App\Test\Support\TestDir;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A list of searches reads what each spent only for the rows it keeps (Home's five of many), after sorting on the cheap
+ * A list of searches reads what each spent only for the rows it keeps (Home's six of many), after sorting on the cheap
  * keys; the Searches page, which keeps every row, reads every one (Task 5b review 1).
  */
 final class SearchListingSpendTest extends TestCase

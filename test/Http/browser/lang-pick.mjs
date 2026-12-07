@@ -3,7 +3,7 @@
 // and on a 390 px phone, closed and open: where the control sits (in the header, in view, beside Sign in), its links,
 // axe (vendored, offline) closed and open, nothing scrolling sideways; opened with Enter, closed with Escape (focus back
 // on its button), opened with a click and closed with a click beside it; the focus ring; Tab reaches it; the cookies
-// the landing pages set. Then sign-up and the examples (the other two shells; the examples light and dark) on the phone,
+// the landing pages set. Then sign-up (the sign-in pages' shell) and the examples (light and dark) on the phone,
 // and the landing page with scripts off (the native <details> still opens). Records any script error or CSP refusal.
 // Chrome and the waits: cdp.mjs.
 // Usage: node lang-pick.mjs <chrome> <origin> <profileDir> <axePath> [shotsDir]
@@ -110,7 +110,7 @@ try {
   out.tabOrder = order;
   out.cookiesAfterLanding = (await send('Network.getAllCookies')).cookies.map(c => c.name);
 
-  // Sign-up (the sign-in pages' shell) and the examples (the public pages' shell, light and dark) on the phone.
+  // Sign-up (the sign-in pages' shell) and the examples (the landing's shell, light and dark) on the phone.
   await size(390, 844);
   for (const [path, tag, dark] of [['/es/signup', 'signup-es', false], ['/fr/examples', 'examples-fr', false], ['/fr/examples', 'examples-fr-dark', true]]) {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] });

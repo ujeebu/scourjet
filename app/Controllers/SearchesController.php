@@ -30,7 +30,10 @@ class SearchesController extends AppController
         ]);
     }
 
-    /** GET /searches/{id}/row: one list row, for the row's own polling while it is active (286 when the search is gone). */
+    /**
+     * GET /searches/{id}/row: one list row, for the row's own polling while it is active (286 when the search is gone); with
+     * ?on=home, in Home's look (Your searches).
+     */
     public function row(string $id): string
     {
         $svc = RunServiceProvider::resolve();
@@ -39,7 +42,7 @@ class SearchesController extends AppController
             http_response_code(286);   // htmx: stop polling; the empty body removes the deleted search's row
             return '';
         }
-        return (string) $this->renderPartial('_row', ['s' => $row], false);
+        return (string) $this->renderPartial(($_GET['on'] ?? '') === 'home' ? '_home_row' : '_row', ['s' => $row], false);
     }
 
     /** The longest prompt carried back to the home screen in its address, after a refused start (a budget, readiness). */

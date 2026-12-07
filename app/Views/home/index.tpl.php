@@ -1,16 +1,21 @@
 <?php
 /**
- * Home: the composer is the hero. The headline and a one-line lede stand centred over a wide New
- * search box (its own title kept for screen readers only: the headline says it); the examples are
- * chips under it, one sideways-scrolling row on a phone. There are no hero buttons: the box is the
- * start, and Your searches is listed below (All searches: the Searches page, also in the account menu). Typing a prompt and pressing Start (or
- * Enter) posts to /searches. Both editions.
+ * Home, the search page (both editions), in the home page's design (the mocks of 2026-12-07,
+ * a new account, a returning one, a request typed): the one line "What list do you need?", then the request box on the mist band: the box, the Columns
+ * pill (a tag input that opens under the request), the limits as pills (rows, credits to ask past where credits apply,
+ * the time to stop after) and the orange Start, then the examples. Before any search the examples are cards (their
+ * kind and their request, as typed) and Your searches is a designed empty state; after one, the examples are a row of
+ * chips and Your searches lists the latest six (state, rows, what each spent with the money under it, when it last
+ * changed; a running one refreshes itself) and links to the Searches page. Typing a request and pressing Start (or Enter)
+ * posts to /searches: questions first, then the plan card. Styles: sj.css (the request look, the search page).
  *
- * Available: $examples (title, sub, prompt, template), $recent (SearchListing rows, each with what it spent), $error, $slots
- * (SlotNotice: under the box, how many searches can run at once and how many more can start now).
+ * Available: $examples (kind, title, sub, prompt, template), $recent (SearchListing rows, each with what it spent), $total
+ * (how many searches the workspace has), $error, $slots (SlotNotice: under the box, how many searches can run at once and
+ * how many more can start now).
  */
 $examples = $examples ?? [];
 $recent   = $recent ?? [];
+$total    = (int) ($total ?? count($recent));
 $error    = $error ?? '';
 $prompt   = $prompt ?? '';   // what was typed, back after a refused start
 $maxRows  = (int) ($maxRows ?? 0) ?: 500;
@@ -26,75 +31,80 @@ $refusal  = $refusal ?? null;   // the usage policy refused the request in the b
 $slots    = $slots ?? null;     // how many searches can run at once and how many more now (SlotNotice), null with no limit
 if ($blocked !== null) { \App\Lib\Edition\Extensions::pages()->startNoticeShown(); }
 $h = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$updated = static function (string $iso): string {
-    if ($iso === '') { return ''; }
-    try { $d = (new \DateTimeImmutable($iso))->setTimezone(new \DateTimeZone('UTC')); } catch (\Throwable) { return ''; }
-    return 'Updated ' . ($d->format('Y-m-d') === gmdate('Y-m-d') ? $d->format('H:i') : $d->format('M j'));
-};
+$fresh = $recent === [];   // no search yet: the examples as cards, and Your searches empty
+$plus = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>';
 $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 ?>
-<div class="view home" data-screen="home">
-  <div class="hero">
-    <h1>Describe the data. Get the dataset.</h1>
-    <p class="lede">Say what you need from the public web and which columns. ScourJet returns rows, each value linked to the page it came from.</p>
+<div class="wl sx" data-screen="home">
+<div class="wl-in">
+  <section class="sx-hero" aria-labelledby="sx-title">
+    <h1 id="sx-title">What list do you need?</h1>
+  </section>
 
-    <form method="post" action="/searches" id="composerForm" class="hgrid">
-      <div class="card composer">
-        <div class="c-head sr-only"><h3>New search</h3><span>Enter to start</span></div>
-        <?php if ($error !== ''): ?><p class="msg err" role="alert"><?= $error /* string vars arrive HTML-escaped from the view layer: escaped again, an apostrophe showed as &#039; */ ?></p><?php endif ?>
-        <?php if (is_array($refusal)): ?><p class="msg err refused" role="alert" id="go-refused"><span><?= $h($refusal['text']) ?></span> <span class="links"><a href="/policy" target="_blank" rel="noopener"><?= $h(\App\Lib\Harvester\Policy\RefusalCopy::READ_POLICY_LINK) ?></a><?php if ($refusal['review'] !== ''): ?> <a href="<?= $h($refusal['review']) ?>" target="_blank" rel="noopener"><?= $h(\App\Lib\Harvester\Policy\RefusalCopy::ASK_REVIEW_LINK) ?></a><?php endif ?></span></p><?php endif ?>
-        <?php if ($blocked !== null): ?><p class="msg warn act" role="alert" id="go-why"><span><?= $h($blocked['text']) ?></span> <a class="btn ghost sm" href="<?= $h($blocked['href']) ?>"><?= $h($blocked['link']) ?></a></p><?php endif ?>
-        <div class="c-body">
-          <label class="sr-only" for="prompt">What do you want to find?</label>
-          <textarea id="prompt" name="prompt" rows="3" required placeholder="<?= $h($examples[0]['prompt'] ?? 'Describe what you want to find') ?>"<?= is_array($refusal) ? ' data-refused="1" aria-describedby="go-refused"' : '' ?>><?= $h($prompt) ?></textarea>
-          <input type="hidden" name="template_hint" id="templateHint" value="">
-          <svg class="illo" viewBox="0 0 200 130" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
-            <path d="M30 92 120 62 176 82 86 112Z" class="pl"/>
-            <path d="M30 92v8l56 20v-8M86 120l90-30v-8"/>
-            <path d="M30 72 120 42 176 62 86 92Z" class="pl"/>
-            <path d="M30 72v8l56 20M86 100l90-30v-8"/>
-            <path d="M30 52 120 22 176 42 86 72Z" class="pl"/>
-            <path d="M30 52v8l56 20v-8M86 80l90-30v-8"/>
-            <path d="M44 52.5 124 26M58 57.5 138 31M72 62.5 152 36M86 67.5 166 41" stroke-width="1"/>
-            <path d="M66 40 146 13.5 150 15 70 41.5Z" class="ink" stroke="none"/>
-            <path d="M100 47 116 41.5M100 52 128 42.5" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <details class="columns" id="colBox">
-          <summary>Columns (optional)</summary>
-          <p class="hint">Name the columns you want, in order. The first says what each row is. ScourJet picks the types and may add more after yours.</p>
-          <div class="tags-box" id="colTags"><input type="text" class="tags-input" id="colInput" maxlength="80" aria-label="Add a column" placeholder="Type a column name and press Enter" dir="auto" autocomplete="off"></div>
-        </details>
-        <div class="crow">
-          <label class="limit">Up to <input class="n" type="text" inputmode="numeric" name="limits[max_rows]" value="<?= $maxRows ?>" size="5" aria-label="Maximum rows"> rows</label>
-          <?php if ($creditsApply ?? true): /* self-hosted on providers that bill in their own units: no credit to ask past */ ?>
-          <label class="limit">Ask me past <input class="n" type="text" inputmode="numeric" name="limits[ask_credits]" value="<?= $askCredits ?>" size="5" aria-label="Ask me past this many credits"> credits</label>
-          <?php endif ?>
-          <label class="limit">Stop after <input class="n t" type="text" name="limits[stop_after]" value="<?= $h($stopAfter) ?>" size="7" maxlength="24" placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"<?= !empty($timeRefused) ? ' aria-invalid="true"' : '' ?>></label>
-          <span class="grow"></span>
-          <?php if ($blocked !== null): ?><span class="hint go-why">No search can start now</span><?php endif ?>
-          <button class="btn primary" type="submit" id="go" data-busy="Starting…" disabled<?= $blocked !== null ? ' data-blocked="1" aria-describedby="go-why"' : ($slots !== null ? ' aria-describedby="slots-line"' : '') ?>>Start <?= $arrow ?></button>
-        </div>
-        <?php if ($slots !== null && $blocked === null): ?><p class="slots<?= $slots['busy'] ? ' busy' : '' ?>" id="slots-line"><?= $h($slots['text']) ?></p><?php endif ?>
+  <form method="post" action="/searches" id="composerForm" class="sx-now">
+    <div class="wl-comp sx-comp">
+      <?php if ($error !== ''): ?><p class="msg err" role="alert"><?= $error /* string vars arrive HTML-escaped from the view layer: escaped again, an apostrophe showed as &#039; */ ?></p><?php endif ?>
+      <?php if (is_array($refusal)): ?><p class="msg err refused" role="alert" id="go-refused"><span><?= $h($refusal['text']) ?></span> <span class="links"><a href="/policy" target="_blank" rel="noopener"><?= $h(\App\Lib\Harvester\Policy\RefusalCopy::READ_POLICY_LINK) ?></a><?php if ($refusal['review'] !== ''): ?> <a href="<?= $h($refusal['review']) ?>" target="_blank" rel="noopener"><?= $h(\App\Lib\Harvester\Policy\RefusalCopy::ASK_REVIEW_LINK) ?></a><?php endif ?></span></p><?php endif ?>
+      <?php if ($blocked !== null): ?><p class="msg warn act" role="alert" id="go-why"><span><?= $h($blocked['text']) ?></span> <a class="btn ghost sm" href="<?= $h($blocked['href']) ?>"><?= $h($blocked['link']) ?></a></p><?php endif ?>
+      <label class="sr-only" for="prompt">What do you want to find?</label>
+      <textarea id="prompt" name="prompt" rows="3" required placeholder="<?= $h($examples[0]['prompt'] ?? 'Describe what you want to find') ?>"<?= is_array($refusal) ? ' data-refused="1" aria-describedby="go-refused"' : '' ?>><?= $h($prompt) ?></textarea>
+      <input type="hidden" name="template_hint" id="templateHint" value="">
+      <div class="sx-cols" id="colBox" role="group" aria-label="Columns" hidden>
+        <input type="text" id="colInput" maxlength="80" aria-label="Add a column" placeholder="Add a column, then Enter" dir="auto" autocomplete="off">
       </div>
-      <div class="stack" role="group" aria-label="Examples">
+      <div class="sx-bar">
+        <button type="button" class="sx-opt" id="colToggle" aria-expanded="false" aria-controls="colBox" title="Name the columns you want, in order. The first says what each row is."><?= $plus ?>Columns</button>
+        <label class="sx-opt">Up to <input class="n" type="text" inputmode="numeric" name="limits[max_rows]" value="<?= $maxRows ?>" size="5" style="width: <?= strlen((string) $maxRows) + .6 ?>ch" aria-label="Maximum rows"> rows</label>
+        <?php if ($creditsApply ?? true): /* self-hosted on providers that bill in their own units: no credit to ask past */ ?>
+        <label class="sx-opt">Ask me past <input class="n" type="text" inputmode="numeric" name="limits[ask_credits]" value="<?= $askCredits ?>" size="5" style="width: <?= strlen((string) $askCredits) + .6 ?>ch" aria-label="Ask me past this many credits"> credits</label>
+        <?php endif ?>
+        <label class="sx-opt">Stop after <input class="n t" type="text" name="limits[stop_after]" value="<?= $h($stopAfter) ?>" size="7" maxlength="24" placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"<?= !empty($timeRefused) ? ' aria-invalid="true"' : '' ?>></label>
+        <span class="grow"></span>
+        <?php if ($blocked !== null): ?><span class="hint go-why">No search can start now</span><?php endif ?>
+        <button class="btn primary sx-go" type="submit" id="go" data-busy="Starting…" disabled<?= $blocked !== null ? ' data-blocked="1" aria-describedby="go-why"' : ($slots !== null ? ' aria-describedby="slots-line"' : '') ?>>Start <?= $arrow ?></button>
+      </div>
+    </div>
+    <?php if ($slots !== null && $blocked === null): ?><p class="slots<?= $slots['busy'] ? ' busy' : '' ?>" id="slots-line"><?= $h($slots['text']) ?></p><?php endif ?>
+
+    <?php if (!$fresh): ?>
+    <div class="wl-ideas sx-ideas" role="group" aria-label="Examples">
+      <?php foreach ($examples as $ex): ?>
+      <button class="wl-idea" type="button" data-ex="<?= $h($ex['prompt']) ?>" data-template="<?= $h($ex['template']) ?>"><?= $plus . $h($ex['title']) ?></button>
+      <?php endforeach ?>
+    </div>
+    <?php else: ?>
+    <div class="sx-ex">
+      <h2 class="sx-ex-h">Start from an example</h2>
+      <div class="sx-tries" role="group" aria-label="Examples">
         <?php foreach ($examples as $ex): ?>
-          <button class="idea" type="button" data-ex="<?= $h($ex['prompt']) ?>" data-template="<?= $h($ex['template']) ?>"><span class="t"><b><?= $h($ex['title']) ?></b><small><?= $h($ex['sub']) ?></small></span><span class="circ"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span></button>
-        <?php endforeach ?>
-      </div>
-    </form>
-  </div>
-
-  <?php if ($recent !== []): ?>
-    <div class="recent">
-      <div class="recent-h"><h3>Your searches</h3><a class="textbtn" href="/searches">All searches</a></div>
-      <div class="rlist">
-        <?php foreach ($recent as $s): ?>
-          <a href="/datasets/<?= $h(rawurlencode($s['id'])) ?>" data-search-id="<?= $h($s['id']) ?>"><span class="t"><b title="<?= $h($s['fullName'] ?? $s['name']) ?>"><?= $h($s['label'] ?? $s['name']) ?></b><small><span class="st <?= $h($s['pillClass']) ?>"><?= $h($s['pill']) ?></span><?php if ($s['step'] !== null): ?><span class="meta"><?= $h($s['step']['label']) ?></span><?php $step = $s['step']; include __DIR__ . '/../dataset/_plan_steps.tpl.php'; ?><?php endif ?><?php if ($s['schedule'] !== ''): ?><span class="meta"><?= $h($s['schedule']) ?></span><?php endif ?><?php if ($updated($s['activityAt']) !== ''): ?><span class="meta"><?= $h($updated($s['activityAt'])) ?></span><?php endif ?></small><?php if (($s['spend'] ?? '') !== ''): ?><small class="t-spend" data-search-spend><?= $h($s['spend']) ?></small><?php endif ?></span><span class="num n"><?= number_format($s['rows']) ?> rows</span><span class="circ sm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span></a>
+        <button class="sx-try" type="button" data-ex="<?= $h($ex['prompt']) ?>" data-template="<?= $h($ex['template']) ?>"><?php if (($ex['kind'] ?? '') !== ''): ?><span class="sx-try-k"><?= $h($ex['kind']) ?></span><?php endif ?><span class="sx-try-say"><?= $h($ex['prompt']) ?></span><span class="sx-plus" aria-hidden="true"><?= $plus ?></span></button>
         <?php endforeach ?>
       </div>
     </div>
-  <?php endif ?>
+    <?php endif ?>
+  </form>
+
+  <section class="sx-list" aria-labelledby="sx-list-h">
+    <h2 id="sx-list-h">Your searches</h2>
+    <?php if (!$fresh): ?>
+    <div class="sx-card">
+      <div class="sx-th" aria-hidden="true"><span>search</span><span>status</span><span class="r">rows</span><span class="sx-c-spent">spent</span><span class="r">updated</span><span></span></div>
+      <div class="sx-rows">
+        <?php foreach ($recent as $s) { include dirname(__DIR__) . '/searches/_home_row.tpl.php'; } ?>
+      </div>
+      <div class="sx-foot"><span><?php if ($total > count($recent)): ?><b><?= count($recent) ?></b> of <?= number_format($total) ?><?php endif ?></span><a class="btn ghost sm" href="/searches">All searches</a></div>
+    </div>
+    <?php else: ?>
+    <div class="sx-empty">
+      <div class="sx-empty-rows" aria-hidden="true">
+        <span><i class="w2"></i><i class="pill"></i><i></i><i></i><i></i></span>
+        <span><i class="w3"></i><i class="pill"></i><i></i><i></i><i></i></span>
+      </div>
+      <p><b>No searches yet</b><?php if (\App\Lib\Account\Edition::isHosted()): ?><a class="wl-link" href="/examples">See finished examples</a><?php endif ?></p>
+    </div>
+    <?php endif ?>
+  </section>
+</div>
 </div>
 <script>
 (function () {
@@ -129,7 +139,7 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
     // The time limit as it was typed (st; the server reads it: a time it cannot read is refused, with the request kept). A
     // draft from before it was typed (t, in seconds) leaves the one shown.
     if (typeof d.st === 'string' && d.st.trim()) time.value = d.st.slice(0, 24);
-    if (Array.isArray(d.cols)) { cols = d.cols.slice(0, 30); drawCols(); }
+    if (Array.isArray(d.cols)) { cols = d.cols.slice(0, 30); drawCols(); if (cols.length) showCols(true); }
   }
   prompt.addEventListener('input', function () { hint.value = hint.value && prompt.dataset.fromEx !== prompt.value ? '' : hint.value; sync(); });
   prompt.addEventListener('keydown', function (e) {
@@ -146,16 +156,20 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
       sync(); prompt.focus();
     });
   });
-  // Columns: a tag input. Enter adds one, a chip drags to reorder, the x removes it.
-  var colInput = document.getElementById('colInput'), colTags = document.getElementById('colTags');
+  // Columns: the Columns pill opens a tag input under the request. Enter adds one, a chip drags to reorder, the x removes it;
+  // the first says what each row is (its star).
+  var colBox = document.getElementById('colBox'), colInput = document.getElementById('colInput'), colToggle = document.getElementById('colToggle');
   var cols = <?= json_encode(array_values($columns), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>, dragFrom = -1;
   refusedCols = JSON.stringify(cols);   // the columns sent with the refused request
+  function showCols(open) { colBox.hidden = !open; colToggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  colToggle.addEventListener('click', function () { var open = colBox.hidden; showCols(open); if (open) colInput.focus(); });
   function drawCols() {
-    colTags.querySelectorAll('.chip, input[type=hidden]').forEach(function (n) { n.remove(); });
+    colBox.querySelectorAll('.sx-chip, input[type=hidden]').forEach(function (n) { n.remove(); });
     cols.forEach(function (name, i) {
-      var chip = document.createElement('span'); chip.className = 'chip'; chip.draggable = true; chip.title = i === 0 ? 'Identity column: ' + name : name;
-      var t = document.createElement('span'); t.className = 'chip-t'; t.dir = 'auto'; t.textContent = (i === 0 ? '\u2605 ' : '') + name;
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'chip-x'; x.setAttribute('aria-label', 'Remove ' + name); x.textContent = '\u00d7';
+      var chip = document.createElement('span'); chip.className = 'sx-chip'; chip.draggable = true; chip.title = i === 0 ? 'What each row is: ' + name : name;
+      if (i === 0) { var star = document.createElement('i'); star.setAttribute('aria-hidden', 'true'); star.textContent = '★'; chip.appendChild(star); }
+      var t = document.createElement('span'); t.dir = 'auto'; t.textContent = name;
+      var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + name); x.textContent = '×';
       x.addEventListener('click', function () { cols.splice(i, 1); drawCols(); colInput.focus(); });
       chip.addEventListener('dragstart', function (e) { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', name); } catch (err) {} });
       chip.addEventListener('dragover', function (e) { if (dragFrom >= 0) e.preventDefault(); });
@@ -165,8 +179,8 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
         cols.splice(i, 0, cols.splice(dragFrom, 1)[0]); dragFrom = -1; drawCols();
       });
       chip.addEventListener('dragend', function () { dragFrom = -1; });
-      chip.appendChild(t); chip.appendChild(x); colTags.insertBefore(chip, colInput);
-      var h = document.createElement('input'); h.type = 'hidden'; h.name = 'columns[]'; h.value = name; colTags.appendChild(h);
+      chip.appendChild(t); chip.appendChild(x); colBox.insertBefore(chip, colInput);
+      var h = document.createElement('input'); h.type = 'hidden'; h.name = 'columns[]'; h.value = name; colBox.appendChild(h);
     });
     sync();   // a chip added or removed can turn Start back on after a refusal
   }
@@ -181,6 +195,16 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
   });
   colInput.addEventListener('blur', addCol);
   form.addEventListener('input', save);
+  // A limit's pill fits what is typed in it, measured (a digit or a letter is narrower than a ch), within 2 and 10 ch.
+  form.querySelectorAll('.sx-opt input.n').forEach(function (i) {
+    function size() {
+      i.style.width = '2ch';
+      var min = i.offsetWidth, max = min * 5;
+      i.style.width = '0';
+      i.style.width = Math.min(Math.max(i.scrollWidth + 2, min), max) + 'px';
+    }
+    i.addEventListener('input', size); size();
+  });
   // A search that starts takes its draft with it (the operator, Nov 23: the last request stayed in the box after it ran):
   // the draft is kept only until Start, and a page the browser brings back from its history after a start opens empty.
   // A start the server refuses comes back with its words from the server, and they are a draft again.
@@ -190,10 +214,10 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
     if (!e.persisted || !started) return;
     started = false;
     form.reset();
-    cols = []; drawCols();
+    cols = []; drawCols(); showCols(false);
     sync();
   });
-  if (cols.length) { drawCols(); document.getElementById('colBox').open = true; }
+  if (cols.length) { drawCols(); showCols(true); }
   restore();
   sync();
 })();

@@ -41,7 +41,7 @@ class HomePageTest extends ScourjetHttpTestCase
         $this->svc();
         $this->get('/')
              ->assertOk()
-             ->assertSee('Describe the data. Get the dataset.')
+             ->assertSee('What list do you need?')
              ->assertSee('action="/searches"')
              ->assertSee('name="prompt"')
              ->assertSee('name="template_hint"')
@@ -49,26 +49,24 @@ class HomePageTest extends ScourjetHttpTestCase
              ->assertSee('name="limits[ask_credits]"');
     }
 
-    public function test_the_composer_is_the_hero_with_no_hero_buttons(): void
+    public function test_the_page_is_one_line_then_the_request_box_with_no_hero_buttons(): void
     {
         $this->svc();
         $body = $this->get('/')->assertOk()->getBody();
-        // The headline and a one-line lede, then the New search box inside the hero.
-        $this->assertMatchesRegularExpression('#<div class="hero">\s*<h1>Describe the data\. Get the dataset\.</h1>\s*'
-            . '<p class="lede">Say what you need from the public web and which columns\. ScourJet returns rows, each value linked to the page it came from\.</p>\s*'
-            . '<form method="post" action="/searches" id="composerForm" class="hgrid">#', $body);
-        // No side paragraph, no "Start a search" or "Your searches" buttons: the box is the start.
-        $this->assertStringNotContainsString('hero-side', $body);
+        // The one line, then the request box on its band (mocks of 2026-12-07: the home page's design).
+        $this->assertMatchesRegularExpression('#<section class="sx-hero" aria-labelledby="sx-title">\s*<h1 id="sx-title">What list do you need\?</h1>\s*</section>\s*'
+            . '<form method="post" action="/searches" id="composerForm" class="sx-now">\s*<div class="wl-comp sx-comp">#', $body);
+        // No lede, no "Start a search" or "Your searches" buttons: the box is the start.
+        $this->assertStringNotContainsString('class="lede"', $body);
         $this->assertStringNotContainsString('heroStart', $body);
         $this->assertStringNotContainsString('Start a search', $body);
-        $this->assertStringNotContainsString('<a class="textbtn" href="/searches">', $body);
         // Your searches stays in the nav.
         $this->assertMatchesRegularExpression('#<a[^>]*href="/searches"[^>]*>Searches</a>#', $body);
-        // The card's title is kept for screen readers; the examples are a labelled group of chips.
-        $this->assertStringContainsString('<div class="c-head sr-only"><h3>New search</h3><span>Enter to start</span></div>', $body);
-        $this->assertStringContainsString('<div class="stack" role="group" aria-label="Examples">', $body);
+        // The request box is labelled for screen readers; the examples are a labelled group.
+        $this->assertStringContainsString('<label class="sr-only" for="prompt">What do you want to find?</label>', $body);
+        $this->assertStringContainsString('<div class="sx-tries" role="group" aria-label="Examples">', $body);
         // One orange action: Start.
-        $this->assertSame(1, preg_match_all('#class="btn primary"#', $body));
+        $this->assertSame(1, preg_match_all('#class="btn primary#', $body));
     }
 
     public function test_start_button_is_disabled_until_text_and_prompt_is_required(): void
@@ -82,21 +80,34 @@ class HomePageTest extends ScourjetHttpTestCase
     public function test_home_hides_recent_block_without_searches(): void
     {
         $this->svc();
-        $this->get('/')->assertOk()->assertDontSee('Your searches</h3>');
+        // Before any search: Your searches is an empty state that names the examples, never a list.
+        $body = $this->get('/')->assertOk()->getBody();
+        $this->assertStringContainsString('<h2 id="sx-list-h">Your searches</h2>', $body);
+        $this->assertStringContainsString('<p><b>No searches yet</b></p>', $body, 'self-hosted: no examples page to name');
+        $this->assertStringNotContainsString('class="sx-row"', $body);
+        $this->assertStringNotContainsString('All searches', $body);
     }
 
     public function test_home_lists_recent_searches(): void
     {
         $svc = $this->svc();
         $svc->createFromPrompt(WorkspaceContext::default(), 'Dentists in Lisbon');
-        $this->get('/')->assertOk()->assertSee('Your searches</h3>')->assertSee('Dentists in Lisbon');
+        $body = $this->get('/')->assertOk()->getBody();
+        $this->assertStringContainsString('<h2 id="sx-list-h">Your searches</h2>', $body);
+        $this->assertStringContainsString('Dentists in Lisbon', $body);
+        $this->assertStringContainsString('<a class="btn ghost sm" href="/searches">All searches</a>', $body);
+        $this->assertStringNotContainsString('No searches yet', $body);
+        // After a first search, the examples are chips.
+        $this->assertSame(4, preg_match_all('#<button class="wl-idea" type="button" data-ex="#', $body));
     }
 
     public function test_example_cards_do_not_submit(): void
     {
         $this->svc();
         $body = $this->get('/')->assertOk()->getBody();
-        $this->assertSame(4, preg_match_all('#<button class="idea" type="button" data-ex="#', $body));
+        // Before any search, cards: each its kind of list and its request, as typed.
+        $this->assertSame(4, preg_match_all('#<button class="sx-try" type="button" data-ex="#', $body));
+        $this->assertStringContainsString('<span class="sx-try-k">Local businesses</span><span class="sx-try-say">Vegan restaurants in Berlin with rating and website</span>', $body);
         $this->assertSame(0, preg_match_all('#<button[^>]*data-ex[^>]*type="submit"#', $body));
     }
 
@@ -143,7 +154,7 @@ class HomePageTest extends ScourjetHttpTestCase
         $state['startedAt'] = (new \DateTimeImmutable('now', new \DateTimeZone('+13:00')))->format('c');   // the same instant, 13h ahead
         $svc->updateDataset($ds->id, ['search' => $state]);
 
-        $this->get('/')->assertOk()->assertSee('Updated ' . gmdate('H:i'));
+        $this->get('/')->assertOk()->assertSee('<span class="sx-when">Today, ' . gmdate('H:i') . '</span>', false);
     }
 
     public function test_empty_error_is_shown(): void
@@ -179,7 +190,7 @@ class HomePageTest extends ScourjetHttpTestCase
         $this->ujeebu();
         $this->svc();
         $body = $this->get('/')->assertOk()->getBody();
-        $this->assertStringContainsString('<label class="limit">Stop after <input class="n t" type="text" name="limits[stop_after]" value="20 min" size="7" maxlength="24" '
+        $this->assertStringContainsString('<label class="sx-opt">Stop after <input class="n t" type="text" name="limits[stop_after]" value="20 min" size="7" maxlength="24" '
             . 'placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"></label>', $body);
         // After the other two limits, before Start.
         $this->assertMatchesRegularExpression('#name="limits\[max_rows\]".*name="limits\[ask_credits\]".*name="limits\[stop_after\]".*id="go"#s', $body);
@@ -292,22 +303,49 @@ class HomePageTest extends ScourjetHttpTestCase
         $this->get('/projects/new')->assertRedirect('/');
     }
 
-    public function test_recent_row_puts_state_pill_and_updated_time_on_one_line_under_the_name(): void
+    public function test_a_recent_row_has_its_name_state_rows_spend_and_time_in_the_lists_columns(): void
     {
         $svc = $this->svc();
-        $svc->createFromPrompt(WorkspaceContext::default(), 'Row layout search');
+        $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Row layout search');
         $body = $this->get('/')->assertOk()->getBody();
-        // What it spent goes under that line, in its page's words (SpendSummary through SpendRoot).
-        $this->assertMatchesRegularExpression('#<span class="t"><b title="Row layout search">Row layout search</b><small><span class="st[^"]*">[^<]+</span>(<span class="meta">[^<]*</span>)*</small>'
-            . '<small class="t-spend" data-search-spend>Nothing spent yet</small></span>#', $body);
+        // What it spent is in its page's words (SpendSummary through SpendRoot), without "Spent": the column says it.
+        $this->assertMatchesRegularExpression('#<a class="sx-row" href="/datasets/' . $ds->id . '" data-search-id="' . $ds->id . '"( hx-get="[^"]+" hx-trigger="every 5s" hx-swap="outerHTML")?>\s*'
+            . '<span class="sx-name"><b title="Row layout search">Row layout search</b>.*?</span>\s*'
+            . '<span class="sx-st"><i class="sx-pill [a-z]+">[^<]+</i></span>\s*'
+            . '<span class="sx-num"><span class="n">0</span><span class="u"> rows</span></span>\s*'
+            . '<span class="sx-spent" data-search-spend>Nothing spent yet</span>\s*'
+            . '<span class="sx-when">[^<]*</span>#s', $body);
+        $this->assertStringContainsString('<div class="sx-th" aria-hidden="true"><span>search</span><span>status</span><span class="r">rows</span><span class="sx-c-spent">spent</span><span class="r">updated</span><span></span></div>', $body);
+    }
+
+    public function test_home_lists_the_six_latest_and_says_how_many_there_are(): void
+    {
+        $svc = $this->svc();
+        for ($i = 1; $i <= 8; $i++) { $svc->createFromPrompt(WorkspaceContext::default(), 'Search number ' . $i); }
+        $body = $this->get('/')->assertOk()->getBody();
+        $this->assertSame(\App\Controllers\HomeController::RECENT, substr_count($body, 'class="sx-row"'));
+        $this->assertSame(6, \App\Controllers\HomeController::RECENT);
+        $this->assertStringContainsString('<div class="sx-foot"><span><b>6</b> of 8</span><a class="btn ghost sm" href="/searches">All searches</a></div>', $body);
+    }
+
+    public function test_an_active_row_refreshes_itself_in_homes_look(): void
+    {
+        $svc = $this->svc();
+        $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'Polling row');
+        $svc->updateDataset($ds->id, ['search' => \App\Lib\Harvester\Domain\SearchState::fresh([])->with(['status' => 'running'])->toArray()]);
+        $this->assertStringContainsString('hx-get="/searches/' . $ds->id . '/row?on=home" hx-trigger="every 5s"', $this->get('/')->getBody());
+        $row = $this->get('/searches/' . $ds->id . '/row?on=home')->assertOk()->getBody();
+        $this->assertStringStartsWith('<a class="sx-row"', ltrim($row));
+        $this->assertStringContainsString('<i class="sx-pill run">Running</i>', $row);
+        $this->assertStringNotContainsString('class="srow', $row, 'not the Searches page\'s row');
     }
 
     public function test_composer_offers_optional_columns_as_a_tag_input(): void
     {
         $this->svc();
         $body = $this->get('/')->assertOk()->getBody();
-        $this->assertMatchesRegularExpression('#<details[^>]*class="[^"]*\bcolumns\b[^"]*"[^>]*>\s*<summary>Columns \(optional\)</summary>#', $body);
-        $this->assertStringContainsString('id="colInput"', $body);
-        $this->assertStringContainsString('Type a column name and press Enter', $body);
+        $this->assertStringContainsString('<button type="button" class="sx-opt" id="colToggle" aria-expanded="false" aria-controls="colBox"', $body);
+        $this->assertMatchesRegularExpression('#<div class="sx-cols" id="colBox" role="group" aria-label="Columns" hidden>\s*<input type="text" id="colInput"#', $body);
+        $this->assertStringContainsString('placeholder="Add a column, then Enter"', $body);
     }
 }

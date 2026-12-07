@@ -258,6 +258,13 @@ class SearchesPageTest extends ScourjetHttpTestCase
         return html_entity_decode($m[1], ENT_QUOTES);
     }
 
+    /** What Home's list says a search spent: its figure, then its second line (a hosted search's dollars, AI). */
+    private static function homeListed(string $html, string $id): ?string
+    {
+        if (!preg_match('#data-search-id="' . preg_quote($id, '#') . '".*?<span class="sx-spent" data-search-spend>(.*?)</span>\s*<span class="sx-when">#s', $html, $m)) { return null; }
+        return html_entity_decode(strip_tags($m[1]), ENT_QUOTES);
+    }
+
     /** What the search's page says it spent, under the command center's top line. */
     private function header(string $id): string
     {
@@ -278,14 +285,17 @@ class SearchesPageTest extends ScourjetHttpTestCase
         // Run 1: 120 page credits, $0.04 of AI and the $0.05 of planning charged with it; run 2 so far 15 credits and $0.03.
         $want = [$done => 'Spent 300 credits and $0.12 of AI', $running => 'Spent 135 credits and $0.12 of AI so far',
             $planning => 'Spent $0.02 of AI on planning'];
+        // Home says it in its column, "spent", in two lines: the figure, then the AI (mocks of 2026-12-07).
+        $short = [$done => '300 credits, $0.12 of AI', $running => '135 credits so far, $0.12 of AI', $planning => '$0.02 of AI on planning'];
         foreach ($want as $id => $words) { $this->assertSame($words, $this->header($id), 'the page'); }
 
         $searches = $this->get('/searches')->assertOk()->getBody();
         $home = $this->get('/')->assertOk()->getBody();
         foreach ($want as $id => $words) {
             $this->assertSame($words, self::listed($searches, $id), 'Searches');
-            $this->assertSame($words, self::listed($home, $id), 'Home');
+            $this->assertSame($short[$id], self::homeListed($home, $id), 'Home');
             $this->assertSame($words, self::listed($this->get('/searches/' . $id . '/row')->assertOk()->getBody(), $id), 'a row\'s own refresh');
+            $this->assertSame($short[$id], self::homeListed($this->get('/searches/' . $id . '/row?on=home')->assertOk()->getBody(), $id), 'a Home row\'s own refresh');
         }
         $this->assertStringNotContainsString('col-credits', $searches, 'no second figure: the search state\'s page credits are gone');
     }
@@ -312,12 +322,12 @@ class SearchesPageTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('SJ search listing: the spend of ' . $id . ' cannot be read: RuntimeException: cost ledger unreadable', (string) @file_get_contents($log));
     }
 
-    /** Home lists its five latest searches, each with what it spent (read for those five only: SearchListingSpendTest). */
-    public function test_home_lists_five_searches_with_their_spend(): void
+    /** Home lists its six latest searches, each with what it spent (read for those six only: SearchListingSpendTest). */
+    public function test_home_lists_six_searches_with_their_spend(): void
     {
         for ($i = 0; $i < 7; $i++) { \App\Test\Support\SearchStates::zero($this->svc, $this->tmpDir); }
         $home = $this->get('/')->assertOk()->getBody();
-        $this->assertSame(\App\Controllers\HomeController::RECENT, substr_count($home, '<small class="t-spend" data-search-spend>Spent 40 credits</small>'));
+        $this->assertSame(\App\Controllers\HomeController::RECENT, substr_count($home, '<span class="sx-spent" data-search-spend>40 credits</span>'));
         $this->assertSame(7, substr_count($this->get('/searches')->assertOk()->getBody(), '<small class="t-spend" data-search-spend>Spent 40 credits</small>'), 'Searches: every one');
     }
 }

@@ -1,7 +1,10 @@
-/* The public table (a share link's page, an example's page: share/_table.tpl.php). A filter box (every word typed, in any
- * cell), sort by a column (numbers as numbers, empty cells last), the first data-page rows and "Show more" for as many again.
- * On a page in French or Spanish, the count line's words come from the page (data-pt-words: its language and three ICU
- * messages, plural and {name} only, read by say() with the browser's Intl.PluralRules); an English page keeps the words below.
+/* The public table (a share link's page: share/_table.tpl.php; an example's page: examples/show.tpl.php). A filter box (every
+ * word typed, in any cell), sort by a column (numbers as numbers, empty cells last) from its header or from a menu
+ * (data-pt-order: '' as collected, else the column), the first data-page rows (data-page-narrow on a phone, 720 px and
+ * under) and "Show more" for as many again. On a page in French or Spanish, the count line's words come from the page
+ * (data-pt-words: its language and three ICU messages, plural and {name} only, read by say() with the browser's
+ * Intl.PluralRules); an English page keeps the words below, unless it gives its own (an example's: html, its figures in
+ * bold, the page's own markup with only numbers put in).
  * It only reorders and hides the rows the page already has: it never calls the server, sets no cookie and reads nothing
  * but the table, so the page holds nothing a script could take. Without it, every row shows (public.lyt.php's noscript).
  */
@@ -75,7 +78,8 @@
     var body = root.querySelector('tbody');
     if (!body) return;
     var rows = Array.prototype.slice.call(body.rows);
-    var page = parseInt(root.getAttribute('data-page'), 10) || 50;
+    var narrow = parseInt(root.getAttribute('data-page-narrow'), 10);
+    var page = (narrow && window.matchMedia && window.matchMedia('(max-width: 720px)').matches ? narrow : 0) || parseInt(root.getAttribute('data-page'), 10) || 50;
     var shown = page;
     var order = rows.slice();
     var words = rows.map(function (r) { return (r.textContent || '').toLocaleLowerCase(); });
@@ -84,6 +88,7 @@
     var more = root.querySelector('[data-pt-more]');
     var count = root.querySelector('[data-pt-count]');
     var heads = Array.prototype.slice.call(root.querySelectorAll('thead th'));
+    var menu = root.querySelector('[data-pt-order]');
     var sortCol = -1, sortDir = 1, timer = null;
     var said = null;
     try { said = JSON.parse(root.getAttribute('data-pt-words') || 'null'); } catch (e) { said = null; }
@@ -109,16 +114,26 @@
       var visible = Math.min(m.length, shown), total = rows.length;
       if (more) more.hidden = m.length <= shown;
       if (count && said) {
-        count.textContent = query() !== '' ? say(said.match, { matched: m.length, total: total })
+        var line = query() !== '' ? say(said.match, { matched: m.length, total: total })
           : visible < total ? say(said.showing, { shown: visible, total: total }) : say(said.rows, { count: total });
+        if (said.html) count.innerHTML = line; else count.textContent = line;
       } else if (count) {
         count.textContent = query() !== '' ? fmt(m.length) + ' of ' + fmt(total) + (total === 1 ? ' row matches' : ' rows match')
           : visible < total ? 'Showing ' + fmt(visible) + ' of ' + fmt(total) + ' rows' : fmt(total) + (total === 1 ? ' row' : ' rows');
       }
     }
-    function sortBy(col) {
-      sortDir = col === sortCol ? -sortDir : 1;
+    function sortBy(col, dir) {
+      if (col < 0) {   // as collected
+        sortCol = -1; sortDir = 1;
+        order = rows.slice();
+        heads.forEach(function (th) { th.setAttribute('aria-sort', 'none'); });
+        if (menu) menu.value = '';
+        render();
+        return;
+      }
+      sortDir = dir || (col === sortCol ? -sortDir : 1);
       sortCol = col;
+      if (menu) menu.value = String(col);
       var keyed = rows.map(function (r) { return { r: r, v: text(r.cells[col]) }; });
       keyed.sort(function (a, b) {
         if (a.v === '' || b.v === '') return a.v === b.v ? a.r.__pt - b.r.__pt : (a.v === '' ? 1 : -1);   // empty cells last, either way
@@ -145,6 +160,9 @@
         }
       }
     });
+    if (menu) {
+      menu.addEventListener('change', function () { sortBy(menu.value === '' ? -1 : parseInt(menu.value, 10), 1); });
+    }
     if (filter) {
       filter.addEventListener('input', function () {
         clearTimeout(timer);

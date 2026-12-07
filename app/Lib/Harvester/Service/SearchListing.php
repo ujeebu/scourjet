@@ -13,7 +13,7 @@ use App\Lib\Harvester\Service\Spend\{SearchSpend, SpendCopy};
  *
  * A list that shows what each search spent is given $spend (SpendRoot::datasets): a row's `spend` is then its page's
  * header in the page's own words (SpendSummary, the one spend truth), "so far" while a run goes on; '' without it. It is
- * read only for the rows a list keeps (all()'s $limit: Home's five), after they are sorted on their cheap keys.
+ * read only for the rows a list keeps (all()'s $limit: Home's six), after they are sorted on their cheap keys.
  */
 final class SearchListing
 {
@@ -21,7 +21,7 @@ final class SearchListing
 
     /**
      * Running (or planning) first, then most recent activity first. Optionally filtered by a
-     * case-insensitive substring of the name or objective, and cut to the first $limit (Home's five):
+     * case-insensitive substring of the name or objective, and cut to the first $limit (Home's six):
      * what each spent is read only for the rows kept.
      *
      * @return list<array<string,mixed>>
@@ -47,7 +47,7 @@ final class SearchListing
             return [$b['active'], $b['activityAt']] <=> [$a['active'], $a['activityAt']];
         });
         if ($limit !== null) { $out = array_slice($out, 0, max(0, $limit)); }
-        foreach ($out as $i => $row) { $out[$i]['spend'] = $this->spendOf(...$read[$row['id']]); }
+        foreach ($out as $i => $row) { [$out[$i]['spend'], $out[$i]['spendParts']] = $this->spendOf(...$read[$row['id']]); }
         return $out;
     }
 
@@ -83,7 +83,7 @@ final class SearchListing
     public function summarize(Dataset $ds): array
     {
         [$row, [$ds, $runs]] = $this->row($ds);
-        $row['spend'] = $this->spendOf($ds, $runs);
+        [$row['spend'], $row['spendParts']] = $this->spendOf($ds, $runs);
         return $row;
     }
 
@@ -147,6 +147,8 @@ final class SearchListing
             'rows'      => $rows,
             // What it spent, as its page's header says it: filled for the rows a list keeps ('' when it shows no spend).
             'spend'     => '',
+            // The same in a list column's words (SpendCopy::listed): the figure, then the money; ['', ''] with no spend.
+            'spendParts' => ['', ''],
             'passes'    => $passes,
             // While planning: the step it is on ({label, n, of}); null otherwise.
             'step'      => $status === 'planning' ? SearchCopy::planStep($s?->planner['stage'] ?? null) : null,
@@ -158,18 +160,20 @@ final class SearchListing
     }
 
     /**
-     * What $ds spent, as its page's header says it; '' when this list shows no spend, or when its spend can't be read (the
-     * search is still listed, as before the list said its spend).
+     * What $ds spent, as its page's header says it, and in a list column's words (SpendCopy::listed); '' and ['', ''] when
+     * this list shows no spend, or when its spend can't be read (the search is still listed, as before the list said its spend).
      * @param list<Run> $runs newest first
+     * @return array{0: string, 1: array{0: string, 1: string}}
      */
-    private function spendOf(Dataset $ds, array $runs): string
+    private function spendOf(Dataset $ds, array $runs): array
     {
-        if ($this->spend === null) { return ''; }
+        if ($this->spend === null) { return ['', ['', '']]; }
         try {
-            return SpendCopy::header($this->spend->of($ds, $runs));
+            $summary = $this->spend->of($ds, $runs);
+            return [SpendCopy::header($summary), SpendCopy::listed($summary)];
         } catch (\Throwable $e) {
             error_log('SJ search listing: the spend of ' . $ds->id . ' cannot be read: ' . $e::class . ': ' . $e->getMessage());
-            return '';
+            return ['', ['', '']];
         }
     }
 

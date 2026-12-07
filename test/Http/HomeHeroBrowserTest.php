@@ -6,14 +6,12 @@ use App\Lib\Harvester\Service\{RunServiceFactory, RunServiceProvider};
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Home with the composer as the hero, in a real headless Chrome as the server renders it: the
- * page's script runs with no hero buttons left, an example chip fills the box (and its template
- * hint) and turns Start on, Enter starts and Shift+Enter does not, the box grows with a long
- * example, a column tag is added, and at a phone's width the examples are one row of chips that
- * scrolls sideways while the page itself never does. The New search title is there for screen
- * readers only.
+ * Home, the search page (the mocks of 2026-12-07: the home page's design), in a real headless Chrome as the server renders
+ * it: the one line, then the request box; an example card fills the box (and its template hint) and turns Start on, Enter
+ * starts and Shift+Enter does not, the box grows with a long example, Columns opens and a column is added; under the
+ * 720 px phone layout (500 px, headless Chrome's narrowest window) the example cards scroll sideways while the page itself
+ * never does. Your searches as laid out: HomeListBrowserTest.
  *
- * The page runs 800 px wide (headless Chrome's window), under the 820 px phone layout.
  * Skipped when no Chrome or Chromium binary is installed (or SJ_SKIP_BROWSER is set).
  */
 #[Group('browser')]
@@ -24,11 +22,11 @@ class HomeHeroBrowserTest extends ScourjetHttpTestCase
     private const DRIVER = <<<'JS'
 var out = {}, $ = function (s) { return document.querySelector(s); };
 try {
-  var prompt = $('#prompt'), go = $('#go'), hint = $('#templateHint'), chips = document.querySelectorAll('.stack .idea');
+  var prompt = $('#prompt'), go = $('#go'), hint = $('#templateHint'), cards = document.querySelectorAll('.sx-tries .sx-try');
   out.heroButtons = document.querySelectorAll('#heroStart, .hero-side').length;
   out.startOffAtFirst = go.disabled;
-  chips[1].click();
-  out.filled = prompt.value === chips[1].getAttribute('data-ex');
+  cards[1].click();
+  out.filled = prompt.value === cards[1].getAttribute('data-ex');
   out.hint = hint.value;
   out.startOn = !go.disabled;
   out.focused = document.activeElement === prompt;
@@ -46,17 +44,20 @@ try {
   out.shiftEnterSubmits = submits;
   prompt.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   out.enterSubmits = submits;
+  out.colsAtFirst = $('#colBox').hidden;
+  $('#colToggle').click();
+  out.colsOpen = { shown: !$('#colBox').hidden && $('#colBox').getBoundingClientRect().height > 0, expanded: $('#colToggle').getAttribute('aria-expanded'), focused: document.activeElement === $('#colInput') };
   var col = $('#colInput');
-  $('#colBox').open = true;
   col.value = 'Website';
   col.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-  out.column = Array.prototype.map.call(document.querySelectorAll('#colTags input[type=hidden]'), function (i) { return i.name + '=' + i.value; });
-  var stack = $('.stack'), cs = getComputedStyle(stack), head = $('.composer .c-head').getBoundingClientRect();
-  out.chips = { count: chips.length, wrap: cs.flexWrap, scrolls: stack.scrollWidth > stack.clientWidth, overflowX: cs.overflowX,
-    oneRow: Array.prototype.every.call(chips, function (c) { return Math.abs(c.getBoundingClientRect().top - chips[0].getBoundingClientRect().top) < 1; }) };
-  out.page = { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, home: $('.home').scrollWidth - $('.home').clientWidth };
-  out.title = { text: $('.composer .c-head h3').textContent, w: head.width, h: head.height };
-  out.h1 = $('.hero h1').textContent;
+  out.column = Array.prototype.map.call(document.querySelectorAll('#colBox input[type=hidden]'), function (i) { return i.name + '=' + i.value; });
+  out.chip = $('#colBox .sx-chip') ? $('#colBox .sx-chip').textContent.replace(/\s+/g, ' ').trim() : null;
+  var tries = $('.sx-tries'), cs = getComputedStyle(tries);
+  out.cards = { count: cards.length, scrolls: tries.scrollWidth > tries.clientWidth, overflowX: cs.overflowX,
+    oneRow: Array.prototype.every.call(cards, function (c) { return Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 1; }) };
+  out.page = { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, home: $('.sx').scrollWidth - $('.sx').clientWidth };
+  out.h1 = $('.sx-hero h1').textContent;
+  out.empty = $('.sx-empty p b') ? $('.sx-empty p b').textContent : null;
 } catch (e) { out.error = String(e && e.stack || e); }
 document.body.setAttribute('data-result', JSON.stringify(out));
 JS;
@@ -115,15 +116,15 @@ JS;
         $this->assertSame(['prompt' => 'Bakeries in Porto', 'rows' => '80', 'time' => '20 min'], $out['unknown'], 'a draft from before leaves the default shown');
     }
 
-    public function test_the_composer_hero_keeps_every_behaviour_and_its_chips_scroll_on_a_phone(): void
+    public function test_the_request_box_keeps_every_behaviour_and_its_example_cards_scroll_on_a_phone(): void
     {
         RunServiceProvider::set(RunServiceFactory::fileBacked($this->tmpDir));
         $html = $this->get('/')->assertOk()->getBody();
-        $out = $this->runInBrowser($html, '', self::DRIVER);
+        $out = $this->runInBrowser($html, '', self::DRIVER, window: '500,844');   // headless Chrome's narrowest window
 
         $this->assertSame(0, $out['heroButtons'], 'no hero buttons: the box is the start');
         $this->assertTrue($out['startOffAtFirst']);
-        $this->assertTrue($out['filled'], 'a chip fills the box');
+        $this->assertTrue($out['filled'], 'an example fills the box');
         $this->assertSame('starter-products', $out['hint'], 'and its template hint');
         $this->assertTrue($out['startOn']);
         $this->assertTrue($out['focused']);
@@ -132,11 +133,14 @@ JS;
         $this->assertSame('', $out['hintAfterTyping'], 'an edited example drops its template hint, as before');
         $this->assertSame(0, $out['shiftEnterSubmits'], 'Shift+Enter is a new line');
         $this->assertSame(1, $out['enterSubmits'], 'Enter starts');
+        $this->assertTrue($out['colsAtFirst'], 'Columns is closed at first');
+        $this->assertSame(['shown' => true, 'expanded' => 'true', 'focused' => true], $out['colsOpen']);
         $this->assertSame(['columns[]=Website'], $out['column']);
-        $this->assertSame(['count' => 4, 'wrap' => 'nowrap', 'scrolls' => true, 'overflowX' => 'auto', 'oneRow' => true], $out['chips']);
+        $this->assertStringContainsString('Website', (string) $out['chip']);
+        $this->assertSame(['count' => 4, 'scrolls' => true, 'overflowX' => 'auto', 'oneRow' => true], $out['cards']);
         $this->assertSame(['overflow' => 0, 'home' => 0], $out['page'], 'the page never scrolls sideways');
-        $this->assertSame('New search', $out['title']['text']);
-        $this->assertLessThanOrEqual(1, $out['title']['w'], 'the New search title is for screen readers only');
-        $this->assertSame('Describe the data. Get the dataset.', $out['h1']);
+        $this->assertSame('What list do you need?', $out['h1']);
+        $this->assertSame('No searches yet', $out['empty']);
     }
+
 }

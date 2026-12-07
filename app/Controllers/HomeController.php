@@ -14,15 +14,18 @@ use App\Lib\I18n\Lang;
  */
 class HomeController extends AppController
 {
-    /** Example cards: label, hint line, the prompt they fill in, and the template they hint at. */
+    /**
+     * Example cards: the kind of list (the card's line over the request, before a first search), label, hint line, the prompt
+     * they fill in, and the template they hint at.
+     */
     public const EXAMPLES = [
-        ['title' => 'Vegan restaurants in Berlin', 'sub' => 'rating and website',
+        ['kind' => 'Local businesses', 'title' => 'Vegan restaurants in Berlin', 'sub' => 'rating and website',
          'prompt' => 'Vegan restaurants in Berlin with rating and website', 'template' => ''],
-        ['title' => 'iPhone 17 Pro prices', 'sub' => 'price, store and link',
+        ['kind' => 'Product prices', 'title' => 'iPhone 17 Pro prices', 'sub' => 'price, store and link',
          'prompt' => 'Prices of the iPhone 17 Pro 256 GB at major US and UK retailers', 'template' => 'starter-products'],
-        ['title' => 'Remote data-engineering jobs', 'sub' => 'role, company and link',
+        ['kind' => 'Job postings', 'title' => 'Remote data-engineering jobs', 'sub' => 'role, company and link',
          'prompt' => 'Remote data-engineering jobs in Europe posted this week', 'template' => ''],
-        ['title' => 'Tech conferences in 2027', 'sub' => 'dates and ticket price',
+        ['kind' => 'Events and conferences', 'title' => 'Tech conferences in 2027', 'sub' => 'dates and ticket price',
          'prompt' => 'Tech conferences in Europe in 2027 with dates and ticket price', 'template' => ''],
     ];
 
@@ -31,18 +34,18 @@ class HomeController extends AppController
      * home cards and the onboarding's first search.
      */
     public const WORKS_TODAY_EXAMPLES = [
-        ['title' => 'Tech conferences in Europe in 2027', 'sub' => 'dates, city and website',
+        ['kind' => 'Events and conferences', 'title' => 'Tech conferences in Europe in 2027', 'sub' => 'dates, city and website',
          'prompt' => 'Tech conferences in Europe in 2027 with dates, city and website', 'template' => ''],
-        ['title' => 'Climate tech startups in Germany', 'sub' => 'city, founding year and website',
+        ['kind' => 'Startups in a sector', 'title' => 'Climate tech startups in Germany', 'sub' => 'city, founding year and website',
          'prompt' => 'Climate tech startups in Germany with city, founding year, funding stage and website', 'template' => ''],
-        ['title' => 'Restaurants in Marrakech', 'sub' => 'phone number and website',
+        ['kind' => 'Local businesses', 'title' => 'Restaurants in Marrakech', 'sub' => 'phone number and website',
          'prompt' => 'Restaurants in Marrakech with phone number and website', 'template' => ''],
-        ['title' => 'Personal finance YouTube channels', 'sub' => 'over 100,000 subscribers',
+        ['kind' => 'Video channels', 'title' => 'Personal finance YouTube channels', 'sub' => 'over 100,000 subscribers',
          'prompt' => 'Personal finance YouTube channels with over 100,000 subscribers, with channel link and subscriber count', 'template' => ''],
     ];
 
     /** Home lists this many searches, the latest (All searches: the Searches page). */
-    public const RECENT = 5;
+    public const RECENT = 6;
 
     public function index(): string
     {
@@ -68,9 +71,10 @@ class HomeController extends AppController
         $in = $flashed ? $back : $_GET;
         return $this->page('index', [
             'examples' => $examples,
-            // The five latest, each with what its search spent in its page's words (the one spend truth, made here: SpendRoot),
-            // read for those five only.
+            // The six latest, each with what its search spent in its page's words (the one spend truth, made here: SpendRoot),
+            // read for those six only, and how many there are in all ("6 of 14").
             'recent'   => (new SearchListing($svc, \App\Lib\Harvester\Service\Spend\SpendRoot::datasets($svc)))->all($this->resolveWorkspace(), '', self::RECENT),
+            'total'    => count($svc->datasets($this->resolveWorkspace())),
             // How many searches can run at once and how many more can start now (SlotNotice), or null with no limit.
             'slots'    => \App\Lib\Harvester\Service\SlotNotice::now($svc, $this->resolveWorkspace()->id, !Edition::isHosted()),
             // A start that was refused comes back with what was typed, so nothing has to be typed again.

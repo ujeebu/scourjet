@@ -22,10 +22,10 @@ class HomeRefusedBrowserTest extends ScourjetHttpTestCase
 var out = {}, $ = function (s) { return document.querySelector(s); };
 try {
   var go = $('#go'), prompt = $('#prompt'), col = $('#colInput');
-  var state = function () { return { off: go.disabled, cols: Array.prototype.map.call(document.querySelectorAll('#colTags input[type=hidden]'), function (i) { return i.value; }) }; };
+  var state = function () { return { off: go.disabled, cols: Array.prototype.map.call(document.querySelectorAll('#colBox input[type=hidden]'), function (i) { return i.value; }) }; };
   out.start = state();
-  $('#colBox').open = true;
-  document.querySelectorAll('#colTags .chip-x')[1].click();
+  out.colsShown = !$('#colBox').hidden;   // a refused request's columns are open
+  document.querySelectorAll('#colBox .sx-chip button')[1].click();
   out.removed = state();
   col.value = 'Home address';
   col.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -54,6 +54,7 @@ JS;
 
         $this->assertArrayNotHasKey('error', $out, (string) ($out['error'] ?? ''));
         $this->assertSame(['off' => true, 'cols' => ['Name', 'Home address']], $out['start'], 'as refused: Start off');
+        $this->assertTrue($out['colsShown'], 'its columns shown');
         $this->assertSame(['off' => false, 'cols' => ['Name']], $out['removed'], 'the refused column removed: Start on');
         $this->assertSame(['off' => true, 'cols' => ['Name', 'Home address']], $out['putBack'], 'put back as it was: off again');
         $this->assertFalse($out['edited']['off'], 'the text changed: on');
