@@ -10,7 +10,7 @@ $balance     = $balance ?? ['hasKey' => false];
 $monthlyUsed = $monthlyUsed ?? 0.0;
 $allTimeUsed = $allTimeUsed ?? 0.0;
 $signupUrl   = $signupUrl ?? 'https://ujeebu.com/signup';
-$pricingUrl  = $pricingUrl ?? 'https://ujeebu.com/#pricing';
+$pricingUrl  = $pricingUrl ?? 'https://ujeebu.com/pricing';
 $dashUrl     = $dashUrl ?? 'https://ujeebu.com/dashboard';
 $h = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $others      = array_values(array_map('strval', (array) ($others ?? [])));

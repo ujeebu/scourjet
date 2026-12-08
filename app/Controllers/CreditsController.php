@@ -49,7 +49,7 @@ class CreditsController extends AppController
             'monthlyUsd'  => $usdMonth,
             'allTimeUsd'  => $usdAll,
             'signupUrl'   => 'https://ujeebu.com/signup?ref=scourjet',
-            'pricingUrl'  => 'https://ujeebu.com/?ref=scourjet#pricing',
+            'pricingUrl'  => 'https://ujeebu.com/pricing?ref=scourjet',
             'dashUrl'     => 'https://ujeebu.com/dashboard?ref=scourjet',
         ]);
     }

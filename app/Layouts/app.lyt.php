@@ -207,7 +207,7 @@ $nav = [
   <p class="msg warn verify-bar" role="alert">Your balance is used up, so no new run can start. <a href="/account">Top up to continue</a></p>
 <?php endif ?>
 <?php if ($hosted === null && !$hasProviderKey && !\App\Lib\Local\LocalSession::active()): ?>
-  <?= $this->element('onboarding', ['signupUrl' => 'https://ujeebu.com/signup?ref=scourjet', 'pricingUrl' => 'https://ujeebu.com/?ref=scourjet#pricing'], null, true) ?>
+  <?= $this->element('onboarding', ['signupUrl' => 'https://ujeebu.com/signup?ref=scourjet', 'pricingUrl' => 'https://ujeebu.com/pricing?ref=scourjet'], null, true) ?>
 <?php endif ?>
 
 <?php $mainTag = $panelBeside ? 'div' : 'main'; ?>

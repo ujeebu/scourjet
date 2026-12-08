@@ -9,7 +9,7 @@
  * Params: $signupUrl, $pricingUrl
  */
 $signupUrl  = $signupUrl  ?? 'https://ujeebu.com/signup';
-$pricingUrl = $pricingUrl ?? 'https://ujeebu.com/#pricing';
+$pricingUrl = $pricingUrl ?? 'https://ujeebu.com/pricing';
 $he = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <div id="sj-onboard-banner" class="onboard-bar" hidden>

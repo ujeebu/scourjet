@@ -29,6 +29,8 @@ class CreditsPageTest extends ScourjetHttpTestCase
         $body = $this->get('/credits')->getBody();
         $icon = \App\Lib\Settings\ProviderIcons::svg('ujeebu');
         $this->assertStringContainsString($icon . 'Buy credits on Ujeebu</a>', $body);
+        $this->assertStringContainsString('href="https://ujeebu.com/pricing?ref=scourjet"', $body, 'Buy credits opens Ujeebu\'s pricing page: its home page has no pricing section');
+        $this->assertStringNotContainsString('#pricing', $body);
         $this->assertStringContainsString($icon . 'Get a free Ujeebu key →</a>', $body);
         $this->assertStringContainsString('class="btn onboard-cta" href="https://ujeebu.com/signup?ref=scourjet" target="_blank" rel="noopener">' . $icon . 'Get a free Ujeebu key</a>', $body, 'the onboarding\'s');
     }
