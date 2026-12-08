@@ -76,7 +76,8 @@ final class FiltersBrowserTest extends TestCase
                 ['probe' => 'filters', 'js' => "[...document.querySelectorAll('.wb-filters button')].filter(b => !b.hidden).map(b => b.textContent.replace(/\\s+/g, ' ').trim())"],
                 ['probe' => 'filter-row-lines', 'js' => self::LINES],
                 ['probe' => 'filters-out', 'js' => self::OUT],
-                ['probe' => 'complete-below', 'js' => "(c => [...document.querySelectorAll('.wb-filters [role=radio]')].filter(b => !b.hidden).every(b => c.top >= b.getBoundingClientRect().bottom - 1))(document.querySelector('[data-complete-only]').getBoundingClientRect())"],
+                ['probe' => 'complete-above', 'js' => "(c => [...document.querySelectorAll('.wb-filters [role=radio]')].filter(b => !b.hidden).every(b => c.bottom <= b.getBoundingClientRect().top + 1))(document.querySelector('[data-complete-only]').getBoundingClientRect())"],
+                ['probe' => 'tab-words', 'js' => "[...document.querySelectorAll('.wb-filters [role=radio]')].filter(b => !b.hidden).map(b => b.innerText.replace(/\\s+/g, ' ').trim())"],
                 ['probe' => 'checked-at-load', 'js' => "[...document.querySelectorAll('.wb-filters [role=radio]')].map(b => [b.getAttribute('data-view'), b.getAttribute('aria-checked'), b.getAttribute('tabindex')])"],
                 ['probe' => 'shown-found', 'js' => self::SHOWN],
                 ['shot' => 'filters-found'],
@@ -169,13 +170,15 @@ final class FiltersBrowserTest extends TestCase
 
         foreach (self::WIDTHS as [$w]) {
             $at = ' at ' . $w . ': ' . $o;
-            $this->assertSame(['Found · 10', 'Confirmed · 9', 'Partly confirmed · 1', 'Cut · 2', 'Complete only'], $p["filters-$w"], 'Found has the 3 kept rows and the partly confirmed one' . $at);
+            $this->assertSame(['Found 10', 'Confirmed 9', 'Partly confirmed 1', 'Cut 2', 'Complete only'], $p["filters-$w"], 'Found has the 3 kept rows and the partly confirmed one' . $at);
             $this->assertSame([], $p["filters-out-$w"], 'every filter inside the window' . $at);
             if ($w > 880) {
-                $this->assertSame(1, $p["filter-row-lines-$w"], 'one row' . $at);
+                $this->assertSame(1, $p["filter-row-lines-$w"], 'one line: the tabs, Complete only at its end' . $at);
+                $this->assertSame(['Found 10', 'Confirmed 9', 'Partly confirmed 1', 'Cut 2'], $p["tab-words-$w"], $at);
             } else {
-                $this->assertSame(3, $p["filter-row-lines-$w"], 'a phone: the views two by two, then Complete only' . $at);
-                $this->assertTrue($p["complete-below-$w"], 'Complete only under the views' . $at);
+                $this->assertSame(2, $p["filter-row-lines-$w"], 'a phone: Complete only, then the tabs on the table\'s edge' . $at);
+                $this->assertTrue($p["complete-above-$w"], 'Complete only above the tabs' . $at);
+                $this->assertSame(['Found 10', 'Confirmed 9', 'Partly 1', 'Cut 2'], $p["tab-words-$w"], 'a phone says Partly' . $at);
             }
             $this->assertSame([['found', 'true', '0'], ['confirmed', 'false', '-1'], ['partly', 'false', '-1'], ['cut', 'false', '-1']], $p["checked-at-load-$w"], 'Found first, one tab stop' . $at);
             $this->assertSame([10, 2, 1], [$p["shown-found-$w"], $p["shown-cut-$w"], $p["shown-partly-$w"]], $at);
@@ -188,7 +191,7 @@ final class FiltersBrowserTest extends TestCase
             $this->assertSame(['confirmed', 'true', '-1', 'confirmed'], $p["keys-$w"], 'the arrow keys move the choice and the focus' . $at);
             $this->assertSame(['Cut selected'], $p["bulk-on-found-$w"], $at);
             $this->assertTrue($p["asked-shown-$w"], 'a row asked why stays in view until answered' . $at);
-            $this->assertSame(['cut', 'Cut · 3', 'Found · 9'], $p["after-cut-on-found-$w"], 'cut from Found: in the grid with class cut, the counts move' . $at);
+            $this->assertSame(['cut', 'Cut 3', 'Found 9'], $p["after-cut-on-found-$w"], 'cut from Found: in the grid with class cut, the counts move' . $at);
             $this->assertTrue($p["cut-row-hidden-$w"], 'and hidden on Found' . $at);
             $this->assertSame(9, $p["shown-found-after-cut-$w"], $at);
             $this->assertSame(1, $p["complete-of-cut-$w"], 'Clinic 2 is a complete row' . $at);
@@ -215,7 +218,8 @@ final class FiltersBrowserTest extends TestCase
     }
 
     /** The lines the filters take: a new one wherever a button starts below the one before it. */
-    private const LINES = "(b => 1 + b.filter((e, i) => i > 0 && e.getBoundingClientRect().top >= b[i - 1].getBoundingClientRect().bottom - 1).length)([...document.querySelectorAll('.wb-filters button')].filter(e => e.getClientRects().length))";
+    /** The lines the filters take: their middles more than 8 px apart are on different lines. */
+    private const LINES = "(m => m.filter((y, i) => i === 0 || y - m[i - 1] > 8).length)([...document.querySelectorAll('.wb-filters button')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; }).sort((a, b) => a - b))";
 
     /** The filters not wholly inside the window (none hidden by the view on screen): their words. */
     private const OUT = "[...document.querySelectorAll('.wb-filters button')].filter(b => !b.hidden).filter(b => { const r = b.getBoundingClientRect(); return r.width === 0 || r.left < 0 || r.right > document.documentElement.clientWidth || r.top < 0 || r.bottom > window.innerHeight; }).map(b => b.textContent.replace(/\\s+/g, ' ').trim())";

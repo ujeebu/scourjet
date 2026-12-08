@@ -63,7 +63,7 @@ final class DataSourcesBrowserTest extends TestCase
             ['js' => self::row('github') . ".scrollIntoView({block: 'start'})"],
             ['shot' => 'data-sources-keys'],
             ['probe' => 'keyed', 'js' => '(() => { const r = ' . self::row('github') . "; return [r.querySelector('input[name=\"on[]\"]').disabled, "
-                . "r.querySelector('.tag').textContent.trim(), r.querySelector('input[type=\"password\"]').getBoundingClientRect().width > 150]; })()"],
+                . "r.querySelector('.tag').textContent.trim(), r.querySelector('input.secret').getBoundingClientRect().width > 150]; })()"],
             ['js' => '(() => { const d = ' . self::row('youtube') . ".querySelector('details'); d.open = true; d.scrollIntoView({block: 'center'}); })()"],
             ['shot' => 'data-sources-terms'],
             ['probe' => 'terms', 'js' => self::row('youtube') . ".querySelector('details p').textContent.slice(0, 40)"],

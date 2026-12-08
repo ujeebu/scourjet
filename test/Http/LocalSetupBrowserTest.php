@@ -45,6 +45,8 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertSame('Set up ScourJet', $h1['setup-code']);
             $this->assertSame('ScourJet needs three things, each from the provider you choose:', $out['lead']);
             $this->assertSame('Choose the admin password', $h1['password']);
+            $this->assertSame(['text disc'], $out['codeField'], 'the setup code: masked text');
+            $this->assertSame(['text disc'], $out['keyFields'], 'every key: masked text, never a password field');
             $this->assertStringNotContainsString('#', $out['addressAfterLink'], 'the code is cleared from the address bar');
             $this->assertStringNotContainsString('sjs_', $out['addressAfterLink']);
             $this->assertSame('Choose your providers', $h1['keys']);
@@ -75,6 +77,8 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertContains('Sign out', $out['menu']);
             $this->assertContains('What leaves this machine', $out['menu']);
             $this->assertSame('You are signed out.', trim($out['signedOut']));
+            $this->assertSame([['current', true, ''], ['password', true, ''], ['password_again', true, '']], $out['pwOnLoad'], 'nothing filled as the page loads');
+            $this->assertSame([['current', false, 'typed'], ['password', false, 'tapped'], ['password_again', true, '']], $out['pwTyped'], 'focus or a tap, then typing');
             $this->assertSame(['The folder', 'Searches', 'Rows, runs, plans and their log', 'Costs', 'Settings and provider keys', 'Sign-in and setup state'], $out['dataPlaces']);
         }
     }

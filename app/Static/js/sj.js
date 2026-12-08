@@ -22,6 +22,16 @@
 (function () {
   'use strict';
 
+  // ---- fields a browser fills only when asked ----
+  // [data-fill-on-tap] (the password tab's fields) comes read-only, so a password manager fills nothing as the page loads;
+  // a tap or the focus makes it writable before anything is typed, and the manager's own list still offers the sign-in.
+  function fillOnTap(e) {
+    var t = e.target;
+    if (t && t.matches && t.matches('input[data-fill-on-tap][readonly]')) t.removeAttribute('readonly');
+  }
+  document.addEventListener('pointerdown', fillOnTap, true);
+  document.addEventListener('focusin', fillOnTap, true);
+
   // ---- aria-live announcer ----
   var live = null;
   function liveRegion() {

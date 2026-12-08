@@ -56,6 +56,7 @@ final class DataSourcesSettingsTest extends ScourjetHttpTestCase
     public function test_the_tab_lists_every_source_with_its_switch_kind_terms_and_a_key_field_only_where_it_takes_one(): void
     {
         $html = $this->get('/settings?tab=sources')->assertOk()
+            ->assertDontSee('type="password"')   // a key is masked text: no saved sign-in filled into it
             ->assertSee('<a href="/settings?tab=sources" aria-current="page">Data sources</a>')
             ->assertSee('Respecting each source\'s terms is up to you on your own install.')
             ->assertSee('Find a source by name or what it holds')
@@ -99,7 +100,7 @@ final class DataSourcesSettingsTest extends ScourjetHttpTestCase
         // A key that does not look like one: refused beside its field, the switches posted kept on the page, nothing saved.
         $page = $this->htmx('/settings/sources', ['shown' => $ids, 'on' => $on, 'key' => ['github' => 'short']])->assertOk()
             ->assertSee('That does not look like a valid key.')->getBody();
-        $this->assertStringContainsString('name="key[github]" autocomplete="off" spellcheck="false"' . "\n" . '              placeholder="Paste the key" aria-invalid="true"', $page);
+        $this->assertStringContainsString('name="key[github]"' . "\n" . '              placeholder="Paste the key" aria-invalid="true"', $page);
         $this->assertStringNotContainsString('short', strip_tags($page));
 
         $secret = 'github_pat_made_up_for_the_test_SECRET_42ab';

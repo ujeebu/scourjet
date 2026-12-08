@@ -30,7 +30,7 @@ $he = fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     <p class="onboard-or"><span>Already have one?</span></p>
     <form class="onboard-key" method="post" action="/settings/providers">
       <label class="sr-only" for="sj-onboard-key">Ujeebu API key</label>
-      <input type="password" id="sj-onboard-key" name="ujeebu" placeholder="Paste your Ujeebu API key" autocomplete="off">
+      <input type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="sj-onboard-key" name="ujeebu" placeholder="Paste your Ujeebu API key">
       <button type="submit" class="btn" data-busy="Saving…">Save and start</button>
     </form>
     <div class="actions">

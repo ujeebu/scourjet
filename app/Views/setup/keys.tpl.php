@@ -28,7 +28,7 @@ $key = static function (string $id, string $what, string $f = '') use ($h, $err,
     <div class="lkey-one" id="block-<?= $f ?>">
       <label for="key-<?= $f ?>"><b class="pname"><?= ProviderIcons::svg($id) ?><?= $h($name) ?></b> <span class="lkey-note"><?= $h($what) ?></span></label>
       <div class="lkey-row">
-        <input type="password" id="key-<?= $f ?>" name="<?= $f ?>" autocomplete="off" spellcheck="false"
+        <input type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="key-<?= $f ?>" name="<?= $f ?>"
           placeholder="<?= !empty($have[$id]) ? 'Saved. Paste a new key to replace it' : 'Paste your ' . $h($name) . ' key' ?>"<?= $inv($id) ?>>
         <button class="btn ghost" type="button" hx-post="/first-run/check/<?= $id ?>" hx-include="#key-<?= $f ?>" hx-target="#check-<?= $f ?>"
           hx-swap="innerHTML" hx-disabled-elt="this" data-busy="Checking…" title="<?= $h(Adapters::check($id)['what']) ?>"><?= $h($checkLabel($id)) ?></button>
@@ -103,7 +103,7 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
           <input id="compat-planner" name="planner_model" value="<?= $h($plannerModel) ?>" placeholder="planner model (empty: the reader's)" aria-label="Planner model" autocomplete="off">
         </div>
         <div class="lkey-row">
-          <input type="password" id="compat-key" name="compatible_key" autocomplete="off" placeholder="its key, if it needs one" aria-label="Endpoint key">
+          <input type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="compat-key" name="compatible_key" placeholder="its key, if it needs one" aria-label="Endpoint key">
           <button class="btn ghost" type="button" hx-post="/first-run/check/compatible" hx-include="#compat-endpoint,#compat-reader,#compat-planner,#compat-key" hx-target="#check-compatible"
             hx-swap="innerHTML" hx-disabled-elt="this" data-busy="Checking…">Check (free)</button>
         </div>

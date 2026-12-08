@@ -54,6 +54,9 @@ try {
   // The setup code screen, as it opens without the link.
   await go(origin + '/setup', `!!document.getElementById('setup-token-form')`);
   out.lead = await js(`document.querySelector('.lead').textContent.trim()`);
+  // A key or the setup code: masked text, never a password field (a password manager would fill the sign-in into it).
+  const masked = (sel) => js(`[...new Set([...document.querySelectorAll(${JSON.stringify(sel)})].map(e => e.type + ' ' + getComputedStyle(e).webkitTextSecurity))]`);
+  out.codeField = await masked('#setup-token-form input[name=token]');
   await step('setup-code');
 
   // The installer's link: the page reads the code from the fragment, clears it and sends it; the password step opens.
@@ -67,6 +70,7 @@ try {
   await js(fill('input[name=password_again]', PASSWORD));
   await leadsTo(`document.querySelector('form[action="/setup/password"] button[type=submit]').click(), true`, `location.pathname === '/first-run/keys'`);
   await step('keys');
+  out.keyFields = await masked('#keys-form input.secret, #keys-form input[type=password]');
 
   // The free checks, on click: an empty field says so; a typed key goes to the provider, which this test machine cannot reach.
   await js(`document.querySelector('button[hx-post="/first-run/check/ujeebu"]').click(), true`);
@@ -155,6 +159,15 @@ try {
 
   await go(origin + '/settings?tab=password', `!!document.querySelector('form[action="/settings/password"]')`);
   await step('settings-password');
+  // Nothing filled as the page loads: read-only until a tap or the focus, then typed into as usual.
+  const pw = `[...document.querySelectorAll('form[action="/settings/password"] input[type=password]')].map(e => [e.name, e.readOnly, e.value])`;
+  out.pwOnLoad = await js(pw);
+  await js(`document.querySelector('form[action="/settings/password"] input[name=current]').focus(), true`);
+  await send('Input.insertText', { text: 'typed' });
+  const at = await js(`(r => [r.x + r.width / 2, r.y + r.height / 2])(document.querySelector('form[action="/settings/password"] input[name=password]').getBoundingClientRect())`);
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
+  await send('Input.insertText', { text: 'tapped' });
+  out.pwTyped = await js(pw);
   await go(origin + '/settings?tab=data', `!!document.querySelector('.ldata')`);
   out.dataPlaces = await js(`[...document.querySelectorAll('.ldata dt')].map(d => d.textContent.trim())`);
   await step('settings-data');

@@ -33,6 +33,9 @@ let only = null;     // an answer's filter over the Found rows, until a view is 
 let reveal = 0;
 
 const radios = () => [...bar.querySelectorAll('[role="radio"][data-view]')];
+// The tabs scroll sideways (a phone) when they need more than the width: the chosen one is kept in view, and an edge with
+// more tabs past it fades (.wb-tabs[data-more]: start, end or both).
+const tabs = bar && bar.querySelector('.wb-tabs');
 const rows = () => [...document.querySelectorAll('#wb-rows tr[data-row-id]')];
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const active = () => document.getElementById('wb-state')?.getAttribute('data-active') === '1';
@@ -110,6 +113,24 @@ function unpick(hiddenOnly) {
   if (picked.length) picked[0].dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+function edges() {
+  if (!tabs) return;
+  const more = [];
+  if (tabs.scrollLeft > 1) more.push('start');
+  if (tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1) more.push('end');
+  if (tabs.getAttribute('data-more') !== more.join(' ')) tabs.setAttribute('data-more', more.join(' '));
+}
+
+function keepInView() {
+  const r = radios().find((b) => b.getAttribute('aria-checked') === 'true');
+  if (!tabs || !r || tabs.scrollWidth <= tabs.clientWidth) { edges(); return; }
+  const box = tabs.getBoundingClientRect();
+  const at = r.getBoundingClientRect();
+  if (at.left < box.left) tabs.scrollLeft -= box.left - at.left + 28;
+  else if (at.right > box.right) tabs.scrollLeft += at.right - box.right + 28;
+  edges();
+}
+
 function choose(next, focus) {
   if (next !== view) unpick();
   view = next;
@@ -118,8 +139,9 @@ function choose(next, focus) {
     const on = r.getAttribute('data-view') === view;
     r.setAttribute('aria-checked', String(on));
     r.tabIndex = on ? 0 : -1;
-    if (on && focus) r.focus();
+    if (on && focus) r.focus({ preventScroll: true });
   }
+  keepInView();
 }
 
 function refresh(top) {
@@ -183,6 +205,8 @@ if (root && bar) {
   });
   root.addEventListener('sj:only', (e) => onlyThese(e.detail || {}));
   document.addEventListener('sj:state', () => { counts(); empty(); });
+  tabs?.addEventListener('scroll', edges, { passive: true });
+  window.addEventListener('resize', edges);
   choose(view, false);
   refresh(false);
 }

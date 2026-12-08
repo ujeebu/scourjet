@@ -142,13 +142,31 @@ button[data-held]:disabled, input[data-held]:disabled { opacity: .4; cursor: not
 /* The row views and Complete only (wb-filters.js), every one always in view. A phone (880 px and under): the views two by
    two across the width (each column as wide as its labels need), Complete only on the line under them. A desktop: one
    line, wrapping only where the table is too narrow for it. */
-.wb-filters { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; min-inline-size: 0; }
-.wb-filters__views { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); flex: 1 1 100%; }
-.wb-filters__complete { flex: none; white-space: nowrap; }
-@media (min-width: 881px) {
-  .wb-filters { flex: 0 1 auto; }
-  .wb-filters__views { display: inline-flex; flex-wrap: wrap; flex: 0 1 auto; }
-  .wb-filters__views button { white-space: nowrap; }
+/* The row views are tabs along the table's top edge (the toolbar's last line, the chosen one underlined on its border), each
+   with its count in a pill; Complete only is a switch at the line's end. A phone (880 px and under): the switch on its own
+   line above the tabs, the tabs scrolling sideways in their line when they need more than the width. */
+.wb-filters { display: flex; flex: 1 1 100%; order: 10; align-items: center; gap: 16px; min-inline-size: 0; margin-bottom: -12px; }
+.wb-tabs { display: flex; gap: 22px; flex: 1 1 auto; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+.wb-tabs::-webkit-scrollbar { display: none; }
+.wb-tabs button { display: inline-flex; flex: none; align-items: center; gap: 7px; border: 0; border-radius: 0; background: none; padding: 9px 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--grey-ink); white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; cursor: pointer; }
+.wb-tabs button:hover { color: var(--ink); }
+.wb-tabs button[aria-checked="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.wb-tabs .n { min-width: 22px; padding: 3px 7px; border-radius: 999px; background: var(--grey-3); color: var(--ink-2); font-size: 11.5px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.wb-tabs button[aria-checked="true"] .n { background: var(--ink); color: var(--paper); }
+.wb-tabs button[data-view="cut"][aria-checked="true"] { color: var(--st-stop); box-shadow: inset 0 -2px 0 var(--st-stop); }
+.wb-tabs button[data-view="cut"][aria-checked="true"] .n { background: var(--st-stop); color: var(--paper); }
+.wb-tabs .lv-dot { margin-right: -2px; }
+.wb-tabs[data-more="end"] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 28px), transparent); }
+.wb-tabs[data-more="start"] { mask-image: linear-gradient(to left, var(--ink) calc(100% - 28px), transparent); }
+.wb-tabs[data-more="start end"] { mask-image: linear-gradient(to right, transparent, var(--ink) 28px, var(--ink) calc(100% - 28px), transparent); }
+.wb-filters__complete { flex: none; margin-left: auto; white-space: nowrap; }
+@media (max-width: 880px) {
+  .wb-filters { flex-wrap: wrap; gap: 4px; }
+  .wb-filters__complete { order: -1; flex: 1 1 100%; margin-left: 0; justify-content: flex-start; }
+  .wb-tabs { flex: 1 1 100%; gap: 14px; }
+  .wb-tabs button { gap: 6px; font-size: 12.5px; }
+  .wb-tabs .n { min-width: 20px; padding: 2px 6px; }
+  .wb-tabs__long { display: none; }
 }
 /* Complete only is a switch: a track with its knob before the label, the knob right and the track ink when on. */
 .wb-switch { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
@@ -466,6 +484,9 @@ form.inline { display: inline-flex; margin: 0; }
 .ctl-more .menu { width: 160px; }
 .wb-tb .bulk { display: inline-flex; align-items: center; gap: 8px; margin: 0; flex-basis: 100%; flex-wrap: wrap; justify-content: flex-end; }
 .wb-tb .bulk[hidden] { display: none; }
+.wb-tb .bulk .pick-all { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.wb-tb .bulk .pick-all input { margin: 0; width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; }
+.wb-tb .bulk .pick-all:has(input:disabled) { opacity: .45; cursor: default; }
 .grid td.rh .pick { margin: 0; width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; vertical-align: middle; }
 .wb.selecting .grid td.rh .rn { display: none; }
 .reviewer { margin: 0; font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
@@ -548,6 +569,10 @@ form.inline { display: inline-flex; margin: 0; }
 .field > span:first-child { font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .field input, .field textarea, .field select, .tags-src { width: 100%; border: 1px solid var(--grey-2); border-radius: 10px; background: var(--paper); padding: 7px 10px; font-size: 13px; line-height: 1.4; }
 .field textarea { resize: vertical; }
+/* A key or a setup code: typed text shown as dots, not a password field, so a browser's password manager neither fills it
+   with the saved sign-in nor offers to save it as one. Its placeholder reads plainly. */
+input.secret { -webkit-text-security: disc; }
+input.secret::placeholder { -webkit-text-security: none; }
 .field input:disabled, .field textarea:disabled, .field select:disabled { background: var(--hdr); color: var(--grey); cursor: not-allowed; }
 .field [aria-invalid="true"] { border-color: var(--ink); border-width: 1.5px; }
 .factions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -1008,6 +1033,8 @@ details.rm[open] { flex-basis: 100%; }
   .grid .ra { position: static; opacity: 1; pointer-events: auto; }
   .wb.selecting .grid td.rh { cursor: pointer; }
   .grid td.rh .pick { width: 24px; height: 24px; }
+  .wb-tb .bulk .pick-all { min-height: 40px; }
+  .wb-tb .bulk .pick-all input { width: 24px; height: 24px; }
   /* Select in the sheet's corner: a 40px target, the letters' row its height. */
   .grid { --letters-h: 41px; }
   .selmode { width: 40px; height: 40px; border-radius: 8px; }

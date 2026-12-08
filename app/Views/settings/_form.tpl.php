@@ -66,9 +66,9 @@ elseif ($tab === 'llm'):
     <?php if ($pwMsg !== null): ?><p class="msg <?= $h($pwMsg[0]) ?>" role="<?= $pwMsg[0] === 'ok' ? 'status' : 'alert' ?>"><?= $h($pwMsg[1]) ?></p><?php endif ?>
     <input type="hidden" name="_csrf" value="<?= $h(\App\Lib\Local\LocalSession::csrf()) ?>">
     <input type="text" name="username" value="admin" autocomplete="username" hidden>
-    <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>
-    <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" minlength="12" required></label>
-    <label class="field"><span>New password again</span><input type="password" name="password_again" autocomplete="new-password" minlength="12" required></label>
+    <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required readonly data-fill-on-tap></label>
+    <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" minlength="12" required readonly data-fill-on-tap></label>
+    <label class="field"><span>New password again</span><input type="password" name="password_again" autocomplete="new-password" minlength="12" required readonly data-fill-on-tap></label>
     <p class="hint">12 characters or more. Every other browser signed in is signed out.</p>
     <div class="actions"><button class="btn" type="submit" data-busy="Saving…">Change password</button></div>
   </form>

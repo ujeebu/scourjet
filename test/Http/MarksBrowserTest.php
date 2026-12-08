@@ -25,6 +25,8 @@ final class MarksBrowserTest extends TestCase
     private const WIDTHS = [[1440, 900], [390, 844]];
     private const SCROLL = 'document.documentElement.scrollWidth - document.documentElement.clientWidth';
     private const LINE = "(e => e ? e.textContent.replace(/\\s+/g, ' ').trim() : null)(document.getElementById('wb-marks'))";
+    // [the count beside the marks, Select all ticked, part ticked, off, the rows ticked]
+    private const ALL = "(a => [document.getElementById('wb-picked').textContent.trim(), a.checked, a.indeterminate, a.disabled, document.querySelectorAll('#wb-rows .pick:checked').length])(document.getElementById('wb-pick-all'))";
     private const FOUND = "+document.querySelector('.wb-filters [data-view-n=\"found\"]').textContent.replace(/,/g, '')";
     private const SETTLED = "!document.querySelector('.htmx-request, .htmx-swapping, .htmx-settling')";
 
@@ -85,7 +87,15 @@ JS;
                 ['probe' => 'found-before', 'js' => self::FOUND],
                 // Two rows cut in Select mode.
                 ['click' => '[data-select-mode]'],
+                // Select all ticks every row the view shows, and clears them again; two ticked by hand leave it part ticked.
+                ['click' => '#wb-pick-all'],
+                ['probe' => 'all-on', 'js' => self::ALL],
+                ['shot' => 'select-all'],
+                ['click' => '#wb-pick-all'],
+                ['probe' => 'all-off', 'js' => self::ALL],
                 ['js' => "(() => { const p = [...document.querySelectorAll('#wb-rows tr[data-row-id]:not([hidden]) .pick')].slice(0, 2); p.forEach(c => c.click()); return p.length; })()"],
+                ['probe' => 'all-some', 'js' => self::ALL],
+                ['shot' => 'select-some'],
                 ['click' => '#wb-bulk button[value="cut"]'],
                 ['wait' => self::LINE . " === '2 rows cut · Undo' && " . self::SETTLED],
                 ['probe' => 'line-after-bulk-cut', 'js' => self::LINE],
@@ -124,6 +134,7 @@ JS;
                 ['probe' => 'found-after-restore', 'js' => self::FOUND],
                 ['probe' => 'restored-row-marks', 'js' => "[...document.querySelectorAll('#wb-rows tr.kept')].map(tr => [...tr.querySelectorAll('.ra button')].map(b => b.getAttribute('aria-label')).join(' '))"],
                 ['click' => '[data-select-mode]'],
+                ['probe' => 'all-on-cut', 'js' => self::ALL],
                 ['probe' => 'bulk-on-cut', 'js' => "[...document.querySelectorAll('#wb-bulk button[name=\"mark\"]')].filter(b => !b.hidden).map(b => b.textContent.trim())"],
                 ['probe' => 'navigations', 'js' => 'window.sjSamePage ? 1 : 2'],
                 ['probe' => 'scroll', 'js' => self::SCROLL],
@@ -142,6 +153,10 @@ JS;
             $this->assertSame([], $p["cut-hidden-$w"], 'every row shows Cut with no hover, and none shows Keep' . $at);
             $this->assertSame('Your marks teach the next run.', $p["line-at-rest-$w"], $at);
             $this->assertSame(10, $p["found-before-$w"], $at);
+            $this->assertSame(['10 selected', true, false, false, 10], $p["all-on-$w"], 'Select all: every row in Found' . $at);
+            $this->assertSame(['0 selected', false, false, false, 0], $p["all-off-$w"], 'and cleared again' . $at);
+            $this->assertSame(['2 selected', false, true, false, 2], $p["all-some-$w"], 'two of ten: part ticked' . $at);
+            $this->assertSame(['0 selected', false, false, true, 0], $p["all-on-cut-$w"], 'an empty Cut view: nothing to select' . $at);
             $this->assertSame('2 rows cut · Undo', $p["line-after-bulk-cut-$w"], $at);
             $this->assertSame(8, $p["found-after-cut-$w"], $at);
             $this->assertSame([], array_values(array_filter((array) $p["axe-line-$w"], static fn(array $v): bool => str_contains(json_encode($v), 'wb-marks'))), 'the line and its Undo' . $at);

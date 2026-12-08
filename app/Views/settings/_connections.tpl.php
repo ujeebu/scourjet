@@ -94,7 +94,7 @@ $checkWords = static fn(string $a): string => match (Adapters::check($a)['cost']
     </div>
     <div class="fgrid" data-for="ujeebu serper serpapi scrapingbee zenrows zyte scraperapi firecrawl brightdata anthropic openai compatible">
       <label class="field"><span>API key</span>
-        <input type="password" name="key" autocomplete="off" placeholder="Paste the key (optional for an endpoint on your own machine)"<?= $inv('key') ?>>
+        <input type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="key" placeholder="Paste the key (optional for an endpoint on your own machine)"<?= $inv('key') ?>>
         <?= $err('key') ?>
       </label>
       <label class="field"><span>Or the environment variable that holds it</span>

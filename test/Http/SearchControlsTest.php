@@ -514,9 +514,9 @@ class SearchControlsTest extends ScourjetHttpTestCase
         // restored too; Confirmed those with nothing left unconfirmed (a row the person restored is: they vouched for it).
         $this->assertStringNotContainsString('data-view="kept"', $page);
         $this->assertStringNotContainsString('Kept by you', $page);
-        $this->assertSame(1, preg_match('#data-view="found"[^>]*>Found&nbsp;·&nbsp;<span class="n" data-view-n="found">3</span>#', $page), 'the pending row, the kept one and the partly confirmed one');
-        $this->assertSame(1, preg_match('#data-view="confirmed"[^>]*>Confirmed&nbsp;·&nbsp;<span class="n" data-view-n="confirmed">2</span>#', $page));
-        $this->assertSame(1, preg_match('#data-view="partly"[^>]*><span class="lv-dot" aria-hidden="true"></span>Partly confirmed&nbsp;·&nbsp;<span class="n" data-view-n="partly">1</span>#', $page));
+        $this->assertSame(1, preg_match('#data-view="found"[^>]*>Found <span class="n" data-view-n="found">3</span>#', $page), 'the pending row, the kept one and the partly confirmed one');
+        $this->assertSame(1, preg_match('#data-view="confirmed"[^>]*>Confirmed <span class="n" data-view-n="confirmed">2</span>#', $page));
+        $this->assertSame(1, preg_match('#data-view="partly"[^>]*><span class="lv-dot" aria-hidden="true"></span><span>Partly<span class="wb-tabs__long"> confirmed</span></span> <span class="n" data-view-n="partly">1</span>#', $page));
 
         // A mark's answer has the row again, out of band, with the same buttons.
         $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$pending], 'mark' => 'cut'])->assertOk()->getBody();
@@ -654,7 +654,8 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $this->addRow($id, 'Dr Amal');
         $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
         $this->assertSame(1, preg_match('#<form[^>]*id="wb-bulk".*?</form>#s', $body, $form), 'the bulk bar is on the page');
-        $this->assertStringNotContainsString('<input', $form[0], "Cut selected asks why in the reason picker (workbook.js), as a row's Cut does");
+        $this->assertStringContainsString('<input type="checkbox" id="wb-pick-all">', $form[0], 'Select all, the one box in the bar');
+        $this->assertStringNotContainsString('<input', str_replace('<input type="checkbox" id="wb-pick-all">', '', $form[0]), "Cut selected asks why in the reason picker (workbook.js), as a row's Cut does");
         $this->assertStringContainsString('id="wb-why"', $body);
     }
 

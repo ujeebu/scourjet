@@ -19,7 +19,7 @@ $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8')
   <form method="post" action="/setup/token" id="setup-token-form">
     <input type="hidden" name="_csrf" value="<?= $h($csrf) ?>">
     <label class="field"><span>Setup code</span>
-      <input type="password" name="token" autocomplete="off" spellcheck="false" required aria-describedby="setup-token-hint">
+      <input type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="token" required aria-describedby="setup-token-hint">
     </label>
     <p class="hint" id="setup-token-hint">The link the installer printed fills this in. For a new code, run <code>scourjet setup:token</code> on this machine.</p>
     <button class="btn wide" type="submit" data-busy="Checking…">Continue</button>

@@ -57,7 +57,7 @@ $onCount = count(array_filter($apis, $isOn));
         <?php if ($keyed): ?>
         <div class="srcs-key">
           <label class="field"><span><?= $api->keyRequired() ? 'Key' : 'Key (optional)' ?></span>
-            <input type="password" name="key[<?= $h($id) ?>]" autocomplete="off" spellcheck="false"
+            <input type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="key[<?= $h($id) ?>]"
               placeholder="<?= $keySource === 'settings' ? $h('Saved ' . $dataSources->keyPreview($api) . ': paste a new one to change it') : 'Paste the key' ?>"<?= $inv('key.' . $id) ?>>
             <?= $err('key.' . $id) ?>
           </label>

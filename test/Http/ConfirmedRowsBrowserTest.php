@@ -115,7 +115,7 @@ final class ConfirmedRowsBrowserTest extends TestCase
             $at = ' at ' . $w . ': ' . $o;
             $this->assertSame('12 rows · 9 confirmed', $p["toolbar-$w"], $at);
             $this->assertStringContainsString('12 rows, 9 confirmed, 6 complete', $p["run-block-$w"], 'the run says it the same way' . $at);
-            $this->assertSame(['Found · 12', 'Confirmed · 9', 'Partly confirmed · 3', 'Cut · 2'], $p["views-$w"], 'the rows not confirmed are found rows' . $at);
+            $this->assertSame(['Found 12', 'Confirmed 9', 'Partly confirmed 3', 'Cut 2'], $p["views-$w"], 'the rows not confirmed are found rows' . $at);
             $this->assertSame([12, 3], [$p["shown-found-$w"], $p["marked-cells-$w"]], 'each marked on its cell' . $at);
             $this->assertSame('Partly confirmed. ' . $reason, $p["row-tip-$w"], $at);
             $this->assertSame([false, $reason, true], $p["mark-open-$w"], 'the cell picked: its reason, in plain words' . $at);
@@ -123,7 +123,7 @@ final class ConfirmedRowsBrowserTest extends TestCase
             $this->assertSame(array_fill(0, 3, 'Note about this row,Confirm,Cut'), $p["partly-acts-$w"], $at);
             $this->assertSame([['Confirmed rows 9', true], ['All rows 12', false]], $p["export-choice-$w"], 'the confirmed rows first' . $at);
             $this->assertTrue($p["export-in-window-$w"], $at);
-            $this->assertSame(['12 rows · 10 confirmed', ['Found · 12', 'Confirmed · 10', 'Partly confirmed · 2', 'Cut · 2'], 0], $p["after-confirm-$w"], 'confirmed in place' . $at);
+            $this->assertSame(['12 rows · 10 confirmed', ['Found 12', 'Confirmed 10', 'Partly confirmed 2', 'Cut 2'], 0], $p["after-confirm-$w"], 'confirmed in place' . $at);
             $this->assertSame([1, 0, []], [$p["navigations-$w"], $p["scroll-$w"], $p["copy-$w"]], $at);
         }
     }

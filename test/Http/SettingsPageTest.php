@@ -421,4 +421,12 @@ class SettingsPageTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('data-val="claude-sonnet-4-6"', $body);
         $this->assertStringContainsString('data-val="gpt-6-luna"', $body);
     }
+
+    public function test_a_key_field_is_masked_text_so_a_browser_fills_no_saved_sign_in_into_it(): void
+    {
+        $html = $this->get('/settings?tab=providers')->assertOk()->getBody();
+        $this->assertSame(1, preg_match('~<input [^>]*name="key"[^>]*>~', $html, $key), 'the connection form\'s key');
+        $this->assertStringContainsString('type="text" class="secret" autocomplete="off"', $key[0]);
+        $this->assertStringNotContainsString('type="password"', $html, 'no password field: a password manager would fill the Name and the key with the sign-in');
+    }
 }

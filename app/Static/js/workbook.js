@@ -602,6 +602,14 @@
     else Array.prototype.slice.call(body.querySelectorAll('td.rh .pick')).forEach(function (b) { b.remove(); });
     var n = body.querySelectorAll('td.rh .pick:checked').length;
     if ($('wb-picked')) $('wb-picked').textContent = fmt(n) + ' selected';
+    // Select all speaks for the rows the view shows: ticked when each is, part ticked when some are, off with none to show.
+    var all = $('wb-pick-all');
+    if (all) {
+      var shown = visibleRows(), on = shown.filter(function (tr) { return tr.querySelector('td.rh .pick:checked'); }).length;
+      all.checked = on > 0 && on === shown.length;
+      all.indeterminate = on > 0 && on < shown.length;
+      all.disabled = !shown.length;
+    }
     var bulk = $('wb-bulk');
     // With no row picked the marks are off: aria-disabled, so Cut selected keeps the focus its question gives back (a click on
     // one sends nothing: the reason picker's click handler). Kept under a hold while the search plans (sj.js sjHold), put back with it.
@@ -628,7 +636,19 @@
     var d = e.key === 'Escape' && e.target.closest && e.target.closest('details.ctl-more[open]');
     if (d) { d.open = false; var s = d.querySelector('summary'); if (s) s.focus(); }
   });
-  root.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('pick')) syncPicks(); });
+  root.addEventListener('change', function (e) {
+    if (e.target.id === 'wb-pick-all') {   // every row the view shows, ticked or cleared
+      var to = e.target.checked;
+      visibleRows().forEach(function (tr) { var p = tr.querySelector('td.rh .pick'); if (p) p.checked = to; });
+      syncPicks();
+      return;
+    }
+    if (e.target.classList && e.target.classList.contains('pick')) syncPicks();
+  });
+  // The rows the view shows change with the view (wb-filters.js: sj:view) and as rows come (sj:rows, hidden or shown there
+  // after this): Select all follows.
+  root.addEventListener('sj:view', function () { if (selecting) syncPicks(); });
+  root.addEventListener('sj:rows', function () { if (selecting) setTimeout(syncPicks, 0); });
 
   // ---- the reason picker after a cut ----
   // Clicking ✕ saves the cut right away, then a small picker asks why: the five reasons as chips

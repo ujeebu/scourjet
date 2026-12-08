@@ -104,15 +104,18 @@ $exportNote = $choice
       <?php $state('toolbar') ?>
       <span class="live-conn" id="wb-conn" role="status" hidden></span>
       <span class="grow"></span>
-      <?php /* The row views, one at a time, and Complete only with any of them (wb-filters.js). Confirmed and Partly confirmed
-               (RowConfirmation) show while a row is partly confirmed: Found is both otherwise. */ ?>
+      <?php /* The row views as tabs along the table's top edge, each with its count, one at a time, and Complete only (a switch)
+               with any of them (wb-filters.js). Confirmed and Partly confirmed (RowConfirmation) show while a row is partly
+               confirmed: Found is both otherwise. */ ?>
       <div class="wb-filters" role="group" aria-label="Which rows to show">
-        <span class="seg wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'confirmed' => 'Confirmed', 'partly' => 'Partly confirmed', 'cut' => 'Cut'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= in_array($v, ['confirmed', 'partly'], true) && $viewN['partly'] === 0 && !$on ? ' hidden' : '' ?>><?= $v === 'partly' ? '<span class="lv-dot" aria-hidden="true"></span>' : '' ?><?= $label ?>&nbsp;·&nbsp;<?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
+        <span class="wb-tabs wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'confirmed' => 'Confirmed', 'partly' => '<span>Partly<span class="wb-tabs__long"> confirmed</span></span>', 'cut' => 'Cut'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= in_array($v, ['confirmed', 'partly'], true) && $viewN['partly'] === 0 && !$on ? ' hidden' : '' ?>><?= $v === 'partly' ? '<span class="lv-dot" aria-hidden="true"></span>' : '' ?><?= $label ?> <?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
         <button class="wb-switch wb-filters__complete" type="button" aria-pressed="false" data-complete-only><span class="wb-switch__track" aria-hidden="true"></span>Complete only</button>
       </div>
       <?php /* Adding a column is the command center's (the Columns pane, /add: spec item 21); the table keeps which columns show. */ ?>
       <?php if (!$wb['zero']) { $mode = 'cols'; include $view . '_column_menu.tpl.php'; } ?>
       <form class="bulk" id="wb-bulk" method="post" action="/datasets/<?= $h($id) ?>/rows/mark" hx-post="/datasets/<?= $h($id) ?>/rows/mark" hx-target="#wb-state" hx-swap="outerHTML" hidden>
+        <?php /* Select all: every row the view shows, ticked or cleared at once; part ticked while some are (workbook.js). */ ?>
+        <label class="pick-all"><input type="checkbox" id="wb-pick-all">Select all</label>
         <span class="hint" id="wb-picked" aria-live="polite">0 selected</span>
         <?php /* The view on screen picks the marks (wb-filters.js): Cut on Found, Confirmed and Partly confirmed, Restore on Cut (the
                  rows back, locked: no reason asked). Cut selected asks why once its cut is saved (workbook.js's reason picker). */ ?>
