@@ -54,6 +54,10 @@ class LocalSetupBrowserTest extends TestCase
             $this->assertSame('Ujeebu accepts this key: 4,800 credits left.', $out['checkUjeebu']);
             $this->assertFalse($out['keyShown'], 'the key typed is never shown back');
             $this->assertSame(['block-scrapingbee', 'block-c_anthropic'], $out['chooseKeys'], 'ScrapingBee for search and pages: one key; the AI\'s');
+            $this->assertSame([[['Search the web', 'block-scrapingbee'], ['The AI', 'block-c_anthropic']], ['Reads pages with the ScrapingBee key above.']],
+                $out['chooseSame'], 'one provider for both: its key under Search the web, Read pages says it uses it');
+            $this->assertSame([[['Search the web', 'block-c_ujeebu'], ['Read pages', 'block-scrapingbee'], ['The AI', 'block-c_anthropic']], []],
+                $out['chooseMixed'], 'each key in the section its provider was chosen in');
             $this->assertTrue($out['limitPaid'], 'a paid AI shows the monthly AI limit');
             $this->assertSame([false, true], $out['limitCompatibleEmpty'], 'an empty endpoint (the localhost placeholder) is a model of your own: no limit');
             $this->assertSame([true, false], $out['limitPublic'], 'a public endpoint shows the limit and unticks the box the page ticked');

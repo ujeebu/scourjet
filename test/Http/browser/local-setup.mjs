@@ -88,7 +88,16 @@ try {
   // Choose providers: a page API chosen for search and for pages shows one key block, its own.
   await js(`['input[name=mode][value=choose]', 'input[name=search][value=scrapingbee]', 'input[name=pages][value=scrapingbee]'].forEach(q => document.querySelector(q).click()), true`);
   out.chooseKeys = await js(`[...document.querySelectorAll('#keys-form .lkey-one')].filter(e => e.offsetParent !== null).map(e => e.id)`);
+  // Each key sits in the section its provider was chosen in: [the visible key's section, its id] each, and the notes shown.
+  const keyPlaces = `[...document.querySelectorAll('#keys-form .lkey-one')].filter(e => e.offsetParent !== null)
+    .map(e => [e.closest('fieldset').querySelector('legend').textContent.trim(), e.id])`;
+  const notesShown = `[...document.querySelectorAll('#keys-form [data-same]')].filter(e => e.offsetParent !== null).map(e => e.textContent.trim())`;
+  out.chooseSame = [await js(keyPlaces), await js(notesShown)];
   await step('keys-choose');
+  await js(`document.querySelector('input[name=search][value=ujeebu]').click(), true`);
+  out.chooseMixed = [await js(keyPlaces), await js(notesShown)];
+  await step('keys-choose-mixed');
+  await js(`document.querySelector('input[name=search][value=scrapingbee]').click(), true`);
   // The monthly AI limit: shown for a paid AI, hidden for a model on your own hardware (it costs nothing), shown again after.
   const limitShown = `(() => { const b = document.querySelector('[data-ai-limit]'); return !!b && b.offsetParent !== null && !b.querySelector('input').disabled; })()`;
   out.limitPaid = await js(limitShown);

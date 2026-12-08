@@ -3,8 +3,9 @@
  * Setup, step 2 of 3: the providers and the monthly AI limit, in one form. Recommended: Ujeebu (search, pages, JavaScript
  * pages, crawls) and Anthropic (the AI). Or Choose providers: search (SetupController::SEARCH: Ujeebu, Serper, SerpApi,
  * ScrapingBee, Firecrawl, Bright Data, none), pages (SetupController::PAGES: Ujeebu, ScrapingBee, ZenRows, Zyte API,
- * ScraperAPI, Firecrawl, Bright Data, the built-in fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). A
- * provider chosen for both shows one key. Each key has its check, on click
+ * ScraperAPI, Firecrawl, Bright Data, the built-in fetcher) and the AI (Anthropic, OpenAI, an OpenAI-compatible endpoint with its models). Each
+ * key shows in the section its provider was chosen in: one that searches and reads pages shows its one key under Search the
+ * web when chosen there (Read pages then says it reads with that key), else under Read pages. Each key has its check, on click
  * only, the button saying whether it is free or uses a credit (POST /first-run/check/<provider>). "Later" goes on without
  * them. A saved key is never shown back. Each provider's icon stands before its name in the choices and the key blocks
  * (ProviderIcons). Vars ($vv): errors, mode, search, pages, ai, have, endpoint, plannerModel,
@@ -66,16 +67,22 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
         : $radio('search', $a, $search, $a === 'serper' ? 'Serper (web, maps and news)' : Adapters::label($a), $a) ?><?php endforeach ?></div>
       <div data-pick="search" data-value="serper"><?= $key('serper', 'Google results: web, maps and news.') ?></div>
       <div data-pick="search" data-value="serpapi"><?= $key('serpapi', 'Google results: web, news, maps, jobs and videos.') ?></div>
+      <div data-slot="search"></div>
       <p class="lkey-note" data-pick="search" data-value="none"><?= $h(\App\Lib\Settings\Routing::NO_SEARCH) ?></p>
     </fieldset>
 
     <fieldset class="lkey" data-mode="choose">
       <legend>Read pages</legend>
       <div class="lchoice"><?php foreach (\App\Controllers\SetupController::PAGES as $a): ?><?= $radio('pages', $a, $pages, $a === 'builtin' ? 'The built-in fetcher (free)' : Adapters::label($a), $a) ?><?php endforeach ?></div>
-      <div data-pick="pages search" data-value="ujeebu"><?= $key('ujeebu', 'Searches and reads pages, JavaScript and crawls included.', 'c_ujeebu') ?></div>
-      <div data-pick="pages search" data-value="scrapingbee"><?= $key('scrapingbee', 'Reads pages, rendering JavaScript when a page needs it, and searches Google: web and news.') ?></div>
-      <div data-pick="pages search" data-value="firecrawl"><?= $key('firecrawl', 'Reads every page rendered, and searches the web and news.') ?></div>
-      <div data-pick="pages search" data-value="brightdata"><?= $key('brightdata', 'Reads pages with its Web Unlocker API and searches Google with its SERP API: web, news, maps and videos. Your zones named web_unlocker1 and serp_api1; others in Settings, Providers.') ?></div>
+      <div data-slot="pages">
+        <div data-pick="pages search" data-value="ujeebu" data-both><?= $key('ujeebu', 'Searches and reads pages, JavaScript and crawls included.', 'c_ujeebu') ?></div>
+        <div data-pick="pages search" data-value="scrapingbee" data-both><?= $key('scrapingbee', 'Reads pages, rendering JavaScript when a page needs it, and searches Google: web and news.') ?></div>
+        <div data-pick="pages search" data-value="firecrawl" data-both><?= $key('firecrawl', 'Reads every page rendered, and searches the web and news.') ?></div>
+        <div data-pick="pages search" data-value="brightdata" data-both><?= $key('brightdata', 'Reads pages with its Web Unlocker API and searches Google with its SERP API: web, news, maps and videos. Your zones named web_unlocker1 and serp_api1; others in Settings, Providers.') ?></div>
+      </div>
+      <?php foreach (['ujeebu', 'scrapingbee', 'firecrawl', 'brightdata'] as $a): ?>
+      <p class="lkey-note" data-same="<?= $a ?>" hidden><?= $h('Reads pages with the ' . Adapters::label($a) . ' key above.') ?></p>
+      <?php endforeach ?>
       <div data-pick="pages" data-value="zenrows"><?= $key('zenrows', 'Reads pages, rendering JavaScript when a page needs it.') ?></div>
       <div data-pick="pages" data-value="zyte"><?= $key('zyte', 'Reads pages, in a browser when a page needs its JavaScript.') ?></div>
       <div data-pick="pages" data-value="scraperapi"><?= $key('scraperapi', 'Reads pages, rendering JavaScript when a page needs it.') ?></div>
@@ -129,6 +136,17 @@ $radio = static fn(string $name, string $value, string $current, string $label, 
     function show() {
       var mode = val('mode');
       form.querySelectorAll('[data-mode]').forEach(function (el) { el.hidden = el.getAttribute('data-mode') !== mode; el.disabled = el.hidden; });
+      // A provider that both searches and reads pages has one key, shown where it was chosen: under Search the web when it
+      // searches (Read pages then says it uses that key), else under Read pages.
+      var slots = { search: form.querySelector('[data-slot="search"]'), pages: form.querySelector('[data-slot="pages"]') };
+      form.querySelectorAll('[data-both]').forEach(function (el) {
+        var home = val('search') === el.getAttribute('data-value') ? slots.search : slots.pages;
+        if (home && el.parentNode !== home) home.appendChild(el);
+      });
+      form.querySelectorAll('[data-same]').forEach(function (el) {
+        var want = el.getAttribute('data-same');
+        el.hidden = !(val('search') === want && val('pages') === want);
+      });
       form.querySelectorAll('[data-pick]').forEach(function (el) {
         var want = el.getAttribute('data-value');
         el.hidden = !el.getAttribute('data-pick').split(' ').some(function (n) { return val(n) === want; });
