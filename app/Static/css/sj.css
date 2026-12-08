@@ -150,7 +150,16 @@ button[data-held]:disabled, input[data-held]:disabled { opacity: .4; cursor: not
   .wb-filters__views { display: inline-flex; flex-wrap: wrap; flex: 0 1 auto; }
   .wb-filters__views button { white-space: nowrap; }
 }
-.wb-filters__complete[aria-pressed="true"] { background: var(--st-run-bg); color: var(--st-run); border-color: var(--st-run); }
+/* Complete only is a switch: a track with its knob before the label, the knob right and the track ink when on. */
+.wb-switch { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.wb-switch__track { position: relative; flex: none; width: 30px; height: 18px; border-radius: 9px; background: var(--grey); transition: background-color .15s ease; }
+.wb-switch__track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); transition: transform .15s ease; }
+.wb-switch:hover:not(:disabled):not([aria-pressed="true"]) .wb-switch__track { background: var(--grey-ink); }
+.wb-switch[aria-pressed="true"] { color: var(--ink); }
+.wb-switch[aria-pressed="true"] .wb-switch__track { background: var(--ink); }
+.wb-switch[aria-pressed="true"] .wb-switch__track::after { transform: translateX(12px); }
+.wb-switch:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .wb-switch__track, .wb-switch__track::after { transition: none; } }
 .fx { display: flex; border-bottom: 1px solid var(--grid); font-size: 12.5px; }
 .fx .ref { width: 62px; padding: 5px 10px; border-right: 1px solid var(--grid); font-family: var(--font); color: var(--grey); }
 .fx .lbl { padding: 5px 10px; border-right: 1px solid var(--grid); color: var(--grey); }

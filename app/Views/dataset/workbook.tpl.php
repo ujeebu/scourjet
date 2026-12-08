@@ -108,7 +108,7 @@ $exportNote = $choice
                (RowConfirmation) show while a row is partly confirmed: Found is both otherwise. */ ?>
       <div class="wb-filters" role="group" aria-label="Which rows to show">
         <span class="seg wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'confirmed' => 'Confirmed', 'partly' => 'Partly confirmed', 'cut' => 'Cut'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= in_array($v, ['confirmed', 'partly'], true) && $viewN['partly'] === 0 && !$on ? ' hidden' : '' ?>><?= $v === 'partly' ? '<span class="lv-dot" aria-hidden="true"></span>' : '' ?><?= $label ?>&nbsp;·&nbsp;<?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
-        <button class="btn ghost sm wb-filters__complete" type="button" aria-pressed="false" data-complete-only>Complete only</button>
+        <button class="wb-switch wb-filters__complete" type="button" aria-pressed="false" data-complete-only><span class="wb-switch__track" aria-hidden="true"></span>Complete only</button>
       </div>
       <?php /* Adding a column is the command center's (the Columns pane, /add: spec item 21); the table keeps which columns show. */ ?>
       <?php if (!$wb['zero']) { $mode = 'cols'; include $view . '_column_menu.tpl.php'; } ?>
