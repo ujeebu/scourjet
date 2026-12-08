@@ -683,35 +683,10 @@ final class Workbook
         $this->ledger->forget();
     }
 
-    /**
-     * The self-check's steer note, null when it changed nothing, or when its changes wait as proposals instead (its record's
-     * `proposed`: the card says them, and nothing was adjusted to undo).
-     *
-     * @param list<Run> $runs the dataset's runs: the note names the run it followed by its number on screen
-     * @return ?array{note: string, undone: bool, key: string, dismissed: bool}
-     */
-    private static function adjusted(Dataset $ds, array $runs = []): ?array
-    {
-        $c = (array) ($ds->stats['self_check'] ?? []);
-        $note = trim((string) ($c['note'] ?? ''));
-        if ($note === '' || array_key_exists('proposed', $c)) { return null; }
-        // "Adjusted after pass 1:" (the engine's words: the search's first pass) says the run's number on screen.
-        $first = self::selfCheckRun($ds, $runs);
-        $note = (string) preg_replace('/^Adjusted after pass \d+:/', $first !== null ? 'Adjusted after run ' . $first . ':' : 'Adjusted after the first run:', $note);
-        $key = 'adjusted:' . (string) ($c['search_id'] ?? '') . ':' . (string) ($c['pass'] ?? '');
-        // The run its changes apply to (the one after the run it followed), and whether that run has started (then OK hides it).
-        $forRun = $first !== null ? $first + 1 : null;
-        $applied = $first !== null && array_filter($runs, static fn(Run $r): bool => $r->cycle > $first) !== [];
-        return ['note' => $note, 'undone' => !empty($c['undone']), 'key' => $key, 'dismissed' => self::dismissed($ds, $key),
-            'forRun' => $forRun, 'applied' => $applied];
-    }
-
-    /** The run the self-check followed, by its number on screen (its search's first), null when that run is not there. @param list<Run> $runs */
+    /** The run the self-check followed, by its number on screen (its search's first, a first look aside), null when that run is not there. @param list<Run> $runs */
     private static function selfCheckRun(Dataset $ds, array $runs): ?int
     {
-        $search = $ds->stats['self_check']['search_id'] ?? false;
-        $first = array_filter($runs, static fn(Run $r): bool => ($r->summary['search_id'] ?? null) === $search);
-        return $first !== [] ? min(array_map(static fn(Run $r): int => $r->cycle, $first)) : null;
+        return AdjustedRules::place((string) ($ds->stats['self_check']['search_id'] ?? ''), $runs)['after'];
     }
 
     /** @return ?array{note: string, key: string, dismissed: bool} what the marks' reading left out, null when nothing */
@@ -891,8 +866,12 @@ final class Workbook
             'elapsed'    => $elapsed,
             'elapsedLive' => $passLive,
             'zero'       => $zero,
-            // The planner's adjustments after pass 1 (SelfCheck): the steer note, and whether the user undid them.
-            'adjusted'   => self::adjusted($ds, $runs),
+            // The rules the self-check adjusted after this search's first run (AdjustedRules), until the run after it starts:
+            // the plan card says them with Undo. Nothing asks for an OK.
+            'adjusted'   => AdjustedRules::pending($ds, $runs),
+            // While that run runs: the command center's line in its block, "Run 4 looks for more rows with rules adjusted
+            // after run 3.", with what changed (gone when it ends).
+            'runAdjusted' => AdjustedRules::live($ds, $runs),
             // What the reading of the person's marks left out (a rule on a column the search lacks), said once until OK.
             'steeringSaid' => self::steeringSaid($ds),
             // The steering read again from the person's own marks and words (ReviewWorkflow::interpretMarksIfChanged), said once,
@@ -936,7 +915,7 @@ final class Workbook
             'dupes'      => DuplicateCheck::count($ds, $rows),
         ];
         $vm['signature'] = md5(json_encode([$status, $vm['queued'], $step['n'] ?? 0, $vm['stopReason'], $vm['error'], $vm['pending'], $look['state'] ?? null, $passes, $vm['credits'], $zero, $vm['weekly'], $cut, $vm['weakest'],
-            $vm['perRow'], $spend['signature'], $spend['next'], $ready['estimate'] ?? null, $vm['adjusted'], $passStart, $vm['slotsBusy'], $runNo, array_map(static fn(array $n): array => [$n['id'], $n['run']], $notes),
+            $vm['perRow'], $spend['signature'], $spend['next'], $ready['estimate'] ?? null, $vm['adjusted'], $vm['runAdjusted'], $passStart, $vm['slotsBusy'], $runNo, array_map(static fn(array $n): array => [$n['id'], $n['run']], $notes),
             $vm['dupes'],
             // The run's time limit the plan card says (changed in Setup, the card in the feed follows).
             TimeLimit::ofBudget($ds->budget),

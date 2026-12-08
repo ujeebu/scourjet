@@ -1222,9 +1222,9 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $this->get('/datasets/' . $id)->assertOk()->assertDontSee('class="reviewer"');
     }
 
-    // ── The planner's adjustments after pass 1 ────────────────────────────────
+    // ── The rules the self-check adjusted after run 1 (AdjustedRulesPageTest has the whole story) ──
 
-    /** A search whose self-check after pass 1 added a search (as SelfCheck records it). */
+    /** A search whose self-check after its first run added a search (as SelfCheck records it), run 1 not stored. */
     private function adjusted(): string
     {
         $id = $this->seed(['status' => 'running']);
@@ -1237,23 +1237,13 @@ class SearchControlsTest extends ScourjetHttpTestCase
         return $id;
     }
 
-    public function test_the_adjustments_after_pass_one_show_as_a_steer_note_with_undo(): void
+    public function test_the_adjustments_ask_for_nothing_on_the_page(): void
     {
         $id = $this->adjusted();
         $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
-        $this->assertMatchesRegularExpression('#<div id="wb-adjusted" class="msg info act" role="status"[^>]*>\s*<span>Adjusted after the first run: added 1 search \(clinic websites casablanca\)\.#', $body);
-        $this->assertStringContainsString('action="/datasets/' . $id . '/adjustments/undo"', $body);
-    }
-
-    public function test_a_long_adjustment_note_shows_its_head_and_opens_the_list_on_demand(): void
-    {
-        $id = $this->adjusted();
-        $long = 'Adjusted after pass 1: added 5 searches (tech conference 2027 Europe ticket price cost, tech conference 2027 Europe official website, '
-            . '2027 European tech summit registration fee, tech events Europe 2027 admission price, conference 2027 Europe how much cost).';
-        $this->svc->patchDataset($id, static fn(Dataset $d): array => ['stats' => array_replace_recursive($d->stats, ['self_check' => ['note' => $long]])]);
-        $body = $this->get('/datasets/' . $id)->assertOk()->getBody();
-        $this->assertMatchesRegularExpression('#<details class="adj-note"><summary>Adjusted after the first run\. <span class="adj-more">See what changed</span></summary><p dir="auto">Added 5 searches \(tech conference 2027 Europe ticket price cost, .*how much cost\)\.</p></details>#', $body);
-        $this->assertStringContainsString('action="/datasets/' . $id . '/adjustments/undo"', $body, 'Undo stays next to it');
+        $this->assertStringNotContainsString('id="wb-adjusted"', $body, 'no notice with Undo and OK');
+        $this->assertStringNotContainsString('Adjusted after', $body);
+        $this->assertStringNotContainsString('name="key" value="adjusted:', $body);
     }
 
     public function test_undo_takes_the_adjustments_back_and_says_so(): void
@@ -1262,13 +1252,13 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $body = $this->htmx('/datasets/' . $id . '/adjustments/undo')->assertOk()->getBody();
         $this->assertSame(['dentists casablanca'], $this->svc->approvedPlan($id)->body['queries']);
         $this->assertTrue($this->svc->getDataset($id)->stats['self_check']['undone']);
-        $this->assertStringContainsString('Undone: the search runs as planned from the next run.', $body);
+        $this->assertStringContainsString('Undone: the search runs as planned from the next run.', $body, 'on the plan card it was pressed on');
         $this->assertStringNotContainsString('/adjustments/undo', $body);
     }
 
     public function test_no_steer_note_without_adjustments(): void
     {
         $id = $this->seed(['status' => 'running']);
-        $this->get('/datasets/' . $id)->assertOk()->assertDontSee('Adjusted after pass');
+        $this->get('/datasets/' . $id)->assertOk()->assertDontSee('Adjusted after pass')->assertDontSee('Rules adjusted');
     }
 }

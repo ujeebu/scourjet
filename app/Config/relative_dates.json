@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "about": "Words of a date a page writes relative to when it was read ('4 days ago', 'Posted yesterday', '30+ days ago', 'il y a 2 semaines', 'hace 3 meses'), by language (Language\\Vocabulary), read by Validators\\RelativeDate as [lead] [ago_before] [more] <count> [+] <unit> [ago_after], or [lead] today / yesterday. 'lead': the words a value may start with (Posted, Active); 'ago_before' and 'ago_after': the word that makes a count an age, before it (il y a, hace) or after its unit (ago), one of them always written; 'more': a count it is at least ('more than 30 days ago'); 'one': a count written as a word ('an hour ago'); 'today': the day it was read ('just posted'); 'yesterday': the day before; minute to year: the units. Matched whole, case and accents ignored. Data, not code: add words and languages here.",
+  "categories": {
+    "lead": {
+      "en": ["posted", "reposted", "active", "employer active", "published"],
+      "fr": ["publié", "publiée", "mis en ligne", "mise en ligne", "actif", "active"],
+      "es": ["publicado", "publicada", "activo", "activa"]
+    },
+    "ago_before": {
+      "fr": ["il y a"],
+      "es": ["hace"]
+    },
+    "ago_after": {
+      "en": ["ago"]
+    },
+    "more": {
+      "en": ["more than", "over"],
+      "fr": ["plus de"],
+      "es": ["más de"]
+    },
+    "one": {
+      "en": ["a", "an", "one"],
+      "fr": ["un", "une"],
+      "es": ["un", "uno", "una"]
+    },
+    "today": {
+      "en": ["today", "just posted", "just now"],
+      "fr": ["aujourd'hui", "à l'instant"],
+      "es": ["hoy", "justo ahora", "recién publicado"]
+    },
+    "yesterday": {
+      "en": ["yesterday"],
+      "fr": ["hier"],
+      "es": ["ayer"]
+    },
+    "minute": {
+      "en": ["minute", "minutes", "min", "mins"],
+      "fr": ["minute", "minutes", "min", "mn"],
+      "es": ["minuto", "minutos", "min"]
+    },
+    "hour": {
+      "en": ["hour", "hours", "hr", "hrs", "h"],
+      "fr": ["heure", "heures", "h"],
+      "es": ["hora", "horas", "h"]
+    },
+    "day": {
+      "en": ["day", "days", "d"],
+      "fr": ["jour", "jours", "j"],
+      "es": ["día", "días", "d"]
+    },
+    "week": {
+      "en": ["week", "weeks", "wk", "wks", "w"],
+      "fr": ["semaine", "semaines", "sem"],
+      "es": ["semana", "semanas", "sem"]
+    },
+    "month": {
+      "en": ["month", "months", "mo", "mos", "mth", "mths"],
+      "fr": ["mois"],
+      "es": ["mes", "meses"]
+    },
+    "year": {
+      "en": ["year", "years", "yr", "yrs", "y"],
+      "fr": ["an", "ans", "année", "années"],
+      "es": ["año", "años"]
+    }
+  }
+}

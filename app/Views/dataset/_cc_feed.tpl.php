@@ -29,9 +29,18 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
         : [$h((string) $it['state']), $h($n($it['rows'], 'row', 'rows') . ', ' . number_format($it['complete']) . ' complete')];
     $runName = (string) ($it['name'] ?? 'Run ' . (int) $it['n']);
     $spend = (string) ($it['spend'] ?? '');
+    // The run that looks for more rows with the rules adjusted after the run before it says so while it runs, with what
+    // changed under it, and asks nothing (AdjustedRules::live); once it ends the line goes (Details, Runs keeps it).
+    $adj = $it['live'] && is_array($ra = $wb['runAdjusted'] ?? null) && ($ra['runId'] ?? '') === $it['id'] ? $ra : null;
   ?>
     <section class="cc-run<?= $it['live'] ? ' live' : '' ?>" id="cc-run-<?= $h($it['id']) ?>" data-run-id="<?= $h($it['id']) ?>" data-run-n="<?= (int) $it['n'] ?>" aria-label="<?= $h($runName) ?>">
       <p class="cc-run-h"><?php if ($it['live']): ?><span class="dot run" aria-hidden="true"></span><?php endif ?><b><?= $h($runName) ?></b> <span><?= implode(' · ', $parts) ?><?php if ($spend !== ''): ?> · <span data-cc-run-spend><?= $h($spend) ?></span><?php endif ?></span></p>
+      <?php if ($adj !== null): ?>
+      <div class="cc-run-adj" data-cc-adjusted>
+        <p><?= $h(\App\Lib\Harvester\Service\AdjustedRules::liveLine((int) $adj['run'], $adj['after'])) ?></p>
+        <details class="adj-what"><summary>What changed</summary><ul><?php foreach ($adj['changes'] as $c): ?><li dir="auto"><?= $h($c) ?></li><?php endforeach ?></ul></details>
+      </div>
+      <?php endif ?>
       <?php if ($it['live']): ?>
       <ul class="cc-lines" data-cc-lines><?php foreach ($it['lines'] as $l): ?><li dir="auto"<?= $l['err'] ? ' class="err"' : '' ?> data-seq="<?= (int) $l['seq'] ?>"><?= $h(mb_strimwidth($l['msg'], 0, 140, '…')) ?></li><?php endforeach ?></ul>
       <?php endif ?>
@@ -52,8 +61,8 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
     </div>
   <?php endif ?>
 <?php endforeach ?>
-<?php /* What the workbook used to say about the search: the self-check's note, the leads, the competitor-research warning, nothing found. */ ?>
-<?php $state('adjusted') ?>
+<?php /* What the workbook used to say about the search: the steering read again, the leads, the competitor-research warning, nothing found. */ ?>
+<?php $state('said') ?>
 <?php include __DIR__ . '/_cc_notices.tpl.php'; ?>
 <?php $state('zero') ?>
 <?php if ($status === 'planning'): $step = $wb['step'] ?? null; ?>

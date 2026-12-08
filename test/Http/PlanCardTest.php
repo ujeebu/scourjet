@@ -413,14 +413,30 @@ class PlanCardTest extends ScourjetHttpTestCase
         $this->assertSame(200, (int) $this->svc->getDataset($id)->budget['max_rows']);
         $this->htmx('POST', '/datasets/' . $id . '/plan-card/nonsense')->assertNotFound();
 
-        // The planner's changes after run 1 (its self-check, applied as today): listed one a line, with their Undo.
-        (new \App\Lib\Harvester\Repository\File\FileRunRepository($this->tmpDir . '/runs'))->save(new \App\Lib\Harvester\Domain\Run('r1', $id, 'pv', 1,
-            \App\Lib\Harvester\Domain\RunStatus::Complete, '2026-11-18T10:00:00Z', '2026-11-18T10:04:00Z', ['search_id' => $this->state($id)->id], 'complete'));
+        // The rules the self-check adjusted after run 1 (applied as today): one a line in plain words, for the next runs, with
+        // their Undo, until run 2 starts.
+        $runs = new \App\Lib\Harvester\Repository\File\FileRunRepository($this->tmpDir . '/runs');
         $sid = $this->state($id)->id;
+        // Run 1, the one Proceed started, has ended.
+        $first = $this->svc->runs($id)[0] ?? new \App\Lib\Harvester\Domain\Run('r1', $id, 'pv', 1, \App\Lib\Harvester\Domain\RunStatus::Queued, null, null, ['search_id' => $sid], null);
+        $this->assertSame([1], array_map(static fn($r): int => $r->cycle, $this->svc->runs($id) ?: [$first]));
+        $runs->save($first->with(['status' => 'complete', 'startedAt' => '2026-11-18T10:00:00Z', 'finishedAt' => '2026-11-18T10:04:00Z', 'haltReason' => 'complete']));
         $this->svc->patchDataset($id, static fn(Dataset $d): array => ['stats' => $d->stats + ['self_check' => ['search_id' => $sid, 'pass' => 1,
-            'note' => 'Adjusted after pass 1: added 1 search (clinic websites casablanca); dabadoc.com is read last (few new rows).', 'adjustments' => [['kind' => 'add_queries', 'queries' => ['clinic websites casablanca']]], 'undone' => false]]]);
+            'note' => 'Adjusted after pass 1: added 1 search (clinic websites casablanca); dabadoc.com is read last (few new rows).',
+            'adjustments' => [['kind' => 'add_queries', 'queries' => ['clinic websites casablanca']], ['kind' => 'lower_host', 'host' => 'dabadoc.com', 'why' => 'few new rows']], 'undone' => false]]]);
         $card = $this->card($id);
-        $this->assertMatchesRegularExpression('#<h4 id="pc-adj-title">Changed for the next run</h4>\s*<p class="hint">After run 1, the planner changed the plan:</p>\s*<ul class="pc-list"><li dir="auto">Added 1 search \(clinic websites casablanca\)</li><li dir="auto">Dabadoc.com is read last \(few new rows\)</li></ul>#', $card);
+        $this->assertMatchesRegularExpression('#<h4 id="pc-adj-title">Rules adjusted after run 1</h4>\s*<p class="hint">The next runs use them.</p>\s*<ul class="pc-list"><li dir="auto">1 more web search: clinic websites casablanca</li><li dir="auto">dabadoc.com is read last: few new rows</li></ul>#', $card);
         $this->assertStringContainsString('action="/datasets/' . $id . '/adjustments/undo"', $card);
+        $this->assertStringNotContainsString('Adjusted after', $card);
+
+        // Undo on the card: it comes back saying so, the search's plan as it was.
+        $back = $this->htmx('POST', '/datasets/' . $id . '/adjustments/undo')->assertOk()->getBody();
+        $this->assertMatchesRegularExpression('#<section class="plancard" id="plan-card"[^>]* hx-swap-oob="true">#', $back, 'the card, out of band');
+        $this->assertStringContainsString('Undone: the search runs as planned from the next run.', $back);
+        $this->assertStringNotContainsString('/adjustments/undo', $back);
+
+        // Once run 2 has started the card says nothing of them: the run uses them (Details, Runs keeps them).
+        $runs->save(new \App\Lib\Harvester\Domain\Run('r2', $id, 'pv', 2, \App\Lib\Harvester\Domain\RunStatus::Running, '2026-11-18T10:05:00Z', null, ['search_id' => $sid], null));
+        $this->assertStringNotContainsString('pc-adj', $this->card($id));
     }
 }

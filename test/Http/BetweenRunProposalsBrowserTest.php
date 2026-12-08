@@ -13,9 +13,10 @@ use PHPUnit\Framework\TestCase;
  * a fresh search per width. With change_cards on, the planner's changes after run 1 wait in the command center's feed as
  * "Suggested for run 2", each with Apply, Edit and Skip, and "Apply all" and "Skip all" with two: Apply (by the keyboard)
  * puts the search in the plan, read back from the plan card's own route, keyboard focus staying on the card; Edit puts
- * the change's words in the prompt; Skip takes the last one off and the card leaves. No "Adjusted after run 1" with Undo
- * and OK says it as made, nor does Setup list an Undo. With the switch off, a change the self-check made is said as
- * before ("Adjusted after run 1", Undo and OK, and Undo in Setup) and no card shows. Skipped when no Chrome or Chromium binary is installed.
+ * the change's words in the prompt; Skip takes the last one off and the card leaves. Nothing says it as made ("Rules
+ * adjusted after run 1"), nor does Setup list an Undo. With the switch off, a change the self-check made asks nothing in
+ * the feed (no notice with OK since 2026-12-08): the plan card says it for the next runs with Undo, and Setup lists it with
+ * its Undo; no card shows. Skipped when no Chrome or Chromium binary is installed.
  */
 #[Group('browser')]
 final class BetweenRunProposalsBrowserTest extends TestCase
@@ -49,13 +50,21 @@ JS;
 })()
 JS;
 
-    /** "Adjusted after run 1" with Undo and OK, when it shows: [its words, its buttons]; false when it does not. */
+    /** Anything in the page about rules adjusted after a run (a notice, a run's line), when it shows: its words; false when none does. */
     private const ADJUSTED = <<<'JS'
 (() => {
-  const a = document.getElementById('wb-adjusted');
+  const a = document.querySelector('#wb-adjusted, [data-cc-adjusted]');
   if (!a || a.hidden || a.offsetParent === null) return false;
-  return [a.querySelector('span').textContent.trim(), [...a.querySelectorAll('button')].map(b => b.textContent.trim())];
+  return a.textContent.replace(/\s+/g, ' ').trim();
 })()
+JS;
+
+    /** The plan card's "Rules adjusted after run N": [its heading, its lines, its buttons]; false when it has none. */
+    private const PLAN_ADJ = <<<'JS'
+fetch(location.pathname + '/plan-card', { headers: { 'HX-Request': 'true' } }).then(r => r.text()).then(h => {
+  const a = new DOMParser().parseFromString(h, 'text/html').querySelector('.pc-adj');
+  return a ? [a.querySelector('h4').textContent.trim(), [...a.querySelectorAll('li')].map(l => l.textContent.trim()), [...a.querySelectorAll('button')].map(b => b.textContent.trim())] : false;
+})
 JS;
 
     /** Details, Setup: whether it lists "Changes after the first run" with their Undo. */
@@ -150,7 +159,7 @@ JS;
         }
     }
 
-    public function test_with_the_switch_off_a_change_the_self_check_made_is_said_as_before_with_undo_and_ok(): void
+    public function test_with_the_switch_off_a_change_the_self_check_made_is_on_the_plan_card_with_undo_and_asks_nothing(): void
     {
         $this->chromeOrSkip();
         [$svc, $storage] = $this->service();
@@ -158,6 +167,7 @@ JS;
         $this->server = $this->serveApp($storage);
         $out = $this->runFlows($this->server, [['name' => 'off', 'path' => '/datasets/' . $id, 'widths' => self::WIDTHS, 'steps' => [
             ['probe' => 'adjusted', 'js' => self::ADJUSTED],
+            ['probe' => 'plan-adj', 'js' => self::PLAN_ADJ],
             ['probe' => 'setup', 'js' => self::SETUP],
             ['probe' => 'card', 'js' => self::CARD],
             ['shot' => 'proposals-off'],
@@ -167,7 +177,9 @@ JS;
         $this->assertSame([], $out['errors'], $o . "\n" . @file_get_contents($storage . '-server.log'));
         $this->assertSame([], $out['pageErrors'], 'no script error: ' . $o);
         foreach (self::WIDTHS as [$w]) {
-            $this->assertSame(['Adjusted after run 1: added 1 search (dentists maarif). They apply to run 2.', ['Undo', 'OK']], $p["adjusted-$w"], 'today\'s path at ' . $w . ': ' . $o);
+            $this->assertFalse($p["adjusted-$w"], 'nothing in the feed asks for an OK at ' . $w . ': ' . $o);
+            $this->assertSame(['Rules adjusted after run 1', ['1 more web search: dentists maarif'], ['Undo these changes']], $p["plan-adj-$w"],
+                'the plan card says it for the next runs, with Undo, at ' . $w . ': ' . $o);
             $this->assertTrue($p["setup-$w"], 'its Undo in Setup too at ' . $w . ': ' . $o);
             $this->assertSame(['title' => null, 'items' => 0, 'buttons' => []], $p["card-$w"], 'no card with the switch off at ' . $w . ': ' . $o);
         }

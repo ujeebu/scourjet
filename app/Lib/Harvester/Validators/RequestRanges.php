@@ -317,9 +317,11 @@ final class RequestRanges
      * @param array<string,mixed> $fields the row's values
      * @param array<string, array<string,mixed>> $ranges of()
      * @param array<string,string> $types field => type
+     * @param array<string,int> $readAt field => when its value was read (unix seconds: RelativeDate::readTimes, readNow): a
+     *        date written relative to it ("4 days ago") is the days it can mean from then; without one it is unknown
      * @return ?array{field: string, value: string}
      */
-    public static function outside(array $fields, array $ranges, array $types): ?array
+    public static function outside(array $fields, array $ranges, array $types, array $readAt = []): ?array
     {
         foreach ($ranges as $field => $rules) {
             $v = $fields[$field] ?? null;
@@ -329,8 +331,12 @@ final class RequestRanges
                 if (self::yearOutside((string) $v, $years) === true) { return ['field' => (string) $field, 'value' => trim((string) $v)]; }
                 continue;
             }
-            // A date bound compares the whole date the value writes: a value that writes none (a year alone) is unknown.
-            if ((isset($rules['after']) || isset($rules['before'])) && RuleValidator::isoDate((string) $v) === null) { continue; }
+            // A date bound compares the whole date the value writes: a value that writes none (a year alone) is unknown, one
+            // written relative to its reading ("4 days ago") the days it can mean from then (RelativeDate), outside only when all are.
+            if ((isset($rules['after']) || isset($rules['before'])) && RuleValidator::isoDate((string) $v) === null) {
+                if (RelativeDate::within((string) $v, $readAt[$field] ?? null, $rules) === false) { return ['field' => (string) $field, 'value' => trim((string) $v)]; }
+                continue;
+            }
             // A bound on a number compares the number the value holds: a value that holds none is unknown, never outside.
             if ((isset($rules['min']) || isset($rules['max'])) && !in_array(strtolower((string) ($types[$field] ?? '')), self::TEXT_TYPES, true)) {
                 $n = ValueCleaner::number((string) $v);
@@ -341,6 +347,12 @@ final class RequestRanges
             // A pattern that names the request's numbers ("^65\s?inches?$" for 65-inch) is the number, however the page
             // writes it: a value writing one of them is inside ('65"', "65-inch", "55, 65, 77 inches"), one writing none is unknown.
             if (is_string($rules['regex'] ?? null) && ($named = self::patternNumbers($rules['regex'])) !== []) {
+                // A period of years ("\b(2026)\b": "posted in 2026"): a date written relative to its reading ("4 days ago") is
+                // the days it can mean from then (RelativeDate), outside only when none is in those years.
+                if (($period = self::periodYears($named)) !== null && RelativeDate::age((string) $v) !== null) {
+                    if (RelativeDate::inYears((string) $v, $readAt[$field] ?? null, $period) === false) { return ['field' => (string) $field, 'value' => trim((string) $v)]; }
+                    continue;
+                }
                 $written = self::writtenNumbers((string) $v);
                 if ($written === [] || array_intersect($named, $written) !== []) { continue; }
                 if (!(new RuleValidator(['regex' => $rules['regex']], $types[$field] ?? null))->validate((string) $v)->valid) {
@@ -359,11 +371,14 @@ final class RequestRanges
 
     /**
      * The fields of a range the request names whose value the row does not give: empty, or for a
-     * date bound no whole date. Such a row is no confirmed row of the request yet.
+     * date bound no whole date, nor a relative one ("4 days ago") the bound, or a period of years,
+     * decides from when it was read (RelativeDate). Such a row is no confirmed row of the request yet.
      *
-     * @param array<string,mixed> $fields @param array<string, array<string,mixed>> $ranges of() @return list<string>
+     * @param array<string,mixed> $fields @param array<string, array<string,mixed>> $ranges of()
+     * @param array<string,int> $readAt field => when its value was read (unix seconds), as for outside()
+     * @return list<string>
      */
-    public static function unknown(array $fields, array $ranges, string $name = ''): array
+    public static function unknown(array $fields, array $ranges, string $name = '', array $readAt = []): array
     {
         // Columns under one same range (the years on a start and an end date), and the date bounds of one period
         // (start on or after, end on or before), are one fact: unknown only when none of them gives it.
@@ -372,8 +387,11 @@ final class RequestRanges
             $v = $fields[$field] ?? null;
             $dated = isset($rules['after']) || isset($rules['before']);
             $years = self::yearBounds($rules);
-            $gone = !is_scalar($v) || trim((string) $v) === '' || ($dated && RuleValidator::isoDate((string) $v) === null)
-                || ($years !== null && self::yearOutside((string) $v, $years) === null);
+            $gone = !is_scalar($v) || trim((string) $v) === ''
+                || ($dated && RuleValidator::isoDate((string) $v) === null && RelativeDate::within((string) $v, $readAt[$field] ?? null, $rules) === null)
+                || ($years !== null && self::yearOutside((string) $v, $years) === null)
+                || (($period = self::periodYears(is_string($rules['regex'] ?? null) ? self::patternNumbers($rules['regex']) : [])) !== null
+                    && RelativeDate::age((string) $v) !== null && RelativeDate::inYears((string) $v, $readAt[$field] ?? null, $period) === null);
             $groups[$dated ? 'dates' : (string) json_encode($rules)][(string) $field] = $gone;
         }
         $out = [];
@@ -450,6 +468,14 @@ final class RequestRanges
     {
         preg_match_all('/(?<![{,\d])\d{2,}(?![\d,}])/', $regex, $m);
         return array_values(array_unique(array_map(static fn(string $n): string => ltrim($n, '0'), $m[0])));
+    }
+
+    /** The years a pattern's numbers are when every one is a year (a period: "\b(2025|2026)\b"), else null. @param list<string> $named @return ?list<int> */
+    private static function periodYears(array $named): ?array
+    {
+        if ($named === []) { return null; }
+        foreach ($named as $n) { if (preg_match(self::YEAR, $n) !== 1) { return null; } }
+        return array_map('intval', $named);
     }
 
     /** The whole numbers a value writes. @return list<string> */

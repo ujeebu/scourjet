@@ -2,8 +2,9 @@
 /**
  * What the workbook used to say above its table about the search, now in the command center's feed (the workbook holds
  * only what acts on rows or on the workbook itself): the leads not confirmed yet and the competitor-research warning,
- * each with its OK (dismissed for good for this search). The self-check's note (Adjusted after run N, with Undo and OK),
- * the nothing-found card and "You can leave this page" are _state.tpl.php regions, drawn in the feed too.
+ * each with its OK (dismissed for good for this search). The steering read again, the nothing-found card and "You can
+ * leave this page" are _state.tpl.php regions, drawn in the feed too. The rules the self-check adjusted are no notice: the
+ * run that uses them says so in its block (_cc_feed, AdjustedRules).
  *
  * Vars: $ds, $feasNote (bool), $state (the regions' renderer)
  */

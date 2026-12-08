@@ -7,6 +7,7 @@ namespace App\Lib\Engine\Run;
 use App\Lib\Harvester\Domain\DatasetRow;
 use App\Lib\Harvester\Entity\LocationRelevance;
 use App\Lib\Harvester\Entity\Normalizer;
+use App\Lib\Harvester\Validators\RelativeDate;
 use App\Lib\Harvester\Validators\RequestConditions;
 use App\Lib\Harvester\Validators\RequestRanges;
 
@@ -61,7 +62,8 @@ final class SampleChecks
     /** True when the row gives a value for each range the request names (a sample can judge it on them). */
     public function settled(DatasetRow $row): bool
     {
-        return $this->ranges === [] || RequestRanges::unknown($row->fields, $this->ranges, is_scalar($row->fields[$this->identity] ?? null) ? (string) $row->fields[$this->identity] : '') === [];
+        return $this->ranges === [] || RequestRanges::unknown($row->fields, $this->ranges, is_scalar($row->fields[$this->identity] ?? null) ? (string) $row->fields[$this->identity] : '',
+            RelativeDate::readTimes($row)) === [];
     }
 
     /**
@@ -76,7 +78,7 @@ final class SampleChecks
         $place = LocationRelevance::forSearch(LocationRelevance::rowsPlace($this->sources), $this->objective, $this->schema, array_values($rows));
         $out = [];
         foreach ($rows as $key => $row) {
-            if (($o = RequestRanges::outside($row->fields, $this->ranges, $this->types)) !== null) {
+            if (($o = RequestRanges::outside($row->fields, $this->ranges, $this->types, RelativeDate::readTimes($row))) !== null) {
                 $out[$key] = ['check' => self::RANGE, 'detail' => $o['field'] . ' ' . $o['value']];
                 continue;
             }

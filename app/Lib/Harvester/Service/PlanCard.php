@@ -172,26 +172,18 @@ final class PlanCard
     }
 
     /**
-     * The planner's changes after a search's first run (its self-check, Workbook::adjusted): when they were made and each
-     * change on its own line, whether they were undone. Null when there are none, or the person hid them with OK.
+     * The rules the self-check adjusted after this search's first run, until the run after it starts (AdjustedRules::pending,
+     * the state's `adjusted`): the run they followed, when as words ("After run 3"), each change on its own line in plain
+     * words, and whether they were undone. Null when there are none.
      *
-     * @return ?array{when:string, items:list<string>, undone:bool}
+     * @return ?array{after: ?int, when: string, items: list<string>, undone: bool}
      */
     private static function adjusted(?array $adj): ?array
     {
-        // OK in the feed keeps the changes: the plan still shows them, with Undo, until the run they apply to starts.
-        if ($adj === null || (!empty($adj['dismissed']) && (!empty($adj['applied']) || !empty($adj['undone']))) || trim((string) ($adj['note'] ?? '')) === '') { return null; }
-        $note = trim((string) $adj['note']);
-        $at = mb_strpos($note, ': ');
-        $when = $at !== false ? mb_substr($note, 0, $at) : '';
-        $rest = rtrim($at !== false ? mb_substr($note, $at + 2) : $note, '.');
-        $items = array_values(array_filter(array_map(static function (string $i): string {
-            $i = trim($i);
-            return $i === '' ? '' : mb_strtoupper(mb_substr($i, 0, 1)) . mb_substr($i, 1);
-        }, preg_split('/;\s+/u', $rest) ?: []), 'strlen'));
-        // "Adjusted after run 1" says when: "After run 1".
-        $when = (string) preg_replace('/^Adjusted after /', 'After ', $when);
-        return ['when' => $when, 'items' => $items, 'undone' => !empty($adj['undone'])];
+        if ($adj === null || ($adj['changes'] ?? []) === []) { return null; }
+        $after = isset($adj['after']) ? (int) $adj['after'] : null;
+        return ['after' => $after, 'when' => $after !== null ? 'After run ' . $after : 'After the first run',
+            'items' => array_values(array_map('strval', (array) $adj['changes'])), 'undone' => !empty($adj['undone'])];
     }
 
     /** The search's place in words, '' for anywhere. */

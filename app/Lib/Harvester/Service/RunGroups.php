@@ -10,6 +10,9 @@ use App\Lib\Harvester\Service\Spend\SearchSpend;
  * they belong to (the search, summary.search_id: a start, a Find more, a scheduled repeat), newest first; the runs from
  * before searches form one "Earlier runs" group.
  *
+ * A run that looked for more rows with the rules the self-check adjusted after the run before it says so, for good, with
+ * what changed (AdjustedRules::byRun).
+ *
  * Each run says what it spent in the words of the one spend truth (SearchSpend: SpendSummary over the ledger and the
  * pricing the composition root gives it, SpendRoot): the figure its block in the command center says, the run going on
  * now so far, from its own events as the page follows it (Workbook::livePass).
@@ -20,7 +23,8 @@ final class RunGroups
 
     /**
      * @return list<array{title: string, started: string, current: bool, passes: list<array{id: string, n: int, status: string,
-     *   live: bool, date: string, rows: int, spend: string, seconds: ?int, end: string}>}>
+     *   live: bool, date: string, rows: int, spend: string, seconds: ?int, end: string,
+     *   adjusted: ?array{after: int, changes: list<string>}}>}> adjusted: the rules it ran with, adjusted after run `after`
      */
     public function of(Dataset $ds): array
     {
@@ -29,6 +33,8 @@ final class RunGroups
         // Each run's rows as the table has them (ResultRows): never the leads held past the row limit, nor the rows cut.
         $found = ResultRows::perRun($all, $this->svc->rows($ds->id, ['includeCut' => true]));
         $spend = $this->spentByRun($ds, $all);
+        // The run that looked for more rows with the rules the self-check adjusted after the run before it (AdjustedRules).
+        $adjusted = AdjustedRules::byRun($ds, $all);
         $groups = [];
         foreach ($all as $r) {
             $sid = (string) ($r->summary['search_id'] ?? '');
@@ -52,6 +58,7 @@ final class RunGroups
                     'spend'   => $spend[$r->id] ?? '',
                     'seconds' => ($start !== false && $end !== false) ? max(0, $end - $start) : null,
                     'end'     => SearchCopy::passEnd($r->haltReason ?? ($s['stopReason'] ?? null), $r->status->value, $s),
+                    'adjusted' => $adjusted[$r->id] ?? null,
                 ];
             }
             $oldest = end($runs);

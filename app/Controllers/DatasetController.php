@@ -1001,19 +1001,16 @@ class DatasetController extends AppController
         return $out;
     }
 
-    /**
-     * POST /datasets/{id}/adjustments/undo: take back the planner's adjustments after pass 1.
-     * HTMX gets the state regions (the steer note now says it was undone); otherwise 302 back.
-     */
     /** Decision notices a person may dismiss for good (OK), and the element each one is on the workbook. */
     private const DISMISSABLE = ['adjusted' => 'wb-adjusted', 'leads' => 'wb-leads', 'feas' => 'wb-feas', 'steering' => 'wb-steering-said', 'relearned' => 'wb-relearned'];
 
     /**
-     * POST /datasets/{id}/notices/dismiss (key): an informational notice on the workbook (the
-     * planner's adjustments, unconfirmed leads, the competitor-research warning) is hidden for
-     * good for this search, on any device (Dataset::$output['dismissed']). The planner's adjustments
-     * are kept, not hidden: their note says "Kept for run N." with its Undo until that run starts
-     * (_state/adjusted). HTMX: that note, or the hidden element.
+     * POST /datasets/{id}/notices/dismiss (key): an informational notice on the workbook (unconfirmed leads, the
+     * competitor-research warning, the steering read again) is hidden for good for this search, on any device
+     * (Dataset::$output['dismissed']). HTMX: the hidden element.
+     *
+     * The rules the self-check adjusted ask for no OK any more (AdjustedRules): an OK posted by a page from before
+     * ("adjusted:...") is taken and does nothing, its element hidden.
      */
     public function dismissNotice(string $id): string
     {
@@ -1025,20 +1022,14 @@ class DatasetController extends AppController
             http_response_code(400);
             return 'Unknown notice';
         }
-        $svc->patchDataset($id, static fn($ds): array => ['output' => array_replace($ds->output,
-            ['dismissed' => array_values(array_unique(array_merge(array_map('strval', (array) ($ds->output['dismissed'] ?? [])), [$key])))])]);
+        if ($kind !== 'adjusted') {
+            $svc->patchDataset($id, static fn($ds): array => ['output' => array_replace($ds->output,
+                ['dismissed' => array_values(array_unique(array_merge(array_map('strval', (array) ($ds->output['dismissed'] ?? [])), [$key])))])]);
+        }
         if (!$this->isHtmx()) {
             return $this->redirectTo('/datasets/' . rawurlencode($id));
         }
         http_response_code(200);
-        if ($kind === 'adjusted') {
-            // OK keeps the planner's changes: the note says so in place ("Kept for run N." with its Undo, until that run starts).
-            $adj = ((new Workbook($svc))->snapshot($id)['state']['adjusted'] ?? null);
-            $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            ob_start();
-            (static function (?array $adj, string $id, \Closure $h, string $oob): void { include dirname(__DIR__) . '/Views/dataset/_state/adjusted.tpl.php'; })($adj, rawurlencode($id), $h, '');
-            return (string) ob_get_clean();
-        }
         return '<div id="' . self::DISMISSABLE[$kind] . '" hidden></div>';
     }
 
@@ -1109,6 +1100,10 @@ class DatasetController extends AppController
         return $this->stateRegions($svc, $id);
     }
 
+    /**
+     * POST /datasets/{id}/adjustments/undo: take back the rules the self-check adjusted after the search's first run (the
+     * plan card's Undo, Setup's). HTMX gets the state regions and the plan card saying they were undone; otherwise 302 back.
+     */
     public function undoAdjustments(string $id): string
     {
         return $this->aChange($id, fn(): string => $this->undoAdjustmentsNow($id));
@@ -1128,7 +1123,8 @@ class DatasetController extends AppController
             return $this->redirectTo('/datasets/' . rawurlencode($id));
         }
         http_response_code(200);
-        return $this->stateRegions($svc, $id);
+        // The plan card the Undo was pressed on comes back with it, saying they were undone (out of band, where it is).
+        return $this->stateRegions($svc, $id) . PlanCardController::inline($svc, $id, true);
     }
 
     /** The `_state` partial for every region, from fresh server state. */
@@ -2551,6 +2547,8 @@ class DatasetController extends AppController
             'startOver' => ($so = (new Workbook($svc))->startOverConfirm($id)) !== null ? ['confirm' => $so] : null,
             // What a refresh is expected to cost, said by the schedule before it is set (the parked refresh_core; null: off).
             'refreshEstimate' => \App\Lib\Harvester\Refresh\RefreshSessions::on() && $svc->refresh() !== null ? \App\Lib\Harvester\Refresh\RefreshScheduling::estimate($svc, $ds) : null,
+            // The rules the self-check adjusted after this search's first run, in plain words, with their Undo (What, Plan).
+            'adjusted'  => \App\Lib\Harvester\Service\AdjustedRules::ofSearch($ds, $svc->runs($id)),
         ] + $this->datasetRoutingVars($ds->toArray()), false);
     }
 }

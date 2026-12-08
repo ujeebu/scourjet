@@ -5,6 +5,7 @@ use App\Lib\Harvester\Attribution\OwnWebsite;
 use App\Lib\Harvester\Entity\{Countries, NameMarks, Normalizer};
 use App\Lib\Harvester\Read\EntityLink;
 use App\Lib\Harvester\Validators\{EntityCount, MaskedValue, PriceBasis};
+use App\Lib\Harvester\Validators\RelativeDate;
 use App\Lib\Harvester\Validators\RequestRanges;
 use App\Lib\Harvester\Validators\RuleBreaker;
 use App\Lib\Harvester\Validators\RuleValidator;
@@ -49,14 +50,15 @@ final class RowNormalizer
         if ($this->otherItem(self::asStored($row))) { return false; }
         $types = [];
         foreach ($this->config->schema() as $f) { $types[$f->name] = $f->type; }
-        if (RequestRanges::outside($row->data, $this->ranges(), $types) !== null) { return false; }
+        // A row in hand was read now: a date it writes relative to that ("4 days ago") is read from now (RelativeDate).
+        if (RequestRanges::outside($row->data, $this->ranges(), $types, RelativeDate::readNow($row->data)) !== null) { return false; }
         // A condition the request requires of every row (parked: condition_columns) unanswered, or answered against it:
         // the row waits for its own page, as a lead (Validators\RequestConditions).
         $conditions = \App\Lib\Harvester\Validators\RequestConditions::of($this->config->schema());
         if ($conditions !== [] && (\App\Lib\Harvester\Validators\RequestConditions::unknown($row->data, (array) ($row->provenance['flags'] ?? []), $conditions) !== []
             || \App\Lib\Harvester\Validators\RequestConditions::unmet($row->data, $conditions) !== [])) { return false; }
         // Engine v2 with judged samples: a row whose value for a requested range is unknown counts once a read settles it.
-        if ($this->unknownWaits && $this->rangeUnknown($row->data)) { return false; }
+        if ($this->unknownWaits && $this->rangeUnknown($row->data, RelativeDate::readNow($row->data))) { return false; }
         // A row with only its name and links counts once its wanted columns were tried on its own page (Service\KeptRows).
         return !\App\Lib\Harvester\Service\KeptRows::thin($row->data, $this->config->schema());
     }
@@ -85,7 +87,7 @@ final class RowNormalizer
      */
     public function storedCounts(\App\Lib\Harvester\Domain\DatasetRow $row): bool
     {
-        if (RequestRanges::outside($row->fields, $this->ranges(), $this->types()) !== null) { return false; }
+        if (RequestRanges::outside($row->fields, $this->ranges(), $this->types(), RelativeDate::readTimes($row)) !== null) { return false; }
         if ($this->otherItem($row)) { return false; }
         $conditions = \App\Lib\Harvester\Validators\RequestConditions::of($this->config->schema());
         if ($conditions !== []) {
@@ -93,7 +95,7 @@ final class RowNormalizer
                 if ($standing['state'] !== \App\Lib\Harvester\Validators\RequestConditions::MET) { return false; }
             }
         }
-        return !($this->unknownWaits && $this->rangeUnknown($row->fields));
+        return !($this->unknownWaits && $this->rangeUnknown($row->fields, RelativeDate::readTimes($row)));
     }
 
     /**
@@ -103,7 +105,7 @@ final class RowNormalizer
      */
     public function failsRequest(\App\Lib\Harvester\Domain\DatasetRow $row): bool
     {
-        if (RequestRanges::outside($row->fields, $this->ranges(), $this->types()) !== null) { return true; }
+        if (RequestRanges::outside($row->fields, $this->ranges(), $this->types(), RelativeDate::readTimes($row)) !== null) { return true; }
         $conditions = \App\Lib\Harvester\Validators\RequestConditions::of($this->config->schema());
         if ($conditions === []) { return false; }
         return in_array(\App\Lib\Harvester\Validators\RequestConditions::UNMET,
@@ -141,15 +143,16 @@ final class RowNormalizer
     }
 
     /**
-     * A row as read, in the form the pass end reads a stored one: each value seen once on its page, with the flags the
-     * reading gave it (a value flagged as not the entity's own is no confirmed qualifier), its provenance as its source.
+     * A row as read, in the form the pass end reads a stored one: each value seen once on its page, now, with the flags
+     * the reading gave it (a value flagged as not the entity's own is no confirmed qualifier), its provenance as its source.
      */
     private static function asStored(Row $row): \App\Lib\Harvester\Domain\DatasetRow
     {
         $seen = [];
+        $now = gmdate('Y-m-d\TH:i:s\Z', \App\Lib\Clock::now());
         foreach ($row->data as $f => $v) {
             if ($v === null || $v === '' || is_array($v)) { continue; }
-            $seen[(string) $f] = [['value' => $v, 'flags' => array_values((array) ($row->provenance['flags'][$f] ?? []))]];
+            $seen[(string) $f] = [['value' => $v, 'flags' => array_values((array) ($row->provenance['flags'][$f] ?? [])), 'at' => $now]];
         }
         return new \App\Lib\Harvester\Domain\DatasetRow('', '', 0, $row->data, $row->provenance, [], 0, 'pending', null, '', $seen, [$row->provenance]);
     }
@@ -167,8 +170,11 @@ final class RowNormalizer
         return $this->types;
     }
 
-    /** A requested range's value the row does not give (RequestRanges::unknown, its name's own year counting). @param array<string,mixed> $fields */
-    private function rangeUnknown(array $fields): bool
+    /**
+     * A requested range's value the row does not give (RequestRanges::unknown, its name's own year counting).
+     * @param array<string,mixed> $fields @param array<string,int> $readAt field => when its value was read
+     */
+    private function rangeUnknown(array $fields, array $readAt = []): bool
     {
         $ranges = $this->ranges();
         if ($ranges === []) { return false; }
@@ -176,7 +182,7 @@ final class RowNormalizer
         foreach ($this->config->schema() as $f) {
             if ($f->role === 'identity') { $identity = is_scalar($fields[$f->name] ?? null) ? (string) $fields[$f->name] : ''; break; }
         }
-        return RequestRanges::unknown($fields, $ranges, $identity) !== [];
+        return RequestRanges::unknown($fields, $ranges, $identity, $readAt) !== [];
     }
 
     private ?RuleBreaker $breaker = null;

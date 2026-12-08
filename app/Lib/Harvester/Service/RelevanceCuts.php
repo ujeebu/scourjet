@@ -552,15 +552,17 @@ final class RelevanceCuts
         $elsewhere = static fn(DatasetRow $r): bool => $where !== null && $where->classify($r)['class'] === LocationRelevance::OUT;
         foreach ($all as $row) {
             $result['rows']++;
-            $out = RequestRanges::outside($row->fields, $ranges, $types);
+            // A date written relative to its reading ("4 days ago") is read from when its value was (Validators\RelativeDate).
+            $read = \App\Lib\Harvester\Validators\RelativeDate::readTimes($row);
+            $out = RequestRanges::outside($row->fields, $ranges, $types, $read);
             foreach (array_keys($ranges) as $f) {
                 if (!is_scalar($row->fields[$f] ?? null) || trim((string) $row->fields[$f]) === '') { continue; }
                 $byField[$f]['known'] = ($byField[$f]['known'] ?? 0) + 1;
-                $byField[$f]['outside'] = ($byField[$f]['outside'] ?? 0) + (RequestRanges::outside([$f => $row->fields[$f]], [$f => $ranges[$f]], $types) !== null ? 1 : 0);
+                $byField[$f]['outside'] = ($byField[$f]['outside'] ?? 0) + (RequestRanges::outside([$f => $row->fields[$f]], [$f => $ranges[$f]], $types, $read) !== null ? 1 : 0);
             }
             // Its value for a range the request names is unknown at the pass end (empty, no whole date): it waits as a
             // lead too, cut reversibly, for a fill of its own page to settle it (it comes back once the value is inside).
-            if ($out === null && \App\Lib\Harvester\Strictness::on('leads') && ($gap = RequestRanges::unknown($row->fields, $ranges, is_scalar($row->fields[$identity] ?? null) ? (string) $row->fields[$identity] : '')) !== []) {
+            if ($out === null && \App\Lib\Harvester\Strictness::on('leads') && ($gap = RequestRanges::unknown($row->fields, $ranges, is_scalar($row->fields[$identity] ?? null) ? (string) $row->fields[$identity] : '', $read)) !== []) {
                 $result['unconfirmed']++;
                 if ($row->reviewState !== 'pending' || $ours($row) || $elsewhere($row)) { continue; }
                 $note = ['class' => 'unconfirmed', 'cut' => true, 'code' => RequestRanges::CODE, 'reason' => self::AWAITS, 'field' => $gap[0], 'value' => ''];

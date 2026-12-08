@@ -8,7 +8,9 @@
  *   zero     #wb-zero   the zero-results card that replaces the grid (_state/zero)
  *   marks    #wb-marks  under the toolbar, the person's latest mark and its Undo, or what marks are for (_state/marks)
  *   dupes    #wb-dupes  under it, the rows the look after the last pass found may be duplicates, with Review; hidden when none (_state/dupes)
- *   adjusted #wb-adjusted the planner's steer note after pass 1, with Undo and OK (dismissed for good)
+ *   said     #wb-relearned, #wb-steering-said: the steering read again from the person's own marks, and what the reading of
+ *            the marks left out, each with OK (dismissed for good). The rules the self-check adjusted ask for nothing: the run
+ *            that uses them says so in its block in the feed (_cc_feed), and the plan card until it starts (AdjustedRules)
  *   ready    #wb-ready  the plan-ready card: what the search will do and cost, Proceed / Edit setup / Cancel
  *   leave    #wb-leave  "You can leave this page" while a search plans or runs, empty otherwise (_state/leave)
  *   notes    #wb-notes  "Your notes" above the composer in Details: each steering note with its status, and when the next one is used
@@ -178,9 +180,7 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
   <?php endif ?>
 </div>
 <?php endif ?>
-<?php if ($all || $region === 'adjusted'):
-  $adj = $wb['adjusted'] ?? null;
-?>
+<?php if ($all || $region === 'said'): ?>
 <?php $okForm = static function (string $key, string $target) use ($id, $h): string {
     // OK: this notice is dismissed for good for this search (stored on the search, any device).
     $url = '/datasets/' . $id . '/notices/dismiss';
@@ -201,7 +201,6 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
     <span class="acts"><?= $okForm((string) $said['key'], '#wb-steering-said') ?></span>
   <?php endif ?>
 </div>
-<?php (static function (?array $adj, string $id, \Closure $h, string $oob): void { include __DIR__ . '/_state/adjusted.tpl.php'; })($adj, $id, $h, $oob); ?>
 <?php endif ?>
 <?php if ($all || $region === 'cutn'): ?>
 <span id="wb-cut-n" class="n" data-view-n="cut"<?= $oob ?>><?= number_format((int) ($wb['cut'] ?? 0)) ?></span>

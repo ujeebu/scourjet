@@ -7,8 +7,9 @@ use App\Lib\Harvester\Steering\PassSelfCheck;
 
 /**
  * The planner's self-check after a search's first pass (PassSelfCheck), applied to the passes
- * that follow and kept in the dataset's stats.self_check with the steer note the user sees
- * ("Adjusted after pass 1: …") and what each adjustment changed, so it can be undone:
+ * that follow and kept in the dataset's stats.self_check with the engine's note ("Adjusted after
+ * pass 1: …") and what each adjustment changed, so it can be undone and said (AdjustedRules, which
+ * keeps the record of the search before when the next one's comes):
  * - lower_host: the host is lowered in the frontier for LOWERED (read last, never blocked);
  * - detail_fields: the fields are read from the host's own pages (held in the frontier);
  * - add_queries: the searches join the approved plan (provenance self_check).
@@ -111,7 +112,7 @@ final class SelfCheck
                 'note' => $added !== [] ? 'Proposed after pass 1: ' . count($added) . (count($added) === 1 ? ' change' : ' changes') . ' for you to accept or skip.' : '',
                 'undone' => false,
             ];
-            $this->records->patch($ds->id, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, ['self_check' => $record])]);
+            $this->records->patch($ds->id, static fn(Dataset $d): array => ['stats' => AdjustedRules::keep($d->stats, $record)]);
             return $record;
         }
 
@@ -146,7 +147,7 @@ final class SelfCheck
             'note' => $applied !== [] ? PassSelfCheck::note(1, $applied) : '',
             'undone' => false,
         ];
-        $this->records->patch($ds->id, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, ['self_check' => $record])]);
+        $this->records->patch($ds->id, static fn(Dataset $d): array => ['stats' => AdjustedRules::keep($d->stats, $record)]);
         return $record;
     }
 

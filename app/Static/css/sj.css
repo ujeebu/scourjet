@@ -1159,13 +1159,16 @@ span.msg.bare, span.msg.field { display: inline-block; }
 .msg.act > :is(.btn, form, .acts) { margin-block: calc((var(--msg-lh) * 1em - var(--msg-ctl)) / 2); }
 .msg.act .acts { display: inline-flex; gap: 8px; flex: none; }
 .msg.act .btn { height: var(--msg-ctl); min-height: 0; padding-block: 0; display: inline-flex; align-items: center; border-color: currentColor; color: inherit; }
-/* The planner's adjustment note: its head shows, the list of changes opens on demand. */
-.adj-note { flex: 1; min-width: 0; }
-.adj-note > summary { cursor: pointer; list-style: none; }
-.adj-note > summary::-webkit-details-marker { display: none; }
-.adj-note .adj-more { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.adj-note[open] .adj-more { display: none; }
-.adj-note > p { margin: 6px 0 0; overflow-wrap: anywhere; }
+/* The rules adjusted after a run (AdjustedRules): a quiet line in the block of the run that uses them while it runs, with
+   "What changed" under it; under that run's row in Details, Runs, "Rules adjusted after run N" opens the same list. */
+.cc-run-adj { display: flex; flex-direction: column; gap: var(--gap-lines); font-size: 13px; color: var(--ink-2); min-width: 0; }
+.cc-run-adj > p { margin: 0; overflow-wrap: anywhere; }
+.adj-what > summary { cursor: pointer; inline-size: fit-content; font-size: var(--fs-meta); color: var(--ink-2); text-decoration: underline; text-underline-offset: var(--underline-offset); }
+.adj-what > summary:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.adj-what > ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.adj-what > ul > li { overflow-wrap: anywhere; }
+.rowlist > a.pass.has-adj { border-block-end: 0; padding-block-end: 2px; }
+.rowlist > .pass-adj { padding-block-end: var(--rowlist-pad); border-block-end: 1px solid var(--grey-3); }
 .msg details > summary { cursor: pointer; }
 .msg details ul { margin: 6px 0 0; padding-left: 18px; }
 .msg small { font-weight: 500; opacity: .85; }
@@ -1254,6 +1257,8 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .wb-leave[hidden] { display: none; }
 .adj-setup { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grey-3); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .adj-setup .hint { margin: 0; }
+.adj-setup ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.adj-setup li { overflow-wrap: anywhere; }
 
 /* Round 7: Apply this change (a change saved while a pass runs). One small dialog; a bottom sheet on a phone. */
 .apply-wrap { z-index: 1000; }
@@ -1783,6 +1788,7 @@ summary.cc-spend-row--run:focus-visible, .cc-spend-more__s:focus-visible { outli
   /* Touch targets in the views and the feed: 44 px at least (spec 2.6). */
   .view.live > .sheet :is(.btn, .chip, select, input[type="text"], input[type="number"], input[type="search"], input[type="url"], input[type="email"], summary),
   .cc-feed :is(.btn, select, input[type="text"], input[type="number"]) { min-height: 44px; }
+  .view.live > .sheet .adj-what > summary { line-height: 44px; }   /* its text in the middle of the 44 px target, not on top of a gap */
 }
 
 /* ---- The workbook area holds what acts on rows or on the workbook; the search's own messages are in the command center ---- */

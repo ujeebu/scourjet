@@ -53,10 +53,10 @@ final class BetweenRunProposalsTest extends TestCase
         $this->assertSame(2, $st['nextRun']);
         $this->assertSame(['Suggested for run 2', 'The planner suggests these changes after run 1. Nothing changes until you apply them.'],
             [$st['proposalCard']['title'], $st['proposalCard']['hint']], 'for run 2, after run 1: the self-check\'s run');
-        $this->assertNull($st['adjusted'], 'no "Adjusted after run 1" with Undo and OK: nothing was adjusted');
-        // A record of changes the self-check made (an older search's, or one made with the switch off) is still said.
+        $this->assertNull($st['adjusted'], 'no "Rules adjusted after run 1" with Undo: nothing was adjusted');
+        // A record of changes the self-check made (one made with the switch off) is still said.
         $made = $this->doneWithProposals(false);
-        $this->assertStringStartsWith('Adjusted after run 1:', (new Workbook($this->svc))->snapshot($made)['state']['adjusted']['note']);
+        $this->assertSame(['1 more web search: dentists maarif'], (new Workbook($this->svc))->snapshot($made)['state']['adjusted']['changes']);
     }
 
     public function test_with_the_switch_off_the_state_is_as_it_was(): void
@@ -65,8 +65,8 @@ final class BetweenRunProposalsTest extends TestCase
         $st = (new Workbook($this->svc))->snapshot($id)['state'];
         $this->assertSame([], $st['proposals']);
         $this->assertSame(['', []], [$st['proposalCard']['title'], $st['proposalCard']['items']], 'no card: it stays hidden');
-        $this->assertSame('Adjusted after run 1: added 1 search (dentists maarif).', $st['adjusted']['note']);
-        $this->assertFalse($st['adjusted']['undone']);
+        $this->assertSame(['after' => 1, 'changes' => ['1 more web search: dentists maarif'], 'undone' => false], $st['adjusted']);
+        $this->assertNull($st['runAdjusted'], 'no run uses them yet');
     }
 
     public function test_an_applied_search_is_the_next_runs_plan_with_the_plans_seeds_and_their_steps(): void

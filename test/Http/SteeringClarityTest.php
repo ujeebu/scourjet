@@ -318,7 +318,9 @@ class SteeringClarityTest extends ScourjetHttpTestCase
                 $this->assertDoesNotMatchRegularExpression('/\bpass(es)?\b/i', $text, $name . ': "' . $text . '"');
             }
         }
-        $this->assertStringContainsString('Adjusted after run 1:', $pages['running'], 'the engine\'s own note, numbered as the screen does');
+        $this->assertStringContainsString('Rules adjusted after run 1', $pages['running plan'], 'the self-check\'s rules, numbered as the screen does');
+        $this->assertStringContainsString('Rules adjusted after run 1', $pages['running setup']);
+        $this->assertStringContainsString('1 more web search: clinic websites casablanca', $pages['running plan']);
         $this->assertStringContainsString('confirmed this run', $pages['running activity']);
         $this->assertStringContainsString('another run continues them', $pages['done activity']);
     }

@@ -341,7 +341,7 @@ final class PagePipeline
         $types = [];
         foreach ($this->config->schema() as $f) { $types[$f->name] = $f->type; }
         $this->ranges ??= \App\Lib\Harvester\Validators\RequestRanges::of($this->config->objective(), $this->config->schema(), (array) ($this->config->sources()['constraints'] ?? []));
-        if (\App\Lib\Harvester\Validators\RequestRanges::outside($row->data, $this->ranges, $types) !== null) { return 'outside'; }
+        if (\App\Lib\Harvester\Validators\RequestRanges::outside($row->data, $this->ranges, $types, \App\Lib\Harvester\Validators\RelativeDate::readNow($row->data)) !== null) { return 'outside'; }
         $name = $this->nameOf($row);
         if ($this->heldLeads === null || $name === '') { return 'dropped'; }
         $url = (string) ($meta['url'] ?? '');
@@ -1111,7 +1111,7 @@ final class PagePipeline
             $name = $this->nameOf($row);
             $host = (string) (parse_url((string) ($row->provenance['url'] ?? $row->provenance['detail_url'] ?? ''), PHP_URL_HOST) ?: '');
             $why = !$v->plausible ? 'its values look made up' : 'not what the request asks for (another kind, or another of its conditions)';
-            $range = \App\Lib\Harvester\Validators\RequestRanges::outside($row->data, $this->ranges, $types);
+            $range = \App\Lib\Harvester\Validators\RequestRanges::outside($row->data, $this->ranges, $types, \App\Lib\Harvester\Validators\RelativeDate::readNow($row->data));
             if ($range !== null) {
                 $why .= ': its ' . $range['field'] . ' "' . mb_substr($range['value'], 0, 40) . '" is outside the range the request names ('
                     . \App\Lib\Harvester\Validators\RequestRanges::describe($this->ranges[$range['field']] ?? []) . ')';

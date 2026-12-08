@@ -123,20 +123,16 @@ foreach ($seeds as $u) { $host = preg_replace('/^www\./', '', strtolower((string
       </form>
     <?php endif ?>
     <?php
-      // The planner's adjustments after pass 1 stay listed here, with their Undo, whether or not the
-      // note on the workbook was dismissed with OK. Changes it proposed instead (`proposed`) wait on the
-      // feed's card: nothing was adjusted to list or undo.
-      $selfCheck = (array) ($dataset['stats']['self_check'] ?? []);
-      $adjNote = array_key_exists('proposed', $selfCheck) ? '' : trim((string) ($selfCheck['note'] ?? ''));
-      // The heading says when; the note says what ("Adjusted after pass 1: added ..." is the engine's own wording).
-      $adjNote = (string) preg_replace('/^Adjusted after pass \d+:\s*/', '', $adjNote);
-      $adjNote = mb_strtoupper(mb_substr($adjNote, 0, 1)) . mb_substr($adjNote, 1);
+      // The rules the self-check adjusted after this search's first run stay listed here, in plain words, with their Undo
+      // (AdjustedRules::ofSearch; an earlier search's never). Changes it proposed instead (`proposed`) wait on the feed's
+      // card: nothing was adjusted to list or undo.
+      $adjusted = is_array($adjusted ?? null) ? $adjusted : null;
     ?>
-    <?php if ($adjNote !== ''): ?>
+    <?php if ($adjusted !== null): ?>
       <div class="adj-setup" id="setup-adjusted">
-        <span class="field"><span>Changes after the first run</span></span>
-        <p class="hint" dir="auto"><?= $h($adjNote) ?></p>
-        <?php if (empty($selfCheck['undone'])): ?>
+        <span class="field"><span><?= $h(\App\Lib\Harvester\Service\AdjustedRules::heading($adjusted['after'])) ?></span></span>
+        <ul class="hint"><?php foreach ($adjusted['changes'] as $c): ?><li dir="auto"><?= $h($c) ?></li><?php endforeach ?></ul>
+        <?php if (!$adjusted['undone']): ?>
         <form class="inline" method="post" action="/datasets/<?= $hid ?>/adjustments/undo"><button class="btn ghost sm" type="submit" data-busy="Undoing…">Undo these changes</button></form>
         <?php else: ?>
         <p class="hint">Undone: the search runs as planned from the next run.</p>

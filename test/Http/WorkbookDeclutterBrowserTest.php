@@ -12,9 +12,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * The workbook area (the right side) holds what acts on rows or on the workbook itself: the table, its header, the row
  * count, Cut and Restore, selecting, sorting, the column menu, the export, the cell bar. What is said about the search and
- * its runs (Adjusted after run N, the leads not confirmed, the competitor-research warning, "You can leave this page",
- * the error from a failed save, the nothing-found card) and every search action (Stop, Pause, Resume, Find more, Retry,
- * Undo, OK) is in the command center's feed. In a real headless Chrome, for each state of a search: nothing of the first
+ * its runs (the line of a run that looks for more rows with adjusted rules, the leads not confirmed, the competitor-research
+ * warning, "You can leave this page", the error from a failed save, the nothing-found card) and every search action (Stop,
+ * Pause, Resume, Find more, Retry, OK) is in the command center's feed. In a real headless Chrome, for each state of a search: nothing of the first
  * kind shows beside the table, nothing in the hidden store shows, and the moved items are in the feed. The search's
  * title is one line, small, ellipsed, with the full text in its tooltip, long and on a phone.
  * SJ_DECLUTTER_SHOTS=<dir> also saves the screenshots. Skipped when no Chrome or Chromium binary is installed (or SJ_SKIP_BROWSER is set).
@@ -60,9 +60,8 @@ class WorkbookDeclutterBrowserTest extends TestCase
     public function test_what_left_the_workbook_is_in_the_feed(): void
     {
         $s = $this->drive()['states'];
-        $this->assertTrue($s['running']['feed']['adjusted'], 'Adjusted after run 1, in the feed');
-        $this->assertStringContainsString('Adjusted after run 1', $s['running']['feed']['text']);
-        $this->assertStringContainsString('Undo', $s['running']['feed']['text']);
+        $this->assertTrue($s['running']['feed']['adjusted'], 'run 2 says it uses the rules adjusted after run 1, in the feed');
+        $this->assertStringContainsString('Run 2 looks for more rows with rules adjusted after run 1.', $s['running']['feed']['text']);
         $this->assertTrue($s['running']['feed']['leads'], 'the leads not confirmed');
         $this->assertTrue($s['running']['feed']['notice'], 'the error from ?err=, above the feed');
         $this->assertTrue($s['running']['feed']['leave']);
@@ -127,7 +126,7 @@ class WorkbookDeclutterBrowserTest extends TestCase
         $ids['question'] = $this->search('Companies that use scraping APIs', ['status' => 'waiting',
             'pending' => ['question' => ['text' => 'Do you want companies that buy scraping APIs, or that sell them?', 'options' => ['Buyers', 'Sellers']]]], plan: $competitive);
         $ids['ready'] = $this->search('Dentists in Casablanca', ['status' => 'waiting', 'pending' => ['review' => true, 'step' => 'Pass 1', 'est_credits' => 300.0, 'est_seconds' => 600]], plan: $competitive);
-        $ids['running'] = $this->search('Dentists in Casablanca', ['status' => 'running', 'passes' => 1], rows: 3, run: RunStatus::Running, notes: true);
+        $ids['running'] = $this->search('Dentists in Casablanca', ['status' => 'running', 'passes' => 1], rows: 3, run: RunStatus::Running, notes: true, second: true);
         $ids['paused'] = $this->search('Dentists in Casablanca', ['status' => 'paused', 'passes' => 1], rows: 3, run: RunStatus::Running, notes: true);
         $ids['decision'] = $this->search('Dentists in Casablanca', ['status' => 'waiting', 'passes' => 2, 'credits' => 900.0,
             'pending' => ['step' => 'Pass 3', 'est_credits' => 450.0, 'est_seconds' => 60, 'crosses' => 'credits']], rows: 3, run: RunStatus::Complete);
@@ -140,8 +139,11 @@ class WorkbookDeclutterBrowserTest extends TestCase
         return $ids;
     }
 
-    /** @param array<string, mixed> $search @param array<string, mixed> $plan */
-    private function search(string $name, array $search, array $plan = ['verdict' => 'pass'], bool $approve = true, int $rows = 0, ?RunStatus $run = null, bool $notes = false): string
+    /**
+     * @param array<string, mixed> $search @param array<string, mixed> $plan
+     * @param bool $second the run of status $run is run 2, run 1 of the search finished before it (the self-check's note followed it)
+     */
+    private function search(string $name, array $search, array $plan = ['verdict' => 'pass'], bool $approve = true, int $rows = 0, ?RunStatus $run = null, bool $notes = false, bool $second = false): string
     {
         $ds = $this->svc->createCustomDataset(WorkspaceContext::default(), $name, [['name' => 'name', 'type' => 'string', 'required' => true], ['name' => 'phone', 'type' => 'string']]);
         $pv = new PlanVersion(bin2hex(random_bytes(8)), $ds->id, 1, 1, ['queries' => ['dentists casablanca'], 'entity_type' => 'dentist'], PlanStatus::Draft, [],
@@ -152,7 +154,11 @@ class WorkbookDeclutterBrowserTest extends TestCase
         $this->svc->updateDataset($ds->id, ['search' => $s->toArray()]);
         if ($run !== null) {
             $now = \App\Lib\Clock::now();
-            (new FileRunRepository($this->storage . '/runs'))->save(new Run(bin2hex(random_bytes(8)), $ds->id, $pv->id, 1, $run, gmdate('Y-m-d\TH:i:s\Z', $now - 300),
+            if ($second) {
+                (new FileRunRepository($this->storage . '/runs'))->save(new Run(bin2hex(random_bytes(8)), $ds->id, $pv->id, 1, RunStatus::Complete, gmdate('Y-m-d\TH:i:s\Z', $now - 900),
+                    gmdate('Y-m-d\TH:i:s\Z', $now - 330), ['search_id' => $s->id, 'credits' => 120], 'complete'));
+            }
+            (new FileRunRepository($this->storage . '/runs'))->save(new Run(bin2hex(random_bytes(8)), $ds->id, $pv->id, $second ? 2 : 1, $run, gmdate('Y-m-d\TH:i:s\Z', $now - 300),
                 $run === RunStatus::Running ? null : gmdate('Y-m-d\TH:i:s\Z', $now - 60), ['search_id' => $s->id, 'credits' => 120], $run === RunStatus::Running ? null : 'complete'));
         }
         $repo = new FileRowRepository($this->storage . '/rows');

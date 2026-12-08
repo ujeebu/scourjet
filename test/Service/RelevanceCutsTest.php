@@ -214,6 +214,49 @@ final class RelevanceCutsTest extends TestCase
         $this->assertSame('pending', $this->repo->find('old')->reviewState);
     }
 
+    public function test_a_posting_date_written_relative_to_its_reading_is_read_from_then(): void
+    {
+        // Dataset 2b9356ab646e90fe: "posted within the last 30 days" (run_date-30d) on a run of 7 December; Google Jobs records
+        // read on 6 December gave "4 days ago", and the rows waited for their own pages (none read) until the pass end cut them.
+        \App\Lib\Harvester\Validators\RunDate::fix('2026-12-07');
+        try {
+            $ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Remote part time gigs for senior php developer / software engineer.', [
+                ['name' => 'job_title', 'type' => 'string', 'required' => true, 'role' => 'identity'],
+                ['name' => 'company', 'type' => 'string'],
+                ['name' => 'posted_date', 'type' => 'date'],
+            ], ['mode' => 'search', 'constraints' => [['column' => 'posted_date', 'comparison' => 'at_least', 'bound' => 'run_date-30d']]])->id;
+            $save = function (string $id, string $posted, ?string $at, ?string $updated = null) use ($ds): void {
+                $seen = ['host' => 'jobleads.example', 'url' => "https://jobleads.example/job/$id"] + ($at !== null ? ['at' => $at] : []);
+                $fields = ['job_title' => "Senior PHP Developer $id", 'company' => "Studio $id", 'posted_date' => $posted];
+                $fs = array_map(static fn($v): array => [['value' => $v] + $seen], $fields);
+                $this->repo->saveWithNextRev(new DatasetRow($id, $ds, 1, $fields, $seen, [], 50, 'pending', null, 'raw:' . $id, $fs, [$seen], $updated, 0, []));
+            };
+            $save('g4', '4 days ago', '2026-12-06T13:54:14Z');
+            $save('g5', 'Posted 5 days ago', '2026-12-06T13:54:14Z');
+            $save('fr', 'il y a 3 jours', '2026-12-06T13:54:14Z');
+            $save('upd', 'yesterday', null, '2026-12-06T13:54:14Z');   // no source time: the row's update
+            $save('g45', '45 days ago', '2026-12-06T13:54:14Z');
+            $save('g30', '30+ days ago', '2026-12-06T13:54:14Z');
+            $save('old', '4 days ago', '2026-10-20T08:00:00Z');   // read long before the run: 16 October
+            $save('none', '4 days ago', null);                     // no read time at all: unknown, as before
+
+            $result = $this->svc->applyRelevance($ds);
+
+            foreach (['g4', 'g5', 'fr', 'upd'] as $id) {
+                $this->assertSame('pending', $this->repo->find($id)->reviewState, $id . ': inside the last 30 days, kept');
+            }
+            $this->assertEqualsCanonicalizing(['g45', 'g30', 'old', 'none'], $result['range']['cut'] ?? null);
+            // Outside: cut, the value kept to show why (its page never confirmed it, so it waits for that page as any outside value).
+            $g45 = $this->repo->find('g45');
+            $this->assertSame(['cut', 'posted_date', '45 days ago'], [$g45->reviewState, $g45->notes['relevance']['field'] ?? null, $g45->notes['relevance']['value'] ?? null]);
+            $this->assertSame('45 days ago', $g45->fields['posted_date'], 'the stored value stays as read');
+            $none = $this->repo->find('none');
+            $this->assertSame(['cut', \App\Lib\Harvester\Service\RelevanceCuts::AWAITS, ''], [$none->reviewState, $none->reviewReason, $none->notes['relevance']['value'] ?? null]);
+        } finally {
+            \App\Lib\Harvester\Validators\RunDate::fix(null);
+        }
+    }
+
     public function test_a_requested_range_almost_every_value_falls_outside_is_kept_and_said(): void
     {
         // The user's own range is never switched off, but a search whose values almost all fall

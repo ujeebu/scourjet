@@ -226,7 +226,8 @@ final class FirstLookCardTest extends ScourjetHttpTestCase
             $this->assertStringNotContainsString('id="plan-card"', $page, $when . ': no card');
             $this->assertMatchesRegularExpression('#<a class="running"[^>]*aria-label="0 running[^"]*" hidden>#', $page, $when . ': no "1 running"');
             $this->assertStringNotContainsString('class="cc-run live"', $page, $when . ': no run block going');
-            $this->assertMatchesRegularExpression('#<div id="wb-adjusted" class="msg info act" role="status" hidden>#', $page, $when . ': no change for a next run');
+            $this->assertStringNotContainsString('Rules adjusted', $page, $when . ': no change for a next run');
+            $this->assertArrayNotHasKey('self_check', RunServiceProvider::resolve()->getDataset($id)->stats, $when . ': no change for a next run');
             $this->assertMatchesRegularExpression('#<section id="wb-ready"[^>]* hidden#', $page, $when . ': no plan-ready line');
             $this->assertStringNotContainsString('Run 2', $page, $when);
             $this->assertStringNotContainsString('aria-busy="true"', $page, $when);

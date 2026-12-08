@@ -92,8 +92,8 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
   <?php endif ?>
   <?php if (!$editable && ($adj = $card['adjusted'] ?? null) !== null): $undo = '/datasets/' . $id . '/adjustments/undo'; ?>
   <section class="pc-adj" aria-labelledby="pc-adj-title">
-    <h4 id="pc-adj-title">Changed for the next run</h4>
-    <p class="hint"><?= $h($adj['when'] !== '' ? $adj['when'] . ', the planner changed the plan:' : 'The planner changed the plan:') ?></p>
+    <h4 id="pc-adj-title"><?= $h(\App\Lib\Harvester\Service\AdjustedRules::heading($adj['after'])) ?></h4>
+    <?php if (!$adj['undone']): ?><p class="hint">The next runs use them.</p><?php endif ?>
     <ul class="pc-list"><?php foreach ($adj['items'] as $it): ?><li dir="auto"><?= $h($it) ?></li><?php endforeach ?></ul>
     <?php if ($adj['undone']): ?>
     <p class="msg info" role="status">Undone: the search runs as planned from the next run.</p>

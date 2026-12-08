@@ -36,7 +36,7 @@ const probe = `(() => {
   const main = document.querySelector('.wb-main'), feed = document.getElementById('cc-feed');
   const own = e => e.closest('#wb-fx, #export-menu, #wb-gridbox, #cc-filtered, [data-wb-view], #wb-bulk, .menu, #wb-conn');
   const label = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\\s+/).join('.')) + ': ' + e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60);
-  const sel = '.msg, .strip, .card, .wb-zero, .wb-leave, .ready-card, #wb-ready, #wb-adjusted, #wb-relearned, #wb-steering-said, .steps, .wb-state .what, .wb-state .when, #wb-ctl, #wb-strip';
+  const sel = '.msg, .strip, .card, .wb-zero, .wb-leave, .ready-card, #wb-ready, [data-cc-adjusted], #wb-relearned, #wb-steering-said, .steps, .wb-state .what, .wb-state .when, #wb-ctl, #wb-strip';
   const stray = [...main.querySelectorAll(sel)].filter(e => vis(e) && !own(e)).map(label);
   const actions = [...main.querySelectorAll('form[action], a[href^="#details"], [data-steer-open]')].filter(e => vis(e) && !own(e) && !e.closest('.wb-tb, .sheets, .qbar') ).map(label);
   const searchForms = [...main.querySelectorAll('form')].filter(f => vis(f) && /\\/(search|notices|adjustments|start-over|assist)\\//.test(f.getAttribute('action') || '')).map(label);
@@ -46,9 +46,9 @@ const probe = `(() => {
   const fv = id => { const e = feed.querySelector(id); return !!e && vis(e); };
   const feedText = feed.textContent.replace(/\\s+/g, ' ');
   return { status: (document.getElementById('wb-state') || {}).dataset.status, stray, actions, searchForms, keptShown, keptHolds: kept ? kept.children.length : 0,
-    feed: { adjusted: fv('#wb-adjusted'), leads: fv('#wb-leads'), feas: fv('#wb-feas'), leave: fv('#wb-leave'), zero: fv('#wb-zero'), notice: !!document.querySelector('#cc > .msg.err'),
+    feed: { adjusted: fv('[data-cc-adjusted]'), leads: fv('#wb-leads'), feas: fv('#wb-feas'), leave: fv('#wb-leave'), zero: fv('#wb-zero'), notice: !!document.querySelector('#cc > .msg.err'),
       strip: !!feed.querySelector('#wb-strip .strip'), text: feedText.slice(0, 1500) },
-    inMain: { adjusted: vis(main.querySelector('#wb-adjusted')), leads: vis(main.querySelector('#wb-leads')), feas: vis(main.querySelector('#wb-feas')) },
+    inMain: { adjusted: vis(main.querySelector('[data-cc-adjusted]')), leads: vis(main.querySelector('#wb-leads')), feas: vis(main.querySelector('#wb-feas')) },
     title: { text: t.textContent.trim(), title: t.getAttribute('title'), ws: cs.whiteSpace, ov: cs.overflow, to: cs.textOverflow, fs: cs.fontSize, fw: cs.fontWeight, h: Math.round(r.height), lh: cs.lineHeight, w: Math.round(r.width), clipped: t.scrollWidth > t.clientWidth + 1 },
     scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 })()`;
