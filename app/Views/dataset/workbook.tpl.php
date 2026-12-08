@@ -6,7 +6,7 @@
  * the sheet, the state and any pending decision; workbook.js then follows the live stream.
  *
  * Available: $ds (Dataset), $wb (Workbook::state()), $columns (field names), $grid
- * (Workbook::gridRow() rows: every one, cut ones too), $rowView ('found'|'cut': the row view the page opens on, wb-filters.js),
+ * (Workbook::gridRow() rows: every one, cut ones too), $rowView ('found'|'confirmed'|'partly'|'cut': the row view the page opens on, wb-filters.js),
  * $rowsAfter (stream row cursor), $revAfter (stream row-update cursor: RunService::rowRev),
  * $showSources (the Sources count column is shown), $eventsAfter, $eventsRun, $feasNote (bool), $notice (one-line
  * error notice from ?err=, '' for none), $reviewLine (the reviewer's latest suggestion, one
@@ -26,21 +26,32 @@ $view   = APP_VIEW_PATH . SEP . 'dataset' . SEP;
 $state  = static function (string $region) use ($wb, $view): void { include $view . '_state.tpl.php'; };
 $heading = trim($ds->objective) !== '' ? $ds->objective : $ds->name;
 $pass   = $pass ?? null;
-$exportN = (int) $wb['count'];
 // The row views (wb-filters.js owns their rule; the page opens on Found or Cut): their counts at first paint, the rows the
-// first view leaves out, and each view's line when it has no row.
+// first view leaves out, and each view's line when it has no row. Confirmed and Partly confirmed (RowConfirmation) show
+// while a row is partly confirmed.
 $rowView = $rowView ?? 'found';
-$viewN = ['found' => 0, 'check' => 0];
+$viewN = ['found' => 0, 'confirmed' => 0, 'partly' => 0];
 foreach ($grid as $g) {
     if ($g['state'] === 'cut') { continue; }
-    $viewN[isset($g['check']) ? 'check' : 'found']++;
+    $viewN['found']++;
+    $viewN[($g['level'] ?? '') === 'partly' ? 'partly' : 'confirmed']++;
 }
-$outOfView = static fn(array $g): bool => $rowView === 'cut' ? $g['state'] !== 'cut' : ($g['state'] === 'cut' || isset($g['check']));
-$emptySays = ['found' => 'No rows yet.', 'cut' => 'Nothing cut. Rows you cut show here.', 'check' => 'No row needs a check.', 'complete' => 'No complete rows here.'];
+$outOfView = static fn(array $g): bool => match ($rowView) {
+    'cut' => $g['state'] !== 'cut',
+    'confirmed' => $g['state'] === 'cut' || ($g['level'] ?? '') === 'partly',
+    'partly' => $g['state'] === 'cut' || ($g['level'] ?? '') !== 'partly',
+    default => $g['state'] === 'cut',
+};
+$emptySays = ['found' => 'No rows yet.', 'confirmed' => 'No confirmed rows yet.', 'partly' => 'Every row is confirmed.', 'cut' => 'Nothing cut. Rows you cut show here.', 'complete' => 'No complete rows here.'];
 $emptyNow = !$active && array_filter($grid, static fn(array $g): bool => !$outOfView($g)) === [];
-$exportNote = $active
-    ? 'Exports the ' . number_format($exportN) . ($exportN === 1 ? ' row' : ' rows') . ' so far'
-    : 'Exports all ' . number_format($exportN) . ($exportN === 1 ? ' row' : ' rows');
+// The export takes the confirmed rows unless the person picks All rows (the choice shows while a row is partly confirmed).
+$allN = (int) $wb['count'];
+$confN = (int) ($wb['confirmed'] ?? $allN);
+$choice = $confN < $allN;
+$noun = static fn(int $n): string => number_format($n) . ($n === 1 ? ' row' : ' rows');
+$exportNote = $choice
+    ? 'Exports the ' . number_format($confN) . ' confirmed ' . ($confN === 1 ? 'row' : 'rows') . ($active ? ' so far' : '')
+    : ($active ? 'Exports the ' . $noun($allN) . ' so far' : 'Exports all ' . $noun($allN));
 ?>
 <?php
   // The command center on the left (spec 6.4): open unless the person folded it, as they left it
@@ -48,7 +59,7 @@ $exportNote = $active
   $panel = (array) ($panel ?? []);
   $panelOpen = !array_key_exists('open', $panel) || !empty($panel['open']);
 ?>
-<div class="view live cc-on<?= $panelOpen ? '' : ' cc-folded' ?>" id="workbook" data-screen="workbook" data-dataset="<?= $h($ds->id) ?>"
+<div class="view live cc-on<?= $panelOpen ? '' : ' cc-folded' ?>" id="workbook" data-screen="workbook" data-dataset="<?= $h($ds->id) ?>"<?= $viewN['partly'] > 0 ? ' data-has-partly' : '' ?>
      data-stream="/datasets/<?= $h($id) ?>/stream" data-rows-after="<?= (int) $rowsAfter ?>" data-rev-after="<?= (int) ($revAfter ?? 0) ?>"
      data-events-after="<?= (int) $eventsAfter ?>" data-events-run="<?= $h((string) $eventsRun) ?>" data-plan-after="<?= (int) (($log ?? [])['planAfter'] ?? -1) ?>"
      data-view="<?= $h($rowView) ?>" data-next-row="<?= count($grid) + 2 ?>"<?= $pass !== null ? ' data-pass="' . $h($pass->id) . '"' : '' ?>>
@@ -63,13 +74,18 @@ $exportNote = $active
     <span class="mw" id="wb-export">
       <button class="btn sm" type="button" data-menu data-menu-target="#export-menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg>Export</button>
       <?php $exportBase = \App\Controllers\DatasetController::exportFileName($ds, (string) $ds->id); ?>
-      <div class="menu" id="export-menu" data-export="/datasets/<?= $h($id) ?>/export" data-count="<?= (int) $wb['count'] ?>" data-complete="<?= (int) $wb['complete'] ?>" hidden>
+      <div class="menu" id="export-menu" data-export="/datasets/<?= $h($id) ?>/export" data-count="<?= $allN ?>" data-confirmed="<?= $confN ?>" data-complete="<?= (int) $wb['complete'] ?>" data-complete-confirmed="<?= (int) ($wb['completeConfirmed'] ?? $wb['complete']) ?>" hidden>
         <p class="head" id="export-note"><?= $h($exportNote) ?></p>
-        <a href="/datasets/<?= $h($id) ?>/export?format=csv" data-export-link data-export-name="<?= $h($exportBase) ?>.csv" data-export-fmt="csv">CSV <small data-export-n><?= $h(number_format((int) $wb['count']) . ' ' . ((int) $wb['count'] === 1 ? 'row' : 'rows')) ?></small></a>
+        <?php /* Which rows (RowConfirmation): the confirmed ones by default, all of them with their level in a Confirmed column. */ ?>
+        <div class="exp-rows" role="radiogroup" aria-label="Which rows to export" data-export-which<?= $choice ? '' : ' hidden' ?>>
+          <label class="chk"><input type="radio" name="export-rows" value="confirmed" checked data-export-rows> Confirmed rows <small data-export-confn><?= number_format($confN) ?></small></label>
+          <label class="chk"><input type="radio" name="export-rows" value="all" data-export-rows> All rows <small data-export-alln><?= number_format($allN) ?></small></label>
+        </div>
+        <a href="/datasets/<?= $h($id) ?>/export?format=csv" data-export-link data-export-name="<?= $h($exportBase) ?>.csv" data-export-fmt="csv">CSV <small data-export-n><?= $h($noun($choice ? $confN : $allN)) ?></small></a>
         <?php if (\App\Lib\Harvester\XlsxWriter::available()): ?><a href="/datasets/<?= $h($id) ?>/export?format=xlsx" data-export-link data-export-name="<?= $h($exportBase) ?>.xlsx" data-export-fmt="xlsx">Excel <small>.xlsx</small></a><?php endif ?>
         <button type="button" data-copy-all>Copy all <small>paste into Sheets</small></button>
         <hr>
-        <label class="chk"><input type="checkbox" data-export-complete> Complete rows only <small data-export-cn><?= $h(number_format((int) $wb['complete'])) ?></small></label>
+        <label class="chk"><input type="checkbox" data-export-complete> Complete rows only <small data-export-cn><?= $h(number_format((int) ($choice ? ($wb['completeConfirmed'] ?? $wb['complete']) : $wb['complete']))) ?></small></label>
         <p class="msg info bare" id="export-status" role="status" hidden></p>
         <textarea id="export-copy" class="copybox" rows="4" readonly hidden aria-label="Press Ctrl+C to copy the rows"></textarea>
       </div>
@@ -88,17 +104,18 @@ $exportNote = $active
       <?php $state('toolbar') ?>
       <span class="live-conn" id="wb-conn" role="status" hidden></span>
       <span class="grow"></span>
-      <?php /* The row views, one at a time, and Complete only with any of them (wb-filters.js). Needs a check: the rows a check left unconfirmed (RowChecks). */ ?>
+      <?php /* The row views, one at a time, and Complete only with any of them (wb-filters.js). Confirmed and Partly confirmed
+               (RowConfirmation) show while a row is partly confirmed: Found is both otherwise. */ ?>
       <div class="wb-filters" role="group" aria-label="Which rows to show">
-        <span class="seg wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'cut' => 'Cut', 'check' => 'Needs a check'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= $v === 'check' && $viewN['check'] === 0 ? ' hidden' : '' ?>><?= $label ?> · <?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
+        <span class="seg wb-filters__views" role="radiogroup" aria-label="Rows"><?php foreach (['found' => 'Found', 'confirmed' => 'Confirmed', 'partly' => 'Partly confirmed', 'cut' => 'Cut'] as $v => $label): $on = $v === $rowView; ?><button type="button" role="radio" aria-checked="<?= $on ? 'true' : 'false' ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-view="<?= $v ?>"<?= in_array($v, ['confirmed', 'partly'], true) && $viewN['partly'] === 0 && !$on ? ' hidden' : '' ?>><?= $v === 'partly' ? '<span class="lv-dot" aria-hidden="true"></span>' : '' ?><?= $label ?>&nbsp;·&nbsp;<?php if ($v === 'cut'): $state('cutn'); else: ?><span class="n" data-view-n="<?= $v ?>"><?= number_format($viewN[$v]) ?></span><?php endif ?></button><?php endforeach ?></span>
         <button class="btn ghost sm wb-filters__complete" type="button" aria-pressed="false" data-complete-only>Complete only</button>
       </div>
       <?php /* Adding a column is the command center's (the Columns pane, /add: spec item 21); the table keeps which columns show. */ ?>
       <?php if (!$wb['zero']) { $mode = 'cols'; include $view . '_column_menu.tpl.php'; } ?>
       <form class="bulk" id="wb-bulk" method="post" action="/datasets/<?= $h($id) ?>/rows/mark" hx-post="/datasets/<?= $h($id) ?>/rows/mark" hx-target="#wb-state" hx-swap="outerHTML" hidden>
         <span class="hint" id="wb-picked" aria-live="polite">0 selected</span>
-        <?php /* The view on screen picks the marks (wb-filters.js): Cut on Found, Restore on Cut (the rows back, locked: no reason
-                 asked), both on Needs a check. Cut selected asks why once its cut is saved (workbook.js's reason picker). */ ?>
+        <?php /* The view on screen picks the marks (wb-filters.js): Cut on Found, Confirmed and Partly confirmed, Restore on Cut (the
+                 rows back, locked: no reason asked). Cut selected asks why once its cut is saved (workbook.js's reason picker). */ ?>
         <button class="btn sm" type="submit" name="mark" value="restore" data-busy="Saving…"<?= $rowView === 'cut' ? '' : ' hidden' ?>>Restore selected</button>
         <button class="btn ghost sm" type="submit" name="mark" value="cut" data-busy="Saving…"<?= $rowView === 'cut' ? ' hidden' : '' ?>>Cut selected</button>
       </form>

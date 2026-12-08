@@ -96,7 +96,8 @@ Composer ([CONTRIBUTING.md](CONTRIBUTING.md)).
   something open, before it searches or plans (on by default; `SJ_FEATURES_OFF=understand_first` in `.env` turns it
   off: [docs/self-hosted/install.md](docs/self-hosted/install.md#settings)). It is planned before it runs (you see the
   plan, its columns and its sources, and click Proceed), with a source for every value, a check before a row is kept,
-  scheduled repeats that find more and show what changed, and exports to CSV and Excel.
+  scheduled repeats that find more and show what changed, and exports to CSV and Excel (the confirmed rows, or every
+  row with a column saying whether it is confirmed).
 - **One install, one admin**: a local password, no user accounts, on `127.0.0.1` unless you put a TLS reverse proxy in
   front of it.
 

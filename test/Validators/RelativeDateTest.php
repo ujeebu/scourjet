@@ -35,6 +35,9 @@ final class RelativeDateTest extends TestCase
             'Just posted' => ['2026-12-06', '2026-12-06'],
             'just now' => ['2026-12-06', '2026-12-06'],
             'Posted yesterday' => ['2026-12-05', '2026-12-05'],
+            // A listing posted again is posted on that day (ziprecruiter.com writes "Re-posted 22 days ago").
+            'Re-posted 22 days ago' => ['2026-11-14', '2026-11-14'],
+            'Reposted 7 days ago' => ['2026-11-29', '2026-11-29'],
             // French and Spanish, as the search's languages write them.
             'il y a 4 jours' => ['2026-12-02', '2026-12-02'],
             'Publié il y a une heure' => ['2026-12-06', '2026-12-06'],

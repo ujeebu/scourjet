@@ -497,7 +497,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $pending = $this->addRow($id, 'Dr Pending');
         $cut = $this->addRow($id, 'Dr Cut', 'cut');
         $kept = $this->addRow($id, 'Dr Kept', 'kept');
-        // A row a check left unconfirmed (RowChecks: its address names several places): Restore takes it into the results.
+        // A row a check left unconfirmed (RowChecks: its address names several places): partly confirmed; Confirm vouches for it.
         $check = $this->addRow($id, 'Dr Check');
         (new FileRowRepository($this->tmpDir . '/rows'))->modify($id, $check, static fn(DatasetRow $r): DatasetRow => $r->with(['fieldSources' => ['name' => [
             ['value' => 'Dr Check', 'host' => 'clinic.example', 'url' => 'https://clinic.example/', 'flags' => [\App\Lib\Harvester\Entity\PlaceList::FLAG]]]]]));
@@ -506,14 +506,17 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $this->assertSame([['Cut', 'cut']], $this->rowMarks($page, $pending));
         $this->assertSame([['Restore', 'restore']], $this->rowMarks($page, $cut), 'a cut row: Restore in place of Cut');
         $this->assertSame([['Cut', 'cut']], $this->rowMarks($page, $kept), 'a row the person restored looks like any row');
-        $this->assertSame([['Restore', 'restore'], ['Cut', 'cut']], $this->rowMarks($page, $check));
+        $this->assertSame([['Confirm', 'restore'], ['Cut', 'cut']], $this->rowMarks($page, $check));
         $this->assertStringNotContainsString('aria-label="Keep"', $page);
         $this->assertStringNotContainsString('"mark":"keep"', html_entity_decode($page, ENT_QUOTES));
         $this->assertStringNotContainsString('"mark":"clear"', html_entity_decode($page, ENT_QUOTES));
-        // The row views: Found, Cut and Needs a check. Found has the rows the person restored.
+        // The row views: Found, Confirmed, Partly confirmed and Cut. Found has every row in the table, the ones the person
+        // restored too; Confirmed those with nothing left unconfirmed (a row the person restored is: they vouched for it).
         $this->assertStringNotContainsString('data-view="kept"', $page);
         $this->assertStringNotContainsString('Kept by you', $page);
-        $this->assertSame(1, preg_match('#data-view="found"[^>]*>Found · <span class="n" data-view-n="found">2</span>#', $page), 'the pending row and the kept one');
+        $this->assertSame(1, preg_match('#data-view="found"[^>]*>Found&nbsp;·&nbsp;<span class="n" data-view-n="found">3</span>#', $page), 'the pending row, the kept one and the partly confirmed one');
+        $this->assertSame(1, preg_match('#data-view="confirmed"[^>]*>Confirmed&nbsp;·&nbsp;<span class="n" data-view-n="confirmed">2</span>#', $page));
+        $this->assertSame(1, preg_match('#data-view="partly"[^>]*><span class="lv-dot" aria-hidden="true"></span>Partly confirmed&nbsp;·&nbsp;<span class="n" data-view-n="partly">1</span>#', $page));
 
         // A mark's answer has the row again, out of band, with the same buttons.
         $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$pending], 'mark' => 'cut'])->assertOk()->getBody();

@@ -12,8 +12,8 @@ use PHPUnit\Framework\TestCase;
  * Two lines that say what is true (checkpoint B, c and d), in a real headless Chrome against a real server, at 1440 and 390
  * px. "You can leave this page" is in the command center only while a search plans or runs: never in a done, waiting or
  * stopped search's markup, not even hidden, nor after a between-run proposal's Apply on a done search (change_cards on); a
- * running search shows it. The toolbar's count says whose rows it counts: run 2's plan waiting after run 1 found 12 says "12
- * found in this search". Skipped when no Chrome or Chromium binary is installed.
+ * running search shows it. The toolbar's count is the search's rows, the confirmed among them (Simo, 2026-12-08): run 2's plan
+ * waiting after run 1 found 12 says "12 rows · all confirmed". Skipped when no Chrome or Chromium binary is installed.
  */
 #[Group('browser')]
 final class TrueLinesBrowserTest extends TestCase
@@ -95,8 +95,8 @@ JS;
             $this->assertTrue($p["applied-after-apply-$w"], 'the proposal was applied' . $at);
             $this->assertTrue($p["leave-shown-running-$w"], 'running' . $at);
             $this->assertStringContainsString('You can leave this page. The search keeps running', $p["feed-text-running-$w"], 'running' . $at);
-            $this->assertSame('12 found in this search', $p["toolbar-count-waiting-$w"], 'run 2\'s plan waiting after run 1 found 12' . $at);
-            $this->assertSame('12 found in this search', $p["toolbar-count-done-$w"], 'done' . $at);
+            $this->assertSame('12 rows · all confirmed', $p["toolbar-count-waiting-$w"], 'run 2\'s plan waiting after run 1 found 12' . $at);
+            $this->assertSame('12 rows · all confirmed', $p["toolbar-count-done-$w"], 'done' . $at);
         }
         foreach ($proposed as $w => $id) { $this->assertSame(StrategyProposals::ACCEPTED, $this->proposalState($cards, $id), 'the Apply was the proposal\'s at ' . $w); }
     }

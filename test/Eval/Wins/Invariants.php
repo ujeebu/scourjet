@@ -15,7 +15,10 @@ namespace App\Test\Eval\Wins;
  *   candidates it holds as leads not included;
  * - outside_range: kept rows whose value for a range the request states is known, not flagged
  *   (a flagged value is kept on purpose until its own page settles it) and outside the range;
- *   outside_range_flagged counts the flagged ones, for the report;
+ *   outside_range_flagged counts the flagged ones, for the report. A value the row itself marks not
+ *   confirmed (its `notes.unconfirmed`, the mark the table shows on the cell) is a flagged one;
+ * - marked: kept rows marked not confirmed on a value (`notes.unconfirmed`): rows in the table, never
+ *   confirmed ones, the export leaving them out unless all rows are asked for;
  * - other_kind: kept rows of another kind than the entity (the spec's link pattern: a filled own-page
  *   link that is not the entity's kind of page);
  * - identity_copied: kept rows whose name only repeats another of their values (a journal as a
@@ -50,7 +53,7 @@ final class Invariants
         $identity = (string) ($spec['identity'] ?? self::identity($schema));
         $kept = array_values(array_filter($rows, static fn(array $r): bool => ($r['reviewState'] ?? '') !== 'cut'));
         $out = ['rows' => count($kept), 'cut' => count($rows) - count($kept), 'stored' => count($rows), 'leads' => $leads,
-            'outside_range' => 0, 'outside_range_flagged' => 0, 'other_kind' => 0, 'identity_copied' => 0, 'unverified' => 0, 'count_as_name' => 0, 'recurring_price' => 0];
+            'marked' => 0, 'outside_range' => 0, 'outside_range_flagged' => 0, 'other_kind' => 0, 'identity_copied' => 0, 'unverified' => 0, 'count_as_name' => 0, 'recurring_price' => 0];
         if (isset($spec['forbidden'])) { $out['forbidden_kept'] = 0; }
         if (isset($spec['labels'])) {
             $label = static fn(string $l): array => array_fill_keys(array_map(static fn($n): string => self::fold((string) $n), (array) ($spec['labels'][$l] ?? [])), true);
@@ -74,6 +77,7 @@ final class Invariants
                     if (in_array('unverified', (array) ($e['flags'] ?? []), true)) { $out['unverified']++; }
                 }
             }
+            if (array_filter((array) ($r['notes']['unconfirmed'] ?? []), 'is_array') !== []) { $out['marked']++; }
             $outside = self::outside($r, (array) ($spec['ranges'] ?? []));
             if ($outside === 'confirmed') { $out['outside_range']++; } elseif ($outside === 'flagged') { $out['outside_range_flagged']++; }
             if (self::otherKind($fields, (array) ($spec['kind'] ?? []))) { $out['other_kind']++; }
@@ -230,6 +234,7 @@ final class Invariants
     /** Every recorded source of the field's current value carries a flag (unverified, shared, incomplete, ...). */
     private static function isFlagged(array $row, string $field, string $value): bool
     {
+        if (is_array($row['notes']['unconfirmed'][$field] ?? null)) { return true; }
         $seen = array_values(array_filter((array) ($row['fieldSources'][$field] ?? []),
             static fn($e): bool => is_array($e) && is_scalar($e['value'] ?? null) && (string) $e['value'] === $value));
         if ($seen === []) { return false; }

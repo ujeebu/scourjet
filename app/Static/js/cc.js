@@ -362,13 +362,6 @@
     var flt = t.closest('[data-cc-filter]');
     if (flt) { e.preventDefault(); var f = {}; try { f = JSON.parse(flt.getAttribute('data-cc-filter') || '{}'); } catch (err) { f = {}; } filterTable(f); return; }
     if (t.closest('[data-cc-unfilter]')) { e.preventDefault(); unfilter(); return; }
-    // The rows that need a check (RowChecks): the workbook's own view of them.
-    if (t.closest('[data-cc-check]')) {
-      e.preventDefault();
-      pressView('check');
-      if (phone()) showTable(true);
-      return;
-    }
     var fill = t.closest('[data-cc-fill]');
     if (fill) { e.preventDefault(); focusPrompt(); setText(fill.getAttribute('data-cc-fill')); return; }
     var say = t.closest('[data-cc-say]');

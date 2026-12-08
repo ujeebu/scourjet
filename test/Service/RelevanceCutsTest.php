@@ -1,6 +1,7 @@
 <?php
 namespace Test\Service;
 
+use App\Lib\Harvester\Service\RowConfirmation;
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanStatus, PlanVersion, RunStage, WorkspaceContext};
 use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository};
 use App\Lib\Harvester\Service\{RunExecutor, RunService, RunServiceFactory};
@@ -188,36 +189,61 @@ final class RelevanceCutsTest extends TestCase
 
         $result = $this->svc->applyRelevance($ds);
 
-        $this->assertSame(['old', 'unknown', 'unshown'], $result['range']['cut'] ?? null);
+        // Cut only for a value outside the range; a value unknown or not shown on its page stays, marked (Simo, 2026-12-08).
+        $this->assertSame(['old'], $result['range']['cut'] ?? null);
+        $this->assertSame(['unknown', 'unshown'], $result['range']['marked'] ?? null);
         $old = $this->repo->find('old');
-        $this->assertSame(['cut', 'outside the requested range'], [$old->reviewState, $old->reviewReason]);
+        $this->assertSame(['cut', 'Year not 2025 or 2026 (2021)'], [$old->reviewState, $old->reviewReason]);
         $this->assertSame(['outside_range', 'year', '2021'], [$old->notes['relevance']['code'], $old->notes['relevance']['field'], $old->notes['relevance']['value']]);
         $this->assertSame('2021', $old->fields['year'], 'the value stays, to show why');
         $this->assertSame('pending', $this->repo->find('new')->reviewState);
-        // An unknown year is no confirmed row either: it waits as a lead, and the fills still read it (waitsForFill).
+        $this->assertSame(RowConfirmation::CONFIRMED, RowConfirmation::level($this->repo->find('new')));
+        // An unknown year stays in the table, partly confirmed, its cell marked; the fills still read it (waitsForFill).
         $unknown = $this->repo->find('unknown');
-        $this->assertSame(['cut', \App\Lib\Harvester\Service\RelevanceCuts::AWAITS], [$unknown->reviewState, $unknown->reviewReason]);
+        $this->assertSame(['pending', null], [$unknown->reviewState, $unknown->reviewReason]);
+        $this->assertSame(RowConfirmation::PARTLY, RowConfirmation::level($unknown));
+        $this->assertSame([['field' => 'year', 'text' => 'Year not confirmed: no page read gives it']], RowConfirmation::unconfirmed($unknown));
         $this->assertTrue(\App\Lib\Harvester\Service\RelevanceCuts::waitsForFill($unknown));
         $this->assertSame('kept', $this->repo->find('kept')->reviewState, "the user's marks win");
-        // A value its page does not show as the entity's is unconfirmed at the pass end: the row is no confirmed row, it
-        // waits as a lead for its own page (cut reversibly, with that reason), never cut as outside.
+        // A value its page does not show as the entity's is not confirmed: never cut as outside, marked with what was read.
         $unshown = $this->repo->find('unshown');
-        $this->assertSame(['cut', \App\Lib\Harvester\Service\RelevanceCuts::AWAITS, 'unconfirmed', 'year'],
-            [$unshown->reviewState, $unshown->reviewReason, $unshown->notes['relevance']['class'] ?? null, $unshown->notes['relevance']['field'] ?? null]);
+        $this->assertSame(['pending', 'outside_range', '2018'], [$unshown->reviewState, $unshown->notes[RowConfirmation::NOTE]['year']['code'] ?? null,
+            $unshown->notes[RowConfirmation::NOTE]['year']['value'] ?? null]);
+        $this->assertSame('Year not 2025 or 2026 (2018) on papers.example, not confirmed', RowConfirmation::unconfirmed($unshown)[0]['text']);
         $leads = (array) ($this->svc->getDataset($ds)->stats['leads']['items'] ?? []);
-        $this->assertSame(['A paper of no stated year', 'A paper the page dates nowhere'], array_column($leads, 'name'));
+        $this->assertSame(['A paper of no stated year', 'A paper the page dates nowhere'], array_column($leads, 'name'), 'followed to their own pages');
+        $this->assertSame([true, true], array_column($leads, 'in_table'));
 
         // The year read again (a fill corrected it, its page shows it): the cut made here is undone.
         (new \App\Lib\Harvester\Read\PageCache($this->dir . '/cache/' . $ds))->put('https://papers.example/old', 'html-text', '<h1>An older paper</h1><p>2026</p>', 0, 'html');
         $this->repo->saveWithNextRev($this->repo->find('old')->with(['fields' => ['title' => 'An older paper', 'year' => '2026']]));
         $this->assertSame(['old'], $this->svc->applyRelevance($ds)['range']['restored'] ?? null);
         $this->assertSame('pending', $this->repo->find('old')->reviewState);
+
+        // The follow-up: the marked rows' own pages read. One gives a year inside: the mark comes off, the row is confirmed.
+        // The other shows its 2018 next to its name: a real reason now, cut with it.
+        $cache = new \App\Lib\Harvester\Read\PageCache($this->dir . '/cache/' . $ds);
+        $cache->put('https://papers.example/unknown', 'html-text', '<h1>A paper of no stated year</h1><p>Published 2025</p>', 0, 'html');
+        $cache->put('https://papers.example/unshown', 'html-text', '<h1>A paper the page dates nowhere</h1><p>Year: 2018</p>', 0, 'html');
+        $read = fn(string $id, string $year): DatasetRow => $this->repo->saveWithNextRev($this->repo->find($id)->with(['fields' => ['year' => $year] + $this->repo->find($id)->fields,
+            'fieldSources' => ['year' => [['value' => $year, 'url' => 'https://papers.example/' . $id, 'via' => 'fill']]]]));
+        $read('unknown', '2025');
+        $read('unshown', '2018');
+        $again = $this->svc->applyRelevance($ds)['range'] ?? [];
+        $this->assertSame(['unshown'], $again['cut'] ?? null);
+        $unknown = $this->repo->find('unknown');
+        $this->assertSame(['pending', RowConfirmation::CONFIRMED], [$unknown->reviewState, RowConfirmation::level($unknown)], 'its page confirms it');
+        $this->assertArrayNotHasKey(RowConfirmation::NOTE, $unknown->notes);
+        $unshown = $this->repo->find('unshown');
+        $this->assertSame(['cut', 'Year not 2025 or 2026 (2018)'], [$unshown->reviewState, $unshown->reviewReason], 'its page shows it outside');
     }
 
     public function test_a_posting_date_written_relative_to_its_reading_is_read_from_then(): void
     {
         // Dataset 2b9356ab646e90fe: "posted within the last 30 days" (run_date-30d) on a run of 7 December; Google Jobs records
         // read on 6 December gave "4 days ago", and the rows waited for their own pages (none read) until the pass end cut them.
+        // Now (Simo, 2026-12-08: keep, mark, export choice) a posting's date is its record's own: inside the window the row is
+        // confirmed, outside it is cut with the reason in plain words; a date nothing settles leaves the row in the table marked.
         \App\Lib\Harvester\Validators\RunDate::fix('2026-12-07');
         try {
             $ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Remote part time gigs for senior php developer / software engineer.', [
@@ -225,8 +251,9 @@ final class RelevanceCutsTest extends TestCase
                 ['name' => 'company', 'type' => 'string'],
                 ['name' => 'posted_date', 'type' => 'date'],
             ], ['mode' => 'search', 'constraints' => [['column' => 'posted_date', 'comparison' => 'at_least', 'bound' => 'run_date-30d']]])->id;
-            $save = function (string $id, string $posted, ?string $at, ?string $updated = null) use ($ds): void {
-                $seen = ['host' => 'jobleads.example', 'url' => "https://jobleads.example/job/$id"] + ($at !== null ? ['at' => $at] : []);
+            $save = function (string $id, string $posted, ?string $at, ?string $updated = null, bool $record = true) use ($ds): void {
+                $seen = ($record ? ['host' => 'www.google.com', 'url' => "https://www.google.com/search?q=php&ibp=htl;jobs#$id", 'record' => 'jobs']
+                    : ['host' => 'jobleads.example', 'url' => "https://jobleads.example/job/$id"]) + ($at !== null ? ['at' => $at] : []);
                 $fields = ['job_title' => "Senior PHP Developer $id", 'company' => "Studio $id", 'posted_date' => $posted];
                 $fs = array_map(static fn($v): array => [['value' => $v] + $seen], $fields);
                 $this->repo->saveWithNextRev(new DatasetRow($id, $ds, 1, $fields, $seen, [], 50, 'pending', null, 'raw:' . $id, $fs, [$seen], $updated, 0, []));
@@ -239,19 +266,28 @@ final class RelevanceCutsTest extends TestCase
             $save('g30', '30+ days ago', '2026-12-06T13:54:14Z');
             $save('old', '4 days ago', '2026-10-20T08:00:00Z');   // read long before the run: 16 October
             $save('none', '4 days ago', null);                     // no read time at all: unknown, as before
+            $save('board', '45 days ago', '2026-12-06T13:54:14Z', null, false);   // a job board's list, no saved copy of it
 
             $result = $this->svc->applyRelevance($ds);
 
             foreach (['g4', 'g5', 'fr', 'upd'] as $id) {
-                $this->assertSame('pending', $this->repo->find($id)->reviewState, $id . ': inside the last 30 days, kept');
+                $row = $this->repo->find($id);
+                $this->assertSame(['pending', RowConfirmation::CONFIRMED], [$row->reviewState, RowConfirmation::level($row)], $id . ': inside the last 30 days, confirmed');
             }
-            $this->assertEqualsCanonicalizing(['g45', 'g30', 'old', 'none'], $result['range']['cut'] ?? null);
-            // Outside: cut, the value kept to show why (its page never confirmed it, so it waits for that page as any outside value).
+            $this->assertEqualsCanonicalizing(['g45', 'g30', 'old'], $result['range']['cut'] ?? null);
+            // Outside: cut, the reason in plain words, the value kept to show why.
             $g45 = $this->repo->find('g45');
-            $this->assertSame(['cut', 'posted_date', '45 days ago'], [$g45->reviewState, $g45->notes['relevance']['field'] ?? null, $g45->notes['relevance']['value'] ?? null]);
+            $this->assertSame(['cut', 'Posted more than 30 days ago (45 days ago)', 'posted_date', '45 days ago'],
+                [$g45->reviewState, $g45->reviewReason, $g45->notes['relevance']['field'] ?? null, $g45->notes['relevance']['value'] ?? null]);
             $this->assertSame('45 days ago', $g45->fields['posted_date'], 'the stored value stays as read');
-            $none = $this->repo->find('none');
-            $this->assertSame(['cut', \App\Lib\Harvester\Service\RelevanceCuts::AWAITS, ''], [$none->reviewState, $none->reviewReason, $none->notes['relevance']['value'] ?? null]);
+            $this->assertSame('Posted more than 30 days ago (4 days ago, read Oct 20)', $this->repo->find('old')->reviewReason, 'read long before: said when');
+            // Never cut because it could not be confirmed: no read time, or a list's value no saved page shows.
+            $this->assertEqualsCanonicalizing(['none', 'board'], $result['range']['marked'] ?? null);
+            foreach (['none', 'board'] as $id) {
+                $row = $this->repo->find($id);
+                $this->assertSame(['pending', RowConfirmation::PARTLY], [$row->reviewState, RowConfirmation::level($row)], $id);
+            }
+            $this->assertSame('Posted more than 30 days ago (45 days ago) on jobleads.example, not confirmed', RowConfirmation::unconfirmed($this->repo->find('board'))[0]['text']);
         } finally {
             \App\Lib\Harvester\Validators\RunDate::fix(null);
         }
@@ -272,7 +308,7 @@ final class RelevanceCutsTest extends TestCase
 
         $result = $this->svc->applyRelevance($ds);
 
-        $this->assertSame(['Almost every subscribers read (11 of 12) is outside the range your request names (min 100000): those rows are cut or flagged, the range is kept as you asked.'],
+        $this->assertSame(['Almost every subscribers read (11 of 12) is outside the range your request names (min 100000): those rows are cut or marked not confirmed, the range is kept as you asked.'],
             $result['range']['notices'] ?? null);
     }
 

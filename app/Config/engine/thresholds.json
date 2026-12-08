@@ -3,7 +3,7 @@
   "scope": {
     "cut_at": {
       "value": 0.8,
-      "reason": "R4: the confidence a quoted 'out' verdict needs before a row is cut; below it the row goes to Needs a check (a wrong cut loses a true row silently, a check costs a look). Starting value from M1, to tune on the benchmark."
+      "reason": "R4: the confidence a quoted 'out' verdict needs before a row is cut; below it the row stays, partly confirmed (a wrong cut loses a true row silently, a mark costs a look). Starting value from M1, to tune on the benchmark."
     }
   },
   "provider": {

@@ -5,7 +5,7 @@
     "range_cut": {"on": true, "what": "a row whose confirmed value is outside a range the request states is cut (RelevanceCuts::applyRanges)"},
     "location_cut": {"on": true, "what": "a row outside the place the request names is cut (RelevanceCuts location)"},
     "item_cut": {"on": true, "what": "an offer whose confirmed qualifier names another item is cut (RelevanceCuts::applyItem)"},
-    "condition_cut": {"on": true, "what": "with the parked change condition_columns on: a row whose own page says it does not meet a condition the request requires of every row is cut, and one whose answer is unknown waits as a lead for its own page (RelevanceCuts::applyConditions); with the change off it does nothing"},
+    "condition_cut": {"on": true, "what": "with the parked change condition_columns on: a row whose own page says it does not meet a condition the request requires of every row is cut, and one whose answer is unknown stays, marked not confirmed, its own page read for it (RelevanceCuts::applyConditions); with the change off it does nothing"},
     "topic_relevance": {"on": true, "what": "a row the judge found off the request's subject is cut as not what was asked for (RelevanceCuts::applySubject)"},
     "entity_kind": {"on": true, "what": "an entry of another kind than one row is followed, never a row (the reader's _other_kind), the judge is told what one row is, and a followed page is the entry's own link only when its own-page column led there or the page's address names it (PagePipeline)"},
     "page_links": {"on": true, "what": "a link the reader gave for an entry (its own page, a website, a profile) that is not on the page it read is never followed nor kept (Read\\LinkEvidence)"},

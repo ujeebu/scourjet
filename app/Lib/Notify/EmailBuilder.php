@@ -69,10 +69,11 @@ final class EmailBuilder
         $name    = $names['full'] !== '' ? $names['full'] : 'Your search';
         $summary = (array) ($run['summary'] ?? []);
         // A search's end (SearchLoop: its summary counts its passes) says the rows its passes found as the table has them
-        // (ResultRows); the search's own total counts the leads held past the row limit too.
-        $rows    = (int) (isset($summary['passes'], $summary['newRows']) ? $summary['newRows'] : ($dataset['search']['rows'] ?? $dataset['stats']['rows'] ?? $summary['newRows'] ?? 0));
+        // and how many are confirmed (ResultRows); the search's own total counts the leads held past the row limit too.
+        $ofPasses = isset($summary['passes'], $summary['newRows']);
+        $rows    = (int) ($ofPasses ? $summary['newRows'] : ($dataset['search']['rows'] ?? $dataset['stats']['rows'] ?? $summary['newRows'] ?? 0));
         $credits = (int) round((float) ($summary['credits'] ?? 0));
-        $rowsTxt = number_format($rows) . ' row' . ($rows === 1 ? '' : 's');
+        $rowsTxt = \App\Lib\Harvester\Service\ResultRows::said($rows, $ofPasses && isset($summary['confirmedRows']) ? (int) $summary['confirmedRows'] : null);
         $base    = rtrim($this->appUrl, '/');
         $id      = (string) ($dataset['id'] ?? '');
         $link    = $base !== '' && $id !== '' ? $base . '/datasets/' . rawurlencode($id) : '';

@@ -18,8 +18,12 @@
  * row a refresh changed: refresh_core) per shown cell how many versions of its value are kept, which shows its History.
  * Each row has its mark in view, with no hover or menu to find it (spec item 22): Cut (✕, a toggle with aria-pressed), and on
  * a cut row Restore (↺) in its place, which puts the row back locked: kept, so no automatic cut takes it again (operator,
- * 2026-11-29: a row is kept by default, so there is no Keep). A row waiting for a check (RowChecks) has both: Restore takes
- * it into the results. Before them, on every row, its ✎ (_row_note): a steering note about the row, filled when it has one.
+ * 2026-11-29: a row is kept by default, so there is no Keep). Before them, on every row, its ✎ (_row_note): a steering note
+ * about the row, filled when it has one.
+ * A partly confirmed row (RowConfirmation, Simo 2026-12-08) has data-level="partly" (the row views filter on it) and a small
+ * mark beside its number, whose tooltip lists what is not confirmed; each cell not confirmed has the class `unc` (a small
+ * mark before its value) and its reason as its tooltip, which the cell bar shows when the cell is picked (data-cell-unc).
+ * A confirmed row carries none of it.
  * They are _row_acts, which the plan card's first look shows on its rows too.
  *
  * Available: $row (Workbook::gridRow()), $n (the spreadsheet row number, optional when $oob),
@@ -31,13 +35,15 @@ $h      = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | EN
 $review = (string) ($row['state'] ?? 'pending');
 $oob    = !empty($oob);
 $cls    = trim(($review === 'kept' ? 'kept' : ($review === 'cut' ? 'cut' : '')) . (!empty($fresh) ? ' fresh' : ''));
+$partly = ($row['level'] ?? '') === 'partly';
+$rhTip  = ($row['reason'] ?? '') !== '' ? 'Why: ' . $row['reason'] : ($partly ? 'Partly confirmed. ' . (string) ($row['unconfirmed_said'] ?? '') : '');
 ?>
-<tr id="r-<?= $h($row['id']) ?>"<?= $oob ? ' hx-swap-oob="true"' : '' ?> data-row-id="<?= $h($row['id']) ?>" data-complete="<?= $row['complete'] ? '1' : '0' ?>" data-source-url="<?= $h($row['source_url']) ?>" data-source-host="<?= $h($row['source_host']) ?>" data-cell-sources="<?= $h(json_encode($row['cell_sources'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>"<?= !empty($row['cell_flags']) ? ' data-cell-flags="' . $h(json_encode($row['cell_flags'], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)) . '"' : '' ?><?= ($row['reason'] ?? '') !== '' ? ' data-reason="' . $h($row['reason']) . '"' : '' ?><?= ($row['code'] ?? '') !== '' ? ' data-code="' . $h($row['code']) . '"' : '' ?><?= ($row['check'] ?? '') !== '' ? ' data-check="' . $h($row['check']) . '"' : '' ?><?= !empty($row['cell_marks']) ? ' data-cell-marks="' . $h(json_encode($row['cell_marks'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) . '"' : '' ?><?= !empty($row['cell_hist']) ? ' data-cell-hist="' . $h(json_encode($row['cell_hist'])) . '"' : '' ?><?= $cls !== '' ? ' class="' . $h($cls) . '"' : '' ?><?= !empty($rowHidden) ? ' hidden' : '' ?>>
-  <td class="rh"<?= ($row['reason'] ?? '') !== '' ? ' title="' . $h('Why: ' . $row['reason']) . '"' : '' ?>><?= $oob ? '' : (int) $n ?></td>
+<tr id="r-<?= $h($row['id']) ?>"<?= $oob ? ' hx-swap-oob="true"' : '' ?> data-row-id="<?= $h($row['id']) ?>" data-complete="<?= $row['complete'] ? '1' : '0' ?>" data-source-url="<?= $h($row['source_url']) ?>" data-source-host="<?= $h($row['source_host']) ?>" data-cell-sources="<?= $h(json_encode($row['cell_sources'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>"<?= !empty($row['cell_flags']) ? ' data-cell-flags="' . $h(json_encode($row['cell_flags'], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)) . '"' : '' ?><?= ($row['reason'] ?? '') !== '' ? ' data-reason="' . $h($row['reason']) . '"' : '' ?><?= ($row['code'] ?? '') !== '' ? ' data-code="' . $h($row['code']) . '"' : '' ?><?= $partly ? ' data-level="partly" data-cell-unc="' . $h(json_encode($row['unconfirmed'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) . '"' : '' ?><?= !empty($row['cell_marks']) ? ' data-cell-marks="' . $h(json_encode($row['cell_marks'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) . '"' : '' ?><?= !empty($row['cell_hist']) ? ' data-cell-hist="' . $h(json_encode($row['cell_hist'])) . '"' : '' ?><?= $cls !== '' ? ' class="' . $h($cls) . '"' : '' ?><?= !empty($rowHidden) ? ' hidden' : '' ?>>
+  <td class="rh"<?= $rhTip !== '' ? ' title="' . $h($rhTip) . '"' : '' ?>><?= $oob ? '' : (int) $n ?></td>
   <?php /* Why a cut row was cut, in its own column, shown in the Cut view only (operator, 2026-11-23: the reason was a tooltip). */ ?>
   <td class="why" dir="auto"><?= $row['state'] === 'cut' ? $h($row['reason'] !== '' ? $row['reason'] : 'No reason recorded') : '' ?></td>
-  <?php foreach ($row['cells'] as $ci => $v): $mk = $row['cell_marks'][$ci] ?? null; $shown = $mk !== null && $v === '' ? (string) ($mk['v'] ?? '') : $v; ?>
-    <?php if ($shown === ''): ?><td class="miss<?= $mk !== null ? ' mk' : '' ?>" aria-label="<?= $mk !== null ? 'missing, marked wrong' : 'missing' ?>"></td><?php else: ?><td dir="auto"<?= $mk !== null ? ' class="mk"' : '' ?> title="<?= $h(($mk !== null ? 'Marked wrong, left out: ' : '') . mb_substr($shown, 0, 500)) ?>"><?= $h($shown) ?></td><?php endif ?>
+  <?php foreach ($row['cells'] as $ci => $v): $mk = $row['cell_marks'][$ci] ?? null; $shown = $mk !== null && $v === '' ? (string) ($mk['v'] ?? '') : $v; $unc = $mk === null ? ($row['unconfirmed'][$ci] ?? null) : null; ?>
+    <?php if ($shown === ''): ?><td class="miss<?= $mk !== null ? ' mk' : '' ?><?= $unc !== null ? ' unc' : '' ?>" aria-label="<?= $mk !== null ? 'missing, marked wrong' : ($unc !== null ? $h('missing. ' . $unc) : 'missing') ?>"<?= $unc !== null ? ' title="' . $h($unc) . '"' : '' ?>></td><?php else: ?><td dir="auto"<?= $mk !== null ? ' class="mk"' : ($unc !== null ? ' class="unc"' : '') ?> title="<?= $h(($mk !== null ? 'Marked wrong, left out: ' : '') . mb_substr($shown, 0, 500) . ($unc !== null ? "\n" . $unc : '')) ?>"><?= $h($shown) ?></td><?php endif ?>
   <?php endforeach ?>
   <?php if (($row['sources'] ?? null) !== null): ?><td class="nsrc"><?= (int) $row['sources'] ?></td><?php endif ?>
   <?php if ($row['source_host'] === ''): ?><td class="src miss" aria-label="missing"></td><?php else: ?><td class="src" dir="auto"><?= $h($row['source_host']) ?></td><?php endif ?>

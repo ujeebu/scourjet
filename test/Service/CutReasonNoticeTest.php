@@ -67,7 +67,7 @@ final class CutReasonNoticeTest extends TestCase
         $this->parked([], ['multi_country_reading']);   // on as committed; its own reading of such bounds: ToldDayTest
         $ds = $this->search();
         $this->row($ds, 'p1', 'Aquisição de serviços de suporte informático', 'Município de Braga', 'Portugal', '2026-12-18', 'vortal.biz');
-        // Its page, saved when it was read, shows the deadline beside the tender: a cut confirmed (unconfirmed, it would wait).
+        // Its page, saved when it was read, shows the deadline beside the tender: a cut confirmed (unconfirmed, it would stay, marked).
         (new \App\Lib\Harvester\Read\PageCache($this->dir . '/cache/' . $ds))->put('https://vortal.biz/notice/p1', 'html-text',
             '<html><body><h1>Aquisição de serviços de suporte informático</h1><p>Entidade: Município de Braga</p><p>Prazo: 2026-12-18</p></body></html>', 0, 'html');
         $this->row($ds, 'd1', 'Rahmenvertrag IT-Dienstleistungen', 'Stadt Kassel', 'Deutschland', 'Q1 2027', 'evergabe-online.de');
@@ -77,14 +77,14 @@ final class CutReasonNoticeTest extends TestCase
 
         $states = [];
         foreach ($this->svc->rows($ds, ['includeCut' => true]) as $r) { $states[$r->id] = [$r->reviewState, $r->reviewReason]; }
-        $this->assertSame(['cut', RequestRanges::REASON], $states['p1'], 'a deadline before the day asked');
-        $this->assertSame(['cut', RelevanceCuts::AWAITS], $states['d1'], 'a deadline that is no whole date: waits for its own page');
+        $this->assertSame(['cut', 'Deadline before 2027-02-01 (2026-12-18)'], $states['p1'], 'a deadline before the day asked, said plainly');
+        $this->assertSame(['pending', null], $states['d1'], 'a deadline that is no whole date: stays in the table, marked');
         $this->assertSame(['cut', 'outside European Union'], $states['u1']);
         $this->assertSame(['deadline' => 'on or after 2027-02-01; naming 2027'], $cuts['range']['bounds'], 'multi_country_reading off: the request\'s year is required of the deadline too');
         $this->assertSame([], $cuts['range']['notices'], 'three values: not "almost every"');
 
         $this->assertSame('1 row was cut: its deadline is outside the range the request names (on or after 2027-02-01; naming 2027): "2026-12-18". '
-            . '1 row waits for its own page: its deadline is not confirmed within the range the request names (on or after 2027-02-01; naming 2027): "Q1 2027". '
+            . '1 row stays in the table, partly confirmed: its deadline is not confirmed within the range the request names (on or after 2027-02-01; naming 2027): "Q1 2027". '
             . '1 row was cut: outside European Union.', RelevanceCuts::cutNotice($cuts));
 
         // A second pass end cuts nothing new: nothing to say again.
@@ -99,7 +99,7 @@ final class CutReasonNoticeTest extends TestCase
             'e' => ['class' => 'unconfirmed', 'field' => 'deadline', 'value' => ''],
         ], 'bounds' => ['deadline' => 'on or after 2027-02-01']]];
         $this->assertSame('4 rows were cut: their deadline is outside the range the request names (on or after 2027-02-01): "2026-12-01", "2026-12-02", "2026-12-03" and 1 more. '
-            . '1 row waits for its own page: its deadline is not confirmed within the range the request names (on or after 2027-02-01): none read.', RelevanceCuts::cutNotice($cuts));
+            . '1 row stays in the table, partly confirmed: its deadline is not confirmed within the range the request names (on or after 2027-02-01): none read.', RelevanceCuts::cutNotice($cuts));
         $this->assertSame('', RelevanceCuts::cutNotice(null));
         $this->assertSame('', RelevanceCuts::cutNotice(['location' => 'Lisbon', 'cut' => [], 'range' => ['why' => []]]));
     }

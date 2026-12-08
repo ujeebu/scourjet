@@ -11,7 +11,8 @@ use PHPUnit\Framework\Attributes\Group;
  * Cut and Restore work on rows the stream brings while a search runs (operator 2026-11-29: "while search is running I tried to
  * cut a few rows from a search.. the row cut button is not working"): a row the stream adds, or one it replaces in place, is
  * built by workbook.js, and its buttons post only once htmx has processed it. The buttons are the server's (_grid_row): the
- * row's ✎ first, then Cut, Restore on a cut row (mark=restore), both on a row waiting for a check, and never Keep. The ✎ of a
+ * row's ✎ first, then Cut, Restore on a cut row (mark=restore), Confirm and Cut on a partly confirmed row (Confirm: mark=restore,
+ * the person vouching for it), and never Keep. The ✎ of a
  * row the stream added opens its note box, whose Enter posts to the steering path with the row. In a real headless browser: the page
  * as the server renders it, a fake EventSource fed the stream's own frames, and htmx's requests recorded (and cancelled) on
  * htmx:beforeRequest.
@@ -92,7 +93,7 @@ JS;
         $cols = \App\Lib\Harvester\Service\Workbook::columns($ds);
         $byId = [];
         foreach ([$first, $second, $cut, $check] as $rid) { $byId[$rid] = \App\Lib\Harvester\Service\Workbook::gridRow($repo->find($rid), $cols); }
-        $this->assertArrayHasKey('check', $byId[$check], 'Shop D waits for a check');
+        $this->assertSame('partly', $byId[$check]['level'] ?? null, 'Shop D is partly confirmed: a check left it unconfirmed');
         $frames = ['updated' => $byId[$first], 'added' => $byId[$second], 'cut' => $byId[$cut], 'check' => $byId[$check]];
 
         $dir = $this->tmpDir . '/page';
@@ -115,7 +116,7 @@ JS;
         $this->assertArrayNotHasKey('error', $out, (string) ($out['error'] ?? ''));
         $this->assertSame(4, $out['rows'], 'the replaced row and the three added');
         $n = 'Note about this row';
-        $this->assertSame([[$n, 'Cut'], [$n, 'Cut'], [$n, 'Restore'], [$n, 'Restore', 'Cut']], $out['marks'], 'no Keep on a row the stream built; its ✎ first');
+        $this->assertSame([[$n, 'Cut'], [$n, 'Cut'], [$n, 'Restore'], [$n, 'Confirm', 'Cut']], $out['marks'], 'no Keep on a row the stream built; its ✎ first');
         $url = '/datasets/' . $id . '/rows/mark';
         $this->assertCount(4, $out['posts'], 'Cut posts on both rows, Restore on the cut one, then the note: ' . json_encode($out['posts']));
         $this->assertSame([$n, true], $out['noteBox'], 'the note box opens on a streamed row, its field focused');

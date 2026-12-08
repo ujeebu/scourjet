@@ -55,9 +55,10 @@ final class CommandFeed
         if ($mine !== []) {
             $columns = Workbook::columns($ds);
             foreach ($svc->rows($ds->id) as $r) {
-                // The rows the table shows as found (ResultRows): a row waiting for the person's check is none yet.
+                // The rows the table shows as found (ResultRows), confirmed or partly confirmed.
                 if (!ResultRows::is($r)) { continue; }
                 $byCycle[$r->cycle]['rows'] = ($byCycle[$r->cycle]['rows'] ?? 0) + 1;
+                if (ResultRows::confirmed($r)) { $byCycle[$r->cycle]['confirmed'] = ($byCycle[$r->cycle]['confirmed'] ?? 0) + 1; }
                 if (Workbook::gridRow($r, $columns)['complete']) { $byCycle[$r->cycle]['complete'] = ($byCycle[$r->cycle]['complete'] ?? 0) + 1; }
             }
         }
@@ -77,7 +78,7 @@ final class CommandFeed
             // The search's first look (FirstLook) is named so, never as a run of its own; it says how it ended as any run does.
             $items[] = ['type' => 'run', 'ts' => (string) $r->startedAt, 'id' => $r->id, 'n' => $r->cycle, 'status' => $r->status->value, 'live' => $live,
                 'state' => $state, 'name' => FirstLook::isPass($r) ? FirstLook::runName(FirstLook::CYCLE) : FirstLook::runName($r->cycle),
-                'rows' => (int) ($byCycle[$r->cycle]['rows'] ?? 0), 'complete' => (int) ($byCycle[$r->cycle]['complete'] ?? 0),
+                'rows' => (int) ($byCycle[$r->cycle]['rows'] ?? 0), 'confirmed' => (int) ($byCycle[$r->cycle]['confirmed'] ?? 0), 'complete' => (int) ($byCycle[$r->cycle]['complete'] ?? 0),
                 // What the run spent, in the words of the one spend truth (the state's SpendSummary::view): '' when the state has none.
                 'spend' => (string) ($wb['spend']['runs'][$r->id] ?? ''),
                 'end' => SearchCopy::passEnd($r->haltReason ?? ($s['stopReason'] ?? null), $r->status->value, $s), 'lines' => $lines];

@@ -53,7 +53,7 @@ final class RowNormalizer
         // A row in hand was read now: a date it writes relative to that ("4 days ago") is read from now (RelativeDate).
         if (RequestRanges::outside($row->data, $this->ranges(), $types, RelativeDate::readNow($row->data)) !== null) { return false; }
         // A condition the request requires of every row (parked: condition_columns) unanswered, or answered against it:
-        // the row waits for its own page, as a lead (Validators\RequestConditions).
+        // the row does not count yet; its own page is read for it (Validators\RequestConditions).
         $conditions = \App\Lib\Harvester\Validators\RequestConditions::of($this->config->schema());
         if ($conditions !== [] && (\App\Lib\Harvester\Validators\RequestConditions::unknown($row->data, (array) ($row->provenance['flags'] ?? []), $conditions) !== []
             || \App\Lib\Harvester\Validators\RequestConditions::unmet($row->data, $conditions) !== [])) { return false; }
@@ -69,8 +69,8 @@ final class RowNormalizer
     /**
      * Engine v2 with judged samples (the parked source_samples): a step reads only its sample's detail pages before the
      * sample is judged, so its other rows' values for a requested range stay unknown for a while; such a row counts toward
-     * the row target once a fill or a detail read settles it inside (the pass end cuts a row still unknown: it waits as a
-     * lead). Off (the default), a row whose value is unknown counts as before.
+     * the row target once a fill or a detail read settles it inside (a row still unknown at the pass end stays in the table
+     * marked not confirmed, its own page read for it). Off (the default), a row whose value is unknown counts as before.
      */
     public function waitForUnknownRanges(bool $on): void
     {

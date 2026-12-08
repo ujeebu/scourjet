@@ -48,6 +48,7 @@ class CostsController extends AppController
         $perDataset = [];
         $allEntries = [];
         $totalRows = 0;
+        $confirmedRows = 0;   // of them, the confirmed ones (RowConfirmation): the Credits a row card says both
         $cyclesRun = 0; $cyclesComplete = 0; $cyclesLive = 0;
         $hostedTotal = 0;
         // The one spend truth's sources for this page, made at its composition root (SpendRoot): the price it is said at,
@@ -73,7 +74,9 @@ class CostsController extends AppController
         $usages = [];
         foreach ($datasets as $ds) {
             $runs = $svc->runs($ds->id);
-            $u = SearchUsage::of($ds, $svc->cost('dataset', $ds->id), $runs, count($svc->rows($ds->id)), $spendOf->of($ds, $runs), $spend, $pricing, $aiCredits, time());
+            $tableRows = $svc->rows($ds->id);
+            $confirmedRows += count(array_filter($tableRows, [\App\Lib\Harvester\Service\RowConfirmation::class, 'confirmed']));
+            $u = SearchUsage::of($ds, $svc->cost('dataset', $ds->id), $runs, count($tableRows), $spendOf->of($ds, $runs), $spend, $pricing, $aiCredits, time());
             $liveCredits += $isHosted ? $u->hostedCredits : $u->dataCredits;
             $usages[] = $u;
             if ($isHosted) { continue; }
@@ -91,7 +94,7 @@ class CostsController extends AppController
         if ($selected === '') {
             foreach (\App\Lib\Harvester\Service\Usage\DeletedSearches::installed()->of($w->id) as $id => $kept) {
                 $u = SearchUsage::ofDeleted((string) $id, $kept, $svc->cost('dataset', (string) $id), $isHosted, $aiCredits, time());
-                if ($u !== null) { $usages[] = $u; }
+                if ($u !== null) { $usages[] = $u; $confirmedRows += $u->rows; }   // its rows can no longer be read: counted as kept
             }
         }
         foreach ($usages as $u) {
@@ -141,6 +144,7 @@ class CostsController extends AppController
             // Hosted: every search's credits as its row shows them (its lines added up), what is charged only.
             'hostedTotal'    => $isHosted ? $hostedTotal : null,
             'totalRows'      => $totalRows,
+            'confirmedRows'  => $confirmedRows,
             'cyclesRun'      => $cyclesRun,
             'cyclesComplete' => $cyclesComplete,
             'cyclesLive'     => $cyclesLive,

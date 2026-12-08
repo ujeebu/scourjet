@@ -23,15 +23,18 @@ final class RunGroups
 
     /**
      * @return list<array{title: string, started: string, current: bool, passes: list<array{id: string, n: int, status: string,
-     *   live: bool, date: string, rows: int, spend: string, seconds: ?int, end: string,
+     *   live: bool, date: string, rows: int, confirmed: ?int, spend: string, seconds: ?int, end: string,
      *   adjusted: ?array{after: int, changes: list<string>}}>}> adjusted: the rules it ran with, adjusted after run `after`
      */
     public function of(Dataset $ds): array
     {
         $current = (string) ($ds->search['id'] ?? '');
         $all = $this->svc->runs($ds->id);   // newest first
-        // Each run's rows as the table has them (ResultRows): never the leads held past the row limit, nor the rows cut.
-        $found = ResultRows::perRun($all, $this->svc->rows($ds->id, ['includeCut' => true]));
+        // Each run's rows as the table has them (ResultRows), and how many are confirmed: never the leads held past the row
+        // limit, nor the rows cut.
+        $rows = $this->svc->rows($ds->id, ['includeCut' => true]);
+        $found = ResultRows::perRun($all, $rows);
+        $confirmed = ResultRows::confirmedPerRun($all, $rows);
         $spend = $this->spentByRun($ds, $all);
         // The run that looked for more rows with the rules the self-check adjusted after the run before it (AdjustedRules).
         $adjusted = AdjustedRules::byRun($ds, $all);
@@ -55,6 +58,7 @@ final class RunGroups
                     'live'    => $live,
                     'date'    => $start !== false ? gmdate('M j', $start) : '',
                     'rows'    => (int) ($found[$r->id] ?? 0),
+                    'confirmed' => $confirmed[$r->id] ?? null,
                     'spend'   => $spend[$r->id] ?? '',
                     'seconds' => ($start !== false && $end !== false) ? max(0, $end - $start) : null,
                     'end'     => SearchCopy::passEnd($r->haltReason ?? ($s['stopReason'] ?? null), $r->status->value, $s),

@@ -7,8 +7,8 @@ namespace App\Lib\Engine\Integrity;
 use App\Lib\Engine\Thresholds;
 
 /**
- * R4: only a confident "out" backed by a quote is cut. Anything unsure, or never checked, goes to
- * "Needs a check" with its reason. No row is dropped silently.
+ * R4: only a confident "out" backed by a quote is cut. Anything unsure, or never checked, stays in the table, partly
+ * confirmed, with its reason (needs_check). No row is dropped silently.
  */
 final class ScopeGate
 {

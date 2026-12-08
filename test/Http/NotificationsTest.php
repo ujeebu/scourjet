@@ -66,7 +66,7 @@ class NotificationsTest extends ScourjetHttpTestCase
         $this->assertMatchesRegularExpression('#aria-label="Notifications, 1 new"#', $page, 'the bell says it');
         $this->assertMatchesRegularExpression('#<span class="badge n" data-menu-badge>1</span>#', $page);
         $this->assertMatchesRegularExpression(
-            '#<a class="nitem unread" href="/datasets/' . $id . '" data-id="[0-9a-f]+" data-new aria-label="Unread: Your search finished\. Dentists in Rabat: Found 4 rows\. Reached the run limit\. just now\."><i class="ndot" aria-hidden="true"></i><span class="st done">Done</span><b>Your search finished</b><span>Dentists in Rabat: Found 4 rows\. Reached the run limit\.</span><time class="nwhen" datetime="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ" title="[A-Z][a-z]{2} \d{1,2}, \d{4}, \d\d:\d\d UTC">just now</time></a>#',
+            '#<a class="nitem unread" href="/datasets/' . $id . '" data-id="[0-9a-f]+" data-new aria-label="Unread: Your search finished\. Dentists in Rabat: Found 4 rows, all confirmed\. Reached the run limit\. just now\."><i class="ndot" aria-hidden="true"></i><span class="st done">Done</span><b>Your search finished</b><span>Dentists in Rabat: Found 4 rows, all confirmed\. Reached the run limit\.</span><time class="nwhen" datetime="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ" title="[A-Z][a-z]{2} \d{1,2}, \d{4}, \d\d:\d\d UTC">just now</time></a>#',
             $page,
             'the panel lists it, linked to the search, with when it happened',
         );

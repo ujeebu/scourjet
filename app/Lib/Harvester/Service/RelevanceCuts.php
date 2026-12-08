@@ -13,6 +13,11 @@ use App\Lib\Harvester\NonSourceHosts;
  * the row judge found a row off (applySubject), the location, and the conditions the request
  * requires of every row (applyConditions, parked: condition_columns).
  *
+ * A row is cut only for a reason that contradicts the request (Simo, 2026-12-08): a value outside a
+ * requested range, outside the search's location, another kind of thing, another item. What a
+ * check could not confirm is never a reason: the row stays, marked on that value (RowConfirmation),
+ * and the next passes follow it to its own page (waitsForFill).
+ *
  * Location relevance (LocationRelevance): each row is classified from its
  * evidence and the dataset's saved pages (never fetched). A row `out` of the search's location
  * is cut with the reason "outside <location>" and its evidence in `notes.relevance`: a mark the
@@ -65,8 +70,8 @@ final class RelevanceCuts
         // The search's languages read its numbers and dates (Language\ValueLocale), as its pass did.
         \App\Lib\Harvester\Language\ValueLocale::forSearch($this->records->get($datasetId)->sources);
         // Each cut is a strictness rule a replay can switch off (Strictness, bin/effect.php).
-        // A row that waited for its own page to settle a condition the request requires, and now meets every one, comes back
-        // first (parked: condition_columns), so the cuts below check it as they check every result.
+        // A row cut for a condition the request requires (parked: condition_columns) that no page says no to any more comes back
+        // first, so the cuts below check it as they check every result.
         $back = \App\Lib\Harvester\Strictness::on('condition_cut') ? $this->applyConditions($datasetId, true) : null;
         $ranged = \App\Lib\Harvester\Strictness::on('range_cut') ? $this->applyRanges($datasetId) : null;
         $item = \App\Lib\Harvester\Strictness::on('item_cut') ? $this->applyItem($datasetId) : null;
@@ -77,10 +82,10 @@ final class RelevanceCuts
         $kind = $this->kinds !== null && \App\Lib\Harvester\Parked::on('kind_net') && \App\Lib\Harvester\Strictness::on('entity_kind') ? $this->applyKind($datasetId, $scope) : null;
         // The rows are users or buyers of the request's subject (buyer_sources, parked): one no page names so is marked unconfirmed.
         $evidence = $this->applyEvidence($datasetId);
-        // The request's conditions (parked: condition_columns), like its ranges: before the row limit, so the rows that wait
-        // for their own page or are cut leave their places to the next rows.
+        // The request's conditions (parked: condition_columns), like its ranges: before the row limit, so the rows cut leave
+        // their places to the next rows, and the rows marked not confirmed rank after the confirmed ones.
         $conditions = \App\Lib\Harvester\Strictness::on('condition_cut') ? $this->applyConditions($datasetId, false, $back['restored'] ?? []) : null;
-        // A row whose address names several places (a brand's branches summed up) is no place: flagged for the person's check.
+        // A row whose address names several places (a brand's branches summed up) is no place: marked not confirmed (RowChecks).
         $places = PlaceLists::flag($this->rows, $this->records->get($datasetId));
         // An opening-hours column never holds a place's status at read time ("Open · Closes 9 PM").
         StatusLines::clear($this->rows, $this->records->get($datasetId));
@@ -150,7 +155,7 @@ final class RelevanceCuts
         $subjectCode = \App\Lib\Harvester\Judge\KindCheck::SUBJECT_CODE;
         $restored = [];
         $todo = [];
-        foreach ($this->rows->rows($datasetId, ['includeCut' => true]) as $row) {
+        foreach ($this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $row) {
             if ($row->reviewState === 'cut' && $row->reviewCode === null && ($row->notes['relevance']['code'] ?? null) === $subjectCode
                 && (($row->notes['kind']['kind'] ?? null) !== $kind || ($row->notes['kind']['relation'] ?? null) !== $relation)) {
                 $back = $this->rows->updateRow($datasetId, $row->id, static function (DatasetRow $r) use ($subjectCode): ?DatasetRow {
@@ -252,7 +257,7 @@ final class RelevanceCuts
         $flag = \App\Lib\Harvester\Discovery\BuyerSources::NO_EVIDENCE;
         $flagged = static fn(DatasetRow $r): bool => in_array($flag, array_merge(...array_map(static fn($e): array => is_array($e) ? (array) ($e['flags'] ?? []) : [], array_values((array) ($r->fieldSources[$identity] ?? [])))), true);
         $out = ['subject' => (string) $relation['subject'], 'rows' => 0, 'with' => 0, 'flagged' => 0];
-        foreach ($this->rows->rows($datasetId) as $row) {
+        foreach ($this->rows->rows($datasetId, ['stored' => true]) as $row) {
             if ($row->reviewState !== 'pending') { continue; }
             $out['rows']++;
             $has = \App\Lib\Harvester\Discovery\BuyerSources::evidence($row) !== null;
@@ -311,8 +316,8 @@ final class RelevanceCuts
     /**
      * Why the pass end cut rows for the request's ranges and its place, said in the run's Activity (the operator's search
      * 52a7da2e03f4deb1 cut every row it had read and said nothing of why): the rows cut as outside a range, by column, with the
-     * range in words and their values; the rows that wait for their own page to confirm a value; the rows cut as outside the
-     * search's place. Only the cuts this pass end made; '' when it made none.
+     * range in words and their values; the rows newly marked partly confirmed, a value of theirs not confirmed (they stay in the
+     * table); the rows cut as outside the search's place. Only what this pass end did; '' when it did nothing.
      *
      * @param array<string, mixed>|null $cuts apply()'s result
      */
@@ -334,12 +339,12 @@ final class RelevanceCuts
         $lines = [];
         foreach ($by['out'] ?? [] as $field => $values) {
             $n = count($values);
-            $lines[] = $n . ' ' . ($n === 1 ? 'row was cut: its ' : 'rows were cut: their ') . $field . ' is outside the range the request names' . $bound((string) $field)
+            $lines[] = $n . ' ' . ($n === 1 ? 'row was cut: its ' : 'rows were cut: their ') . Workbook::labelInSentence((string) $field) . ' is outside the range the request names' . $bound((string) $field)
                 . (($q = $quoted($values)) !== '' ? ': ' . $q : '') . '.';
         }
         foreach ($by['unconfirmed'] ?? [] as $field => $values) {
             $n = count($values);
-            $lines[] = $n . ' ' . ($n === 1 ? 'row waits for its own page: its ' : 'rows wait for their own page: their ') . $field
+            $lines[] = $n . ' ' . ($n === 1 ? 'row stays in the table, partly confirmed: its ' : 'rows stay in the table, partly confirmed: their ') . Workbook::labelInSentence((string) $field)
                 . ' is not confirmed within the range the request names' . $bound((string) $field) . (($q = $quoted($values)) !== '' ? ': ' . $q : ': none read') . '.';
         }
         $out = count((array) ($cuts['cut'] ?? []));
@@ -415,213 +420,256 @@ final class RelevanceCuts
     /**
      * The conditions the request requires of every row (Validators\RequestConditions, the parked
      * change condition_columns), treated like its ranges. Each row that is a result, or waits over
-     * the row limit, or waits here already, is placed by its standing on every condition:
+     * the row limit, or was cut here, is placed by its standing on every condition:
      * - one its own page says it does not meet: cut with the reason "does not meet the request:
      *   <condition> (its own page says no)" (notes.relevance class out, code request_condition);
-     * - one it does not meet confirmed (no answer, a "no" only another page gives, its own pages
-     *   disagreeing): it waits as a lead for its own page, cut reversibly with the reason "waiting
-     *   for its own page: ...", joined to the search's leads and read by the fills (waitsForFill);
-     * - every condition met: a result; a row that waited here comes back.
+     * - one no page settles (no answer, a "no" only another page gives, its own pages disagreeing):
+     *   never cut for it (Simo, 2026-12-08). It stays, marked unconfirmed on that column
+     *   (notes.unconfirmed, RowConfirmation), and joins the search's leads, so the next pass follows
+     *   it to its own page (waitsForFill);
+     * - every condition met: confirmed, its marks off; a row cut here comes back.
      * The user's marks win as for the other cuts: a row they kept, cut or restored is never placed
      * here; a cut made here that the user gave a reason of their own stays theirs.
      *
-     * Run twice at a pass end: first ($restoreOnly) only the rows cut here that now meet every
-     * condition come back, before the other cuts, which check them as they check every result;
-     * then, after the other cuts (a row of another kind or outside the place is cut so, never left
-     * waiting for its own page to be read), every result is placed.
+     * Run twice at a pass end: first ($restoreOnly) only the rows cut here that no page says no to
+     * any more come back, before the other cuts, which check them as they check every result; then,
+     * after the other cuts (a row of another kind or outside the place is cut so, never marked to be
+     * followed to its own page), every result is placed.
      *
      * @param list<string> $restored the rows the first run brought back (reported with the second)
-     * @return array{rows: int, met: int, awaiting: int, unmet: int, cut: list<string>, restored: list<string>, columns: array<string, array{met: int, unmet: int, open: int}>}|null null when no condition applies
+     * @return array{rows: int, met: int, unconfirmed: int, unmet: int, cut: list<string>, marked: list<string>, restored: list<string>, columns: array<string, array{met: int, unmet: int, open: int}>}|null null when no condition applies
      */
     private function applyConditions(string $datasetId, bool $restoreOnly = false, array $restored = []): ?array
     {
         $ds = $this->records->get($datasetId);
         $conditions = \App\Lib\Harvester\Validators\RequestConditions::of($ds->schema);
-        if ($conditions === []) { return null; }
         $code = \App\Lib\Harvester\Validators\RequestConditions::CODE;
         $asMade = static fn(DatasetRow $r): bool => !empty($r->notes['relevance']['cut']) && ($r->notes['relevance']['code'] ?? null) === $code
             && $r->reviewReason === ($r->notes['relevance']['reason'] ?? null);
+        if ($conditions === []) {
+            // No condition (one read before is none now): its marks come off.
+            if (!$restoreOnly) { $this->clearMarks($datasetId, $code); }
+            return null;
+        }
         // A row this check may place: a result, a row held over the row limit, or one cut here as made here.
         $placeable = static fn(DatasetRow $r): bool => ($r->reviewState === 'pending' && empty($r->notes['relevance']['cut']))
             || self::heldOverLimit($r) || ($r->reviewState === 'cut' && $asMade($r));
-        $result = ['rows' => 0, 'met' => 0, 'awaiting' => 0, 'unmet' => 0, 'cut' => [], 'restored' => $restored, 'columns' => []];
-        /** @var array<string, DatasetRow> $awaiting rows that now wait as leads, one per name */
-        $awaiting = [];
+        $result = ['rows' => 0, 'met' => 0, 'unconfirmed' => 0, 'unmet' => 0, 'cut' => [], 'marked' => [], 'restored' => $restored, 'columns' => []];
+        /** @var array<string, DatasetRow> $marked rows newly marked, one per name: they join the leads */
+        $marked = [];
         $identity = Normalizer::identityFieldName($ds->schema) ?? '';
-        foreach ($this->rows->rows($datasetId, ['includeCut' => true]) as $row) {
+        foreach ($this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $row) {
             if (!$placeable($row) || ($restoreOnly && !($row->reviewState === 'cut' && $asMade($row)))) { continue; }
             $result['rows']++;
             $standing = \App\Lib\Harvester\Validators\RequestConditions::standing($row, $conditions, $ds->schema);
+            $open = [];
+            $unmet = null;
             foreach ($standing as $col => $st) {
                 $result['columns'][$col][$st['state']] = ($result['columns'][$col][$st['state']] ?? 0) + 1;
+                if ($st['state'] === \App\Lib\Harvester\Validators\RequestConditions::UNMET) { $unmet ??= (string) $col; }
+                if ($st['state'] === \App\Lib\Harvester\Validators\RequestConditions::OPEN) {
+                    $open[(string) $col] = ['value' => $st['value'], 'url' => $st['url'], 'condition' => $conditions[$col]['condition']];
+                }
             }
-            $first = static function (string $state) use ($standing): ?string {
-                foreach ($standing as $col => $st) { if ($st['state'] === $state) { return (string) $col; } }
-                return null;
-            };
-            $unmet = $first(\App\Lib\Harvester\Validators\RequestConditions::UNMET);
-            $open = $unmet === null ? $first(\App\Lib\Harvester\Validators\RequestConditions::OPEN) : null;
-            if ($unmet === null && $open === null) {
-                $result['met']++;
-                if ($row->reviewState !== 'cut' || !$asMade($row)) { continue; }
-                // Every condition met now (its own page read since): it comes back as a result.
-                $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => $r->reviewState !== 'cut' || !$asMade($r) ? null
-                    : $r->with(['reviewState' => 'pending', 'reviewReason' => null,
-                        'notes' => ['relevance' => ['class' => 'in', 'cut' => false, 'code' => $code]] + $r->notes]));
-                if ($saved !== null) { $result['restored'][] = $row->id; }
+            if ($unmet !== null) {
+                if ($restoreOnly) { continue; }
+                $result['unmet']++;
+                $condition = $conditions[$unmet]['condition'];
+                $st = $standing[$unmet];
+                $reason = \App\Lib\Harvester\Validators\RequestConditions::unmetReason($condition);
+                $note = ['class' => 'out', 'cut' => true, 'code' => $code, 'reason' => $reason, 'field' => $unmet, 'condition' => $condition, 'value' => $st['value'], 'url' => $st['url']];
+                if ($row->reviewState === 'cut' && $asMade($row) && ($row->notes['relevance'] ?? null) === $note) { continue; }   // as it stands
+                $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => !$placeable($r) ? null
+                    : $r->with(['reviewState' => 'cut', 'reviewReason' => $reason,
+                        'notes' => ['relevance' => $note] + array_diff_key(self::withMarks($r->notes, $code, []), [self::HELD_NOTE => 1])]));
+                if ($saved !== null) { $result['cut'][] = $row->id; }
                 continue;
             }
-            if ($restoreOnly) { continue; }
-            $col = $unmet ?? (string) $open;
-            $condition = $conditions[$col]['condition'];
-            $st = $standing[$col];
-            if ($unmet !== null) {
-                $result['unmet']++;
-                $reason = \App\Lib\Harvester\Validators\RequestConditions::unmetReason($condition);
-                $note = ['class' => 'out', 'cut' => true, 'code' => $code, 'reason' => $reason, 'field' => $col, 'condition' => $condition, 'value' => $st['value'], 'url' => $st['url']];
-            } else {
-                $result['awaiting']++;
-                $reason = \App\Lib\Harvester\Validators\RequestConditions::awaitsReason($condition);
-                $note = ['class' => 'unconfirmed', 'cut' => true, 'code' => $code, 'reason' => $reason, 'field' => $col, 'condition' => $condition, 'value' => $st['value'], 'url' => $st['url']];
-            }
-            if ($row->reviewState === 'cut' && $asMade($row) && ($row->notes['relevance'] ?? null) === $note) { continue; }   // as it stands
-            $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => !$placeable($r) ? null
-                : $r->with(['reviewState' => 'cut', 'reviewReason' => $reason,
-                    'notes' => ['relevance' => $note] + array_diff_key($r->notes, [self::HELD_NOTE => 1])]));
+            $result[$open === [] ? 'met' : 'unconfirmed']++;
+            $back = $row->reviewState === 'cut' && $asMade($row);
+            $before = (array) ($row->notes[RowConfirmation::NOTE] ?? []);
+            $was = array_filter($before, static fn($m): bool => is_array($m) && ($m['code'] ?? null) === $code);
+            if (!$back && self::withMarks($row->notes, $code, $open) === $row->notes) { continue; }   // as it stands
+            // No page says no (any more): a row cut here comes back, marked on what no page settles yet.
+            $saved = $this->rows->updateRow($datasetId, $row->id, static function (DatasetRow $r) use ($placeable, $asMade, $code, $open): ?DatasetRow {
+                if (!$placeable($r)) { return null; }
+                if ($r->reviewState === 'cut' && $asMade($r)) {
+                    return $r->with(['reviewState' => 'pending', 'reviewReason' => null,
+                        'notes' => self::withMarks(['relevance' => ['class' => 'in', 'cut' => false, 'code' => $code]] + $r->notes, $code, $open)]);
+                }
+                $notes = self::withMarks($r->notes, $code, $open);
+                return $notes === $r->notes ? null : $r->with(['notes' => $notes]);
+            });
             if ($saved === null) { continue; }
-            $result['cut'][] = $row->id;
-            // One lead per name: rows of one entity that several pages named wait as one lead.
-            if ($unmet === null && !\App\Lib\Harvester\Validators\RequestConditions::awaits($row)) { $awaiting[\App\Lib\Harvester\Campaign\LeadBook::key(is_scalar($n = $row->fields[$identity] ?? null) ? (string) $n : '')] ??= $row; }
+            if ($back) { $result['restored'][] = $row->id; }
+            if ($open !== [] && $was === []) {
+                $result['marked'][] = $row->id;
+                // One lead per name: rows of one entity that several pages named are followed as one lead.
+                $marked[\App\Lib\Harvester\Campaign\LeadBook::key(is_scalar($n = $row->fields[$identity] ?? null) ? (string) $n : '')] ??= $row;
+            }
         }
         if ($restoreOnly) { return $result; }
-        if ($awaiting !== []) { $this->addLeads($datasetId, $ds->schema, $identity, array_values($awaiting)); }
-        $stats = ['rows' => $result['rows'], 'met' => $result['met'], 'awaiting' => $result['awaiting'], 'unmet' => $result['unmet'],
+        if ($marked !== [] && \App\Lib\Harvester\Strictness::on('leads')) { $this->addLeads($datasetId, $ds->schema, $identity, array_values($marked), true); }
+        $stats = ['rows' => $result['rows'], 'met' => $result['met'], 'unconfirmed' => $result['unconfirmed'], 'unmet' => $result['unmet'],
             'columns' => $result['columns'], 'at' => gmdate('Y-m-d\TH:i:s\Z', Clock::now())];
         $this->records->patch($datasetId, static fn(Dataset $d): array => ['stats' => array_replace($d->stats, ['conditions' => $stats])]);
         return $result;
     }
 
     /**
-     * Rows whose known value falls outside a range the request names (RequestRanges: "published
-     * in 2025 and 2026", "over 100,000 subscribers") are cut with the reason "outside the requested
-     * range", their value kept and named in `notes.relevance` (code outside_range). A row whose
-     * value is unknown is kept for the fills. The user's marks win as for the location; a row cut
-     * here whose value now falls inside (a fill corrected it) comes back.
+     * A row's notes with its unconfirmed values of one check ($code: a range's or a condition's) set to $open (column =>
+     * what was read and where), those of the other checks kept; the note goes when none is left.
      *
-     * @return array{rows: int, out: int, cut: list<string>, restored: list<string>, fields: array<string,int>, notices: list<string>,
-     *     why: array<string, array{class: string, field: string, value: string}>, bounds: array<string, string>}|null null when the request names
-     *     no range (`why`: each row this pass end cut, out of the range or waiting for its own page, its column and value; `bounds`: each
-     *     range in words)
+     * @param array<string, mixed> $notes @param array<string, array<string, string>> $open
+     * @return array<string, mixed>
+     */
+    private static function withMarks(array $notes, string $code, array $open): array
+    {
+        $marks = array_filter((array) ($notes[RowConfirmation::NOTE] ?? []), static fn($m): bool => is_array($m) && ($m['code'] ?? null) !== $code);
+        foreach ($open as $field => $m) { $marks[(string) $field] = ['code' => $code] + $m; }
+        if ($marks === []) {
+            unset($notes[RowConfirmation::NOTE]);
+            return $notes;
+        }
+        return [RowConfirmation::NOTE => $marks] + $notes;
+    }
+
+    /** Every row's unconfirmed marks of one check ($code) off: the request names no range or condition of it any more. */
+    private function clearMarks(string $datasetId, string $code): void
+    {
+        foreach ($this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $row) {
+            if (self::withMarks($row->notes, $code, []) === $row->notes) { continue; }
+            $this->rows->updateRow($datasetId, $row->id, static function (DatasetRow $r) use ($code): ?DatasetRow {
+                $notes = self::withMarks($r->notes, $code, []);
+                return $notes === $r->notes ? null : $r->with(['notes' => $notes]);
+            });
+        }
+    }
+
+    /**
+     * Rows whose confirmed value falls outside a range the request names (RequestRanges: "published in 2025 and 2026",
+     * "posted in the last 30 days", "over 100,000 subscribers") are cut with that reason in plain words ("Posted date
+     * more than 30 days ago (45 days ago)": RequestRanges::reason), their value kept in `notes.relevance` (code
+     * outside_range). A row whose value is unknown (none, or no whole date: "4 days ago") or not shown as the entity's
+     * own on a saved page is never cut for it (Simo, 2026-12-08): it stays, marked unconfirmed on that column
+     * (notes.unconfirmed, RowConfirmation), and joins the search's leads, so the next pass follows it to its own page.
+     * The pass end that reads its value confirmed inside takes the mark off; one that reads it outside cuts it. The
+     * user's marks win as for the location; a row cut here whose value now falls inside (a fill corrected it) comes back.
+     *
+     * @return array{rows: int, out: int, unconfirmed: int, cut: list<string>, marked: list<string>, restored: list<string>, fields: array<string,int>,
+     *     notices: list<string>, why: array<string, array{class: string, field: string, value: string}>, bounds: array<string, string>}|null null when the
+     *     request names no range and none was cut or marked for one (`why`: each row this pass end cut out of a range or newly marked, its column
+     *     and value; `bounds`: each range in words)
      */
     private function applyRanges(string $datasetId): ?array
     {
         $ds = $this->records->get($datasetId);
-        $ranges = RequestRanges::of($ds->objective, $ds->schema, (array) ($ds->sources['constraints'] ?? []));
+        $constraints = (array) ($ds->sources['constraints'] ?? []);
+        $ranges = RequestRanges::of($ds->objective, $ds->schema, $constraints);
         $types = SchemaFields::types($ds->schema);
+        $code = RequestRanges::CODE;
         $ours = static fn(DatasetRow $r): bool => !empty($r->notes['relevance']['cut']);
-        $asMade = static fn(DatasetRow $r): bool => $ours($r) && ($r->notes['relevance']['code'] ?? null) === RequestRanges::CODE
+        $asMade = static fn(DatasetRow $r): bool => $ours($r) && ($r->notes['relevance']['code'] ?? null) === $code
             && $r->reviewReason === ($r->notes['relevance']['reason'] ?? null);
         if ($ranges === []) {
-            // The request names no range (one read before is no bound of it now: "1, 2 or 3 Michelin stars"): the rows it cut,
-            // or kept waiting for their own page, come back.
+            // The request names no range (one read before is no bound of it now: "1, 2 or 3 Michelin stars"): the rows it cut
+            // come back, and its marks come off.
             $restored = [];
-            foreach ($this->rows->rows($datasetId, ['includeCut' => true]) as $row) {
+            foreach ($this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $row) {
                 if ($row->reviewState !== 'cut' || !$asMade($row)) { continue; }
                 $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => $r->reviewState !== 'cut' || !$asMade($r) ? null
-                    : $r->with(['reviewState' => 'pending', 'reviewReason' => null, 'notes' => ['relevance' => ['class' => 'in', 'cut' => false, 'code' => RequestRanges::CODE]] + $r->notes]));
+                    : $r->with(['reviewState' => 'pending', 'reviewReason' => null, 'notes' => ['relevance' => ['class' => 'in', 'cut' => false, 'code' => $code]] + $r->notes]));
                 if ($saved !== null) { $restored[] = $row->id; }
             }
+            $this->clearMarks($datasetId, $code);
             if ($restored === []) { return null; }
             $this->records->patch($datasetId, static fn(Dataset $d): array => ['stats' => array_diff_key($d->stats, ['range' => 1])]);
-            return ['rows' => 0, 'out' => 0, 'unconfirmed' => 0, 'cut' => [], 'restored' => $restored, 'fields' => [], 'notices' => []];
+            return ['rows' => 0, 'out' => 0, 'unconfirmed' => 0, 'cut' => [], 'marked' => [], 'restored' => $restored, 'fields' => [], 'notices' => []];
         }
-        $result = ['rows' => 0, 'out' => 0, 'unconfirmed' => 0, 'cut' => [], 'restored' => [], 'fields' => [], 'why' => [],
+        $result = ['rows' => 0, 'out' => 0, 'unconfirmed' => 0, 'cut' => [], 'marked' => [], 'restored' => [], 'fields' => [], 'why' => [],
             'bounds' => array_map([RequestRanges::class, 'describe'], $ranges)];
-        /** @var list<DatasetRow> $awaiting rows that now wait as leads */
-        $awaiting = [];
+        /** @var list<DatasetRow> $marked rows newly marked: they join the leads */
+        $marked = [];
         $pages = $this->copies($ds);
         $identity = Normalizer::identityFieldName($ds->schema) ?? '';
         // The publication date columns: on the page that is the entity (its own link), the page's published date is theirs.
         $pageDated = \App\Lib\Harvester\Validators\PublicationDates::columns($types, $ds->objective);
         /** @var array<string, array{known:int, outside:int}> field => values known and outside its range */
         $byField = [];
-        $all = $this->rows->rows($datasetId, ['includeCut' => true]);
-        // A row outside the search's location is cut as outside it below (applyLocation), never kept waiting for its own page
-        // to settle a range: no lead is followed to a place the search does not look in.
+        $all = $this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]);
+        // A row outside the search's location is cut as outside it below (applyLocation), never marked to be followed to
+        // its own page for a range: no lead is followed to a place the search does not look in.
         $where = \App\Lib\Harvester\Strictness::on('location_cut') ? LocationRelevance::forSearch(LocationRelevance::rowsPlace($ds->sources), $ds->objective, $ds->schema, $all, $this->pages($ds)) : null;
         $elsewhere = static fn(DatasetRow $r): bool => $where !== null && $where->classify($r)['class'] === LocationRelevance::OUT;
         foreach ($all as $row) {
             $result['rows']++;
             // A date written relative to its reading ("4 days ago") is read from when its value was (Validators\RelativeDate).
             $read = \App\Lib\Harvester\Validators\RelativeDate::readTimes($row);
-            $out = RequestRanges::outside($row->fields, $ranges, $types, $read);
             foreach (array_keys($ranges) as $f) {
                 if (!is_scalar($row->fields[$f] ?? null) || trim((string) $row->fields[$f]) === '') { continue; }
                 $byField[$f]['known'] = ($byField[$f]['known'] ?? 0) + 1;
                 $byField[$f]['outside'] = ($byField[$f]['outside'] ?? 0) + (RequestRanges::outside([$f => $row->fields[$f]], [$f => $ranges[$f]], $types, $read) !== null ? 1 : 0);
             }
-            // Its value for a range the request names is unknown at the pass end (empty, no whole date): it waits as a
-            // lead too, cut reversibly, for a fill of its own page to settle it (it comes back once the value is inside).
-            if ($out === null && \App\Lib\Harvester\Strictness::on('leads') && ($gap = RequestRanges::unknown($row->fields, $ranges, is_scalar($row->fields[$identity] ?? null) ? (string) $row->fields[$identity] : '', $read)) !== []) {
-                $result['unconfirmed']++;
-                if ($row->reviewState !== 'pending' || $ours($row) || $elsewhere($row)) { continue; }
-                $note = ['class' => 'unconfirmed', 'cut' => true, 'code' => RequestRanges::CODE, 'reason' => self::AWAITS, 'field' => $gap[0], 'value' => ''];
-                $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => $r->reviewState !== 'pending' || $ours($r) ? null
-                    : $r->with(['reviewState' => 'cut', 'reviewReason' => self::AWAITS, 'notes' => ['relevance' => $note] + $r->notes]));
-                if ($saved !== null) {
-                    $result['cut'][] = $row->id;
-                    $awaiting[] = $row;
-                    $result['why'][$row->id] = ['class' => 'unconfirmed', 'field' => $gap[0], 'value' => is_scalar($row->fields[$gap[0]] ?? null) ? trim((string) $row->fields[$gap[0]]) : ''];
+            // Cut here when a page showed the value outside: it stays cut while the value is outside (its page may be gone
+            // from the copies since), as made, so its evidence is not looked for again.
+            $asCut = $row->reviewState === 'cut' && $asMade($row);
+            ['outside' => $out, 'confirmed' => $shown, 'open' => $open] = self::rangeVerdict($row, $ranges, $types, $read, $identity, $pages, $ds->schema, $pageDated, !$asCut, $constraints);
+            if ($out !== null && $asCut) {
+                $result['out']++;
+                $result['fields'][$out['field']] = ($result['fields'][$out['field']] ?? 0) + 1;
+                if ($row->reviewReason === RequestRanges::REASON) {   // cut before cuts said why: it says why
+                    $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow =>
+                        $r->reviewState === 'cut' && $asMade($r) && $r->reviewReason === RequestRanges::REASON ? self::said($r, $out, $ranges, $constraints, $read) : null);
                 }
                 continue;
             }
-            if ($out !== null && !self::confirmed($row, $out, $types[$out['field']] ?? 'string', $identity, $pages, $ds->schema, $pageDated)) {
-                $result['unconfirmed']++;
-                if (\App\Lib\Harvester\Strictness::on('leads')) {
-                    // A row whose value for a requested range is unconfirmed at the pass end is no confirmed row: it
-                    // waits as a lead, cut reversibly, until its own page settles the value (followed by the next pass).
-                    if ($row->reviewState === 'cut' && $asMade($row)) { continue; }
-                    if ($row->reviewState !== 'pending' || $ours($row) || $elsewhere($row)) { continue; }
-                    $note = ['class' => 'unconfirmed', 'cut' => true, 'code' => RequestRanges::CODE, 'reason' => self::AWAITS] + $out;
-                    $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => $r->reviewState !== 'pending' || $ours($r) ? null
-                        : $r->with(['reviewState' => 'cut', 'reviewReason' => self::AWAITS, 'notes' => ['relevance' => $note] + $r->notes]));
-                    if ($saved !== null) { $result['cut'][] = $row->id; $awaiting[] = $row; $result['why'][$row->id] = ['class' => 'unconfirmed'] + $out; }
-                    continue;
-                }
-                // A filter never amplifies a value it can't confirm: the row stays, the value is flagged.
-                if ($row->reviewState === 'pending' && !$ours($row) && ($row->notes['relevance']['class'] ?? null) !== 'unconfirmed') {
-                    $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow => $r->reviewState !== 'pending' || $ours($r) ? null
-                        : $r->with(['notes' => ['relevance' => ['class' => 'unconfirmed', 'cut' => false, 'code' => RequestRanges::CODE] + $out] + $r->notes]));
-                }
-                $out = null;
-                if (!($row->reviewState === 'cut' && $asMade($row))) { continue; }
-            }
+            if ($out !== null && !$shown) { $out = null; }
+            if ($open !== []) { $result['unconfirmed']++; }
             if ($out !== null) {
                 $result['out']++;
                 $result['fields'][$out['field']] = ($result['fields'][$out['field']] ?? 0) + 1;
                 // Never against a mark (kept, cut by the user, restored by the user) nor another cut made here.
                 if ($row->reviewState !== 'pending' || $ours($row)) { continue; }
-                $note = ['class' => 'out', 'cut' => true, 'code' => RequestRanges::CODE, 'reason' => RequestRanges::REASON] + $out;
+                ['reason' => $reason, 'note' => $note] = self::rangeCut($out, $ranges, $constraints, $read);
                 $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow =>
                     $r->reviewState !== 'pending' || $ours($r) ? null
-                        : $r->with(['reviewState' => 'cut', 'reviewReason' => RequestRanges::REASON, 'notes' => ['relevance' => $note] + $r->notes]));
+                        : $r->with(['reviewState' => 'cut', 'reviewReason' => $reason, 'notes' => ['relevance' => $note] + self::withMarks($r->notes, $code, [])]));
                 if ($saved !== null) { $result['cut'][] = $row->id; $result['why'][$row->id] = ['class' => 'out'] + $out; }
-            } elseif ($row->reviewState === 'cut' && $asMade($row)) {
-                $saved = $this->rows->updateRow($datasetId, $row->id, static fn(DatasetRow $r): ?DatasetRow =>
-                    $r->reviewState !== 'cut' || !$asMade($r) ? null
-                        : $r->with(['reviewState' => 'pending', 'reviewReason' => null,
-                            'notes' => ['relevance' => ['class' => 'in', 'cut' => false, 'code' => RequestRanges::CODE]] + $r->notes]));
-                if ($saved !== null) { $result['restored'][] = $row->id; }
+                continue;
+            }
+            // Inside, or not confirmed: a row cut here as made comes back (its value read inside since, or no longer outside
+            // as far as a page shows), marked on what is not confirmed.
+            $back = $row->reviewState === 'cut' && $asMade($row);
+            if (!$back && ($row->reviewState !== 'pending' || $ours($row))) { continue; }
+            if ($open !== [] && $elsewhere($row)) { $open = []; }   // cut as outside the location below, never followed for a range
+            if (!$back && self::withMarks($row->notes, $code, $open) === $row->notes) { continue; }   // as it stands
+            $was = array_filter((array) ($row->notes[RowConfirmation::NOTE] ?? []), static fn($m): bool => is_array($m) && ($m['code'] ?? null) === $code);
+            $saved = $this->rows->updateRow($datasetId, $row->id, static function (DatasetRow $r) use ($asMade, $ours, $code, $open): ?DatasetRow {
+                if ($r->reviewState === 'cut' && $asMade($r)) {
+                    return $r->with(['reviewState' => 'pending', 'reviewReason' => null,
+                        'notes' => self::withMarks(['relevance' => ['class' => 'in', 'cut' => false, 'code' => $code]] + $r->notes, $code, $open)]);
+                }
+                if ($r->reviewState !== 'pending' || $ours($r)) { return null; }
+                $notes = self::withMarks($r->notes, $code, $open);
+                return $notes === $r->notes ? null : $r->with(['notes' => $notes]);
+            });
+            if ($saved === null) { continue; }
+            if ($back) { $result['restored'][] = $row->id; }
+            if ($open !== [] && $was === []) {
+                $result['marked'][] = $row->id;
+                $marked[] = $row;
+                $f = (string) array_key_first($open);
+                $result['why'][$row->id] = ['class' => 'unconfirmed', 'field' => $f, 'value' => (string) $open[$f]['value']];
             }
         }
-        if ($awaiting !== []) { $this->addLeads($datasetId, $ds->schema, $identity, $awaiting); }
+        if ($marked !== [] && \App\Lib\Harvester\Strictness::on('leads')) { $this->addLeads($datasetId, $ds->schema, $identity, $marked, true); }
         // A range of the user's own request is never switched off (Validators\RuleBreaker), but when
         // almost every value read falls outside it, the search says so in plain words.
         $result['notices'] = [];
         foreach ($byField as $f => $c) {
             if ($c['known'] >= RuleBreaker::MIN && $c['outside'] >= RuleBreaker::SHARE * $c['known']) {
-                $result['notices'][] = 'Almost every ' . $f . ' read (' . $c['outside'] . ' of ' . $c['known'] . ') is outside the range your request names ('
-                    . RuleBreaker::describe($ranges[$f]) . '): those rows are cut or flagged, the range is kept as you asked.';
+                $result['notices'][] = 'Almost every ' . Workbook::labelInSentence((string) $f) . ' read (' . $c['outside'] . ' of ' . $c['known'] . ') is outside the range your request names ('
+                    . RuleBreaker::describe($ranges[$f]) . '): those rows are cut or marked not confirmed, the range is kept as you asked.';
             }
         }
         $stats = ['rows' => $result['rows'], 'out' => $result['out'], 'unconfirmed' => $result['unconfirmed'], 'fields' => $result['fields'], 'at' => gmdate('Y-m-d\TH:i:s\Z', Clock::now())]
@@ -650,7 +698,7 @@ final class RelevanceCuts
         $ours = static fn(DatasetRow $r): bool => !empty($r->notes['relevance']['cut']);
         $asMade = static fn(DatasetRow $r): bool => $ours($r) && ($r->notes['relevance']['code'] ?? null) === $code;
         $result = ['rows' => 0, 'cut' => [], 'restored' => [], 'flagged' => 0];
-        $all = $this->rows->rows($datasetId, ['includeCut' => true]);
+        $all = $this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]);
         // The one verdict a pass's row target counts by too (ItemMatch; its place qualifiers checked as places: ItemPlaces).
         $match = ItemMatch::forDataset($ds, $all, $this->pages($ds));
         if ($match === null) { return null; }
@@ -701,7 +749,7 @@ final class RelevanceCuts
         $itemWords = array_values(array_filter(explode(' ', IdentityTokens::fold($item['name'])), 'strlen'));
         if ($identity === '' || $itemWords === []) { return 0; }
         $groups = [];
-        foreach ($this->rows->rows($datasetId) as $row) {
+        foreach ($this->rows->rows($datasetId, ['stored' => true]) as $row) {
             if ($row->reviewState !== 'pending' || !empty($row->notes['relevance']['cut'])) { continue; }
             $seller = is_scalar($row->fields[$identity] ?? null) ? IdentityTokens::fold((string) $row->fields[$identity]) : '';
             if ($seller === '') { continue; }
@@ -758,7 +806,7 @@ final class RelevanceCuts
         $ours = static fn(DatasetRow $r): bool => !empty($r->notes['relevance']['cut']);
         $result = ['rows' => 0, 'cut' => [], 'flagged' => 0];
         $any = false;
-        foreach ($this->rows->rows($datasetId, ['includeCut' => true]) as $row) {
+        foreach ($this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $row) {
             $result['rows']++;
             $verdict = $row->source['subject'] ?? null;
             if (!is_array($verdict) || !in_array($verdict['class'] ?? null, ['off', 'unsure'], true)) { continue; }
@@ -789,22 +837,24 @@ final class RelevanceCuts
     public const HELD_NOTE = 'held';
 
     /**
-     * True for a row that waits to be filled: held back over the row limit (applyRowLimit), or
-     * waiting for its own page to settle its value for a requested range (AWAITS) or a condition
-     * the request requires (applyConditions). The fills read
-     * it; the pass end brings it back once it ranks among the results, or its value is inside.
+     * True for a row that waits to be filled: held back over the row limit (applyRowLimit), or in the table with a value
+     * for a requested range, or a condition the request requires, not confirmed (notes.unconfirmed: applyRanges,
+     * applyConditions). The fills read it and the next pass follows it to its own page (its lead); the pass end brings a
+     * held row back once it ranks among the results, and takes a mark off once its value is confirmed.
      */
     public static function waitsForFill(DatasetRow $row): bool
     {
-        return self::heldOverLimit($row) || ($row->reviewState === 'cut' && $row->reviewReason === self::AWAITS
-            && ($row->notes['relevance']['code'] ?? null) === RequestRanges::CODE && !empty($row->notes['relevance']['cut']))
-            // Waiting for its own page to settle a condition the request requires (applyConditions).
-            || \App\Lib\Harvester\Validators\RequestConditions::awaits($row);
+        if (self::heldOverLimit($row)) { return true; }
+        if ($row->reviewState !== 'pending') { return false; }
+        foreach ((array) ($row->notes[RowConfirmation::NOTE] ?? []) as $m) {
+            if (is_array($m) && in_array($m['code'] ?? null, [RequestRanges::CODE, \App\Lib\Harvester\Validators\RequestConditions::CODE], true)) { return true; }
+        }
+        return false;
     }
 
     /**
-     * True for a row that waits (waitsForFill: held back over the row limit, or for its own page to settle a requested range or
-     * condition) and was stored after the row target was met on a page already read (the parked keep_accepted_rows: its source
+     * True for a row held back that waits (waitsForFill: over the row limit) and was stored after the row target was met on a
+     * page already read (the parked keep_accepted_rows: its source
      * marked past_target, Campaign\RowFates): it waits as a lead without a fill, no page read for it while it is not a result;
      * once it ranks among the results (applyRowLimit) it is filled as any result.
      */
@@ -838,7 +888,7 @@ final class RelevanceCuts
         $wanted = KeptRows::wanted($ds->schema);
         $userKept = 0;
         $pool = [];
-        foreach ($this->rows->rows($datasetId, ['includeCut' => true]) as $i => $row) {
+        foreach ($this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $i => $row) {
             if ($row->reviewState === 'kept') { $userKept++; continue; }
             if ($row->reviewState !== 'pending' && !self::heldOverLimit($row)) { continue; }
             $filled = 0;
@@ -874,16 +924,14 @@ final class RelevanceCuts
         return $result;
     }
 
-    /** The reason a row waiting for its own page shows: its requested-range value is not yet confirmed. */
-    public const AWAITS = 'waiting for its own page: its value for the requested range is not confirmed';
-
     /**
-     * Rows that wait for their own page join the search's leads (stats.leads, Campaign\LeadBook):
-     * the next pass follows each to its own page (its link), which settles the value.
+     * Rows held over the row limit, or marked with a value not confirmed, join the search's leads (stats.leads,
+     * Campaign\LeadBook): the next pass follows each to its own page (its link), which settles the value. A marked row
+     * is in the table already ($inTable: its lead says so, `in_table`, and the leads notice never names it a lead that is no row).
      *
      * @param list<DatasetRow> $rows
      */
-    private function addLeads(string $datasetId, array $schema, string $identity, array $rows): void
+    private function addLeads(string $datasetId, array $schema, string $identity, array $rows, bool $inTable = false): void
     {
         $link = \App\Lib\Harvester\Read\EntityLink::field($schema);
         $add = [];
@@ -893,7 +941,8 @@ final class RelevanceCuts
             $url = (string) ($r->source['url'] ?? '');
             $own = $link !== null && is_scalar($r->fields[$link] ?? null) ? trim((string) $r->fields[$link]) : '';
             $add[] = ['name' => $name, 'host' => strtolower((string) (parse_url($url, PHP_URL_HOST) ?: '')), 'url' => $url, 'link' => $own,
-                'at' => gmdate('Y-m-d\TH:i:s\Z', Clock::now()), 'corroborates' => false, 'row' => ['data' => $r->fields, 'provenance' => ['url' => $url], 'score' => 0.0, 'missing' => []]];
+                'at' => gmdate('Y-m-d\TH:i:s\Z', Clock::now()), 'corroborates' => false, 'row' => ['data' => $r->fields, 'provenance' => ['url' => $url], 'score' => 0.0, 'missing' => []]]
+                + ($inTable ? ['in_table' => true] : []);
         }
         if ($add === []) { return; }
         $this->records->patch($datasetId, static function (Dataset $d) use ($add): array {
@@ -914,13 +963,175 @@ final class RelevanceCuts
         return ItemMatch::sourced($row, $field, $value);
     }
 
+    /**
+     * One row's standing on the request's ranges, as the pass end judges it (applyRanges) and a read judges it again
+     * (rechecked): `outside`, the first value outside a range (null: none); `confirmed`, whether that value is the
+     * entity's own (a provider's record of it, or a saved page that shows it: confirmed()); `open`, the columns not
+     * confirmed, each with what was read (a value unknown: none, or no whole date; or the value outside, not confirmed).
+     * A value inside a range needs no more than that: whatever source gave it, a provider's record included, it is
+     * confirmed, as a value outside on that same record is cut. $evidence false: the evidence of a value outside is not
+     * looked for (`confirmed` true, nothing open).
+     *
+     * @param array<string, int> $read when each value was read (RelativeDate::readTimes)
+     * @return array{outside: ?array{field: string, value: string}, confirmed: bool, open: array<string, array{value: string, url: string}>}
+     */
+    private static function rangeVerdict(DatasetRow $row, array $ranges, array $types, array $read, string $identity, ?callable $pages, array $schema, array $pageDated, bool $evidence = true, array $constraints = []): array
+    {
+        $out = RequestRanges::outside($row->fields, $ranges, $types, $read);
+        if ($out === null) {
+            $open = [];
+            foreach (RequestRanges::unknown($row->fields, $ranges, is_scalar($row->fields[$identity] ?? null) ? (string) $row->fields[$identity] : '', $read) as $f) {
+                $open[$f] = ['value' => is_scalar($row->fields[$f] ?? null) ? trim((string) $row->fields[$f]) : '', 'url' => ''];
+            }
+            return ['outside' => null, 'confirmed' => false, 'open' => $open];
+        }
+        // A filter never amplifies a value it can't confirm: outside, but not shown as the entity's own, it is open.
+        $shown = !$evidence || self::confirmed($row, $out, $types[$out['field']] ?? 'string', $identity, $pages, $schema, $pageDated);
+        // Outside as read, but not shown where a cut needs it: kept, its mark says what it looks like ("Posted more than 30 days
+        // ago (34 days ago)"), never a bare "not confirmed" for a value plainly outside (RowConfirmation::valueText).
+        $looks = RequestRanges::reason($out['field'], $ranges[$out['field']], $out['value'], $constraints, $read[$out['field']] ?? null);
+        return ['outside' => $out, 'confirmed' => $shown, 'open' => $shown ? [] : [$out['field'] => ['value' => $out['value'], 'url' => '', 'looks' => $looks]]];
+    }
+
+    /**
+     * The cut of a value confirmed outside a range: its reason in plain words (RequestRanges::reason) and its note.
+     *
+     * @param array{field: string, value: string} $out @param array<string, int> $read
+     * @return array{reason: string, note: array<string, mixed>}
+     */
+    private static function rangeCut(array $out, array $ranges, array $constraints, array $read): array
+    {
+        $reason = RequestRanges::reason($out['field'], $ranges[$out['field']], $out['value'], $constraints, $read[$out['field']] ?? null);
+        return ['reason' => $reason, 'note' => ['class' => 'out', 'cut' => true, 'code' => RequestRanges::CODE, 'reason' => $reason] + $out];
+    }
+
+    /**
+     * Stored rows as the request's ranges judge them now, for every reader of a search's rows (Rows::rows, RunService::row,
+     * the dataset's row stats): the table, its counts and views, the export, the API and a share link. Nothing is saved:
+     * the next pass end judges and stores the same (applyRanges, one verdict: rangeVerdict).
+     *
+     * A row marked not confirmed for a range (notes.unconfirmed, code outside_range: marked by a pass end, or cut "waiting
+     * for its own page" before 2026-12-08 and read as marked: DatasetRow::fromArray) is judged again, as the last pass end
+     * did, on its date (the run date of `stats.range.at`): a value read relative to its reading ("4 days ago", read on
+     * 2026-12-06) now counts from then (release 158). A value inside every range takes its mark off (Confirmed); one
+     * outside that a provider's record gives (Google Jobs, Maps, a data API: the entity's own) is cut as the pass end cuts
+     * it, with its reason; one still unknown, or outside on a page no saved copy is looked at for here, stays marked.
+     * A row the engine cut for a range comes back when its value is no longer outside, marked on what is not confirmed;
+     * cut before cuts said why ("outside the requested range"), it says why. The person's marks are never touched: only
+     * rows the engine left pending, or cut, are.
+     *
+     * @param list<DatasetRow> $rows
+     * @return list<DatasetRow>
+     */
+    public static function rechecked(Dataset $ds, array $rows): array
+    {
+        if (!self::needsRecheck($rows)) { return $rows; }
+        return \App\Lib\Harvester\Validators\RunDate::on(self::judgedOn($ds), static function () use ($ds, $rows): array {
+            $code = RequestRanges::CODE;
+            $constraints = (array) ($ds->sources['constraints'] ?? []);
+            $ranges = RequestRanges::of($ds->objective, $ds->schema, $constraints);
+            $types = SchemaFields::types($ds->schema);
+            $identity = Normalizer::identityFieldName($ds->schema) ?? '';
+            $pageDated = \App\Lib\Harvester\Validators\PublicationDates::columns($types, $ds->objective);
+            foreach ($rows as $i => $row) {
+                $cut = self::rangeCutAsMade($row);
+                if (!$cut && !self::rangeMarked($row)) { continue; }
+                $read = \App\Lib\Harvester\Validators\RelativeDate::readTimes($row);
+                ['outside' => $out, 'confirmed' => $shown, 'open' => $open] = $ranges === [] ? ['outside' => null, 'confirmed' => false, 'open' => []]
+                    : self::rangeVerdict($row, $ranges, $types, $read, $identity, null, $ds->schema, $pageDated, !$cut, $constraints);
+                if ($cut) {
+                    if ($out === null) {
+                        $rows[$i] = $row->with(['reviewState' => 'pending', 'reviewReason' => null,
+                            'notes' => self::withMarks(['relevance' => ['class' => 'in', 'cut' => false, 'code' => $code]] + $row->notes, $code, $open)]);
+                    } elseif ($row->reviewReason === RequestRanges::REASON) {
+                        $rows[$i] = self::said($row, $out, $ranges, $constraints, $read);
+                    }
+                    continue;
+                }
+                if ($out !== null && $shown) {
+                    ['reason' => $reason, 'note' => $note] = self::rangeCut($out, $ranges, $constraints, $read);
+                    $rows[$i] = $row->with(['reviewState' => 'cut', 'reviewReason' => $reason, 'notes' => ['relevance' => $note] + self::withMarks($row->notes, $code, [])]);
+                    continue;
+                }
+                // What it was marked with stays as said (the page it was read on); a column newly open is marked as a pass end marks it.
+                // What the value looks like against the range ('looks') is today's verdict's, never a stored one.
+                $had = (array) ($row->notes[RowConfirmation::NOTE] ?? []);
+                foreach ($open as $f => $m) {
+                    if (is_array($had[$f] ?? null) && ($had[$f]['code'] ?? null) === $code) {
+                        $open[$f] = array_diff_key($had[$f], ['code' => 1, 'looks' => 1]) + $m;
+                    }
+                }
+                $notes = self::withMarks($row->notes, $code, $open);
+                if ($notes !== $row->notes) { $rows[$i] = $row->with(['notes' => $notes]); }
+            }
+            return $rows;
+        });
+    }
+
+    /**
+     * A range cut made before cuts said why ("outside the requested range"), its reason said: the value outside, in plain
+     * words (rangeCut), its note's other keys kept. @param array{field: string, value: string} $out @param array<string, int> $read
+     */
+    private static function said(DatasetRow $row, array $out, array $ranges, array $constraints, array $read): DatasetRow
+    {
+        ['reason' => $reason, 'note' => $note] = self::rangeCut($out, $ranges, $constraints, $read);
+        return $row->with(['reviewReason' => $reason, 'notes' => ['relevance' => $note + (array) ($row->notes['relevance'] ?? [])] + $row->notes]);
+    }
+
+    /**
+     * What rechecked() depends on besides the rows (a stored count's key part): the request, its columns, its constraints
+     * and the date its last pass end judged on.
+     */
+    public static function recheckKey(Dataset $ds): string
+    {
+        return substr(md5((string) json_encode([$ds->objective, $ds->schema, $ds->sources['constraints'] ?? null, self::judgedOn($ds)])), 0, 10);
+    }
+
+    /** Whether any of $rows is one rechecked() judges again: a range mark on a row the engine left pending, or a range cut the engine made. */
+    public static function needsRecheck(array $rows): bool
+    {
+        foreach ($rows as $r) {
+            if ($r instanceof DatasetRow && (self::rangeMarked($r) || self::rangeCutAsMade($r))) { return true; }
+        }
+        return false;
+    }
+
+    /** A row the engine left pending with a value marked not confirmed for a range. */
+    private static function rangeMarked(DatasetRow $r): bool
+    {
+        if ($r->reviewState !== 'pending' || !empty($r->notes['relevance']['cut'])) { return false; }
+        foreach ((array) ($r->notes[RowConfirmation::NOTE] ?? []) as $m) {
+            if (is_array($m) && ($m['code'] ?? null) === RequestRanges::CODE) { return true; }
+        }
+        return false;
+    }
+
+    /** A row the engine cut for a range, as it made the cut (applyRanges' "as made": its reason the cut's own, no person's). */
+    private static function rangeCutAsMade(DatasetRow $r): bool
+    {
+        $n = $r->notes['relevance'] ?? null;
+        return $r->reviewState === 'cut' && is_array($n) && !empty($n['cut']) && ($n['code'] ?? null) === RequestRanges::CODE
+            && $r->reviewReason === ($n['reason'] ?? null);
+    }
+
+    /** The run date the search's last pass end judged its ranges on (stats.range.at), null when none did: today's. */
+    private static function judgedOn(Dataset $ds): ?string
+    {
+        $at = $ds->stats['range']['at'] ?? null;
+        $t = is_string($at) ? strtotime($at, Clock::now()) : false;
+        return $t !== false ? gmdate('Y-m-d', $t) : null;
+    }
+
     /** Flags a value carries when it is not shown as its entity's own (ItemMatch::DOUBTED). */
     private const DOUBTED = ItemMatch::DOUBTED;
 
     /**
      * True when the value a range cuts on is the entity's beyond doubt: one of its field sources
-     * carries no doubting flag and its page, as saved, shows it as that kind of value next to the
-     * entity's name (Validators\RangeEvidence). No saved page, no confirmation.
+     * carries no doubting flag and either is a provider's record of the entity itself (a Jobs posting,
+     * a Maps place, a data API's record: Engine\Evidence\EvidenceGate::recordKind; the value is the
+     * record's own, "45 days ago" on the posting) or its page, as saved, shows it as that kind of value
+     * next to the entity's name (Validators\RangeEvidence). Otherwise it is not confirmed: the row stays
+     * in the table marked, never cut on it (RowConfirmation).
      *
      * @param array{field: string, value: string} $out
      * @param ?callable(string): list<string> $pages every saved copy of a page
@@ -930,9 +1141,13 @@ final class RelevanceCuts
     private static function confirmed(DatasetRow $row, array $out, string $type, string $identity, ?callable $pages, array $schema = [], array $pageDated = []): bool
     {
         $name = is_scalar($row->fields[$identity] ?? null) ? trim((string) $row->fields[$identity]) : '';
-        if ($pages === null || $name === '') { return false; }
         $sources = (array) ($row->fieldSources[$out['field']] ?? []);
-        if ($sources === []) { $sources = [['url' => (string) ($row->source['url'] ?? '')]]; }
+        if ($sources === []) { $sources = [['url' => (string) ($row->source['url'] ?? '')] + (is_array($row->source) ? array_intersect_key($row->source, ['record' => 1]) : [])]; }
+        foreach ($sources as $src) {
+            if (is_array($src) && \App\Lib\Engine\Evidence\EvidenceGate::recordKind($src) !== '' && array_intersect(self::DOUBTED, (array) ($src['flags'] ?? [])) === []
+                && (string) ($src['value'] ?? $out['value']) === (string) $out['value']) { return true; }
+        }
+        if ($pages === null || $name === '') { return false; }
         foreach ($sources as $src) {
             if (!is_array($src) || array_intersect(self::DOUBTED, (array) ($src['flags'] ?? [])) !== []) { continue; }
             $url = (string) ($src['url'] ?? $row->source['url'] ?? '');
@@ -951,7 +1166,7 @@ final class RelevanceCuts
     private function applyLocation(string $datasetId): ?array
     {
         $ds = $this->records->get($datasetId);
-        $rows = $this->rows->rows($datasetId, ['includeCut' => true]);
+        $rows = $this->rows->rows($datasetId, ['includeCut' => true, 'stored' => true]);
         $relevance = LocationRelevance::forSearch(LocationRelevance::rowsPlace($ds->sources), $ds->objective, $ds->schema, $rows, $this->pages($ds));
         if ($relevance === null) { return null; }
         $reason = 'outside ' . $relevance->label();

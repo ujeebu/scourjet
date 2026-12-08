@@ -12,13 +12,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The workbook's filters on one row (spec item 15) in a real headless Chrome against the self-hosted router, at 1440 and 390 px:
- * Found, Cut and Needs a check, one at a time, plus Complete only with any of them (no Kept by you view: Found has the rows the
- * person kept). A done search of 10 rows and 2 cut ones, 3 of the 10 kept and 1 a check left unconfirmed (its change on in the
- * server). Every row is on the page, so a filter or a mark never loads the page: a row cut from Found stays in the grid, hidden,
- * and the counts move. The bulk marks follow the view (Cut on Found, Restore on Cut asking no reason, both on Needs a check, never
- * Keep), the export follows Found (view=check on the check view), the old ?sheet=cut link opens the Cut view, the arrow keys move
- * between the views, and each view says when it has nothing. A second search of 2,000 rows switches views in 300 ms at most.
- * No sideways scroll, no dash or exclamation mark.
+ * Found, Confirmed, Partly confirmed and Cut, one at a time, plus Complete only with any of them (no Kept by you view: Found has
+ * the rows the person kept). A done search of 10 rows and 2 cut ones, 3 of the 10 kept and 1 a check left unconfirmed (its change
+ * on in the server): that row stays in Found, partly confirmed (Simo, 2026-12-08: keep, mark, export choice). Every row is on the
+ * page, so a filter or a mark never loads the page: a row cut from Found stays in the grid, hidden, and the counts move. The bulk
+ * marks follow the view (Cut on Found, Confirmed and Partly confirmed, Restore on Cut asking no reason, never Keep); the export
+ * takes the confirmed rows unless All rows is picked in its menu, whatever the view; the old ?sheet=cut link opens the Cut view,
+ * the arrow keys move between the views, and each view says when it has nothing. A second search of 2,000 rows, every row
+ * confirmed, shows only Found and Cut, and switches views in 300 ms at most. No sideways scroll, no dash or exclamation mark.
  */
 #[Group('browser')]
 final class FiltersBrowserTest extends TestCase
@@ -84,13 +85,21 @@ final class FiltersBrowserTest extends TestCase
                 // The Cut view says why each row was cut, in a column of its own; the other views have no such column.
                 ['probe' => 'why-cut', 'js' => "[...document.querySelectorAll('#wb-rows tr.cut:not([hidden]) td.why')].map(c => c.getClientRects().length > 0 && c.textContent.trim() !== '')"],
                 ['shot' => 'filters-cut'],
-                ['click' => '.wb-filters [data-view="check"]'], ['probe' => 'shown-check', 'js' => self::SHOWN],
-                ['probe' => 'check-marks', 'js' => "[...document.querySelectorAll('#wb-rows tr[data-check]:not([hidden]) .ra button')].map(b => b.getAttribute('aria-label'))"],
+                ['click' => '.wb-filters [data-view="partly"]'], ['probe' => 'shown-partly', 'js' => self::SHOWN],
+                ['probe' => 'partly-marks', 'js' => "[...document.querySelectorAll('#wb-rows tr[data-level=\"partly\"]:not([hidden]) .ra button')].map(b => b.getAttribute('aria-label'))"],
                 // Its three marks fit in their cell, none cut off.
-                ['probe' => 'check-marks-fit', 'js' => "[...document.querySelectorAll('#wb-rows tr[data-check]:not([hidden]) .ra button')].every(b => { const r = b.getBoundingClientRect(), c = b.closest('td').getBoundingClientRect(); return r.width > 0 && r.left >= c.left && r.right <= c.right; })"],
-                ['probe' => 'export-href-check', 'js' => self::EXPORT],
+                ['probe' => 'partly-marks-fit', 'js' => "[...document.querySelectorAll('#wb-rows tr[data-level=\"partly\"]:not([hidden]) .ra button')].every(b => { const r = b.getBoundingClientRect(), c = b.closest('td').getBoundingClientRect(); return r.width > 0 && r.left >= c.left && r.right <= c.right; })"],
+                ['shot' => 'filters-partly'],
+                // The export takes the confirmed rows whatever the view, all of them once All rows is picked.
+                ['probe' => 'export-href-partly', 'js' => self::EXPORT],
+                ['click' => '#wb-export [data-menu]'],
+                ['probe' => 'export-choice', 'js' => "[...document.querySelectorAll('#export-menu [data-export-which] label')].filter(l => l.getClientRects().length).map(l => l.textContent.replace(/\\s+/g, ' ').trim())"],
+                ['click' => '#export-menu [data-export-rows][value="all"]'],
+                ['probe' => 'export-href-all', 'js' => self::EXPORT],
+                ['click' => '#export-menu [data-export-rows][value="confirmed"]'],
+                ['key' => 'Escape'],
                 ['click' => '[data-complete-only]'],
-                ['probe' => 'empty-check-complete', 'js' => self::EMPTY],
+                ['probe' => 'empty-partly-complete', 'js' => self::EMPTY],
                 ['probe' => 'complete-pressed', 'js' => "document.querySelector('[data-complete-only]').getAttribute('aria-pressed')"],
                 ['click' => '[data-complete-only]'],
                 // The arrow keys: from Found, Right moves the choice and the focus to Cut.
@@ -119,8 +128,8 @@ final class FiltersBrowserTest extends TestCase
                 ['click' => '[data-select-mode]'],
                 ['probe' => 'bulk-on-cut', 'js' => self::BULK],
                 ['shot' => 'filters-cut-select'],
-                ['click' => '.wb-filters [data-view="check"]'],
-                ['probe' => 'bulk-on-check', 'js' => self::BULK],
+                ['click' => '.wb-filters [data-view="partly"]'],
+                ['probe' => 'bulk-on-partly', 'js' => self::BULK],
                 ['click' => '[data-select-mode]'],
                 // The export follows Found.
                 ['click' => '.wb-filters [data-view="found"]'],
@@ -160,35 +169,37 @@ final class FiltersBrowserTest extends TestCase
 
         foreach (self::WIDTHS as [$w]) {
             $at = ' at ' . $w . ': ' . $o;
-            $this->assertSame(['Found · 9', 'Cut · 2', 'Needs a check · 1', 'Complete only'], $p["filters-$w"], 'Found has the 3 kept rows' . $at);
+            $this->assertSame(['Found · 10', 'Confirmed · 9', 'Partly confirmed · 1', 'Cut · 2', 'Complete only'], $p["filters-$w"], 'Found has the 3 kept rows and the partly confirmed one' . $at);
             $this->assertSame([], $p["filters-out-$w"], 'every filter inside the window' . $at);
             if ($w > 880) {
                 $this->assertSame(1, $p["filter-row-lines-$w"], 'one row' . $at);
             } else {
-                $this->assertSame(3, $p["filter-row-lines-$w"], 'a phone: the views two by two (Needs a check alone), then Complete only' . $at);
+                $this->assertSame(3, $p["filter-row-lines-$w"], 'a phone: the views two by two, then Complete only' . $at);
                 $this->assertTrue($p["complete-below-$w"], 'Complete only under the views' . $at);
             }
-            $this->assertSame([['found', 'true', '0'], ['cut', 'false', '-1'], ['check', 'false', '-1']], $p["checked-at-load-$w"], 'Found first, one tab stop' . $at);
-            $this->assertSame([9, 2, 1], [$p["shown-found-$w"], $p["shown-cut-$w"], $p["shown-check-$w"]], $at);
+            $this->assertSame([['found', 'true', '0'], ['confirmed', 'false', '-1'], ['partly', 'false', '-1'], ['cut', 'false', '-1']], $p["checked-at-load-$w"], 'Found first, one tab stop' . $at);
+            $this->assertSame([10, 2, 1], [$p["shown-found-$w"], $p["shown-cut-$w"], $p["shown-partly-$w"]], $at);
             $this->assertSame([true, true], $p["why-cut-$w"], 'each cut row says why, in the Cut view' . $at);
             $this->assertNull($p["empty-cut-$w"], 'a view with rows says nothing' . $at);
-            $this->assertSame(['Note about this row', 'Restore', 'Cut'], $p["check-marks-$w"], 'a row waiting for a check: Restore takes it into the results' . $at);
-            $this->assertTrue($p["check-marks-fit-$w"], 'its ✎, Restore and Cut all in their cell' . $at);
-            $this->assertSame('No complete rows here.', $p["empty-check-complete-$w"], $at);
+            $this->assertSame(['Note about this row', 'Confirm', 'Cut'], $p["partly-marks-$w"], 'a partly confirmed row: Confirm vouches for it' . $at);
+            $this->assertTrue($p["partly-marks-fit-$w"], 'its ✎, Confirm and Cut all in their cell' . $at);
+            $this->assertSame('No complete rows here.', $p["empty-partly-complete-$w"], $at);
             $this->assertSame('true', $p["complete-pressed-$w"], $at);
-            $this->assertSame(['cut', 'true', '-1', 'cut'], $p["keys-$w"], 'the arrow keys move the choice and the focus' . $at);
+            $this->assertSame(['confirmed', 'true', '-1', 'confirmed'], $p["keys-$w"], 'the arrow keys move the choice and the focus' . $at);
             $this->assertSame(['Cut selected'], $p["bulk-on-found-$w"], $at);
             $this->assertTrue($p["asked-shown-$w"], 'a row asked why stays in view until answered' . $at);
-            $this->assertSame(['cut', 'Cut · 3', 'Found · 8'], $p["after-cut-on-found-$w"], 'cut from Found: in the grid with class cut, the counts move' . $at);
+            $this->assertSame(['cut', 'Cut · 3', 'Found · 9'], $p["after-cut-on-found-$w"], 'cut from Found: in the grid with class cut, the counts move' . $at);
             $this->assertTrue($p["cut-row-hidden-$w"], 'and hidden on Found' . $at);
-            $this->assertSame(8, $p["shown-found-after-cut-$w"], $at);
+            $this->assertSame(9, $p["shown-found-after-cut-$w"], $at);
             $this->assertSame(1, $p["complete-of-cut-$w"], 'Clinic 2 is a complete row' . $at);
             $this->assertSame($p["complete-of-cut-$w"], $p["shown-cut-complete-$w"], 'Complete only on the Cut view' . $at);
             $this->assertSame(['Restore selected'], $p["bulk-on-cut-$w"], 'a restore asks no reason' . $at);
-            $this->assertSame(['Restore selected', 'Cut selected'], $p["bulk-on-check-$w"], $at);
+            $this->assertSame(['Cut selected'], $p["bulk-on-partly-$w"], $at);
             $this->assertSame(1, $p["navigations-$w"], 'no page load from a filter or a mark' . $at);
-            $this->assertSame(['found', '?format=csv'], [$p["export-view-$w"], $p["export-href-$w"]], 'the export follows Found' . $at);
-            $this->assertSame('?format=csv&view=check', $p["export-href-check-$w"], 'the check view exports its own rows' . $at);
+            $this->assertSame(['found', '?format=csv'], [$p["export-view-$w"], $p["export-href-$w"]], 'the export: the confirmed rows' . $at);
+            $this->assertSame('?format=csv', $p["export-href-partly-$w"], 'whatever the view' . $at);
+            $this->assertSame(['Confirmed rows 9', 'All rows 10'], $p["export-choice-$w"], 'the menu asks which rows, with their counts' . $at);
+            $this->assertSame('?format=csv&rows=all', $p["export-href-all-$w"], 'All rows' . $at);
             $this->assertSame('cut', $p["view-from-old-link-$w"], 'GET ?sheet=cut' . $at);
             $this->assertSame(['cut', 3, 12], $p["old-link-$w"], 'the Cut view, every row on the page' . $at);
             $this->assertSame([0, []], [$p["scroll-$w"], $p["copy-$w"]], $at);

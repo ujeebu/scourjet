@@ -3,9 +3,9 @@
   "about": "Words of a date a page writes relative to when it was read ('4 days ago', 'Posted yesterday', '30+ days ago', 'il y a 2 semaines', 'hace 3 meses'), by language (Language\\Vocabulary), read by Validators\\RelativeDate as [lead] [ago_before] [more] <count> [+] <unit> [ago_after], or [lead] today / yesterday. 'lead': the words a value may start with (Posted, Active); 'ago_before' and 'ago_after': the word that makes a count an age, before it (il y a, hace) or after its unit (ago), one of them always written; 'more': a count it is at least ('more than 30 days ago'); 'one': a count written as a word ('an hour ago'); 'today': the day it was read ('just posted'); 'yesterday': the day before; minute to year: the units. Matched whole, case and accents ignored. Data, not code: add words and languages here.",
   "categories": {
     "lead": {
-      "en": ["posted", "reposted", "active", "employer active", "published"],
-      "fr": ["publié", "publiée", "mis en ligne", "mise en ligne", "actif", "active"],
-      "es": ["publicado", "publicada", "activo", "activa"]
+      "en": ["posted", "reposted", "re-posted", "re posted", "active", "employer active", "published", "republished"],
+      "fr": ["publié", "publiée", "republié", "republiée", "mis en ligne", "mise en ligne", "actif", "active"],
+      "es": ["publicado", "publicada", "republicado", "republicada", "activo", "activa"]
     },
     "ago_before": {
       "fr": ["il y a"],

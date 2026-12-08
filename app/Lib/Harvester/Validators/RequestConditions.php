@@ -14,9 +14,10 @@ use App\Lib\Harvester\Field;
  *
  * They are treated like the request's ranges (RequestRanges):
  * - a row whose answer is unknown (no value, a value its page does not show as the entry's own, or
- *   no yes/no answer) is no result: it waits as a lead for its own page (a gap fill or a detail read);
+ *   no yes/no answer) stays, partly confirmed (Service\RowConfirmation): its cell is marked, and its
+ *   own page is read for it (a gap fill, a detail read, its lead followed);
  * - a row whose own page says it does not meet the condition is cut, reversibly, with a plain reason;
- *   a "no" only another page gives (a listing, an article) is unconfirmed: the row waits for its own page;
+ *   a "no" only another page gives (a listing, an article) is unconfirmed: the row stays, marked;
  * - a row whose answer meets the condition is a result: given by its own page, or by another page
  *   that shows it in the entry's own block when its own page says nothing against it.
  * The reader is told each condition and to answer it as stated, never with something near it
@@ -199,35 +200,22 @@ final class RequestConditions
         return 'does not meet the request: ' . $condition . ' (its own page says no)';
     }
 
-    /** The reason a row waiting for its own page to settle a condition shows. */
-    public static function awaitsReason(string $condition): string
-    {
-        return 'waiting for its own page: not confirmed that it meets the request: ' . $condition;
-    }
-
     /**
-     * What the pass end's condition check held back, in plain words for the search's activity ('' when
-     * nothing): the rows that wait as leads for their own page, and those cut because it says no.
+     * What the pass end's condition check did, in plain words for the search's activity ('' when nothing): the rows
+     * marked partly confirmed (no page settles a condition yet: they stay in the table and their own pages are read), and
+     * those cut because their own page says no.
      *
-     * @param ?array{awaiting?: int, unmet?: int} $result RelevanceCuts' conditions result
+     * @param ?array{marked?: list<string>, unmet?: int, cut?: list<string>} $result RelevanceCuts' conditions result
      */
     public static function notice(?array $result): string
     {
-        $wait = (int) ($result['awaiting'] ?? 0);
-        $cut = (int) ($result['unmet'] ?? 0);
-        if ($wait === 0 && $cut === 0) { return ''; }
+        $marked = count((array) ($result['marked'] ?? []));
+        $cut = count((array) ($result['cut'] ?? []));
+        if ($marked === 0 && $cut === 0) { return ''; }
         $parts = [];
-        if ($wait > 0) { $parts[] = $wait . ($wait === 1 ? ' row waits' : ' rows wait') . ' as ' . ($wait === 1 ? 'a lead' : 'leads') . ' until ' . ($wait === 1 ? 'its' : 'their') . ' own page confirms what the request requires of every row'; }
+        if ($marked > 0) { $parts[] = $marked . ($marked === 1 ? ' row stays' : ' rows stay') . ' in the table, partly confirmed: no page read yet confirms what the request requires of every row'; }
         if ($cut > 0) { $parts[] = $cut . ($cut === 1 ? ' row was' : ' rows were') . ' cut because ' . ($cut === 1 ? 'its' : 'their') . ' own page says ' . ($cut === 1 ? 'it doesn\'t' : 'they don\'t') . ' meet it'; }
         return ucfirst(implode('; ', $parts)) . '.';
-    }
-
-    /** True for a row waiting as a lead for its own page to settle a condition (cut here, as made here). */
-    public static function awaits(DatasetRow $row): bool
-    {
-        $n = (array) ($row->notes['relevance'] ?? []);
-        return $row->reviewState === 'cut' && ($n['code'] ?? null) === self::CODE && ($n['class'] ?? null) === 'unconfirmed'
-            && !empty($n['cut']) && $row->reviewReason === ($n['reason'] ?? null);
     }
 
     /**

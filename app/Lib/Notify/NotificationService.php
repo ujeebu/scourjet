@@ -125,7 +125,8 @@ final class NotificationService
             : 'Your search';
         $summary = (array) ($run['summary'] ?? []);
         $rows    = (int) ($summary['newRows'] ?? 0);
-        $rowsTxt = number_format($rows) . ' ' . ($rows === 1 ? 'row' : 'rows');
+        // "33 rows, 8 confirmed" (ResultRows), when the summary counts the confirmed ones (a search's end does).
+        $rowsTxt = \App\Lib\Harvester\Service\ResultRows::said($rows, isset($summary['confirmedRows']) ? (int) $summary['confirmedRows'] : null);
         $why     = \App\Lib\Harvester\Service\SearchCopy::stopReason(isset($summary['stopReason']) ? (string) $summary['stopReason'] : null);
         // A pass that read no page says why in plain words, before any stop reason.
         if (is_string($summary['zeroPages'] ?? null) && trim($summary['zeroPages']) !== '') { $why = trim($summary['zeroPages']); }

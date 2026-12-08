@@ -353,7 +353,7 @@ final class SearchLoopTest extends TestCase
         $notes = (new \App\Lib\Notify\NotificationStore($this->dir))->all('default');
         $this->assertCount(1, $notes, 'one notification for the whole search');
         $this->assertSame('run_complete', $notes[0]['event']);
-        $this->assertStringContainsString('Found 9 rows.', $notes[0]['body']);
+        $this->assertStringContainsString('Found 9 rows, all confirmed.', $notes[0]['body']);
 
         // A run outside any search keeps the per-run notification.
         $svc->startRun($id);
@@ -372,7 +372,7 @@ final class SearchLoopTest extends TestCase
         $this->assertCount(5, $svc->rows($id), 'the table has five');
         $notes = (new \App\Lib\Notify\NotificationStore($this->dir))->all('default');
         $this->assertCount(1, $notes);
-        $this->assertSame('find things: Found 5 rows. Reached your row limit.', $notes[0]['body']);
+        $this->assertSame('find things: Found 5 rows, all confirmed. Reached your row limit.', $notes[0]['body']);
     }
 
     public function test_the_finish_says_plainly_a_column_no_row_has_a_value_in(): void
@@ -395,7 +395,7 @@ final class SearchLoopTest extends TestCase
         $this->loop($svc)->begin($ds->id, ['max_rows' => 3]);
 
         $notes = (new \App\Lib\Notify\NotificationStore($this->dir))->all('default');
-        $this->assertSame('Independent bicycle repair shops in Utrecht: Found 3 rows. Reached your row limit. No row has a value for Independent.', $notes[0]['body']);
+        $this->assertSame('Independent bicycle repair shops in Utrecht: Found 3 rows, all confirmed. Reached your row limit. No row has a value for Independent.', $notes[0]['body']);
     }
 
     public function test_the_bell_hears_every_search_end_and_decision_whatever_the_routing(): void
@@ -415,7 +415,7 @@ final class SearchLoopTest extends TestCase
         $this->assertSame('needs_decision', $notes[0]['event']);
         $this->assertSame('decision', $notes[0]['kind']);
         $this->assertSame('Your search needs a decision', $notes[0]['title']);
-        $this->assertSame('find things: Paused at 6 rows. Open it to keep going or stop.', $notes[0]['body']);
+        $this->assertSame('find things: Paused at 6 rows, all confirmed. Open it to keep going or stop.', $notes[0]['body']);
         $this->assertSame($id, $notes[0]['datasetId']);
         $this->assertSame(1, $store->unreadCount('default'));
 

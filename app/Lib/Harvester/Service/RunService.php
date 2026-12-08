@@ -232,17 +232,23 @@ final class RunService
     /** A person's mark on a row, in place under the row lock with no row rev, on the row it became when merged (Rows::markRow). */
     public function markRow(string $datasetId, string $rowId, callable $change): ?DatasetRow { return $this->rows->markRow($datasetId, $rowId, $change); }
 
-    /** Row $rowId of $datasetId, or the row it became when merged since; null when there is none. */
+    /**
+     * Row $rowId of $datasetId, or the row it became when merged since, as rows() gives it (judged now: Rows::checked);
+     * null when there is none.
+     */
     public function row(string $datasetId, string $rowId): ?DatasetRow
     {
         $r = $this->rows->find($this->rows->resolveId($datasetId, $rowId));
-        return $r !== null && $r->datasetId === $datasetId ? $r : null;
+        return $r !== null && $r->datasetId === $datasetId ? $this->rows->checked($datasetId, [$r])[0] : null;
     }
 
     /** The dataset's row rev, the workbook stream's update cursor. */
     public function rowRev(string $datasetId): int { return $this->rows->rowRev($datasetId); }
 
     public function visibleRowCount(string $datasetId): int { return $this->rows->visibleCount($datasetId); }
+
+    /** How many of the rows in the table are confirmed (RowConfirmation): what the default export, a share link and the API give. */
+    public function confirmedRowCount(string $datasetId): int { return $this->rows->confirmedCount($datasetId); }
 
     public function rows(string $datasetId, array $filters = []): array { return $this->rows->rows($datasetId, $filters); }
 
@@ -976,11 +982,11 @@ final class RunService
     /** @return array{ok:bool,location:?string,count:int} */
     public function export(string $datasetId, string $target, array $config): array { return $this->exports->export($datasetId, $target, $config); }
 
-    /** @return list<DatasetRow> cut rows never; with $completeOnly only rows with every column */
-    public function exportRows(string $datasetId, bool $completeOnly = false, bool $needsCheck = false): array { return $this->exports->exportRows($datasetId, $completeOnly, $needsCheck); }
+    /** @return list<DatasetRow> cut rows never; the confirmed ones unless $all (partly confirmed too); with $completeOnly only rows with every column */
+    public function exportRows(string $datasetId, bool $completeOnly = false, bool $all = false): array { return $this->exports->exportRows($datasetId, $completeOnly, $all); }
 
     /** @return array{header:list<string>, rows:list<list<string>>} */
-    public function exportTable(string $datasetId, bool $completeOnly = false, bool $needsCheck = false): array { return $this->exports->exportTable($datasetId, $completeOnly, $needsCheck); }
+    public function exportTable(string $datasetId, bool $completeOnly = false, bool $all = false): array { return $this->exports->exportTable($datasetId, $completeOnly, $all); }
 
     // ─── The content check on text a person wrote (Policy\ContentChecks; spec 4.3) ─
 

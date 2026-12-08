@@ -23,4 +23,24 @@ final class RunDate
     {
         self::$fixed = $date !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 ? $date : null;
     }
+
+    /**
+     * $f's answer with the run date $date (Y-m-d; null: today's), as a pass that ran on it resolved its words: a stored
+     * row read later is judged as the pass end that last judged it was (RelevanceCuts::rechecked). A run date already
+     * fixed (a replay, a golden case) stays: it is that pass's own. The date before is back after, however $f ends.
+     *
+     * @template T
+     * @param callable(): T $f
+     * @return T
+     */
+    public static function on(?string $date, callable $f): mixed
+    {
+        $before = self::$fixed;
+        if ($before === null) { self::fix($date); }
+        try {
+            return $f();
+        } finally {
+            self::$fixed = $before;
+        }
+    }
 }

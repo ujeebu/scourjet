@@ -88,6 +88,13 @@ final class Workbook
         return ucfirst(str_replace('_', ' ', $field));
     }
 
+    /** A column's label inside a sentence: "their deadline is outside..." (an acronym kept: "their URL"). */
+    public static function labelInSentence(string $field): string
+    {
+        $label = self::label($field);
+        return preg_match('/^[A-Z][a-z]/', $label) === 1 ? lcfirst($label) : $label;
+    }
+
     /** Spreadsheet column letter for a 0-based index: 0 -> A, 25 -> Z, 26 -> AA. */
     public static function letter(int $i): string
     {
@@ -109,6 +116,7 @@ final class Workbook
      * cell when shown: the distinct [host, url] pairs behind that cell's current value (for a
      * Sources cell, the row's listings). The cell bar reads it; [] means "use the row source".
      * `note`, only on a row the person wrote a steering note about (its ✎: RowNotes), is their words.
+     * `level` ('partly'), `unconfirmed` and `unconfirmed_said`, only on a partly confirmed row (RowConfirmation).
      *
      * @param list<string> $columns all schema columns
      * @param list<string> $hidden  columns the grid doesn't show
@@ -152,8 +160,17 @@ final class Workbook
         if (array_filter($cellFlags) !== []) {
             $out['cell_flags'] = $cellFlags;   // only on a row with a flagged value (the cell bar's hint)
         }
-        // A row a check left unconfirmed (RowChecks): not a result until the person checks it; its reason for the "Needs a check" view.
-        if (($why = RowChecks::reason($r)) !== null) { $out['check'] = $why; }
+        // A partly confirmed row (RowConfirmation): `level` says so, `unconfirmed` per shown cell its reason or null (a reason of a
+        // hidden column on the first cell), `unconfirmed_said` all of them in one line. A confirmed row carries none of them.
+        if ($r->reviewState !== 'cut') {
+            $shown = array_values(array_filter($columns, static fn(string $c): bool => !in_array($c, $hidden, true)));
+            $marks = RowConfirmation::marks($r, $shown);
+            if ($marks['said'] !== '') {
+                $out['level'] = RowConfirmation::PARTLY;
+                $out['unconfirmed'] = $marks['cells'];
+                $out['unconfirmed_said'] = $marks['said'];
+            }
+        }
         // The page's words naming the row a user of the request's subject (buyer_sources), for the cell bar: only on a row that has them.
         if (($evidence = \App\Lib\Harvester\Discovery\BuyerSources::evidence($r)) !== null) { $out['evidence'] = $evidence; }
         // The person's steering note about the row (its ✎, RowNotes): their words, only on a row that has one.
@@ -215,15 +232,16 @@ final class Workbook
     }
 
     /**
-     * The export's header: the columns, source_host and source_url, with $attribution an attribution column (a data API's terms
-     * ask it: exportRow), then with $valueSources a <column>_source per column.
+     * The export's header: the columns, with $confirmed the Confirmed column (an export of all rows: RowConfirmation),
+     * source_host and source_url, with $attribution an attribution column (a data API's terms ask it: exportRow), then with
+     * $valueSources a <column>_source per column.
      *
      * @param list<string> $columns
      * @return list<string>
      */
-    public static function exportHeader(array $columns, bool $valueSources = false, bool $attribution = false): array
+    public static function exportHeader(array $columns, bool $valueSources = false, bool $attribution = false, bool $confirmed = false): array
     {
-        return array_merge($columns, ['source_host', 'source_url'], $attribution ? [self::ATTRIBUTION] : [],
+        return array_merge($columns, $confirmed ? [RowConfirmation::EXPORT_COLUMN] : [], ['source_host', 'source_url'], $attribution ? [self::ATTRIBUTION] : [],
             $valueSources ? array_map(static fn(string $c): string => $c . '_source', $columns) : []);
     }
 
@@ -231,15 +249,15 @@ final class Workbook
     public const ATTRIBUTION = 'attribution';
 
     /**
-     * An exported row's cells in the header's order (exportHeader): its values, its source, with $attribution its attribution,
-     * then each value's own page.
+     * An exported row's cells in the header's order (exportHeader): its values, with $confirmed its Confirmed cell
+     * (RowConfirmation::exportCell), its source, with $attribution its attribution, then each value's own page.
      *
      * @param array{cells: list<string>, source_host: string, source_url: string, value_sources: list<string>, attribution?: string} $g exportRow's
      * @return list<string>
      */
-    public static function exportCells(array $g, bool $attribution = false): array
+    public static function exportCells(array $g, bool $attribution = false, ?string $confirmed = null): array
     {
-        return array_merge($g['cells'], [$g['source_host'], $g['source_url']], $attribution ? [(string) ($g['attribution'] ?? '')] : [], $g['value_sources']);
+        return array_merge($g['cells'], $confirmed !== null ? [$confirmed] : [], [$g['source_host'], $g['source_url']], $attribution ? [(string) ($g['attribution'] ?? '')] : [], $g['value_sources']);
     }
 
     /**
@@ -745,14 +763,23 @@ final class Workbook
         $count = 0;
         $complete = 0;
         $cut = 0;
-        // Rows a check left unconfirmed (RowChecks): no results until the person checks them, counted apart.
-        $needsCheck = 0;
+        // The rows in the table that are confirmed (RowConfirmation): the toolbar says "33 rows · 8 confirmed".
+        $confirmed = 0;
+        $completeConfirmed = 0;
         $columns = self::columns($ds);
+        // The names of the rows in the table: a partly confirmed row is followed to its own page as a lead too, never named a
+        // lead that is no row (the leads notice).
+        $identity = \App\Lib\Harvester\Entity\Normalizer::identityFieldName($ds->schema) ?? '';
+        $named = [];
         foreach ($rows as $r) {
             if ($r->reviewState === 'cut') { $cut++; continue; }
-            if (RowChecks::needsCheck($r)) { $needsCheck++; continue; }
             $count++;
-            if (self::gridRow($r, $columns)['complete']) { $complete++; }
+            if (is_scalar($r->fields[$identity] ?? null) && ($k = \App\Lib\Harvester\Campaign\LeadBook::key((string) $r->fields[$identity])) !== '') { $named[$k] = true; }
+            $isConfirmed = RowConfirmation::confirmed($r);
+            $isComplete = self::gridRow($r, $columns)['complete'];
+            if ($isConfirmed) { $confirmed++; }
+            if ($isComplete) { $complete++; }
+            if ($isComplete && $isConfirmed) { $completeConfirmed++; }
         }
         $active = in_array($status, ['planning', 'running'], true);
         $zero   = $status === 'done' && $rows === [];
@@ -837,8 +864,12 @@ final class Workbook
             'replanFailed' => ReplanSnapshot::failed($ds, $s, $runs, ChangeCards::on(), fn(): string => ReplanSnapshot::basis($ds, $this->svc->getPlan($ds->id), $this->svc->steeringProfile($ds->id))),
             'limits'     => $s?->limits ?? SearchState::defaultLimits(),
             'count'      => $count,
-            'needsCheck' => $needsCheck,
+            // The search's leads that are no row in the table (stats.leads, Campaign\LeadBook): the leads notice names them.
+            'leads'      => array_values(array_filter((array) ($ds->stats['leads']['items'] ?? []), static fn($l): bool => is_array($l) && empty($l['in_table'])
+                && !isset($named[\App\Lib\Harvester\Campaign\LeadBook::key((string) ($l['name'] ?? ''))]))),
+            'confirmed'  => $confirmed,
             'complete'   => $complete,
+            'completeConfirmed' => $completeConfirmed,
             'cut'        => $cut,
             'credits'    => (int) round($credits),
             // What the search and each of its runs spent, in words (SpendSummary::view): #cc-spend and the run blocks.

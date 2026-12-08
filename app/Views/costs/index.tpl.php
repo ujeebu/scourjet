@@ -4,7 +4,7 @@
  * daily-credits chart, and a by-search breakdown (spend by step, CostSteps) +
  * by-provider breakdown, in the sj.css design system.
  *
- * Available: $monthlyTotal, $usedTotal, $avgPerRow, $totalRows, $cyclesRun,
+ * Available: $monthlyTotal, $usedTotal, $avgPerRow, $totalRows, $confirmedRows, $cyclesRun,
  *            $cyclesComplete, $cyclesLive, $byProvider,
  *            $perDataset (each: name,id,used,monthly,lines[label,credits; self-hosted an action's AI: usd instead;
  *            hosted an action whose debit is held: note "not charged yet"]), $hostedTotal (hosted: the searches' credits added up),
@@ -38,13 +38,15 @@ $dollars = !$isHosted && !($creditsApply ?? true);
 $byProviderUsd = array_values(array_filter((array) ($byProviderUsd ?? []), static fn($p): bool => is_array($p) && (float) ($p['usd'] ?? 0) > 0));
 $providerUsd = (float) ($providerUsd ?? 0.0);
 
+// The rows the credits a row are over, and how many are confirmed: "across 33 rows, 8 confirmed".
+$rowsSub = ($totalRows ?? 0) > 0 ? 'across ' . \App\Lib\Harvester\Service\ResultRows::said((int) $totalRows, isset($confirmedRows) ? (int) $confirmedRows : null) : 'no rows yet';
 // The passes, in the words of the rest of the app: run, ran to the end, running now.
 $passesCard = ['label' => 'Runs', 'value' => $n0($cyclesRun), 'sub' => $n0($cyclesComplete) . ' ran to the end' . ($cyclesLive > 0 ? ' · ' . $n0($cyclesLive) . ' running' : '')];
 // Hosted: one number in credits (scraping plus AI at the AiCredits formula); no dollars, no LLM budget.
 $hostedTotal = \App\Lib\Account\CostDisplay::hosted() ? (int) ($hostedTotal ?? \App\Lib\Account\CostDisplay::totalCredits((float) $usedTotal, (float) $llmUsd)) : null;
 $cards = \App\Lib\Account\CostDisplay::hosted() ? [
     ['label' => 'Credits used',      'value' => $hostedTotal !== null ? $n0($hostedTotal) : $n0($usedTotal), 'sub' => 'searches and AI, from your balance'],
-    ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
+    ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => $rowsSub],
     $passesCard,
 ] : ($dollars ? [
     ['label' => 'Provider cost',     'value' => $usd($providerUsd), 'sub' => 'search and page providers, at their rates'],
@@ -54,7 +56,7 @@ $cards = \App\Lib\Account\CostDisplay::hosted() ? [
 ] : [
     ['label' => 'Credits used',      'value' => $n0($usedTotal), 'sub' => 'data providers, counted and capped'],
     ['label' => 'LLM cost',          'value' => $usd($llmUsd), 'sub' => 'your model, billed by your provider'],
-    ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => ($totalRows ?? 0) > 0 ? 'across ' . $n0($totalRows ?? 0) . ' rows' : 'no rows yet'],
+    ['label' => 'Credits a row',     'value' => number_format((float) $avgPerRow, 1), 'sub' => $rowsSub],
     $passesCard,
 ]);
 

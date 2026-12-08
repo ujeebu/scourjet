@@ -1,7 +1,7 @@
 <?php
 /**
  * The Share dialog's body (ShareController, swapped into #share-dlg in the workbook; share-dialog.js opens and closes it).
- * The preview of what a link shows (rows, the columns, the columns left out and why), then Create link; once
+ * The preview of what a link shows (the confirmed rows, the columns, the columns left out and why), then Create link; once
  * made, the link with Copy; below, the search's other links (created, views, last viewed, expires) with Copy, Update and
  * Revoke, the first CAP and "Show all" for the rest. A search that is not shared says why instead of the preview.
  *
@@ -34,7 +34,7 @@ $cap = 5;
   $total = (int) ($copy['total'] ?? $shown);
 ?>
   <dl class="shd-prev">
-    <div><dt>Rows</dt><dd class="n"><?= $shown < $total ? number_format($shown) . ' of ' . number_format($total) : number_format($total) ?></dd></div>
+    <div><dt>Confirmed rows</dt><dd class="n"><?= $shown < $total ? number_format($shown) . ' of ' . number_format($total) : number_format($total) ?></dd></div>
     <div><dt>Columns</dt><dd><?= $h(implode(', ', array_column((array) $copy['columns'], 'label'))) ?></dd></div>
     <?php if (($copy['removed'] ?? []) !== []): ?>
     <div><dt>Left out</dt><dd><ul class="shd-out"><?php foreach ((array) $copy['removed'] as $r): ?><li><?= $h($r['label']) ?> <small><?= $h($r['why']) ?></small></li><?php endforeach ?></ul></dd></div>

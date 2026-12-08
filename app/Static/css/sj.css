@@ -140,10 +140,10 @@ button[data-held]:disabled, input[data-held]:disabled { opacity: .4; cursor: not
 .seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--st-pause-bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .seg button[data-view="cut"][aria-checked="true"] { background: var(--st-stop-bg); color: var(--st-stop); box-shadow: inset 0 0 0 1px var(--st-stop); }
 /* The row views and Complete only (wb-filters.js), every one always in view. A phone (880 px and under): the views two by
-   two across the width, Complete only on the line under them. A desktop: one line, wrapping only where the table is too
-   narrow for it. */
+   two across the width (each column as wide as its labels need), Complete only on the line under them. A desktop: one
+   line, wrapping only where the table is too narrow for it. */
 .wb-filters { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; min-inline-size: 0; }
-.wb-filters__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 100%; }
+.wb-filters__views { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); flex: 1 1 100%; }
 .wb-filters__complete { flex: none; white-space: nowrap; }
 @media (min-width: 881px) {
   .wb-filters { flex: 0 1 auto; }
@@ -188,8 +188,6 @@ button[data-held]:disabled, input[data-held]:disabled { opacity: .4; cursor: not
 .ra button.rnote { display: inline-flex; align-items: center; justify-content: center; }
 .ra button.rnote svg { width: 12px; height: 12px; }
 .ra button.rnote[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-/* A row waiting for a check has three marks (✎, Restore, Cut): its view's action column makes room for them. */
-#workbook[data-view="check"]:not([data-view-now]) .grid col.actc, #workbook[data-view-now="check"] .grid col.actc { width: 92px; }
 /* Select, in the sheet's corner above the row numbers: a toggle, filled while its checkboxes show. The letters' row is its height
    (the names' row sticks under it). */
 .grid { --letters-h: 28px; }
@@ -433,6 +431,10 @@ form.inline { display: inline-flex; margin: 0; }
 .fx .cv { flex: 0 1 auto; max-width: 50%; padding: 5px 10px; border-right: 1px solid var(--grid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fx .cv:empty { display: none; }
 .fx .val a { color: var(--ink); text-underline-offset: 3px; }
+/* The cell bar's reason: why a row was cut, or what is not confirmed (said whole where it fits: the link beside it gives way first). */
+.fx .why { padding: 5px 10px; border-left: 1px solid var(--grid); color: var(--ink-2); max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx .why[hidden] { display: none; }
+.fx .why.unc { color: var(--warn); max-width: 62%; }
 .grid th.rh, .grid td.rh { position: sticky; left: 0; z-index: 1; }
 .grid thead th.rh { z-index: 2; }
 .grid td.act { position: relative; }
@@ -954,6 +956,8 @@ details.rm[open] { flex-basis: 100%; }
 .grid td.nsrc { font-family: var(--font); font-size: 11px; text-align: right; color: var(--ink-2); }
 .grid td.gained { animation: fill 2.4s ease-out; }
 .grid col.actc { width: 74px; }
+/* A partly confirmed row's three marks (✎, Confirm, Cut), on the views that show it (wb-filters.js: data-has-partly). */
+#workbook[data-has-partly]:not([data-view-now="confirmed"]):not([data-view-now="cut"]) .grid col.actc { width: 92px; }
 .confirm-wrap { z-index: 1000; }
 .confirm h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
 .confirm p { margin: 0 0 20px; color: var(--ink-2); }
@@ -991,6 +995,7 @@ details.rm[open] { flex-basis: 100%; }
   /* The grid scrolls sideways with the row numbers pinned; no column is hidden for room. */
   .live .gridbox { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   .grid col.actc { width: 96px; }
+  #workbook[data-has-partly]:not([data-view-now="confirmed"]):not([data-view-now="cut"]) .grid col.actc { width: 140px; }
   .grid .ra { position: static; opacity: 1; pointer-events: auto; }
   .wb.selecting .grid td.rh { cursor: pointer; }
   .grid td.rh .pick { width: 24px; height: 24px; }
@@ -998,12 +1003,11 @@ details.rm[open] { flex-basis: 100%; }
   .grid { --letters-h: 41px; }
   .selmode { width: 40px; height: 40px; border-radius: 8px; }
   .selmode svg { width: 20px; height: 20px; }
-  /* A row's ✎ beside its marks; a row waiting for a check has three of them. */
+  /* A row's ✎ beside its marks. */
   .ra button.rnote svg { width: 16px; height: 16px; }
   /* The plan card's first look: room on each row for its 40px actions. */
   .plancard .pc-look-rows tr { --pcs-acts: 84px; min-height: 52px; }
   .plancard .pc-look-rows tr:has(.ra > :nth-child(3)) { --pcs-acts: 128px; }
-  #workbook[data-view="check"]:not([data-view-now]) .grid col.actc, #workbook[data-view-now="check"] .grid col.actc { width: 140px; }
 
   .menu { max-width: calc(100vw - 32px); }
   /* Toolbar menus (Columns) open under the toolbar, full width, not off-screen. */
@@ -1034,6 +1038,9 @@ details.rm[open] { flex-basis: 100%; }
   .menu a, .menu button, .menu .chk, .rlist a, .srow { min-height: 40px; align-items: center; }
   .grid .hd { min-height: 40px; }
   .field input, .field select, .tags-box, .sfilter input, .money input { min-height: 40px; }
+  /* The cell bar's reason (why a row was cut, what is not confirmed) on a line of its own, whole. */
+  .fx { flex-wrap: wrap; }
+  .fx .why, .fx .why.unc { order: 10; flex: 1 1 100%; max-width: none; white-space: normal; border-left: 0; border-top: 1px solid var(--grid); }
   /* Home's limits: each a 40px target on one line. */
 }
 
@@ -1057,6 +1064,19 @@ details.rm[open] { flex-basis: 100%; }
 .why-box.up { top: auto; bottom: calc(100% - 2px); }
 /* A cell the user marked wrong (cell bar: Mark wrong), in the cut palette. */
 .grid td.mk { background: var(--st-stop-bg); color: var(--st-stop); text-decoration: line-through; }
+/* A value not confirmed against the request (RowConfirmation, Simo 2026-12-08): a small amber dot before it, as a missing value
+   has its grey one; its reason is the cell's tooltip and the cell bar's line. A partly confirmed row's number carries the same
+   dot, and so does the Partly confirmed view's button (its legend). No chip, no fill: the value reads as it is. */
+:root { --unc: #b07a00; }
+.grid td.unc::before, .grid tr[data-level="partly"] td.rh::after, .lv-dot { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--unc); vertical-align: middle; }
+.grid td.unc::before { margin-right: 6px; }
+.grid td.miss.unc::before { margin-right: 0; }
+.grid tr[data-level="partly"] td.rh::after { margin-left: 3px; vertical-align: 1px; }
+.wb.selecting .grid tr[data-level="partly"] td.rh::after { display: none; }
+.lv-dot { margin-right: 5px; vertical-align: 1px; }
+/* Export: which rows, the confirmed ones (the default) or all of them. */
+.menu .exp-rows { display: grid; gap: 2px; padding: 2px 0 4px; }
+.menu .exp-rows[hidden] { display: none; }
 .menu [data-move-list] button { padding-left: 22px; font-weight: 500; }
 .fxmark { flex: none; display: flex; }
 .fxb { border: 0; border-left: 1px solid var(--grid); background: none; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
@@ -1077,8 +1097,6 @@ details.rm[open] { flex-basis: 100%; }
 .hist-list small.now { color: var(--ink-2); font-weight: 600; }
 .menu button[aria-pressed="true"] { background: var(--page); box-shadow: inset 3px 0 0 var(--st-stop); }
 .menu button[hidden] { display: none; }
-.fx .why { padding: 5px 10px; border-left: 1px solid var(--grid); color: var(--ink-2); max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fx .why[hidden] { display: none; }
 /* Cut selected's reason picker hangs under the bulk bar at its right edge (above it when the table has no room below). */
 .wb-tb .bulk { position: relative; }
 .wb-tb .bulk > .why-box { right: 0; top: calc(100% + 6px); }

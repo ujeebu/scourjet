@@ -110,4 +110,28 @@ final class RequestRangesTest extends TestCase
         $this->assertSame(['year'], RequestRanges::yearFields(RequestRanges::of('Collect papers', $papers,
             [['column' => 'year', 'comparison' => 'at_least', 'bound' => '2025'], ['column' => 'year', 'comparison' => 'at_most', 'bound' => '2026']]), $papers), 'constraints stated in words');
     }
+
+    /**
+     * A cut for a range says why in plain words (Simo, 2026-12-08): the column, the bound as the request put it, and the value
+     * as read. A year is said as a year; a date read relative to its reading ("45 days ago"), with the day it was read when that
+     * was days before the run.
+     */
+    public function test_a_cut_for_a_range_says_why_in_plain_words(): void
+    {
+        \App\Lib\Harvester\Validators\RunDate::fix('2026-12-08');
+        try {
+            $last30 = [['column' => 'posted_date', 'comparison' => 'at_least', 'bound' => 'run_date-30d']];
+            $rules = ['after' => '2026-11-08'];
+            $this->assertSame('Posted more than 30 days ago (40 days ago)', RequestRanges::reason('posted_date', $rules, '2026-10-29', $last30));
+            $this->assertSame('Posted more than 30 days ago (45 days ago)', RequestRanges::reason('posted_date', $rules, '45 days ago', $last30, strtotime('2026-12-08 09:00:00 UTC')));
+            $this->assertSame('Posted more than 30 days ago (40 days ago, read Nov 20)', RequestRanges::reason('posted_date', $rules, '40 days ago', $last30, strtotime('2026-11-20 09:00:00 UTC')),
+                'read days before the run: said when');
+            $this->assertSame('Year before 2025 (2024)', RequestRanges::reason('year', ['min' => 2025], '2024'));
+            $this->assertSame('Release year after 2026 (2027)', RequestRanges::reason('release_year', ['max' => 2026], '2027'));
+            $this->assertSame('Subscribers under 100,000 (85,000)', RequestRanges::reason('subscribers', ['min' => 100000], '85,000'));
+            $this->assertSame('Year not 2025 or 2026 (2021)', RequestRanges::reason('year', ['in' => ['2025', '2026']], '2021'));
+        } finally {
+            \App\Lib\Harvester\Validators\RunDate::fix(null);
+        }
+    }
 }

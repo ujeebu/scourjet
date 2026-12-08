@@ -5,8 +5,9 @@ use App\Lib\Harvester\Domain\DatasetRow;
 
 /**
  * The rows a search counts as found: kept (not cut) and confirmed. A row whose value for a range
- * the request names is outside it but unconfirmed, or whose item qualifier is unknown, is kept and
- * flagged (Service\RelevanceCuts) but not yet one of the rows asked for; a lead is no row at all.
+ * the request names is unknown or unconfirmed, a condition it requires not settled, or whose item
+ * qualifier is unknown, is kept and marked (Service\RelevanceCuts, RowConfirmation) but not yet one
+ * of the rows asked for; a lead is no row at all.
  * A thin row (its name and links only) counts once its wanted columns were tried on its own page
  * (a page was read for them: a read that failed tried nothing).
  * The row limit, the stop it makes and the next pass's row target count these rows only.
@@ -17,6 +18,7 @@ final class KeptRows
     public static function confirmed(DatasetRow $row, array $schema = []): bool
     {
         if ($row->reviewState === 'cut') { return false; }
+        if (!empty($row->notes[RowConfirmation::NOTE])) { return false; }
         foreach (['relevance', 'item'] as $note) {
             if ((($row->notes[$note] ?? [])['class'] ?? null) === 'unconfirmed') { return false; }
         }

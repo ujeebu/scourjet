@@ -65,8 +65,58 @@ final class DatasetRow
         );
     }
 
+    /**
+     * The reason a row cut while its value for a requested range was not confirmed showed, before such rows stayed in the
+     * table (2026-12-08). Only read: a stored row cut so is read as kept, marked (keptUnconfirmed()).
+     */
+    public const LEGACY_RANGE_WAIT = 'waiting for its own page: its value for the requested range is not confirmed';
+
+    /** The reason codes a cut that waited for a row's own page carried (RequestRanges::CODE, RequestConditions::CODE). */
+    private const LEGACY_WAIT_CODES = ['outside_range', 'request_condition'];
+
+    /**
+     * A stored row as the table reads it now. Until 2026-12-08 a row whose value for a requested range, or a condition the
+     * request requires, was not confirmed was cut "waiting for its own page"; such a row is never cut now, it stays in the
+     * table marked (notes.unconfirmed, Service\RowConfirmation). A stored row cut so, the cut still the engine's own (its
+     * reason the cut's, no code of the person's), reads as a row kept and marked, so every search shows it without a run;
+     * its next write stores it so. A row marked unconfirmed but kept (the strictness rule `leads` off) reads the same way.
+     * A row the person cut, or cut again with a reason of their own, stays cut. The mark is only what was stored: where the
+     * search is known (Service\Rows::rows) it is judged again as the pass end judges, on its last pass end's date
+     * (RelevanceCuts::rechecked: a relative date counted from when it was read may be inside, or outside).
+     *
+     * @param array<string, mixed> $a a stored row
+     * @return array<string, mixed>
+     */
+    private static function keptUnconfirmed(array $a): array
+    {
+        $n = $a['notes']['relevance'] ?? null;
+        if (!is_array($n) || ($n['class'] ?? null) !== 'unconfirmed' || !in_array($n['code'] ?? null, self::LEGACY_WAIT_CODES, true)) { return $a; }
+        $state = (string) ($a['reviewState'] ?? '');
+        $reason = $a['reviewReason'] ?? null;
+        if (!empty($n['cut'])) {
+            $asMade = $state === 'cut' && ($a['reviewCode'] ?? null) === null
+                && (($reason !== null && $reason === ($n['reason'] ?? null)) || $reason === self::LEGACY_RANGE_WAIT);
+            if (!$asMade) { return $a; }
+            $a['reviewState'] = 'pending';
+            $a['reviewReason'] = null;
+        } elseif ($state !== 'pending') {
+            return $a;
+        }
+        $field = is_scalar($n['field'] ?? null) ? (string) $n['field'] : '';
+        $notes = (array) $a['notes'];
+        unset($notes['relevance']);
+        if ($field !== '') {
+            $mark = ['code' => (string) $n['code'], 'value' => is_scalar($n['value'] ?? null) ? (string) $n['value'] : '', 'url' => is_scalar($n['url'] ?? null) ? (string) $n['url'] : '']
+                + (is_scalar($n['condition'] ?? null) ? ['condition' => (string) $n['condition']] : []);
+            $notes['unconfirmed'] = [$field => $mark] + (array) ($notes['unconfirmed'] ?? []);
+        }
+        $a['notes'] = $notes;
+        return $a;
+    }
+
     public static function fromArray(array $a): self
     {
+        $a = self::keptUnconfirmed($a);
         return new self(
             (string) $a['id'],
             (string) $a['datasetId'],

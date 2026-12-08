@@ -218,8 +218,10 @@ final class DatasetRecords
     public function reconcileRowStats(string $datasetId): void
     {
         try {
-            // Cut rows are hidden, so not counted.
-            $allRows  = array_values(array_filter($this->rows->forDataset($datasetId), static fn($r) => $r->reviewState !== 'cut'));
+            // Cut rows are hidden, so not counted: the rows as the table shows them (judged now: Rows::rows).
+            $stored = $this->rows->forDataset($datasetId);
+            if (RelevanceCuts::needsRecheck($stored)) { $stored = RelevanceCuts::rechecked($this->get($datasetId), $stored); }
+            $allRows  = array_values(array_filter($stored, static fn($r) => $r->reviewState !== 'cut'));
             $rowCount = count($allRows);
             $stats = [];
             $stats['rows']       = $rowCount;

@@ -83,8 +83,8 @@
     return svg;
   }
 
-  // Same as _grid_row.tpl.php: Cut on a row, Restore in its place on a cut one (the row back, locked: mark=restore), both on a
-  // row waiting for a check. No Keep: a row is kept by default.
+  // Same as _row_acts.tpl.php: Cut on a row, Restore in its place on a cut one (the row back, locked: mark=restore), Confirm
+  // beside Cut on a partly confirmed one (the person vouches for it: mark=restore). No Keep: a row is kept by default.
   function markButton(row, mark, label, glyph, pressed) {
     var b = document.createElement('button');
     b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.textContent = glyph;
@@ -107,7 +107,9 @@
     tr.setAttribute('data-cell-sources', JSON.stringify(row.cell_sources || []));
     if (row.cell_flags) tr.setAttribute('data-cell-flags', JSON.stringify(row.cell_flags));
     if (row.reason) tr.setAttribute('data-reason', row.reason);
-    if (row.check) tr.setAttribute('data-check', row.check);
+    // A partly confirmed row (RowConfirmation): its level for the row views, each cell's reason for the cell bar (as _grid_row.tpl.php).
+    var partly = row.level === 'partly' && row.state !== 'cut';
+    if (partly) { tr.setAttribute('data-level', 'partly'); tr.setAttribute('data-cell-unc', JSON.stringify(row.unconfirmed || [])); }
     if (row.evidence && row.evidence.quote) tr.setAttribute('data-evidence', row.evidence.quote);
     if (row.code) tr.setAttribute('data-code', row.code);
     if (row.cell_marks) tr.setAttribute('data-cell-marks', JSON.stringify(row.cell_marks));
@@ -117,6 +119,7 @@
     if (num === undefined && !reduce) tr.classList.add('fresh');
     var rh = document.createElement('td'); rh.className = 'rh'; rh.textContent = num === undefined ? String(nextRow++) : num;
     if (row.reason) rh.title = 'Why: ' + row.reason;
+    else if (partly) rh.title = 'Partly confirmed. ' + (row.unconfirmed_said || '');
     tr.appendChild(rh);
     // Why a cut row was cut, its own column, shown in the Cut view only (as _grid_row.tpl.php).
     var why = document.createElement('td'); why.className = 'why'; why.dir = 'auto';
@@ -127,10 +130,15 @@
       var m = row.cell_marks && row.cell_marks[i], text = String(v == null ? '' : v);
       if (m && !text) text = String(m.v || '');
       var c = td(text);
+      var unc = !m && partly && row.unconfirmed ? row.unconfirmed[i] : null;
       if (m) {
         c.classList.add('mk');
         if (c.classList.contains('miss')) c.setAttribute('aria-label', 'missing, marked wrong');
         else c.title = 'Marked wrong, left out: ' + c.title;
+      } else if (unc) {
+        // A value not confirmed: a small mark before it, its reason on hover and in the cell bar.
+        c.classList.add('unc');
+        if (c.classList.contains('miss')) { c.setAttribute('aria-label', 'missing. ' + unc); c.title = unc; } else c.title = c.title + '\n' + unc;
       }
       tr.appendChild(c);
     });
@@ -139,7 +147,8 @@
     var act = document.createElement('td'); act.className = 'act';
     var ra = document.createElement('span'); ra.className = 'ra';
     ra.appendChild(noteButton(row));
-    if (row.state === 'cut' || row.check) ra.appendChild(markButton(row, 'restore', 'Restore', '↺'));
+    if (row.state === 'cut') ra.appendChild(markButton(row, 'restore', 'Restore', '↺'));
+    else if (partly) ra.appendChild(markButton(row, 'restore', 'Confirm', '✓'));
     if (row.state !== 'cut') ra.appendChild(markButton(row, 'cut', 'Cut', '✕', false));
     act.appendChild(ra); tr.appendChild(act);
     if (selecting) addPick(tr);
@@ -168,17 +177,20 @@
     var body = $('wb-rows');
     if (!body) { if (rows.length) location.reload(); return; }   // zero card shown: let the server re-render
     if (onPass) return;
-    var added = 0, inserted = [];
+    var added = 0, addedConfirmed = 0, inserted = [];
     rows.forEach(function (row) {
       if (body.querySelector('tr[data-row-id="' + cssEscape(row.id) + '"]')) return;
-      inserted.push(body.insertBefore(rowEl(row), body.querySelector('tr.ghost')));
-      if (!row.check && row.state !== 'cut') added++;   // a cut row, or one needing a check, is no result: not counted as found
+      var tr = body.insertBefore(rowEl(row), body.querySelector('tr.ghost'));
+      inserted.push(tr);
+      if (row.state !== 'cut') added++;   // a cut row is no result: not counted as found
+      if (confirmedTr(tr)) addedConfirmed++;
     });
     if (inserted.length) rowsChanged(inserted);
     if (!added) return;
     var countEl = $('wb-count');
-    if (countEl) setCount(countEl, (parseInt(countEl.textContent.replace(/,/g, ''), 10) || 0) + added);
-    var done = body.querySelectorAll('tr[data-complete="1"]:not(.cut):not([data-check])').length;
+    if (countEl) setCount(countEl, readCount(countEl) + added);
+    bumpConfirmed(addedConfirmed);
+    var done = body.querySelectorAll('tr[data-complete="1"]:not(.cut)').length;
     if ($('wb-complete')) $('wb-complete').textContent = fmt(done);
     ghosts(isActive());
     var box = $('wb-gridbox');
@@ -202,12 +214,13 @@
       });
       var picked = old.querySelector('td.rh .pick:checked');
       var col = selected && selected.parentElement === old ? before.indexOf(selected) : -1;
+      if (!onPass) bumpConfirmed((confirmedTr(tr) ? 1 : 0) - (confirmedTr(old) ? 1 : 0));   // confirmed by a pass end since, or cut
       old.replaceWith(tr);
       changed.push(tr);
       if (picked) { var p = tr.querySelector('td.rh .pick'); if (p) p.checked = true; }
       if (col >= 0) select(after[col], true);
     });
-    var done = body.querySelectorAll('tr[data-complete="1"]:not(.cut):not([data-check])').length;
+    var done = body.querySelectorAll('tr[data-complete="1"]:not(.cut)').length;
     if (!onPass && $('wb-complete')) $('wb-complete').textContent = fmt(done);
     rowsChanged(changed);
   }
@@ -216,23 +229,52 @@
   // The row-count cursor is unchanged (a removed row keeps its place in the arrival order).
   function removeRows(ids) {
     var body = $('wb-rows'); if (!body) return;
-    var gone = 0;
+    var gone = 0, goneConfirmed = 0;
     ids.forEach(function (id) {
       var tr = body.querySelector('tr[data-row-id="' + cssEscape(id) + '"]');
       if (!tr) return;
       if (selected && selected.parentElement === tr) selected = null;
-      if (!tr.classList.contains('cut') && !tr.hasAttribute('data-check')) gone++;
+      if (!tr.classList.contains('cut')) gone++;
+      if (confirmedTr(tr)) goneConfirmed++;
       tr.remove();
     });
     rowsChanged([]);
     if (!gone || onPass) return;
     var countEl = $('wb-count');
-    if (countEl) setCount(countEl, Math.max(0, (parseInt(countEl.textContent.replace(/,/g, ''), 10) || 0) - gone));
-    var done = body.querySelectorAll('tr[data-complete="1"]:not(.cut):not([data-check])').length;
+    if (countEl) setCount(countEl, Math.max(0, readCount(countEl) - gone));
+    bumpConfirmed(-goneConfirmed);
+    var done = body.querySelectorAll('tr[data-complete="1"]:not(.cut)').length;
     if ($('wb-complete')) $('wb-complete').textContent = fmt(done);
   }
 
-  function setCount(el, n) { if (el) el.textContent = fmt(n); }
+  function setCount(el, n) {
+    if (!el) return;
+    el.textContent = fmt(n);
+    // "33 rows · 8 confirmed" (_state.tpl.php): the noun follows the count, and the confirmed part shows once there is a row.
+    if (el.id === 'wb-count') {
+      if ($('wb-count-noun')) $('wb-count-noun').textContent = n === 1 ? 'row' : 'rows';
+      if ($('wb-conf')) $('wb-conf').hidden = n === 0;
+      sayConfirmed();
+    }
+  }
+  // "· 8 confirmed", or "· all confirmed" when every row in the table is: the figure is data-n's.
+  function sayConfirmed() {
+    var el = $('wb-confirmed');
+    if (!el) return;
+    var n = parseInt(el.getAttribute('data-n'), 10) || 0;
+    el.textContent = n >= readCount($('wb-count')) ? 'all' : fmt(n);
+  }
+  function readCount(el) { return el ? parseInt(String(el.textContent).replace(/[^0-9]/g, ''), 10) || 0 : 0; }
+  // A row in the table and confirmed (RowConfirmation): not cut, no partly confirmed level.
+  function confirmedTr(tr) { return !!tr && !tr.classList.contains('cut') && tr.getAttribute('data-level') !== 'partly'; }
+  // The confirmed count on the toolbar, moved by the rows the stream adds, changes or takes away (the state's own figure
+  // puts it right each time the state comes again).
+  function bumpConfirmed(d) {
+    var el = $('wb-confirmed');
+    if (!el || !d || onPass) return;
+    el.setAttribute('data-n', String(Math.max(0, (parseInt(el.getAttribute('data-n'), 10) || 0) + d)));
+    sayConfirmed();
+  }
   // Rows added, changed or removed: the row views (wb-filters.js) show or hide them and count again.
   // A row built here (added or replaced by the stream) has its Cut or Restore as hx-post buttons: htmx wires them only once it has
   // processed the row, or a click does nothing (a search running: its rows all come this way).
@@ -421,12 +463,17 @@
     if ($('wb-val')) $('wb-val').textContent = cell.classList.contains('miss') ? '' : cell.textContent;
     var why = $('wb-why');
     if (why) {
-      var check = tr.getAttribute('data-check') || '';
-      var reason = tr.getAttribute('data-reason') || (tr.hasAttribute('data-check') ? 'needs a check: ' + (/^[A-Z][a-z]/.test(check) ? check.charAt(0).toLowerCase() + check.slice(1) : check) : '');   // after the colon, a sentence's first word (an acronym kept)
+      var reason = tr.getAttribute('data-reason') || '';
+      // A value not confirmed (RowConfirmation): its reason in plain words, the cell's own.
+      var unc = '';
+      if (!reason && tr.getAttribute('data-level') === 'partly') {
+        try { unc = (JSON.parse(tr.getAttribute('data-cell-unc') || '[]')[col]) || ''; } catch (err) { unc = ''; }
+      }
       // A row named a user of what the request is about: the page's own words, quoted (its evidence).
       var evidence = tr.getAttribute('data-evidence') || '';
-      why.textContent = reason ? 'Why: ' + reason : (evidence ? 'Evidence: \u201c' + evidence + '\u201d' : '');
-      why.hidden = !reason && !evidence;
+      why.textContent = reason ? 'Why: ' + reason : (unc || (evidence ? 'Evidence: \u201c' + evidence + '\u201d' : ''));
+      why.hidden = !reason && !unc && !evidence;
+      why.classList.toggle('unc', !reason && !!unc);
     }
     syncCellMark(tr, col);
     syncCellHist(tr, col);
@@ -1091,23 +1138,35 @@
 
   // ---- export menu ----
   var exportMenu = $('export-menu');
+  // Which rows (RowConfirmation): the confirmed ones by default, all of them (rows=all, with their level in a Confirmed column).
+  function exportAll() {
+    var which = exportMenu.querySelector('[data-export-which]');
+    var all = exportMenu.querySelector('[data-export-rows][value="all"]');
+    return !!(which && !which.hidden && all && all.checked);
+  }
   function exportQuery(fmt) {
     var c = exportMenu.querySelector('[data-export-complete]');
-    // The "Needs a check" view exports its own rows (view=check): the default export leaves them out (RowChecks).
-    return '?format=' + fmt + (c && c.checked ? '&complete=1' : '') + (root.getAttribute('data-view-now') === 'check' ? '&view=check' : '');
+    return '?format=' + fmt + (c && c.checked ? '&complete=1' : '') + (exportAll() ? '&rows=all' : '');
   }
   function syncExport() {
     if (!exportMenu) return;
-    var s = stateEl(), n, done;
-    if (s) { n = parseInt(s.getAttribute('data-count'), 10) || 0; done = parseInt(s.getAttribute('data-complete'), 10) || 0; }
-    else { n = parseInt(exportMenu.getAttribute('data-count'), 10) || 0; done = parseInt(exportMenu.getAttribute('data-complete'), 10) || 0; }
+    var s = stateEl() || exportMenu, num = function (a) { return parseInt(s.getAttribute(a), 10) || 0; };
+    var n = num('data-count'), conf = s.hasAttribute('data-confirmed') ? num('data-confirmed') : n;
+    var done = num('data-complete'), doneConf = s.hasAttribute('data-complete-confirmed') ? num('data-complete-confirmed') : done;
+    // The choice shows while a row is partly confirmed: otherwise every row is a confirmed one.
+    var which = exportMenu.querySelector('[data-export-which]');
+    if (which) which.hidden = conf >= n;
+    if (exportMenu.querySelector('[data-export-confn]')) exportMenu.querySelector('[data-export-confn]').textContent = fmt(conf);
+    if (exportMenu.querySelector('[data-export-alln]')) exportMenu.querySelector('[data-export-alln]').textContent = fmt(n);
+    var all = conf >= n || exportAll();
     var only = exportMenu.querySelector('[data-export-complete]').checked;
-    var body = $('wb-rows');
-    var shown = root.getAttribute('data-view-now') === 'check' && body ? body.querySelectorAll('tr[data-check]:not(.cut)' + (only ? '[data-complete="1"]' : '')).length : (only ? done : n);
+    var base = all ? n : conf, baseDone = all ? done : doneConf;
+    var shown = only ? baseDone : base;
     var noun = shown === 1 ? ' row' : ' rows';
-    $('export-note').textContent = isActive() ? 'Exports the ' + fmt(shown) + noun + ' so far' : 'Exports all ' + fmt(shown) + noun;
+    $('export-note').textContent = !all ? 'Exports the ' + fmt(shown) + ' confirmed' + noun + (isActive() ? ' so far' : '')
+      : isActive() ? 'Exports the ' + fmt(shown) + noun + ' so far' : 'Exports all ' + fmt(shown) + noun;
     exportMenu.querySelector('[data-export-n]').textContent = fmt(shown) + noun;
-    exportMenu.querySelector('[data-export-cn]').textContent = fmt(done);
+    exportMenu.querySelector('[data-export-cn]').textContent = fmt(baseDone);
     Array.prototype.slice.call(exportMenu.querySelectorAll('a[data-export-fmt]')).forEach(function (a) {
       a.setAttribute('href', exportMenu.getAttribute('data-export') + exportQuery(a.getAttribute('data-export-fmt')));
     });
@@ -1156,7 +1215,7 @@
   }
   if (exportMenu) {
     root.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-copy-all]'); if (b) copyAll(b); });
-    exportMenu.addEventListener('change', function (e) { if (e.target.matches('[data-export-complete]')) syncExport(); });
+    exportMenu.addEventListener('change', function (e) { if (e.target.matches('[data-export-complete], [data-export-rows]')) syncExport(); });
     document.body.addEventListener('htmx:afterSettle', syncExport);
     root.addEventListener('sj:view', syncExport);
     exportMenu.parentElement.querySelector('[data-menu]').addEventListener('click', function () { exportStatus(''); $('export-copy').hidden = true; syncExport(); });

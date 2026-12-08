@@ -41,6 +41,40 @@ class ExportMenuTest extends ScourjetHttpTestCase
         ));
     }
 
+    /**
+     * The export asks which rows (Simo, 2026-12-08): the confirmed ones by default, all of them with rows=all, each then saying
+     * in a Confirmed column whether it is ("yes") or what is not ("partly: ..."). The menu says both counts, the toolbar too.
+     */
+    public function test_the_export_takes_the_confirmed_rows_unless_all_are_asked_for(): void
+    {
+        $id = $this->seed();
+        $repo = new FileRowRepository($this->tmpDir . '/rows');
+        foreach ($repo->forDataset($id) as $r) {
+            if (($r->fields['name'] ?? '') !== 'Dr Partial') { continue; }
+            $repo->modify($id, $r->id, static fn(DatasetRow $x): DatasetRow => $x->with(['fields' => ['name' => 'Dr Partial', 'phone' => '+212522000002'],
+                'notes' => [\App\Lib\Harvester\Service\RowConfirmation::NOTE => ['phone' => ['code' => 'request_condition', 'value' => '', 'url' => '']]]]));
+        }
+        $lines = static fn(string $csv): array => array_map(static fn(string $l): array => str_getcsv($l, ',', '"', ''), array_values(array_filter(explode("\n", trim(ltrim($csv, "\u{FEFF}"))))));
+
+        $confirmed = $lines($this->get('/datasets/' . $id . '/export?format=csv')->assertOk()->getBody());
+        $this->assertSame(['Dr Amal'], array_column(array_slice($confirmed, 1), 1));
+        $this->assertNotContains('confirmed', $confirmed[0], 'no Confirmed column: every row is');
+
+        $all = $lines($this->get('/datasets/' . $id . '/export?format=csv&rows=all')->assertOk()->getBody());
+        $at = array_search('confirmed', $all[0], true);
+        $this->assertNotFalse($at, 'a Confirmed column');
+        $this->assertSame(['source_host', 'source_url'], array_slice($all[0], $at + 1, 2), 'after the columns, before the sources');
+        $byName = array_column(array_slice($all, 1), $at, 1);
+        ksort($byName);   // the rows in arrival order: two saved in the same instant come in either order
+        $this->assertSame(['Dr Amal' => 'yes', 'Dr Partial' => 'partly: Phone not confirmed: read as "+212522000002" on clinic.example'], $byName);
+        $this->assertArrayNotHasKey('Dr Cut', $byName, 'a cut row is never exported');
+        $this->get('/datasets/' . $id . '/export?format=tsv&rows=all&complete=1')->assertOk()->assertSee('Dr Partial')->assertSee('partly: ');
+
+        $page = $this->get('/datasets/' . $id)->assertOk();
+        $page->assertSee('Confirmed rows <small data-export-confn>1</small>', false)->assertSee('All rows <small data-export-alln>2</small>', false);
+        $this->assertMatchesRegularExpression('#id="wb-count">2</span> <span id="wb-count-noun">rows</span><span id="wb-conf"> · <span class="n" id="wb-confirmed" data-n="1">1</span> confirmed#', $page->getBody());
+    }
+
     public function test_export_complete_only_drops_rows_missing_values(): void
     {
         $id = $this->seed();

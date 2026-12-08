@@ -26,7 +26,8 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
     // A running one's new rows follow the table as the stream finds them (cc.js: the stream's run_rows frames).
     $parts = $it['live']
         ? [$h('running'), '<span data-cc-run-rows>' . $h($n($it['rows'], 'new row', 'new rows')) . '</span> so far']
-        : [$h((string) $it['state']), $h($n($it['rows'], 'row', 'rows') . ', ' . number_format($it['complete']) . ' complete')];
+        // "42 rows, 30 confirmed, 31 complete": the confirmed among them said when not all are (RowConfirmation), as Details, Runs says it.
+        : [$h((string) $it['state']), $h($n($it['rows'], 'row', 'rows') . (isset($it['confirmed']) && (int) $it['confirmed'] < (int) $it['rows'] ? ', ' . number_format((int) $it['confirmed']) . ' confirmed' : '') . ', ' . number_format($it['complete']) . ' complete')];
     $runName = (string) ($it['name'] ?? 'Run ' . (int) $it['n']);
     $spend = (string) ($it['spend'] ?? '');
     // The run that looks for more rows with the rules adjusted after the run before it says so while it runs, with what

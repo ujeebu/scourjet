@@ -13,7 +13,7 @@ namespace App\Lib\Harvester\Entity;
  */
 final class PlaceList
 {
-    /** The flag a value naming several places carries in its field sources (Service\RowChecks: "Needs a check"). */
+    /** The flag a value naming several places carries in its field sources (Service\RowChecks: the row is partly confirmed). */
     public const FLAG = 'several_places';
 
     /** @var ?array<string, true> */

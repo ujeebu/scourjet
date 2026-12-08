@@ -124,9 +124,11 @@ final class RequestConditionsTest extends TestCase
     public function test_the_activity_says_plainly_what_the_conditions_held_back(): void
     {
         $this->assertSame('', RequestConditions::notice(null));
-        $this->assertSame('', RequestConditions::notice(['awaiting' => 0, 'unmet' => 0]));
-        $this->assertSame("12 rows wait as leads until their own page confirms what the request requires of every row; 1 row was cut because its own page says it doesn't meet it.",
-            RequestConditions::notice(['awaiting' => 12, 'unmet' => 1]));
+        $this->assertSame('', RequestConditions::notice(['marked' => [], 'unmet' => 0, 'cut' => []]));
+        $this->assertSame("12 rows stay in the table, partly confirmed: no page read yet confirms what the request requires of every row; 1 row was cut because its own page says it doesn't meet it.",
+            RequestConditions::notice(['marked' => array_map('strval', range(1, 12)), 'unmet' => 1, 'cut' => ['x']]));
+        $this->assertSame('1 row stays in the table, partly confirmed: no page read yet confirms what the request requires of every row.',
+            RequestConditions::notice(['marked' => ['a'], 'cut' => []]), 'a row marked at an earlier pass end is not said again');
         $this->assertSame('does not meet the request: delivers on weekends (its own page says no)', RequestConditions::unmetReason('delivers on weekends'));
     }
 }

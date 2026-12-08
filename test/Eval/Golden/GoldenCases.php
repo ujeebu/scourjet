@@ -140,7 +140,9 @@ final class GoldenCases
             $svc->searchLoop()->begin($ds->id, ['max_passes' => 1] + (array) ($case['limits'] ?? []));
             $after = $svc->getDataset($ds->id);
             $rows = (new FileRowRepository("$storage/rows"))->forDataset($ds->id);
-            $exported = count($svc->exportRows($ds->id));
+            // The export: the confirmed rows unless all are asked for (Service\RowConfirmation).
+            $exported = count($svc->exportRows($ds->id, false, true));
+            $confirmed = count($svc->exportRows($ds->id));
             $events = [];
             $passEnds = [];
             $blocked = [];
@@ -167,8 +169,10 @@ final class GoldenCases
         $stable = RunReplay::stableRows($rows);
         $leads = count((array) ($after->stats['leads']['items'] ?? []));
         $inv = Invariants::measure($stable, array_map(static fn($f): array => (array) $f, $after->schema), $leads, (array) ($case['spec'] ?? []));
-        // The export holds every kept row and no other.
+        // The export of all rows holds every kept row and no other; the export as it opens, the confirmed ones: every kept
+        // row the table marks nothing of.
         $inv['export_mismatch'] = abs($exported - $inv['rows']);
+        $inv['confirmed'] = $confirmed;
         // A case that names addresses never to call (never_fetched) or the site answers "not found" for
         // (not_found): measured from what the made-up web was asked and the hosts the pass reported blocked,
         // never from the engine's own rules.

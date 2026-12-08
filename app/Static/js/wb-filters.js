@@ -1,25 +1,28 @@
-// The workbook's row views (spec item 15): Found (the rows not cut and needing no check, what is exported, the rows the person
-// restored among them), Cut and Needs a check, one at a time, plus Complete only with any of them. Every row is on the page,
+// The workbook's row views (spec item 15): Found (every row not cut, the rows the person restored among them), Confirmed and
+// Partly confirmed (its level: RowConfirmation, a partly confirmed row has data-level="partly"; both show while a row is partly
+// confirmed, Found being both otherwise) and Cut, one at a time, plus Complete only with any of them. Every row is on the page,
 // cut ones too, so a view only shows or hides rows: nothing reloads, and a mark updates its row in place. The counts come from
 // the rows on the page.
 // - Reads: sj:rows on #workbook (workbook.js, rows added, changed or removed: {rows}), sj:state (the state regions came again),
 //   sj:only on #workbook (cc.js, an answer's filter: {match: a test of a row, or null}; it answers in the same detail with
 //   shown and of, its rows among the Found ones).
-// - Says: #workbook[data-view-now] and sj:view on #workbook ({view, completeOnly}), which the export reads (view=check).
+// - Says: #workbook[data-view-now] and sj:view on #workbook ({view, completeOnly}).
 // The views are a radio group (one tab stop, the arrow keys move the choice); Complete only is a toggle (aria-pressed).
 // A view picked shows a screen of rows at once and the rest a frame at a time (#wb-rows is aria-busy meanwhile): the browser
 // lays out each row it shows, which for 2,000 rows would hold the page for a few hundred ms.
 const root = document.getElementById('workbook');
 const bar = root && root.querySelector('.wb-filters');
 
+const partly = (tr) => tr.getAttribute('data-level') === 'partly';
 const IN = {
-  found: (tr) => !tr.classList.contains('cut') && !tr.hasAttribute('data-check'),
+  found: (tr) => !tr.classList.contains('cut'),
+  confirmed: (tr) => !tr.classList.contains('cut') && !partly(tr),
+  partly: (tr) => !tr.classList.contains('cut') && partly(tr),
   cut: (tr) => tr.classList.contains('cut'),
-  check: (tr) => tr.hasAttribute('data-check') && !tr.classList.contains('cut'),
 };
 // The bulk marks each view offers, by the bulk form's button values: Restore puts rows back locked (mark=restore) and asks no
 // reason; Cut selected asks why once its cut is saved (workbook.js).
-const BULK = { found: ['cut'], check: ['restore', 'cut'], cut: ['restore'] };
+const BULK = { found: ['cut'], confirmed: ['cut'], partly: ['cut'], cut: ['restore'] };
 
 const FIRST = 120;   // rows shown at once: more than a screen
 const CHUNK = 300;   // then this many a frame
@@ -68,12 +71,16 @@ function applyAll(top) {
 }
 
 function counts() {
-  const n = { found: 0, cut: 0, check: 0 };
+  const n = { found: 0, confirmed: 0, partly: 0, cut: 0 };
   for (const tr of rows()) for (const v in IN) if (IN[v](tr)) n[v]++;
   for (const v in n) bar.querySelectorAll(`[data-view-n="${v}"]`).forEach((el) => { el.textContent = fmt(n[v]); });
-  // Needs a check: shown only while a row needs one, or while it is the view.
-  const check = bar.querySelector('[data-view="check"]');
-  if (check) check.hidden = n.check === 0 && view !== 'check';
+  // Confirmed and Partly confirmed: shown only while a row is partly confirmed (Found is both otherwise), or while one is the view.
+  for (const v of ['confirmed', 'partly']) {
+    const b = bar.querySelector(`[data-view="${v}"]`);
+    if (b) b.hidden = n.partly === 0 && view !== v;
+  }
+  // A partly confirmed row has a third mark (Confirm): its column widens while such a row can show (sj.css).
+  root.toggleAttribute('data-has-partly', n.partly > 0);
 }
 
 // The view's line when no row is in it. Found while the search runs has its placeholder rows instead; an answer's filter has

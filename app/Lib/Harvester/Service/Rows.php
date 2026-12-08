@@ -152,18 +152,18 @@ final class Rows
     /**
      * Which of two rows survives a merge, by their marks: [survivor, merged], or null when the
      * marks keep them apart (kept and cut, both kept, or one cut and the other unmarked: a cut
-     * never swallows a row the user still sees). A row waiting as a lead (RelevanceCuts::waitsForFill)
+     * never swallows a row the user still sees). A row waiting to be filled (RelevanceCuts::waitsForFill)
      * is no mark: the result it duplicates survives.
      *
      * @return array{0: DatasetRow, 1: DatasetRow}|null
      */
     public static function survivorOrder(DatasetRow $a, DatasetRow $b): ?array
     {
-        // A row waiting as a lead (RelevanceCuts::waitsForFill: held over the row limit, or waiting for its own page to settle a
-        // value a range or a condition of the request needs) is no mark: it is one entity with its duplicate as any unmarked row
-        // is, and the result it duplicates survives (the next pass end places the rows again). Before, a hold kept a duplicate
-        // of a result apart ("Avila Spaces" read again by Find more), and so did a wait: Maps' "Kadeau" at its address, waiting
-        // for its Michelin stars, beside the guides' "Kadeau" that give them.
+        // A row waiting to be filled (RelevanceCuts::waitsForFill: held over the row limit, or marked with a value a range or a
+        // condition of the request needs not confirmed) is no mark: it is one entity with its duplicate as any unmarked row is,
+        // and the result it duplicates survives (the next pass end places the rows again). Before, a hold kept a duplicate of
+        // a result apart ("Avila Spaces" read again by Find more), and so did a wait: Maps' "Kadeau" at its address, its
+        // Michelin stars not confirmed, beside the guides' "Kadeau" that give them.
         $ha = RelevanceCuts::waitsForFill($a);
         $hb = RelevanceCuts::waitsForFill($b);
         $ma = !$ha && in_array($a->reviewState, ['kept', 'cut'], true) ? $a->reviewState : '';
@@ -233,10 +233,10 @@ final class Rows
         };
         $notes = $clean($keep->notes);
         $other = $clean($gone->notes);
-        // A lead that waited (held over the row limit, or for its own page: RelevanceCuts::waitsForFill) merged into a result:
-        // its wait is no note of the result's.
+        // A row that waited (held over the row limit, or marked not confirmed: RelevanceCuts::waitsForFill) merged into a
+        // result: its wait and its marks are no notes of the result's (the next pass end marks what the result leaves unconfirmed).
         if (RelevanceCuts::waitsForFill($gone) && !RelevanceCuts::waitsForFill($keep)) {
-            unset($other['relevance'], $other[RelevanceCuts::HELD_NOTE]);
+            unset($other['relevance'], $other[RelevanceCuts::HELD_NOTE], $other[RowConfirmation::NOTE]);
         }
         $list = [];
         foreach ($other as $k => $v) {
@@ -301,14 +301,22 @@ final class Rows
     }
 
     /**
-     * How many rows are results: those rows() shows (cut ones hidden) but the ones a check left unconfirmed, which wait for
-     * the person's check (RowChecks), as the workbook's count and the default export count them. From the store's stored
-     * count: no row is read while the rows stay as they are.
+     * How many rows are in the table: those rows() shows (cut ones hidden), confirmed or partly confirmed (RowConfirmation),
+     * as the workbook's count says them. From the store's stored count: no row is read while the rows stay as they are.
      */
     public function visibleCount(string $datasetId): int
     {
-        return $this->rows->cachedCount($datasetId, 'results:' . RowChecks::stateKey(),
-            fn(): int => count(array_filter($this->rows($datasetId), static fn(DatasetRow $r): bool => !RowChecks::needsCheck($r))));
+        return $this->rows->cachedCount($datasetId, 'rows' . $this->judgedKey($datasetId), fn(): int => count($this->rows($datasetId)));
+    }
+
+    /**
+     * How many of them are confirmed (RowConfirmation): the rows the default export, a share link and the API give. From the
+     * store's stored count, as visibleCount.
+     */
+    public function confirmedCount(string $datasetId): int
+    {
+        return $this->rows->cachedCount($datasetId, 'confirmed:' . RowChecks::stateKey() . $this->judgedKey($datasetId),
+            fn(): int => count(array_filter($this->rows($datasetId), [RowConfirmation::class, 'confirmed'])));
     }
 
     /**
@@ -321,12 +329,25 @@ final class Rows
     {
         return $this->rows->cachedCount($datasetId, 'data_api_expiry', function () use ($datasetId, $earliest): int {
             $first = 0;
-            foreach ($this->rows($datasetId, ['includeCut' => true]) as $r) {
+            foreach ($this->rows($datasetId, ['includeCut' => true, 'stored' => true]) as $r) {
                 $x = $earliest($r);
                 if ($x !== null && ($first === 0 || $x < $first)) { $first = $x; }
             }
             return $first;
         });
+    }
+
+    /**
+     * A stored count's key part for what the rows are judged by besides themselves (RelevanceCuts::recheckKey): the request,
+     * its columns and constraints, its last pass end's date. '' for a search gone.
+     */
+    private function judgedKey(string $datasetId): string
+    {
+        try {
+            return '@' . RelevanceCuts::recheckKey($this->records->get($datasetId));
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     /** Insert or update a row with the next row rev (the repository's atomic counter). */
@@ -449,18 +470,52 @@ final class Rows
         };
     }
 
+    /**
+     * The dataset's rows as the request judges them now (RelevanceCuts::rechecked: a value marked not confirmed for a range
+     * judged again, as the last pass end did): what the table, its counts, the export, the API and a share link show.
+     * `stored`: the rows as stored, for the pass end's own judges (RelevanceCuts), which store what they judge.
+     * `includeCut`: the cut rows too (hidden otherwise); `reviewState`, `cycle`: those rows only.
+     *
+     * @return list<DatasetRow>
+     */
     public function rows(string $datasetId, array $filters = []): array
     {
         $includeCut = ($filters['includeCut'] ?? false) === true;
-        unset($filters['includeCut']);
+        $stored = ($filters['stored'] ?? false) === true;
+        unset($filters['includeCut'], $filters['stored']);
         // cycle: only the rows one pass added (the Runs tab's pass filter). Query strings arrive as text.
         if (array_key_exists('cycle', $filters)) { $filters['cycle'] = (int) $filters['cycle']; }
+        // A state asked for is the state judged now: a row stored pending may read cut, and the other way round.
+        $state = $filters['reviewState'] ?? null;
+        if (!$stored) { unset($filters['reviewState']); }
         $rows = $this->rows->forDataset($datasetId, $filters);
+        if (!$stored) {
+            $rows = $this->checked($datasetId, $rows);
+            if ($state !== null) { $rows = array_values(array_filter($rows, static fn($r) => $r->reviewState === $state)); }
+        }
         // Cut rows persist (they still block re-discovery) but are hidden by default.
-        if (!$includeCut && ($filters['reviewState'] ?? null) !== 'cut') {
+        if (!$includeCut && $state !== 'cut') {
             $rows = array_values(array_filter($rows, static fn($r) => $r->reviewState !== 'cut'));
         }
         return $rows;
+    }
+
+    /**
+     * $rows of $datasetId as the request judges them now (RelevanceCuts::rechecked): every reader of a search's rows sees
+     * the same rows, counts and states. The dataset is read only when a row needs it.
+     *
+     * @param list<DatasetRow> $rows
+     * @return list<DatasetRow>
+     */
+    public function checked(string $datasetId, array $rows): array
+    {
+        if (!RelevanceCuts::needsRecheck($rows)) { return $rows; }
+        try {
+            $ds = $this->records->get($datasetId);
+        } catch (\Throwable) {
+            return $rows;   // a search gone: its rows as stored
+        }
+        return RelevanceCuts::rechecked($ds, $rows);
     }
 
     /**

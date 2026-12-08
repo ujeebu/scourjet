@@ -6,8 +6,8 @@ use App\Lib\Harvester\Entity\{Normalizer, PlaceList};
 
 /**
  * A row whose place column names several places (Entity\PlaceList: a brand's branches summed up in one address, "Saldanha,
- * Av. República, and Parque das Nações", read off a page that lists them) is no place: it is flagged for the person's check
- * (its value's sources carry PlaceList::FLAG: Service\RowChecks lists it in "Needs a check" with the reason), and the
+ * Av. República, and Parque das Nações", read off a page that lists them) is no place: it is flagged, partly confirmed
+ * (its value's sources carry PlaceList::FLAG: Service\RowChecks marks its cell with the reason), and the
  * duplicate matcher never reads it as an address (Normalizer::localityTokens). Run at each pass end (RelevanceCuts::apply)
  * and with every re-match (Rematch: a pass's start and Setup's Merge duplicates), so the rows a search holds already are
  * flagged with no new read. Local and free; a row the person kept or cut is left as it is.

@@ -1240,9 +1240,10 @@ class DatasetController extends AppController
     }
 
     /**
-     * GET|POST /datasets/{id}/export?format=csv|xlsx|tsv[&complete=1]: the rows as a download
-     * (csv, xlsx) or plain text for the Copy all button (tsv). Cut rows are never included;
-     * complete=1 keeps only rows with a value in every column. All formats end with
+     * GET|POST /datasets/{id}/export?format=csv|xlsx|tsv[&complete=1][&rows=all]: the rows as a download
+     * (csv, xlsx) or plain text for the Copy all button (tsv). Cut rows are never included; the
+     * confirmed rows only unless rows=all, which adds the partly confirmed ones and a "confirmed"
+     * column (yes, or partly: what is not confirmed); complete=1 keeps only rows with a value in every column. All formats end with
      * source_host and source_url. While the search plans, or when the export would hold no row,
      * nothing goes out (RowsOut): 409 and the words, a browser following the link back to the search.
      */
@@ -1289,18 +1290,18 @@ class DatasetController extends AppController
 
         $format   = strtolower((string) ($_GET['format'] ?? $_POST['format'] ?? 'csv'));
         $complete = (string) ($_GET['complete'] ?? $_POST['complete'] ?? '') === '1';
-        // The "Needs a check" view's rows, exported on request (view=check); never in the default export (RowChecks).
-        $check = (string) ($_GET['view'] ?? $_POST['view'] ?? '') === 'check';
+        // Confirmed rows by default; rows=all adds the partly confirmed ones and a "confirmed" column (RowConfirmation).
+        $all = (string) ($_GET['rows'] ?? $_POST['rows'] ?? '') === 'all';
         if (!in_array($format, ['csv', 'xlsx', 'tsv'], true)) {
             http_response_code(400);
             return 'Unknown export format';
         }
         // Nothing goes out while the search plans, and never an empty file (RowsOut): 409 and the words.
-        $why = \App\Lib\Harvester\Service\RowsOut::refusal($svc, $id, fn(): int => count($svc->exportRows($id, $complete, $check)));
+        $why = \App\Lib\Harvester\Service\RowsOut::refusal($svc, $id, fn(): int => count($svc->exportRows($id, $complete, $all)));
         if ($why !== '') { return $this->rowsOutRefused($id, $why); }
 
         if ($format === 'tsv') {
-            $table = $svc->exportTable($id, $complete, $check);
+            $table = $svc->exportTable($id, $complete, $all);
             $cell  = static fn(string $v): string => preg_replace('/[\t\r\n]+/', ' ', \App\Lib\Harvester\CellSafety::cell($v)) ?? '';
             $lines = [implode("\t", array_map($cell, $table['header']))];
             foreach ($table['rows'] as $row) { $lines[] = implode("\t", array_map($cell, $row)); }
@@ -1321,11 +1322,11 @@ class DatasetController extends AppController
         $tmpPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'scourjet_export_' . bin2hex(random_bytes(8)) . '.' . $format;
         try {
             if ($format === 'xlsx') {
-                $table = $svc->exportTable($id, $complete, $check);
+                $table = $svc->exportTable($id, $complete, $all);
                 \App\Lib\Harvester\XlsxWriter::write($table['header'], $table['rows'], $tmpPath, (array) ($table['options'] ?? []));
                 $ok = true;
             } else {
-                $ok = $svc->export($id, 'csv', ['path' => $tmpPath, 'completeOnly' => $complete, 'needsCheck' => $check])['ok'];
+                $ok = $svc->export($id, 'csv', ['path' => $tmpPath, 'completeOnly' => $complete, 'all' => $all])['ok'];
             }
             if (!$ok || !file_exists($tmpPath)) {
                 http_response_code(500);

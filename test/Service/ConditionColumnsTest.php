@@ -5,14 +5,15 @@ use App\Lib\Harvester\Domain\{DatasetRow, WorkspaceContext};
 use App\Lib\Harvester\Llm\FakeLlm;
 use App\Lib\Harvester\Parked;
 use App\Lib\Harvester\Repository\File\FileRowRepository;
-use App\Lib\Harvester\Service\{KeptRows, RelevanceCuts, RunService, RunServiceFactory};
+use App\Lib\Harvester\Service\{KeptRows, RelevanceCuts, RowConfirmation, RunService, RunServiceFactory};
 use App\Lib\Harvester\Validators\RequestConditions;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request's conditions at a pass end (the parked change condition_columns), treated like its
- * ranges: a row with no answer waits as a lead for its own page, a row whose own page says no is cut
- * with a plain reason (undone like any cut), a row that meets every condition is a result. One
+ * ranges: a row with no answer stays in the table, partly confirmed, its cell marked, and its own page
+ * is read for it; a row whose own page says no is cut with a plain reason (undone like any cut); a row
+ * that meets every condition is confirmed. One
  * mechanism, two made-up searches of other kinds (a shop's service, a venue's opening day): the
  * conditions are the drafted schema's data, never named in code.
  */
@@ -75,22 +76,22 @@ final class ConditionColumnsTest extends TestCase
         return $out;
     }
 
-    public function test_a_row_is_a_result_a_lead_or_cut_by_its_answers_and_their_pages(): void
+    public function test_a_row_is_confirmed_partly_confirmed_or_cut_by_its_answers_and_their_pages(): void
     {
         $ds = $this->shops();
         $guide = 'https://guide.test/top-repair-shops';
         // Both conditions shown in its block on the guide: a result.
         $this->row($ds, 'a', ['shop' => 'Spoke Doctor', 'repairs_on_site' => 'yes', 'gives_warranty' => 'yes'],
             ['repairs_on_site' => [['yes', $guide]], 'gives_warranty' => [['yes', $guide]]]);
-        // The guide names it with prices only: no answer, a lead.
+        // The guide names it with prices only: no answer, partly confirmed.
         $this->row($ds, 'b', ['shop' => 'Gear Garage', 'prices' => 'from 20'], ['prices' => [['from 20', $guide]]]);
-        // Something near the condition, not it (the reader read it before it was told the conditions): a lead, never a result.
+        // Something near the condition, not it (the reader read it before it was told the conditions): never confirmed by it.
         $this->row($ds, 'c', ['shop' => 'Chain Gang', 'repairs_on_site' => 'Mobile pick-up service', 'gives_warranty' => 'yes'],
             ['repairs_on_site' => [['Mobile pick-up service', $guide]], 'gives_warranty' => [['yes', $guide]]]);
         // Its own page (read by a gap fill) says it repairs only in the shop: cut, with the reason.
         $this->row($ds, 'd', ['shop' => 'Rim Works', 'repairs_on_site' => 'no', 'gives_warranty' => 'yes', 'website' => 'https://rimworks.example/'],
             ['repairs_on_site' => [['yes', $guide], ['no', 'https://rimworks.example/', 'fill']], 'gives_warranty' => [['yes', $guide]]]);
-        // A guide says no: only its own page may say so. It waits.
+        // A guide says no: only its own page may say so. It stays, not confirmed.
         $this->row($ds, 'e', ['shop' => 'Pedal Pit', 'repairs_on_site' => 'no', 'gives_warranty' => 'yes'],
             ['repairs_on_site' => [['no', $guide]], 'gives_warranty' => [['yes', $guide]]]);
         // The user's marks win: kept with no answer stays kept, cut stays theirs.
@@ -101,13 +102,17 @@ final class ConditionColumnsTest extends TestCase
 
         $rows = $this->byName($ds);
         $this->assertSame('pending', $rows['Spoke Doctor']->reviewState, 'every condition met: a result');
-        $wait = RequestConditions::awaitsReason("repairs bikes at the customer's place");
+        $this->assertSame(RowConfirmation::CONFIRMED, RowConfirmation::level($rows['Spoke Doctor']));
         foreach (['Gear Garage', 'Chain Gang', 'Pedal Pit'] as $n) {
-            $this->assertSame(['cut', $wait], [$rows[$n]->reviewState, $rows[$n]->reviewReason], "$n waits for its own page");
-            $this->assertSame('unconfirmed', $rows[$n]->notes['relevance']['class']);
+            $this->assertSame(['pending', null], [$rows[$n]->reviewState, $rows[$n]->reviewReason], "$n stays in the table");
+            $this->assertSame(RowConfirmation::PARTLY, RowConfirmation::level($rows[$n]));
+            $this->assertSame(RequestConditions::CODE, $rows[$n]->notes[RowConfirmation::NOTE]['repairs_on_site']['code'] ?? null, "$n: its cell is marked");
             $this->assertTrue(RelevanceCuts::waitsForFill($rows[$n]), 'the fills read it');
-            $this->assertFalse(KeptRows::confirmed($rows[$n]), 'a lead counts toward no row target');
+            $this->assertFalse(KeptRows::confirmed($rows[$n]), 'it counts toward no row target until confirmed');
         }
+        $this->assertSame(['repairs_on_site', 'gives_warranty'], array_keys($rows['Gear Garage']->notes[RowConfirmation::NOTE]), 'both answers unknown: both cells marked');
+        $this->assertSame(['repairs_on_site'], array_keys($rows['Pedal Pit']->notes[RowConfirmation::NOTE]), 'its warranty is met');
+        $this->assertSame('Repairs on site not confirmed: read as "no" on guide.test', RowConfirmation::unconfirmed($rows['Pedal Pit'])[0]['text']);
         $this->assertSame('cut', $rows['Rim Works']->reviewState);
         $this->assertSame("does not meet the request: repairs bikes at the customer's place (its own page says no)", $rows['Rim Works']->reviewReason);
         $this->assertSame(['class' => 'out', 'cut' => true, 'code' => RequestConditions::CODE, 'reason' => $rows['Rim Works']->reviewReason,
@@ -115,29 +120,38 @@ final class ConditionColumnsTest extends TestCase
         $this->assertFalse(RelevanceCuts::waitsForFill($rows['Rim Works']), 'a cut is no lead');
         $this->assertSame('kept', $rows['Hub Heroes']->reviewState);
         $this->assertSame(['cut', 'not a repair shop'], [$rows['Tube Town']->reviewState, $rows['Tube Town']->reviewReason]);
-        $this->assertSame([5, 1, 3, 1], [$out['rows'], $out['met'], $out['awaiting'], $out['unmet']]);
+        $this->assertSame([5, 1, 3, 1], [$out['rows'], $out['met'], $out['unconfirmed'], $out['unmet']]);
+        $this->assertSame(['b', 'c', 'e'], $out['marked']);
 
-        // The leads show apart: on the search's lead list, never counted as rows.
-        $leads = array_column((array) ($this->svc->getDataset($ds)->stats['leads']['items'] ?? []), 'name');
-        sort($leads);
-        $this->assertSame(['Chain Gang', 'Gear Garage', 'Pedal Pit'], $leads);
-        $this->assertSame(['rows' => 5, 'met' => 1, 'awaiting' => 3, 'unmet' => 1], array_intersect_key($this->svc->getDataset($ds)->stats['conditions'], array_flip(['rows', 'met', 'awaiting', 'unmet'])));
+        // Their own pages are followed: on the search's lead list, said to be rows of the table already.
+        $leads = (array) ($this->svc->getDataset($ds)->stats['leads']['items'] ?? []);
+        $names = array_column($leads, 'name');
+        sort($names);
+        $this->assertSame(['Chain Gang', 'Gear Garage', 'Pedal Pit'], $names);
+        $this->assertSame([true, true, true], array_column($leads, 'in_table'));
+        $this->assertSame(['rows' => 5, 'met' => 1, 'unconfirmed' => 3, 'unmet' => 1], array_intersect_key($this->svc->getDataset($ds)->stats['conditions'], array_flip(['rows', 'met', 'unconfirmed', 'unmet'])));
 
-        // Its own page read since says yes to both: it comes back as a result.
+        // Its own page read since says yes to both: the marks come off, it is confirmed.
         $this->row($ds, 'b', ['shop' => 'Gear Garage', 'repairs_on_site' => 'yes', 'gives_warranty' => 'yes', 'prices' => 'from 20'],
             ['repairs_on_site' => [['yes', 'https://gear.example/', 'fill']], 'gives_warranty' => [['yes', 'https://gear.example/', 'fill']], 'prices' => [['from 20', $guide]]],
-            'cut', $wait, ['relevance' => $rows['Gear Garage']->notes['relevance']]);
+            'pending', null, $rows['Gear Garage']->notes);
+        // Another's own page says no since: cut with that reason.
+        $this->row($ds, 'e', ['shop' => 'Pedal Pit', 'repairs_on_site' => 'no', 'gives_warranty' => 'yes', 'website' => 'https://pedalpit.example/'],
+            ['repairs_on_site' => [['no', $guide], ['no', 'https://pedalpit.example/', 'fill']], 'gives_warranty' => [['yes', $guide]]],
+            'pending', null, $rows['Pedal Pit']->notes);
         // The user restores the row cut for its own page's no: the cut is undone, never made again.
         $this->svc->markRows($ds, [$rows['Rim Works']->id], 'clear');
         $again = $this->svc->applyRelevance($ds)['conditions'];
         $rows = $this->byName($ds);
-        $this->assertSame([null, 'pending'], [$rows['Gear Garage']->reviewReason, $rows['Gear Garage']->reviewState], 'its own page confirmed it');
-        $this->assertSame(['b'], $again['restored']);
+        $this->assertSame(['pending', RowConfirmation::CONFIRMED], [$rows['Gear Garage']->reviewState, RowConfirmation::level($rows['Gear Garage'])], 'its own page confirmed it');
+        $this->assertArrayNotHasKey(RowConfirmation::NOTE, $rows['Gear Garage']->notes);
+        $this->assertSame(['cut', "does not meet the request: repairs bikes at the customer's place (its own page says no)"], [$rows['Pedal Pit']->reviewState, $rows['Pedal Pit']->reviewReason]);
+        $this->assertSame(['e'], $again['cut']);
         $this->assertSame('pending', $rows['Rim Works']->reviewState, 'the user\'s restore wins');
-        $this->assertSame(['cut', $wait], [$rows['Chain Gang']->reviewState, $rows['Chain Gang']->reviewReason], 'still waiting');
+        $this->assertSame(['pending', RowConfirmation::PARTLY], [$rows['Chain Gang']->reviewState, RowConfirmation::level($rows['Chain Gang'])], 'still not confirmed');
     }
 
-    public function test_a_row_held_over_the_row_limit_is_placed_too_and_a_condition_lead_frees_its_place(): void
+    public function test_a_row_held_over_the_row_limit_is_placed_too_and_a_confirmed_row_takes_the_place_first(): void
     {
         $ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Music venues open on Mondays, with their name and website', [
             ['name' => 'venue', 'type' => 'string', 'required' => true, 'role' => 'identity'],
@@ -149,7 +163,7 @@ final class ConditionColumnsTest extends TestCase
         $seen = ['host' => 'listings.test', 'url' => $list, 'at' => '2026-11-17T10:00:00Z'];
         $mk = fn(string $id, array $fields, string $state = 'pending', ?string $reason = null, array $notes = []) => $this->repo->saveWithNextRev(new DatasetRow($id, $ds, 1, $fields, $seen, [], 50, $state, $reason, 'v:' . $id,
             isset($fields['open_mondays']) ? ['open_mondays' => [['value' => $fields['open_mondays'], 'url' => $list]]] : [], [$seen], notes: $notes));
-        // A row held over the limit by an earlier pass end, with no answer: it waits for its own page, never comes back as a result.
+        // A row held over the limit by an earlier pass end, with no answer: marked, and still held while a confirmed row fills the place.
         $mk('h', ['venue' => 'The Cellar'], 'cut', RelevanceCuts::HELD, [RelevanceCuts::HELD_NOTE => ['cut' => true, 'reason' => RelevanceCuts::HELD]]);
         $mk('x', ['venue' => 'Blue Room']);
         $mk('y', ['venue' => 'Neon Hall', 'open_mondays' => 'yes']);
@@ -158,10 +172,12 @@ final class ConditionColumnsTest extends TestCase
 
         $rows = $this->byName($ds, 'venue');
         $this->assertSame('pending', $rows['Neon Hall']->reviewState, 'the one row meeting the condition takes the one place');
-        $this->assertSame(RequestConditions::awaitsReason('is open on Mondays'), $rows['The Cellar']->reviewReason);
-        $this->assertArrayNotHasKey(RelevanceCuts::HELD_NOTE, $rows['The Cellar']->notes);
-        $this->assertSame(RequestConditions::awaitsReason('is open on Mondays'), $rows['Blue Room']->reviewReason);
-        $this->assertSame([], $out['row_limit']['held'], 'no result held: the leads left their places');
+        $this->assertSame(RowConfirmation::CONFIRMED, RowConfirmation::level($rows['Neon Hall']));
+        foreach (['The Cellar', 'Blue Room'] as $n) {
+            $this->assertSame(RelevanceCuts::HELD, $rows[$n]->reviewReason, "$n: held over the row limit, never cut as unconfirmed");
+            $this->assertSame(RequestConditions::CODE, $rows[$n]->notes[RowConfirmation::NOTE]['open_mondays']['code'] ?? null, "$n: marked");
+        }
+        $this->assertSame(['x'], $out['row_limit']['held'], 'the row not confirmed is the one held');
     }
 
     public function test_off_a_drafted_mark_does_nothing(): void

@@ -1,7 +1,7 @@
 <?php
 /**
  * The workbook's state regions, all from one Workbook::state() view model ($wb):
- *   toolbar  #wb-state  pill, row count, activity line, last update, elapsed
+ *   toolbar  #wb-state  pill, row count and the confirmed among them, activity line, last update, elapsed
  *   ctl      #wb-ctl    the header Pause / Resume control
  *   strip    #wb-strip  decision strip (waiting), Done strip, or Stopped card
  *   cutn     #wb-cut-n  the row count on the Cut filter (wb-filters.js counts the rows on the page into it)
@@ -67,10 +67,12 @@ $waiting = (int) ($wb['notesWaiting'] ?? 0);
 $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waiting === 1 ? ' new note' : ' new notes') : '');
 ?>
 <?php if ($all || $region === 'toolbar'): ?>
-<div id="wb-state" class="wb-state"<?= $region === 'toolbar' && !empty($forceOob) ? ' hx-swap-oob="true"' : '' ?> data-status="<?= $h($status) ?>" data-plan-waits="<?= $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) ? '1' : (($wb['look']['state'] ?? null) === \App\Lib\Harvester\Service\FirstLook::RUNNING ? 'look' : '0') ?>" data-pill="<?= $h($wb['pill']) ?>" data-active="<?= $wb['active'] ? '1' : '0' ?>" data-zero="<?= $wb['zero'] ? '1' : '0' ?>" data-count="<?= (int) $wb['count'] ?>" data-complete="<?= (int) $wb['complete'] ?>" data-credits="<?= (int) $wb['credits'] ?>">
+<div id="wb-state" class="wb-state"<?= $region === 'toolbar' && !empty($forceOob) ? ' hx-swap-oob="true"' : '' ?> data-status="<?= $h($status) ?>" data-plan-waits="<?= $status === 'waiting' && (($wb['ready'] ?? null) !== null || is_array($wb['pending']['question'] ?? null)) ? '1' : (($wb['look']['state'] ?? null) === \App\Lib\Harvester\Service\FirstLook::RUNNING ? 'look' : '0') ?>" data-pill="<?= $h($wb['pill']) ?>" data-active="<?= $wb['active'] ? '1' : '0' ?>" data-zero="<?= $wb['zero'] ? '1' : '0' ?>" data-count="<?= (int) $wb['count'] ?>" data-confirmed="<?= (int) ($wb['confirmed'] ?? $wb['count']) ?>" data-complete="<?= (int) $wb['complete'] ?>" data-complete-confirmed="<?= (int) ($wb['completeConfirmed'] ?? $wb['complete']) ?>" data-credits="<?= (int) $wb['credits'] ?>">
   <?php if (($wb['run'] ?? null) !== null): ?><span class="runno" id="wb-run">Run <?= (int) $wb['run'] ?></span> <?php endif ?><span class="st <?= $h($wb['pillClass']) ?>"><?= $h($wb['pill']) ?></span>
   <?php /* What the search spent is said once, in the command center (#cc-spend, region spend), never here. */ ?>
-  <span class="state"><span class="n" id="wb-count"><?= number_format((int) $wb['count']) ?></span> found in this search <span class="what" id="wb-activity">· <?= $h($wb['activity']) ?></span>
+  <?php /* "33 rows · 8 confirmed", "12 rows · all confirmed": the rows in the table and the confirmed ones among them (RowConfirmation;
+     workbook.js keeps both as rows come, the confirmed figure in data-n). */ $tbConf = (int) ($wb['confirmed'] ?? $wb['count']); ?>
+  <span class="state"><span class="n" id="wb-count"><?= number_format((int) $wb['count']) ?></span> <span id="wb-count-noun"><?= (int) $wb['count'] === 1 ? 'row' : 'rows' ?></span><span id="wb-conf"<?= (int) $wb['count'] === 0 ? ' hidden' : '' ?>> · <span class="n" id="wb-confirmed" data-n="<?= $tbConf ?>"><?= $tbConf >= (int) $wb['count'] ? 'all' : number_format($tbConf) ?></span> confirmed</span> <span class="what" id="wb-activity">· <?= $h($wb['activity']) ?></span>
   <span class="when hide-sm"><span id="wb-updated"><?= $wb['updatedAt'] !== '' ? 'updated ' . \App\Lib\LocalTime::tag((string) ($wb['updatedTs'] ?? '')) : '' ?></span><?php if ($status === 'done' && (int) $wb['elapsed'] >= 60): ?> · took <?= $h($mins((float) $wb['elapsed'])) ?><?php endif ?></span></span>
   <?php if (($wb['step'] ?? null) !== null): $step = $wb['step']; include __DIR__ . '/_plan_steps.tpl.php'; endif ?>
 </div>
@@ -132,7 +134,7 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
     </div>
   <?php elseif ($status === 'done' && !$wb['legacy'] && !$wb['zero']): ?>
     <div class="strip done">
-      <span><b><?= number_format((int) $wb['count']) ?> <?= (int) $wb['count'] === 1 ? 'row' : 'rows' ?></b> found, <?= number_format((int) $wb['complete']) ?> complete<?= (string) ($wb['perRow'] ?? '') !== '' ? ', ' . $h($wb['perRow']) : '' ?>.<?= $cause !== '' ? ' ' . $h($cause) . '.' : '' ?><?php
+      <span><b><?= number_format((int) $wb['count']) ?> <?= (int) $wb['count'] === 1 ? 'row' : 'rows' ?></b> found, <?= (int) ($wb['confirmed'] ?? $wb['count']) < (int) $wb['count'] ? number_format((int) $wb['confirmed']) . ' confirmed, ' : '' ?><?= number_format((int) $wb['complete']) ?> complete<?= (string) ($wb['perRow'] ?? '') !== '' ? ', ' . $h($wb['perRow']) : '' ?>.<?= $cause !== '' ? ' ' . $h($cause) . '.' : '' ?><?php
         if (($wb['weakest'] ?? []) !== []):
           ?> Least filled: <?= implode(', ', array_map(static fn(array $f): string => $h($f['label']) . ' ' . (int) $f['pct'] . '%', $wb['weakest'])) ?>.<?php
         endif ?></span>

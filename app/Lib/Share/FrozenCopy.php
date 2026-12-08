@@ -3,11 +3,11 @@
 namespace App\Lib\Share;
 
 use App\Lib\Harvester\Domain\{DatasetRow, RunStatus};
-use App\Lib\Harvester\Service\{RowChecks, RunService, Workbook};
+use App\Lib\Harvester\Service\{RowConfirmation, RunService, Workbook};
 
 /**
- * The frozen copy behind a share link or an example (design section 3), made from the table's main view: the rows found and
- * not cut (nor waiting for a check), in table order, with the columns the table shows less those that never leave the
+ * The frozen copy behind a share link or an example (design section 3), made from the table's confirmed rows (not cut,
+ * nothing left unconfirmed: RowConfirmation), in table order, with the columns the table shows less those that never leave the
  * account (ColumnPrivacy), each value with the page it came from. It keeps the request and "Collected on" (the newest run's
  * end; while a run goes on, the moment the copy was made). Never a cut row, a mark, a note, the plan, a cost, the workspace
  * or its owner. At most $maxRows rows, the first in table order; `total` counts them all.
@@ -45,7 +45,7 @@ final class FrozenCopy
                 $shown[] = $name;
             }
         }
-        $rows = array_values(array_filter($svc->rows($datasetId), static fn(DatasetRow $r): bool => $r->reviewState !== 'cut' && !RowChecks::needsCheck($r)));
+        $rows = array_values(array_filter($svc->rows($datasetId), static fn(DatasetRow $r): bool => RowConfirmation::confirmed($r)));
         if ($rows === []) {
             return ['copy' => null, 'refusal' => self::EMPTY];
         }
@@ -105,7 +105,7 @@ final class FrozenCopy
     {
         return match ($refusal) {
             self::PERSON => "This search can't be shared: each row is a person.",
-            self::EMPTY => 'Nothing to share yet: this search has no rows.',
+            self::EMPTY => 'Nothing to share yet: this search has no confirmed rows.',
             self::NO_COLUMNS => 'Nothing to share: every column is about a person or is a phone or email.',
             default => '',
         };

@@ -300,6 +300,79 @@ final class RequestRanges
     }
 
     /**
+     * Why a row is cut for a value outside a requested range, in plain words with its column and the value: "Posted more
+     * than 30 days ago (45 days ago)" for a bound the request counts back from the run date ("posted in the last 30 days":
+     * run_date-30d, its column "Posted date"), "Deadline before 2027-02-01 (2027-01-15)", "Subscribers under 100,000
+     * (45,000)", "Date not in 2027 (Dec 8, 2026)". The rule the value breaks is named; a value whose broken rule can't be
+     * told is said with the range ("Price outside the range asked for, at least 10; at most 20 (35)").
+     *
+     * @param array<string,mixed> $rules the column's rules that come from the request (of())
+     * @param list<mixed> $constraints the drafter's constraints (sources.constraints): a bound counted from the run date
+     * @param ?int $readAt when the value was read (unix seconds), for a date written relative to it ("45 days ago": RelativeDate)
+     */
+    public static function reason(string $field, array $rules, string $value, array $constraints = [], ?int $readAt = null): string
+    {
+        $label = \App\Lib\Harvester\Service\Workbook::label($field);
+        $value = trim($value);
+        $shown = mb_strlen($value) > 60 ? rtrim(mb_substr($value, 0, 57)) . '...' : $value;
+        $num = static function (mixed $n): string {
+            if (!is_numeric($n)) { return (string) $n; }
+            $f = (float) $n;
+            return floor($f) === $f && abs($f) < 1e15 ? number_format($f) : rtrim(rtrim(number_format($f, 2), '0'), '.');
+        };
+        // A date bound counted from the run date ("in the last 30 days"): said as days ago, the value's own days ago beside it.
+        $relative = [];
+        foreach ($constraints as $c) {
+            if (!is_array($c) || (string) ($c['column'] ?? '') !== $field) { continue; }
+            if (preg_match('/^run_date\s*([+-])\s*(\d+)\s*d(?:ays?)?$/i', trim((string) ($c['bound'] ?? '')), $m) === 1) {
+                $relative[(string) ($c['comparison'] ?? '')] = [(int) $m[2], $m[1]];
+            }
+        }
+        $iso = RuleValidator::isoDate($value);
+        $today = strtotime(RunDate::today() . ' 00:00:00 UTC', Clock::now());
+        $daysAgo = $iso !== null && $today !== false && ($t = strtotime($iso . ' 00:00:00 UTC', Clock::now())) !== false ? (int) round(($today - $t) / 86400) : null;
+        $ago = static fn(int $d): string => $d === 0 ? 'today' : ($d > 0 ? $d . ($d === 1 ? ' day ago' : ' days ago') : (-$d) . ((-$d) === 1 ? ' day ahead' : ' days ahead'));
+        // A date written relative to its reading ("45 days ago") is outside when every day it can mean is: said as written.
+        $span = $iso === null ? RelativeDate::days($value, $readAt) : null;
+        $early = $iso ?? ($span !== null ? $span[1] : null);    // its latest day: before an "after" bound when even that is
+        $late = $iso ?? ($span !== null ? $span[0] : null);     // its earliest day: after a "before" bound when even that is
+        // Read days before the run, it says when ("4 days ago, read Oct 20"): as written it would seem inside.
+        if ($span !== null && $readAt !== null && $today !== false && $today - $readAt > 2 * 86400) { $shown .= ', read ' . gmdate('M j', $readAt); }
+        // A date column named for what happened ("Posted date", "Published date") reads as the event: "Posted more than 30 days ago".
+        $when = (string) preg_replace('/^(\S+ed) date$/i', '$1', $label);
+        if (isset($rules['after']) && $early !== null && $early < (string) $rules['after']) {
+            [$n, $sign] = $relative['at_least'] ?? [null, null];
+            if ($n !== null && $sign === '-') { return $when . ' more than ' . $n . ($n === 1 ? ' day' : ' days') . ' ago (' . ($daysAgo !== null ? $ago($daysAgo) : $shown) . ')'; }
+            return $when . ' before ' . $rules['after'] . ' (' . $shown . ')';
+        }
+        if (isset($rules['before']) && $late !== null && $late > (string) $rules['before']) {
+            [$n, $sign] = $relative['at_most'] ?? [null, null];
+            if ($n !== null && $sign === '+') { return $when . ' more than ' . $n . ($n === 1 ? ' day' : ' days') . ' ahead (' . ($daysAgo !== null ? $ago($daysAgo) : $shown) . ')'; }
+            return $when . ' after ' . $rules['before'] . ' (' . $shown . ')';
+        }
+        $years = self::yearBounds($rules);
+        if ($years !== null && self::yearOutside($value, $years) === true) {
+            $in = $years[0] === $years[1] ? 'in ' . $years[0] : ($years[0] === PHP_INT_MIN ? 'in ' . $years[1] . ' or before'
+                : ($years[1] === PHP_INT_MAX ? 'in ' . $years[0] . ' or after' : 'in ' . $years[0] . ' to ' . $years[1]));
+            return $label . ' not ' . $in . ' (' . $shown . ')';
+        }
+        if ((isset($rules['min']) || isset($rules['max'])) && ($n = ValueCleaner::number($value)) !== null) {
+            // A year is said as a year: "Year before 2025 (2024)", never "under 2,025".
+            $year = preg_match('/\byear\b/i', $label) === 1;
+            if (isset($rules['min']) && is_numeric($rules['min']) && $n < (float) $rules['min']) { return $label . ($year ? ' before ' . (int) $rules['min'] : ' under ' . $num($rules['min'])) . ' (' . $shown . ')'; }
+            if (isset($rules['max']) && is_numeric($rules['max']) && $n > (float) $rules['max']) { return $label . ($year ? ' after ' . (int) $rules['max'] : ' over ' . $num($rules['max'])) . ' (' . $shown . ')'; }
+        }
+        if (is_string($rules['regex'] ?? null) && ($named = self::patternNumbers($rules['regex'])) !== []) {
+            return $label . ' not ' . implode(' or ', $named) . ' (' . $shown . ')';
+        }
+        if (is_array($rules['in'] ?? null) && $rules['in'] !== []) {
+            return $label . ' not ' . implode(' or ', array_map('strval', $rules['in'])) . ' (' . $shown . ')';
+        }
+        $range = self::describe($rules);
+        return $label . ' outside the range asked for' . ($range !== '' ? ', ' . $range : '') . ' (' . $shown . ')';
+    }
+
+    /**
      * A field's rules less the request's: what a value is checked with.
      *
      * @param array<string,mixed> $rules
