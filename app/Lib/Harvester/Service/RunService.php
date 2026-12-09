@@ -280,11 +280,11 @@ final class RunService
 
     /**
      * Find the stored rows that are one entity and, unless $dryRun, merge them (Rematch::run).
-     * Local work: no credits.
+     * Local work: no credits. $models false: the rules' merges alone, never a wait on the models sidecar (a page's request).
      */
-    public function rematch(string $datasetId, bool $dryRun = true): array
+    public function rematch(string $datasetId, bool $dryRun = true, bool $models = true): array
     {
-        return (new Rematch($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->run($datasetId, $dryRun);
+        return (new Rematch($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->run($datasetId, $dryRun, null, $models);
     }
 
     /**
@@ -292,10 +292,11 @@ final class RunService
      * a pair no longer planned (rows changed, marked or merged meanwhile) is skipped (Rematch::run).
      *
      * @param list<array{0: string, 1: string}> $pairs
+     * @param bool $models false: re-validated against the rules' plan alone (the preview a page showed), no sidecar call
      */
-    public function mergeDuplicatePairs(string $datasetId, array $pairs): array
+    public function mergeDuplicatePairs(string $datasetId, array $pairs, bool $models = true): array
     {
-        return (new Rematch($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->run($datasetId, false, $pairs);
+        return (new Rematch($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->run($datasetId, false, $pairs, $models);
     }
 
     /**

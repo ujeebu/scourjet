@@ -131,6 +131,8 @@ final class PlanCard
             'keep'     => $keep,
             'cost'     => $cost,
             'time'     => self::time($ds, $ready),
+            // The credit limit that stops it before it finishes, and the limit finishing takes (Workbook::creditStop); null: it fits.
+            'creditStop' => is_array($ready['creditStop'] ?? null) ? $ready['creditStop'] : null,
             // What planning used, said under the cost while the card waits on Proceed ('' for none).
             'planningUsed' => $ready !== null ? (string) ($ready['planning'] ?? '') : '',
             'adjusted' => self::adjusted($wb['adjusted'] ?? null),

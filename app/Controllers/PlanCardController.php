@@ -27,10 +27,12 @@ class PlanCardController extends AppController
     /** Dataset ids are short hex/slug strings; anything else is a 404, never a file path. */
     private const ID_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
 
-    private const PARTS = ['row', 'columns', 'where', 'rows', 'sites', 'searches', 'keep', 'change', 'assumed', 'time'];
+    private const PARTS = ['row', 'columns', 'where', 'rows', 'sites', 'searches', 'keep', 'change', 'assumed', 'time', 'credits'];
 
     /** The longest row cap the card takes (Setup's own field has no higher one). */
     private const MAX_ROWS = 100000;
+    /** The highest credit limit the card's "Raise it" sets. */
+    private const MAX_CREDITS = 10000000;
 
     public function show(string $id): string
     {
@@ -201,6 +203,16 @@ class PlanCardController extends AppController
 
             case 'time':
                 return $this->time($svc, $id);
+
+            case 'credits':
+                // The limit finishing takes (Workbook::creditStop), raised at one click: the credit limit, and the "ask me past"
+                // limit with it when it was lower, so the runs finishing takes go on without asking again before it.
+                $credits = (int) $text('credits', 12);
+                if ($credits < 1 || $credits > self::MAX_CREDITS) { return ['Give a credit limit from 1 to ' . number_format(self::MAX_CREDITS) . '.', '']; }
+                $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget,
+                    ['max_credits' => $credits, 'ask_credits' => max((int) ($d->budget['ask_credits'] ?? 0), $credits)])]);
+                $svc->searchLoop()?->adoptLimits($id, ['max_credits', 'ask_credits']);
+                return ['', 'Raised the credit limit to ' . number_format($credits) . ' credits.'];
 
             case 'searches':
                 $plan = $this->plan($svc, $planId);

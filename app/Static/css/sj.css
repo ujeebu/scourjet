@@ -1512,6 +1512,8 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .pc-go .btns { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 14px; margin-left: auto; }
 .pc-go .btns form { flex: 0 0 auto; }   /* a button's own form (Look first, Skip the look) sits in the row, never on a line of its own */
 .pc-adv { font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; }
+/* "Raise it to N credits" under the cost when the credit limit stops the search first: one click, underlined as the card's other text actions. */
+.pc-raise .textbtn { font-size: 12.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .pc-why { margin: 0; flex: 1 1 100%; text-align: right; }
 .pc-prompt { display: flex; gap: 6px; align-items: center; }
 .pc-prompt input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 14px; }

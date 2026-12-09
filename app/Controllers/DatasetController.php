@@ -2084,7 +2084,8 @@ class DatasetController extends AppController
     private function reviewPlan(\App\Lib\Harvester\Service\RunService $svc, string $id): array
     {
         $rev = $svc->rowRev($id);
-        $plan = $svc->rematch($id, true);
+        // The rules' plan alone: a page never waits on the models sidecar (a pass's re-match adds the model's merges).
+        $plan = $svc->rematch($id, true, false);
         $checks = $svc->duplicateCheck();
         $pairs = array_map(static fn(array $m): array => [(string) $m['keep'], (string) $m['merged']], $plan['merges']);
         $likely = $checks->likely($id, $pairs);
@@ -2136,7 +2137,7 @@ class DatasetController extends AppController
             $extra = ['saved' => 'duplicates', 'duplicatesMerged' => $done['merged'], 'duplicatesSkipped' => $done['skipped']];
             if ($done['merged'] > 0) { $this->header('HX-Trigger', 'sj:rows-changed'); }
         } else {
-            $done = $svc->mergeDuplicatePairs($id, $pairs);
+            $done = $svc->mergeDuplicatePairs($id, $pairs, false);   // checked against the rules' plan Review showed
             $checks->merged($id);
             $extra = ['saved' => 'duplicates', 'duplicatesMerged' => count($done['merges']), 'duplicatesSkipped' => (int) ($done['skipped'] ?? 0)];
             if ($done['merges'] !== []) { $this->header('HX-Trigger', 'sj:rows-changed'); }

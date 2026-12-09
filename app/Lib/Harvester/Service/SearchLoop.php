@@ -1119,6 +1119,9 @@ final class SearchLoop
         // which an allowance's passes are kept inside by their guard (it waits for more allowance, rule 9).
         if ($allowance && $this->ceilingReached($datasetId, $state)) { return $done('max_credits'); }
         if (!$allowance && $basis->capReached($ds, $state)) { return $done('max_credits'); }
+        // What the credit limit leaves pays for too few page reads to start a pass worth it (limitLeavesTooLittle): a pass
+        // started on it would read a page or two and stop on its cap.
+        if (!$allowance && self::limitLeavesTooLittle($ds, $state, $basis)) { return $done('max_credits'); }
         if ($state->passes >= (int) $l['max_passes'])         { return $done('max_passes'); }
         if ($state->activeSeconds >= (int) $l['max_seconds']) { return $done('max_time'); }   // the run's time limit (TimeLimit)
         // 8. The last two passes made no progress: no rows added and no empty field filled.
@@ -1161,6 +1164,29 @@ final class SearchLoop
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    /** The fewest page reads what the credit limit leaves must pay for before a pass starts on it (decide, rule 7). */
+    public const MIN_PASS_READS = 3;
+
+    /**
+     * Whether what the search's credit limit leaves pays for fewer than MIN_PASS_READS page reads at what a read cost so far
+     * in it: its passes' page credits and AI, as the limit counts them ($basis), over the pages they read. Seen live: on the
+     * last hundred credits or so of a limit, passes read one page each and found nothing. False before a pass read a page.
+     */
+    private static function limitLeavesTooLittle(Dataset $ds, SearchState $s, LimitCredits $basis): bool
+    {
+        $pages = 0;
+        $credits = 0.0;
+        $usd = 0.0;
+        foreach ($s->passLog as $e) {
+            $pages += (int) ($e['pages'] ?? 0);
+            $credits += (float) ($e['credits'] ?? 0);
+            $usd += (float) ($e['llm_usd'] ?? 0);
+        }
+        if ($pages <= 0 || $credits <= 0.0) { return false; }
+        $left = (float) $s->limits['max_credits'] - $basis->spent($ds, $s);
+        return $left < self::MIN_PASS_READS * $basis->estimate($credits, $usd) / $pages;
+    }
 
     /**
      * Start a pass. In inline mode startRun runs the pass and its afterPass calls back in here;

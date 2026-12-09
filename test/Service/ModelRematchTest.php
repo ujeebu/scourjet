@@ -99,4 +99,16 @@ final class ModelRematchTest extends TestCase
         $this->assertNotNull($this->repo->find('r3'));
         $this->assertArrayNotHasKey('notice', $this->svc->rematch($this->ds, false), 'said once a process');
     }
+
+    public function test_a_page_s_re_match_is_the_rules_alone_and_never_asks_the_models(): void
+    {
+        putenv(Parked::ENV . '=model_dedupe');
+        $models = new FakeModels();
+        LocalModels::use($models);
+        // Review's preview and its Merge (a page the person waits on): the rules' plan alone, the sidecar never called.
+        $this->assertSame([], $this->svc->rematch($this->ds, true, false)['merges']);
+        $this->assertSame([], $this->svc->mergeDuplicatePairs($this->ds, [['r1', 'r3']], false)['merges'], 'a pair only the model plans is skipped');
+        $this->assertSame([], $models->calls, 'no call to the models sidecar');
+        $this->assertNotNull($this->repo->find('r3'));
+    }
 }

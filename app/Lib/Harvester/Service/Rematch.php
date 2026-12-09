@@ -38,8 +38,10 @@ final class Rematch
      *
      * @param list<array{0: string, 1: string}>|null $only apply only these [keep, merged] pairs (a
      *        preview the user saw), each re-validated: a pair the resolver no longer plans is skipped
+     * @param bool $models whether the local model's merges join the rules' (model_dedupe on): false for a page the person
+     *        waits on (Review, its Merge), which never waits on the models sidecar; a pass's re-match asks it
      */
-    public function run(string $datasetId, bool $dryRun = true, ?array $only = null): array
+    public function run(string $datasetId, bool $dryRun = true, ?array $only = null, bool $models = true): array
     {
         $ds = $this->records->get($datasetId);
         $all = Workbook::arrivalOrder($this->rows->rows($datasetId, ['includeCut' => true]));
@@ -51,7 +53,7 @@ final class Rematch
         // Then the rows a local model reads as one entity (the parked model_dedupe), decided by rules; the model not
         // answering leaves the rules' merges alone, said once a process.
         $notice = '';
-        if (\App\Lib\Harvester\Entity\ModelDuplicates::on()) {
+        if ($models && \App\Lib\Harvester\Entity\ModelDuplicates::on()) {
             [$byModel, $current, $notice] = $this->modelMerges($current, $ds, $policy, $index, $idField, $apart, $dismissed);
             array_push($merges, ...$byModel);
         }
