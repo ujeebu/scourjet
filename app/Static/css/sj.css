@@ -27,6 +27,7 @@
   --red-soft: #fdeceb;
   --warn: #7a4b00;     /* warnings: amber text/border on a pale fill (never the decision orange) */
   --warn-bg: #fff3d6;
+  --gauge-near: #d97706;   /* a limit's gauge at 90% or more (Workbook::gauges) */
   --logo-ink: #161C2B;  /* the logo's ink (img/brand, App\Lib\Logo; #F4F3EF on a dark page); its orange is the SVG's own */
   --yellow: #fff7d1;   /* only for freshly arrived rows */
   --grid: #e6e6e3;
@@ -1662,17 +1663,21 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .cc-table { display: none; }
 /* What the search spent (#cc-spend, SpendSummary::view; spec item 19), on the top line beside the status: one short
    figure, a disclosure button (cc-spend-pop.js) whose popover holds the details, each a line of its own and never cut
-   (the total, the run beside it, the next run's estimate, the units). The figure takes the room the line leaves and wraps
-   inside itself where a phone has too little, so no figure is cut either. */
+   (the total, the run beside it, the next run's estimate, the units). The figure is a few characters on one line
+   (SpendCopy::tiny: "20.9k cr · $5.02"), never wrapped: where the line has no room its part after " · " leaves it. */
 .cc-spend { flex: 0 1 auto; display: flex; min-inline-size: 0; margin-inline-end: auto; }
-.cc-spend__fig { display: inline-flex; align-items: center; gap: 2px; min-inline-size: 0; min-block-size: 28px; margin: 0;
-  padding-block: 3px; padding-inline: 8px 4px; border: 1px solid var(--grey-2); border-radius: 12px; background: var(--paper); color: var(--ink);
-  font: inherit; font-size: var(--fs-meta); font-weight: 600; line-height: 1.25; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.cc-spend__fig { position: relative; display: inline-flex; align-items: center; gap: 3px; min-inline-size: 0; min-block-size: 26px; margin: 0;
+  padding-block: 2px; padding-inline: 9px 5px; border: 1px solid var(--grey-2); border-radius: 13px; background: var(--paper); color: var(--ink-2);
+  font: inherit; font-size: 12px; font-weight: 400; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: 0;
+  text-align: start; white-space: nowrap; cursor: pointer; }
+.cc-spend__main { color: var(--ink); font-weight: 500; }
 .cc-spend__fig:hover, .cc-spend__fig[aria-expanded="true"] { border-color: var(--ink); }
 .cc-spend__fig[aria-expanded="true"] { background: var(--hdr); }
 .cc-spend__fig:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .cc-spend__chev { flex: none; inline-size: 12px; block-size: 12px; }
 .cc-spend__fig--short .cc-spend__more { display: none; }
+/* Even its first part too long for the line (a narrow phone beside the longest status): it wraps, the last resort. */
+.cc-spend__fig--short { white-space: normal; }
 .cc-spend__fig[aria-expanded="true"] .cc-spend__chev { transform: rotate(180deg); }
 /* The popover hangs from the top line (.cc-top), inside the frame: as wide as its longest line, the legend one line. */
 .cc-spend__pop { position: absolute; inset-block-start: calc(100% + 4px); inset-inline-start: 8px; z-index: 9; inline-size: max-content;
@@ -1713,6 +1718,22 @@ summary.cc-spend-row--run:focus-visible, .cc-spend-more__s:focus-visible { outli
 .cc-spend-more__s { display: flex; align-items: baseline; column-gap: 8px; padding-block: 3px; padding-inline: 4px; margin-inline: -4px; border-radius: 6px; color: var(--ink-2); }
 .cc-spend-more[open] > .cc-spend-more__s { margin-block-end: 2px; }
 @media (prefers-reduced-motion: no-preference) { .cc-spend__chev { transition: transform .15s; } }
+/* The search's limits against what this start used (Workbook::gauges): a meter each at the popover's top, its label, its
+   bar and its figures in columns; the time also as a bar along the top line's foot (.cc-time), its words on hover. A
+   limit at 90% or more turns amber (--near); time ticks on the page while a run goes (workbook.js). */
+.cc-lim__list { display: grid; grid-template-columns: max-content minmax(56px, 1fr) max-content; align-items: center; column-gap: 10px; row-gap: 7px;
+  margin: 2px 0 0; padding: 0; list-style: none; }
+.cc-lim__m { display: contents; }
+.cc-lim__l { color: var(--ink-2); }
+.cc-lim__bar { display: block; block-size: 6px; border-radius: 3px; background: var(--grey-3); overflow: hidden; }
+.cc-lim__fill { display: block; block-size: 100%; min-inline-size: 2px; border-radius: inherit; background: var(--st-run); }
+.cc-lim__n { color: var(--ink); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-lim__m--near .cc-lim__fill, .cc-time--near .cc-time__fill { background: var(--gauge-near); }
+.cc-time { position: absolute; inset-inline: 0; inset-block-end: -1px; z-index: 1; block-size: 3px; background: var(--grey-3); }
+.cc-time::before { content: ''; position: absolute; inset-inline: 0; inset-block: -5px 0; }   /* a hover target taller than the bar */
+.cc-time__fill { display: block; block-size: 100%; background: var(--st-run); border-start-end-radius: 2px; border-end-end-radius: 2px; }
+.cc-time[data-live="0"]:not(.cc-time--near) .cc-time__fill { background: var(--grey); }
+@media (prefers-reduced-motion: no-preference) { .cc-time__fill, .cc-lim__fill { transition: inline-size 1s linear; } }
 .cc-feed { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.45; }
 .cc-feed:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
 .cc-x { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

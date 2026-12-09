@@ -445,7 +445,7 @@ final class PromptCreationTest extends TestCase
         $this->assertSame(3, $b['plateau_patience']);
         // Spend/size caps come from the SearchState defaults, never from the LLM (99999 / 7).
         $this->assertSame(3000, $b['max_credits']);
-        $this->assertSame(10, $b['max_cycles']);
+        $this->assertArrayNotHasKey('max_cycles', $b, 'no count of runs saved: the search\'s limits are rows, credits and time');
     }
 
     public function test_home_created_dataset_budget_seeds_search_defaults(): void
@@ -461,7 +461,7 @@ final class PromptCreationTest extends TestCase
         // The run's time limit is not saved: it sets none, so it runs the default (TimeLimit, 20 minutes), whatever that becomes.
         $this->assertArrayNotHasKey('max_seconds', $b);
         $this->assertSame(1200, \App\Lib\Harvester\Domain\TimeLimit::ofBudget($b));
-        $this->assertSame(10, $b['max_cycles']);
+        $this->assertArrayNotHasKey('max_cycles', $b);
         // The engine budget a pass actually runs with must allow spending.
         $engine = \App\Lib\Harvester\Service\EngineRunExecutor::engineBudget($b);
         $this->assertGreaterThan(0, $engine['max_credits']);

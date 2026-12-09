@@ -440,7 +440,7 @@ final class GapFillPassTest extends TestCase
         [$svc, $id] = $this->ready();
         $this->perPage = 10;
         $this->pageCredits = 3;
-        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60])]);
+        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'ask_credits' => 60])]);
 
         $svc->searchLoop()->begin($id, ['max_passes' => 1]);
 
@@ -461,7 +461,7 @@ final class GapFillPassTest extends TestCase
         $this->perPage = 10;
         $this->pageCredits = 3;
         $this->fillShare = 0.1;   // 6 of 60 credits: two detail pages in the whole pass
-        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60])]);
+        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'ask_credits' => 60])]);
 
         $svc->searchLoop()->begin($id, ['max_passes' => 1]);
 
@@ -478,7 +478,7 @@ final class GapFillPassTest extends TestCase
         $this->perPage = 10;
         $this->pageCredits = 3;
         $this->fillShare = 0.3;
-        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'max_iterations' => 3])]);
+        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'ask_credits' => 60, 'max_iterations' => 3])]);
 
         $svc->searchLoop()->begin($id, ['max_passes' => 1]);
 
@@ -501,7 +501,7 @@ final class GapFillPassTest extends TestCase
         $this->pageCredits = 3;
         $this->fillShare = 0.3;
         $this->dry = true;
-        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'max_iterations' => 5])]);
+        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'ask_credits' => 60, 'max_iterations' => 5])]);
 
         $svc->searchLoop()->begin($id, ['max_passes' => 1]);
 

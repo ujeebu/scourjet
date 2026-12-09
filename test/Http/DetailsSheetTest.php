@@ -150,7 +150,7 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->tab($id, 'setup')->assertOk()
             ->assertSee('What')->assertSee('Limits')->assertSee('Behaviour')->assertDontSee('id="setup-columns"')
             ->assertSee('dentists casablanca')->assertSee('https://dabadoc.com/dentistes')
-            ->assertSee('Max runs')->assertSee('Delete search');
+            ->assertSee('name="budget[credits]"')->assertDontSee('Max runs')->assertDontSee('budget[ask_minutes]')->assertSee('Delete search');
         $this->tab($id, 'log')->assertOk()->assertSee('Reading clinic websites')->assertSee('discover');
     }
 
@@ -392,8 +392,8 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->htmx('POST', '/datasets/' . $id . '/settings', ['budget' => ['max_rows' => '250']])->assertOk()->assertSee('Apply this change');
         $this->assertArrayNotHasKey('max_rows', $this->budget($id), 'nothing saved before the choice');
         $this->htmx('POST', '/datasets/' . $id . '/settings', ['apply' => 'next', 'budget' => [
-            'max_rows' => '250', 'max_credits' => '2000', 'max_credits_monthly' => '5000', 'max_cycles' => '6',
-            'llm_budget_monthly_usd' => '12.5', 'ask_credits' => '800', 'ask_minutes' => '10',
+            'max_rows' => '250', 'credits' => '2000', 'max_credits_monthly' => '5000', 'max_cycles' => '6',
+            'llm_budget_monthly_usd' => '12.5', 'ask_minutes' => '10',
             'time_limit' => '45', 'time_unit' => 'min', 'plateau_tolerance_pct' => '40', 'cache_ttl_days' => '3',
         ]])->assertOk()->assertSee('Limits')->assertSee('value="250"')->assertSee('apply each time this search starts')
             ->assertSee('Reuse saved pages for')->assertSee('name="budget[cache_ttl_days]" min="1" step="1" value="3"');
@@ -402,10 +402,11 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertSame(250, $b['max_rows']);
         $this->assertSame(2000, $b['max_credits']);
         $this->assertSame(5000, $b['max_credits_monthly']);
-        $this->assertSame(6, $b['max_cycles']);
+        // No count of runs and no time checkpoint: an old form's fields are ignored. The Credits field is the budget it asks at.
+        $this->assertNotSame(6, $b['max_cycles'] ?? null);
+        $this->assertNotSame(600, $b['ask_seconds'] ?? null);
         $this->assertSame(12.5, (float) $b['llm_budget_monthly_usd']);
-        $this->assertSame(800, $b['ask_credits']);
-        $this->assertSame(600, $b['ask_seconds']);
+        $this->assertSame(2000, $b['ask_credits']);
         $this->assertSame(2700, $b['max_seconds']);
         $this->assertSame(40, $b['plateau_tolerance_pct']);
         $this->assertSame(3, $b['cache_ttl_days']);
@@ -424,7 +425,7 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('<option value="min" selected>min</option><option value="h">h</option>', $pane);
         $this->assertStringNotContainsString('Max time', $pane);
         $this->assertStringNotContainsString('budget[max_minutes]', $pane);
-        $this->assertMatchesRegularExpression('#<dt>Time</dt><dd>stops after <span class="n">20 min</span> · ask me past#', $pane);
+        $this->assertStringContainsString('<dt>Time</dt><dd>stops after <span class="n">20 min</span></dd>', $pane);
 
         // Saved untouched: still nothing set (it keeps following the default).
         $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_rows' => '300', 'time_limit' => '20', 'time_unit' => 'min']])->assertRedirect();
@@ -455,16 +456,19 @@ class DetailsSheetTest extends ScourjetHttpTestCase
     public function test_setup_keeps_the_credit_cap_at_least_ask_me_past_the_field_changed_winning(): void
     {
         $id = $this->seed();
-        // "Ask me past" raised over the cap: the cap rises with it (the search asks there, never ends short of it).
-        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_credits' => '3000', 'ask_credits' => '20000']])->assertRedirect();
+        // Setup's one Credits field: the budget, where the search asks, and its cap with it.
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['credits' => '20000']])->assertRedirect();
         $this->assertSame([20000, 20000], [$this->budget($id)['max_credits'], $this->budget($id)['ask_credits']]);
-        $this->assertMatchesRegularExpression('#<dt>Credits</dt><dd>up to <span class="n">20,000</span> · ask me past <span class="n">20,000</span>#', $this->tab($id, 'setup')->getBody());
+        $this->assertStringContainsString('<dt>Credits</dt><dd>up to <span class="n">20,000</span>, then asks you</dd>', $this->tab($id, 'setup')->getBody());
+        // "Ask me past" raised over the cap (as the home form and the API set it): the cap rises with it.
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_credits' => '3000', 'ask_credits' => '25000']])->assertRedirect();
+        $this->assertSame([25000, 25000], [$this->budget($id)['max_credits'], $this->budget($id)['ask_credits']]);
         // The cap lowered under it: "Ask me past" comes down with it.
-        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_credits' => '500', 'ask_credits' => '20000']])->assertRedirect();
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_credits' => '500', 'ask_credits' => '25000']])->assertRedirect();
         $this->assertSame([500, 500], [$this->budget($id)['max_credits'], $this->budget($id)['ask_credits']]);
         // A budget saved before (cap 3,000 under 20,000) shows the cap the search keeps.
         $this->svc->patchDataset($id, static fn(\App\Lib\Harvester\Domain\Dataset $d): array => ['budget' => array_replace($d->budget, ['max_credits' => 3000, 'ask_credits' => 20000])]);
-        $this->assertMatchesRegularExpression('#<dt>Credits</dt><dd>up to <span class="n">20,000</span>#', $this->tab($id, 'setup')->getBody());
+        $this->assertStringContainsString('<dt>Credits</dt><dd>up to <span class="n">20,000</span>, then asks you</dd>', $this->tab($id, 'setup')->getBody());
     }
 
     public function test_budget_patch_preserves_unknown_keys(): void
@@ -666,14 +670,15 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $body = $this->tab($id, 'setup')->assertOk()->getBody();
         $limits = substr($body, (int) strpos($body, 'id="ss-limits"'));
         $limits = substr($limits, 0, (int) strpos($limits, 'class="ssec"', 20) ?: strlen($limits));
-        foreach (['budget[max_credits]', 'budget[ask_credits]', 'budget[max_credits_monthly]', '<dt>Credits</dt>', 'credit cap'] as $none) {
+        foreach (['budget[credits]', 'budget[max_credits]', 'budget[ask_credits]', 'budget[max_credits_monthly]', '<dt>Credits</dt>', 'credit cap', 'going past its credits'] as $none) {
             $this->assertStringNotContainsString($none, $limits, $none);
         }
-        $this->assertStringContainsString('budget[ask_minutes]', $limits);
+        $this->assertStringContainsString('budget[max_rows]', $limits);
+        $this->assertStringContainsString('budget[time_limit]', $limits);
         $this->assertStringContainsString('budget[llm_budget_monthly_usd]', $limits);
         // With a Ujeebu key: its credits are capped and asked past.
         (new \App\Lib\Settings\SettingsStore($this->tmpDir))->save('default', ['providers' => ['ujeebu' => 'test-key-never-used']]);
-        $this->tab($id, 'setup')->assertOk()->assertSee('budget[max_credits]')->assertSee('budget[ask_credits]')->assertSee('<dt>Credits</dt>');
+        $this->tab($id, 'setup')->assertOk()->assertSee('budget[credits]')->assertSee('<dt>Credits</dt>')->assertSee('asks you before going past its credits');
     }
 
     public function test_per_project_llm_cap_and_plateau_and_run_time_persist(): void

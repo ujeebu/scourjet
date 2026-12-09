@@ -1515,11 +1515,12 @@ class DatasetController extends AppController
     private function changedLimits(\App\Lib\Harvester\Service\RunService $svc, \App\Lib\Harvester\Domain\Dataset $ds, array $budget): array
     {
         $limits = $ds->search !== [] ? \App\Lib\Harvester\Domain\SearchState::fromArray($ds->search)->limits : \App\Lib\Harvester\Domain\SearchState::defaultLimits();
-        $shownDefault = ['max_rows' => $limits['max_rows'], 'max_credits' => $limits['max_credits'], 'max_cycles' => $limits['max_passes'],
-            'max_seconds' => $limits['max_seconds'], 'ask_credits' => $limits['ask_credits'], 'ask_seconds' => $limits['ask_seconds'],
+        $shownDefault = ['max_rows' => $limits['max_rows'], 'max_credits' => $limits['max_credits'],
+            'max_seconds' => $limits['max_seconds'], 'ask_credits' => $limits['ask_credits'],
             'plateau_tolerance_pct' => 30, 'cache_ttl_days' => $svc->pageCacheTtlDays(), 'max_credits_monthly' => 0, 'llm_budget_monthly_usd' => 0];
         $posted = (array) ($_POST['budget'] ?? []);
-        $posted += array_filter(['max_seconds' => $posted['time_limit'] ?? null, 'ask_seconds' => $posted['ask_minutes'] ?? null], static fn($v): bool => $v !== null);
+        $posted += array_filter(['max_seconds' => $posted['time_limit'] ?? null,
+            'max_credits' => $posted['credits'] ?? null, 'ask_credits' => $posted['credits'] ?? null], static fn($v): bool => $v !== null);
         $out = [];
         foreach ($shownDefault as $k => $default) {
             if (!array_key_exists($k, $budget) || !array_key_exists($k, $posted)) { continue; }   // only the fields the form sent
@@ -1530,7 +1531,6 @@ class DatasetController extends AppController
             }
             $was = $ds->budget[$k] ?? null;
             $shown = is_numeric($was) && ($was > 0 || in_array($k, ['max_credits_monthly', 'llm_budget_monthly_usd'], true)) ? (float) $was : (float) $default;
-            if ($k === 'ask_seconds') { $shown = round($shown / 60) * 60; }   // the form shows whole minutes
             if (abs((float) $budget[$k] - $shown) > 0.0001) { $out[] = $k; }
         }
         return $out;
@@ -1543,8 +1543,12 @@ class DatasetController extends AppController
     private function mergeBudget(array $budget, array $post): array
     {
         $was = $budget;
-        foreach (['max_rows', 'max_credits', 'max_cycles', 'ask_credits'] as $k) {
+        foreach (['max_rows', 'max_credits', 'ask_credits'] as $k) {
             if (isset($post[$k]) && is_scalar($post[$k])) { $budget[$k] = max(1, (int) $post[$k]); }
+        }
+        // Setup's one Credits field: the search's budget, where it asks before going on, and its cap with it.
+        if (isset($post['credits']) && is_scalar($post['credits'])) {
+            $budget['max_credits'] = $budget['ask_credits'] = max(1, (int) $post['credits']);
         }
         // The credit cap is never below "Ask me past" (SearchLoop::budgeted: the search asks there, never ends short of it). The
         // one the person changed wins: a cap lowered under it brings "Ask me past" down with it; otherwise the cap rises to it.
@@ -1579,10 +1583,6 @@ class DatasetController extends AppController
             if ($seconds !== null && $seconds !== \App\Lib\Harvester\Domain\TimeLimit::fromForm($n, $unit)) {
                 $budget = \App\Lib\Harvester\Domain\TimeLimit::onBudget($budget, $seconds);
             }
-        }
-        // The approval threshold's time half ("Ask me past N min").
-        if (isset($post['ask_minutes']) && is_scalar($post['ask_minutes'])) {
-            $budget['ask_seconds'] = max(1, min(720, (int) $post['ask_minutes'])) * 60;
         }
         return $budget;
     }

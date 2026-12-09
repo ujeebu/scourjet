@@ -1102,6 +1102,24 @@
     el.textContent = clockOf(s);
     el.setAttribute('aria-label', 'Running for ' + (s < 60 ? 'under a minute' : Math.ceil(s / 60) + ' min'));
   }, 1000);
+  // The time limit's gauges (the command center's top line, its spend popover: _state/spend.tpl.php) tick the same way while
+  // a run goes: the share of the limit used and its figures, from the rendered seconds plus the time since.
+  setInterval(function () {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gauge-time][data-live="1"]'), function (g) {
+      if (!g.__t0) { g.__t0 = Date.now(); }
+      var limit = parseInt(g.getAttribute('data-limit'), 10) || 0;
+      if (limit <= 0) return;
+      var s = Math.min(limit, (parseInt(g.getAttribute('data-elapsed'), 10) || 0) + (Date.now() - g.__t0) / 1000);
+      var pct = Math.min(100, s / limit * 100), said = clockOf(s) + ' of ' + clockOf(limit);
+      var fill = g.querySelector('.cc-time__fill, .cc-lim__fill'), bar = g.matches('[role="meter"]') ? g : g.querySelector('[role="meter"]');
+      var n = g.querySelector('.cc-lim__n');
+      if (fill) fill.style.inlineSize = pct.toFixed(1) + '%';
+      if (bar) { bar.setAttribute('aria-valuenow', String(Math.round(pct))); bar.setAttribute('aria-valuetext', said); }
+      if (n) n.textContent = clockOf(s) + ' / ' + clockOf(limit);
+      if (g.hasAttribute('title')) g.setAttribute('title', 'Time: ' + said);
+      g.classList.toggle(g.classList.contains('cc-time') ? 'cc-time--near' : 'cc-lim__m--near', pct >= 90);
+    });
+  }, 1000);
 
   // ---- column menus ----
   // A header menu is fixed-positioned under its name so the scrolling grid can't clip it.

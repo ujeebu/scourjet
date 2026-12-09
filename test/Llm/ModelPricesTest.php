@@ -79,7 +79,8 @@ final class ModelPricesTest extends TestCase
             foreach ($it as $f) {
                 if (!preg_match('/\.(php|yml|json)$/', $f->getPathname())) { continue; }
                 preg_match_all("/['\"](claude-[a-z0-9-]+)['\"]/", (string) file_get_contents($f->getPathname()), $m);
-                $ids = [...$ids, ...$m[1]];
+                // A model id carries a version number (claude-sonnet-4-6); an option name (claude-model) does not.
+                $ids = [...$ids, ...array_filter($m[1], static fn(string $id): bool => preg_match('/\d/', $id) === 1)];
             }
         }
         $ids = array_values(array_unique($ids));

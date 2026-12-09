@@ -48,4 +48,18 @@ final class CostDisplay
     }
 
     public static function credits(int $n): string { return number_format($n) . ($n === 1 ? ' credit' : ' credits'); }
+
+    /**
+     * A number in a few characters, where a line has no room for its digits (the command center's top line, its gauges):
+     * whole under 10,000 (640, 9,159: a small figure stays exact), then 20.9k, 125k, 1.2M.
+     */
+    public static function compact(float $n): string
+    {
+        $n = max(0.0, $n);
+        $one = static fn(float $v, string $u): string => rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.') . $u;
+        if ($n < 9999.5) { return number_format((int) round($n)); }
+        if ($n < 99950) { return $one($n / 1000, 'k'); }
+        if ($n < 999500) { return number_format((int) round($n / 1000)) . 'k'; }
+        return $one($n / 1000000, 'M');
+    }
 }

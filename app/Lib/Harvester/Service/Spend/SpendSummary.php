@@ -177,6 +177,7 @@ final class SpendSummary
         $v = [
             'line'       => SpendCopy::header($this),
             'short'      => SpendCopy::short($this),
+            'tiny'       => SpendCopy::tiny($this),
             'next'       => SpendCopy::next($this->next, $this->nextRun),
             'nextPrice'  => $this->next !== null ? SpendCopy::price($this->next) : '',
             'nextAbout'  => $this->next !== null ? SpendCopy::about($this->next) : '',

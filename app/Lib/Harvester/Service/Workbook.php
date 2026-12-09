@@ -675,6 +675,25 @@ final class Workbook
     }
 
     /**
+     * The three limits the person sets (rows, credits, time) against what this start of the search used, for the command
+     * center's gauges: the time bar on its top line and the meters in its spend popover. Credits count as the search's
+     * credit limit counts them (LimitCredits: hosted the AI too), against the budget it asks at. Null before it ran.
+     *
+     * @return array{rows: array{int, int}, credits: array{float, int}, time: array{int, int}}|null
+     */
+    private function gauges(Dataset $ds, ?SearchState $s, int $elapsed): ?array
+    {
+        if ($s === null || ($s->passes === 0 && $elapsed === 0)) { return null; }
+        $l = SearchLoop::budgeted($s->limits);
+        try { $spent = (float) ($this->svc->searchLoop()?->limitCredits($ds)->spent($ds, $s) ?? $s->credits); } catch (\Throwable) { $spent = $s->credits; }
+        return [
+            'rows'    => [(int) ($s->kept ?? $s->rows), (int) ($l['max_rows'] ?? 0)],
+            'credits' => [$spent, (int) ($l['ask_credits'] ?? $l['max_credits'] ?? 0)],
+            'time'    => [$elapsed, (int) ($l['max_seconds'] ?? 0)],
+        ];
+    }
+
+    /**
      * The plan card's line under the time limit when the run likely stops there before its row target: the share of its work
      * it reads in its time is below 1, and the rows of that share ($supply, ExpectedRows) fall short of the rows still wanted
      * (or none are expected to be said). '' otherwise.
@@ -916,6 +935,8 @@ final class Workbook
             'updatedTs'  => $updatedTs,   // the same moment, said in the reader's clock (LocalTime)
             'elapsed'    => $elapsed,
             'elapsedLive' => $passLive,
+            // The search's limits against what it used (its rows, credits and time): the command center's gauges.
+            'gauges'     => $this->gauges($ds, $s, $elapsed),
             'zero'       => $zero,
             // The rules the self-check adjusted after this search's first run (AdjustedRules), until the run after it starts:
             // the plan card says them with Undo. Nothing asks for an OK.

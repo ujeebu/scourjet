@@ -92,6 +92,28 @@ final class SpendCopy
     }
 
     /**
+     * short() in as few characters as one line of the top line takes (its pill): "20.9k cr · $5.02" (hosted, credits with
+     * the money they cost), "9.2k cr · $2.20 AI" (self-hosted, the AI its own bill), "Run 1 ~6.4k cr", "Nothing spent".
+     * The words in full stay short()'s, in the pill's name and its popover.
+     */
+    public static function tiny(SpendSummary $s): string
+    {
+        $f = $s->search;
+        if (!$f->isZero()) { return self::tinyOf($f, false); }
+        if ($s->next === null || $s->nextRun !== 1) { return 'Nothing spent'; }
+        return self::aiOnlyUnpriced($s->next) ? 'Run 1: AI unpriced' : 'Run 1 ~' . self::tinyOf($s->next, true);
+    }
+
+    private static function tinyOf(SpendFigure $f, bool $estimate): string
+    {
+        $parts = $f->credits > 0 || (!$f->hosted && $f->aiUsd <= 0.0) ? [CostDisplay::compact((float) $f->credits) . ' cr'] : [];
+        if ($f->hosted && $f->unpriced) { $parts[] = 'AI unpriced'; }
+        elseif ($f->hosted && !$estimate && ($f->money ?? 0.0) > 0.0) { $parts[] = Dollars::amount($f->money); }
+        elseif (!$f->hosted && round($f->aiUsd, 6) > 0.0) { $parts[] = Dollars::amount($f->aiUsd) . ' AI'; }
+        return $parts === [] ? '0 cr' : implode(' · ', $parts);
+    }
+
+    /**
      * A figure in short()'s words; an estimate ($estimate) also says an AI part it has no figure for, and hosted carries no
      * money (its credits include the AI already).
      */

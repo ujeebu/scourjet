@@ -19,8 +19,8 @@ function parts() {
   return fig && pop ? { fig, pop } : null;
 }
 
-// A figure that would take more than three lines, or more than the top line's height (a narrow phone, a long estimate), shows
-// its first part only; the rest is in the popover's lines and in the button's name.
+// A figure the top line has no room for on one line (a narrow phone), or that would take more than one line, shows its first
+// part only; the rest is in the popover's lines and in the button's name.
 function lines(el) {
   const tops = [];
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -38,7 +38,8 @@ function fit() {
   if (!fig || !fig.querySelector('.cc-spend__more')) return;
   fig.classList.remove('cc-spend__fig--short');
   const line = fig.closest('.cc-top');
-  if (lines(fig) > 3 || (line && fig.offsetHeight > line.clientHeight)) fig.classList.add('cc-spend__fig--short');
+  // The figure shrinks first on a full line (its words never wrap): its words then overflow its own box.
+  if (fig.scrollWidth > fig.clientWidth + 1 || lines(fig) > 1 || (line && fig.offsetHeight > line.clientHeight)) fig.classList.add('cc-spend__fig--short');
 }
 
 // The region as the person left it: open or closed, its runs as they were, the focus where it was, the figure fitted.

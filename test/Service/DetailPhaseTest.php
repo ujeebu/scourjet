@@ -211,7 +211,7 @@ final class DetailPhaseTest extends TestCase
         $this->perPage = 10;
         $this->pageCredits = 3;
         $this->fillShare = 0.1;
-        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60])]);
+        $svc->updateDataset($id, ['budget' => array_merge($svc->getDataset($id)->budget, ['max_credits' => 60, 'ask_credits' => 60])]);
 
         $svc->searchLoop()->begin($id, ['max_passes' => 1]);
 

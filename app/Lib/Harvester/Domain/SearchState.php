@@ -7,6 +7,19 @@ final class SearchState
 {
     public const STATUSES = ['planning', 'running', 'paused', 'waiting', 'done', 'stopped'];
 
+    /**
+     * The most passes a search runs: a guardrail against a loop that never ends (passes that keep finding a row for no credit
+     * and no time), never a limit the person sets. Their limits are rows, credits and time.
+     */
+    public const MAX_PASSES = 1000;
+
+    /**
+     * The version of the limits a search keeps. Limits kept before (no limits_v) carry a count of passes that was a limit of its
+     * own (10 by default, or Setup's "Max runs"): read again, it is the guardrail's (MAX_PASSES), so a search saved then, or
+     * started again from one, no longer ends after its tenth pass.
+     */
+    public const LIMITS_V = 2;
+
     public function __construct(
         public readonly string $id,
         public readonly string $status,
@@ -94,12 +107,13 @@ final class SearchState
      */
     public static function defaultLimits(): array
     {
-        return ['max_rows' => 500, 'max_credits' => 3000, 'max_passes' => 10,
+        return ['max_rows' => 500, 'max_credits' => 3000, 'max_passes' => self::MAX_PASSES,
             // max_seconds: the run's time limit (TimeLimit: 20 minutes unless the search sets another, at most 24 hours).
             // Approval is about spend: Ujeebu credits and AI cost (in US dollars); time asks only past an hour, as a backstop.
             // The AI limit is $3.50 since AI costs are the API's own count (2026-11-17): the $2.00 it was, at that count,
             // asked about 1.75 times sooner than before, so it was raised by the under-count to ask as it did.
-            'max_seconds' => TimeLimit::DEFAULT_SECONDS, 'ask_credits' => 1000, 'ask_ai_usd' => 3.5, 'ask_seconds' => 3600];
+            'max_seconds' => TimeLimit::DEFAULT_SECONDS, 'ask_credits' => 1000, 'ask_ai_usd' => 3.5, 'ask_seconds' => 3600,
+            'limits_v' => self::LIMITS_V];
     }
 
     public static function fresh(array $limits): self
@@ -114,13 +128,23 @@ final class SearchState
         return (float) array_sum(array_map(static fn(array $p): float => (float) ($p['llm_usd'] ?? 0.0), $this->passLog));
     }
 
+    /** Kept limits as read now (LIMITS_V): the defaults under them, an old count of passes the guardrail's. */
+    private static function limitsRead(array $kept): array
+    {
+        if ($kept !== [] && (int) ($kept['limits_v'] ?? 1) < self::LIMITS_V) {
+            $kept['max_passes'] = self::MAX_PASSES;
+            $kept['limits_v'] = self::LIMITS_V;
+        }
+        return array_replace(self::defaultLimits(), $kept);
+    }
+
     public static function fromArray(array $a): self
     {
         return new self(
             (string) $a['id'], (string) $a['status'], isset($a['stopReason']) ? (string) $a['stopReason'] : null,
             (string) ($a['startedAt'] ?? ''), (int) ($a['activeSeconds'] ?? 0), (int) ($a['passes'] ?? 0),
             (float) ($a['credits'] ?? 0), (int) ($a['rows'] ?? 0),
-            array_replace(self::defaultLimits(), (array) ($a['limits'] ?? [])),
+            self::limitsRead((array) ($a['limits'] ?? [])),
             isset($a['pending']) ? (array) $a['pending'] : null,
             isset($a['error']) ? (string) $a['error'] : null,
             array_map(static fn($p) => [

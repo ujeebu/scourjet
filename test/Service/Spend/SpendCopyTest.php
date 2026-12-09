@@ -266,6 +266,22 @@ final class SpendCopyTest extends TestCase
     }
 
     /** The short figure's edges: never a smaller number said as the total, never "0 credits", the same as view()['short']. */
+    public function test_the_pill_says_the_figure_in_a_few_characters_on_one_line(): void
+    {
+        // Simo, Dec 9: the pill wrapped ("1,170 credits · $0.28" took two lines); abbreviated, it fits one.
+        $search = static fn(SpendFigure $f, ?SpendFigure $next = null, int $nextRun = 2, float $planning = 0.0): SpendSummary
+            => new SpendSummary($f, [], SpendFigure::zero($f->hosted), $next, $planning, null, $nextRun);
+        $this->assertSame('20.9k cr · $5.02', SpendCopy::tiny($search(new SpendFigure(true, 20000.0, 0.0, 20906, 5.0174, false, false))));
+        $this->assertSame('9,159 cr · $1.83', SpendCopy::tiny($search(new SpendFigure(true, 300.0, 0.63, 9159, 9159 * 0.0002, false, false))));
+        $this->assertSame('570 cr · $0.42 AI', SpendCopy::tiny($search(new SpendFigure(false, 570.0, 0.42, 570, null, false, false))));
+        $this->assertSame('$0.05 AI', SpendCopy::tiny($this->pending($this->self)));
+        $this->assertSame('300 cr · AI unpriced', SpendCopy::tiny($this->paid(new SpendPricing(true, null))));
+        $this->assertSame('Run 1 ~6,433 cr', SpendCopy::tiny($search(SpendFigure::zero(true), new SpendFigure(true, 420.0, 0.43, 6433, 6433 * 0.0002, false, false), 1, 0.05)));
+        $this->assertSame('Nothing spent', SpendCopy::tiny($this->pendingPlanning($this->hosted, 0.0)));
+        $this->assertSame(SpendCopy::tiny($this->paid($this->hosted)), $this->paid($this->hosted)->view()['tiny']);
+        $this->assertSame(['640', '9,159', '10k', '20.9k', '20k', '125k', '1.2M'], array_map([\App\Lib\Account\CostDisplay::class, 'compact'], [640.0, 9159.0, 9999.6, 20906.0, 20000.0, 125400.0, 1234567.0]));
+    }
+
     public function test_the_short_figure_edges(): void
     {
         $search = static fn(SpendFigure $f, ?SpendFigure $next = null, int $nextRun = 2): SpendSummary

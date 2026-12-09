@@ -66,7 +66,7 @@ final class SearchLoop
     /**
      * Whether a start the person asked for (a new search, Find more, Retry, Start over) waits on
      * the plan-ready card first: always, unless the workspace starts right away AND the first
-     * pass is expected under the search's "ask me past" limits. An estimate that can't be made
+     * pass is expected under the search's credit budget. An estimate that can't be made
      * asks.
      */
     private function asksFirst(string $datasetId, SearchState $state, ?array $est, ?LimitCredits $basis = null): bool
@@ -74,12 +74,9 @@ final class SearchLoop
         $ds = $this->runs()->getDataset($datasetId);
         if (!self::startsRightAway($this->settings, $ds->workspaceId)) { return true; }
         if ($est === null) { return true; }
-        $l = $state->limits;
-        $askAi = (float) ($l['ask_ai_usd'] ?? SearchState::defaultLimits()['ask_ai_usd']);
         // The credit limit as LimitCredits counts it (hosted the AI too, the planning charged before this session's first run).
         [$crosses] = ($basis ?? $this->limitCredits($ds))->crossing($ds, $state, (float) $est['credits'], (float) ($est['llm_usd'] ?? 0));
-        return $crosses !== null
-            || ($askAi > 0 && $this->aiSpent($datasetId, $state) + (float) ($est['llm_usd'] ?? 0) > $askAi);
+        return $crosses !== null;
     }
 
     /**
@@ -180,9 +177,10 @@ final class SearchLoop
                 return $current;   // a pass is running, or one waits for a slot (PassSlots)
             }
             // The money limits of a search made over the API (its hold, its spend ceiling, its planning's guard) go from
-            // its planning to the search it begins; a search the UI starts has none.
-            $carried = $current !== null && $current->status === 'planning' ? array_intersect_key($current->limits, array_flip(self::MONEY_LIMITS))
-                : $this->nextSessionMoneyLimits($datasetId, $current);
+            // its planning to the search it begins; a search the UI starts has none. Its count of passes too (a guardrail no
+            // budget keeps: the default, or the one the search was made with; one kept before is read as the default).
+            $carried = ($current !== null && $current->status === 'planning' ? array_intersect_key($current->limits, array_flip(self::MONEY_LIMITS))
+                : $this->nextSessionMoneyLimits($datasetId, $current)) + ($current !== null ? ['max_passes' => (int) $current->limits['max_passes']] : []);
             $limits = self::withGiven(array_replace($this->savedLimits($this->runs()->getDataset($datasetId)), $carried), $limits);
             // A new search starts with an empty frontier (Find more instead carries it over:
             // Frontier::fromArray rolls a frontier of an earlier search over). So does a plan made again after a first look.
@@ -324,7 +322,9 @@ final class SearchLoop
 
     /** SearchState limit => the dataset budget key that stores it (Setup, Limits). */
     private const BUDGET_KEYS = [
-        'max_rows' => 'max_rows', 'max_credits' => 'max_credits', 'max_passes' => 'max_cycles',
+        // No max_passes: the count of passes is a guardrail (SearchState::MAX_PASSES), never read from a saved budget (every
+        // budget saved before kept a max_cycles of 10, which ended searches no one had limited).
+        'max_rows' => 'max_rows', 'max_credits' => 'max_credits',
         'max_seconds' => 'max_seconds', 'ask_credits' => 'ask_credits', 'ask_seconds' => 'ask_seconds',
     ];
 
@@ -1126,6 +1126,8 @@ final class SearchLoop
         // read a page or two and stop on its cap), a search the person runs asks before going on (rule 9), never ends on it:
         // its limit is the budget they gave it (budgeted), unless a rule below ends it anyway.
         $atLimit = !$allowance && ($basis->capReached($ds, $state) || self::limitLeavesTooLittle($ds, $state, $basis));
+        // The search's limits are the person's: its rows (above), its credits (asked at, rule 9) and its time limit. The count of
+        // passes is a guardrail only (SearchState::MAX_PASSES, against a loop that never ends), never a setting of theirs.
         if ($state->passes >= (int) $l['max_passes'])         { return $done('max_passes'); }
         if ($state->activeSeconds >= (int) $l['max_seconds']) { return $done('max_time'); }   // the run's time limit (TimeLimit)
         // 8. The last two passes made no progress: no rows added and no empty field filled.
@@ -1151,16 +1153,10 @@ final class SearchLoop
         $estCredits = (float) ($est['credits'] ?? 0.0);
         $estSeconds = (float) ($est['seconds'] ?? 0.0);
         $estAi      = (float) ($est['llm_usd'] ?? 0.0);
-        $askAi = (float) ($l['ask_ai_usd'] ?? SearchState::defaultLimits()['ask_ai_usd']);
-        // Approval is about spend (credits, AI cost); time asks only as a backstop (ask_seconds, an hour by default). The credit
-        // limit counts as LimitCredits does (hosted the AI too, at the AI shown).
+        // It asks at the credit budget the person gave it, and at nothing else they did not set (no AI-dollar or time
+        // checkpoint of its own: the time limit ends it, rule 7). The credits count as LimitCredits does (hosted the AI too).
         [$crosses, $sums] = $basis->crossing($ds, $state, (float) $estCredits, round($estAi, 4));
-        $crosses ??= match (true) {
-            $atLimit => 'credits',
-            $askAi > 0 && $this->aiSpent($datasetId, $state) + $estAi > $askAi => 'ai_cost',
-            $state->activeSeconds + $estSeconds > (float) $l['ask_seconds'] => 'time',
-            default => null,
-        };
+        if ($crosses === null && $atLimit) { $crosses = 'credits'; }
         if ($crosses !== null) {
             return $state->with(['status' => 'waiting', 'pending' => [
                 'step' => 'Pass ' . ($state->passes + 1), 'est_credits' => $estCredits,

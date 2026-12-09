@@ -139,8 +139,9 @@ final class SearchLoopTest extends TestCase
         $this->assertSame('waiting', $this->state($svc, $id)->status);
     }
 
-    public function test_waits_before_the_next_pass_crosses_the_ai_cost_limit(): void
+    public function test_it_never_asks_on_ai_dollars_or_time_of_its_own_only_at_its_credits(): void
     {
+        // Seen live: a search asked past $3.50 of AI and past an hour, limits no one set. Its limits are rows, credits and time.
         $exec = $this->executor(function (int $call, callable $onEvent, callable $onRow): array {
             $onEvent(RunStage::Search, 'progress', 'searching', 1.0, []);
             $onRow(['name' => "R{$call}"], ['url' => "https://h{$call}.example/"]);
@@ -148,17 +149,23 @@ final class SearchLoopTest extends TestCase
         });
         [$svc, $id] = $this->ready($exec);
 
-        $state = $this->loop($svc)->begin($id, ['ask_ai_usd' => 2.0]);
+        $state = $this->loop($svc)->begin($id, ['ask_ai_usd' => 2.0, 'ask_seconds' => 1, 'max_passes' => 4]);
 
-        // 0.75 + 0.75 spent; a third pass of about 0.75 would pass 2.00.
-        $this->assertSame(2, $exec->calls);
-        $this->assertSame('waiting', $state->status);
-        $this->assertSame('ai_cost', $state->pending['crosses']);
-        $this->assertEqualsWithDelta(0.75, $state->pending['est_ai_usd'], 0.001);
+        $this->assertSame(4, $exec->calls, '$3.00 of AI, past the old $2.00 checkpoint: no question');
+        $this->assertSame(['done', 'max_passes'], [$state->status, $state->stopReason]);
+    }
 
-        $state = $this->loop($svc)->approve($id);
-        $this->assertSame(3, $exec->calls, 'Go ahead raises the AI-cost limit past the next pass');
-        $this->assertGreaterThan(2.25, $state->limits['ask_ai_usd']);
+    public function test_the_count_of_passes_is_a_guardrail_never_read_from_a_saved_budget(): void
+    {
+        // Every budget saved before kept max_cycles 10, which ended searches no one had limited.
+        $this->assertArrayNotHasKey('max_passes', SearchLoop::limitsOfBudget(['max_cycles' => 10, 'max_rows' => 200]));
+        $this->assertSame(SearchState::MAX_PASSES, SearchState::defaultLimits()['max_passes']);
+        // A search kept before (its limits carry no limits_v, its count 10): read again, the guardrail's.
+        $old = SearchState::fromArray(['id' => 's1', 'status' => 'running', 'limits' => ['max_passes' => 10, 'max_rows' => 200]]);
+        $this->assertSame([SearchState::MAX_PASSES, 200], [$old->limits['max_passes'], $old->limits['max_rows']]);
+        // One kept since keeps its own (a test's bound, or the default).
+        $since = SearchState::fromArray($old->with(['limits' => ['max_passes' => 2] + $old->limits])->toArray());
+        $this->assertSame(2, $since->limits['max_passes']);
     }
 
     public function test_time_asks_only_past_an_hour_by_default(): void

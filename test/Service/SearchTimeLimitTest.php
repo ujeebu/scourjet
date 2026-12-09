@@ -114,7 +114,8 @@ final class SearchTimeLimitTest extends TestCase
         [$svc, $id] = $this->ready($this->executor(1300, $deadlines), ['max_seconds' => 2700]);
         $s = $svc->searchLoop()->begin($id, ['max_passes' => 5]);
         $this->assertSame(2700, $s->limits['max_seconds']);
-        $this->assertSame([2700, 1400], $deadlines);
+        // Its third pass runs on the 100 s its time limit leaves: only that limit ends it (no time checkpoint of its own).
+        $this->assertSame([2700, 1400, 100], $deadlines);
         $deadlines = [];
         [$svc, $id] = $this->ready($this->executor(300000, $deadlines), ['max_seconds' => 345600]);
         $this->assertSame(259200, $svc->searchLoop()->begin($id, ['max_passes' => 5])->limits['max_seconds']);

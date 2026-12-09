@@ -381,12 +381,12 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
         $budget = self::engineBudget($d->budget);
         unset($budget[TimeLimit::SET_KEY]);
         $budget['max_seconds'] = TimeLimit::passSeconds($d, $fillOnly);
-        if ($fillOnly && isset($d->search['id'], $d->search['status'])) {
-            // A fill-only pass of a finished search may spend only what is left of its credit cap:
-            // with less than one whole credit left that is nothing (0 stops it before any read).
+        if (isset($d->search['id'], $d->search['status'], $d->search['limits'])) {
+            // A pass of a search may spend what is left of the search's credit budget (SearchLoop::budgeted), never a cap of
+            // its own: the saved budget's figure was the whole search's, read as each pass's (3,000 a pass, ten passes).
+            // With less than one whole credit left that is nothing (0 stops it before any read).
             $state = \App\Lib\Harvester\Domain\SearchState::fromArray($d->search);
-            $left = (int) floor((float) $state->limits['max_credits'] - $state->credits);
-            $budget['max_credits'] = max(0, min($left, (int) ($budget['max_credits'] ?? PHP_INT_MAX)));
+            $budget['max_credits'] = max(0, (int) floor((float) SearchLoop::budgeted($state->limits)['max_credits'] - $state->credits));
         }
         if ($monthLeft !== null) {
             $budget['max_credits'] = max(0, min($monthLeft, (int) ($budget['max_credits'] ?? JobConfig::DEFAULT_MAX_CREDITS)));

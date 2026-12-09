@@ -196,4 +196,16 @@ final class EngineRunExecutorTest extends TestCase
 
         $this->assertSame([40, 80, 25, 0], $budgets);
     }
+
+    public function test_a_pass_may_spend_what_the_search_budget_leaves_never_the_saved_figure_as_its_own_cap(): void
+    {
+        // Seen live: the saved budget's 3,000 (the whole search's, before) capped each pass, ten passes at most.
+        $mk = fn(array $search, array $budget) => new Dataset('d1', 'w', 'n', 't', 'find x', [['name' => 'name']], [], [], $budget, [], [], DatasetStatus::Draft, [], search: $search);
+        $search = ['id' => 's1', 'status' => 'running', 'credits' => 5000.0, 'limits' => ['max_credits' => 3000, 'ask_credits' => 20000]];
+        $this->assertSame(15000, EngineRunExecutor::passBudget($mk($search, ['max_credits' => 3000]))['max_credits'], '20,000 budget less 5,000 spent');
+        // Spent: nothing to read with.
+        $this->assertSame(0, EngineRunExecutor::passBudget($mk(['credits' => 20000.0] + $search, ['max_credits' => 3000]))['max_credits']);
+        // No search (a run on its own): the saved budget, as before.
+        $this->assertSame(3000, EngineRunExecutor::passBudget($mk([], ['max_credits' => 3000]))['max_credits']);
+    }
 }

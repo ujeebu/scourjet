@@ -19,32 +19,26 @@ $v = [
     'max_rows' => $pick('max_rows', (int) $limits['max_rows']),
     'max_credits' => $pick('max_credits', (int) $limits['max_credits']),
     'max_credits_monthly' => (int) ($b['max_credits_monthly'] ?? 0),
-    'max_cycles' => $pick('max_cycles', (int) $limits['max_passes']),
     'ask_credits' => $pick('ask_credits', (int) $limits['ask_credits']),
-    'ask_minutes' => (int) round($pick('ask_seconds', (int) $limits['ask_seconds']) / 60),
     'plateau_tolerance_pct' => $pick('plateau_tolerance_pct', 30),
     // Hosted, a page is reused at most as long as it is kept (PageRetention): an older setting reads as that.
     'cache_ttl_days' => min($pick('cache_ttl_days', (int) ($cacheTtl ?? 7)), (int) ($cacheTtlMax ?? \App\Lib\Harvester\Read\PageRetention::MAX_SETTING)),
 ];
-// The credit cap the search keeps: never below "Ask me past" (SearchLoop::budgeted).
-$v['max_credits'] = max($v['max_credits'], $v['ask_credits']);
+// The search's credit budget: it asks there before going on, its cap never below it (SearchLoop::budgeted). One field.
+$v['credits'] = $v['ask_credits'];
 $n = static fn(int $x): string => number_format($x);
 // The run's time limit (TimeLimit): what the next run takes, the default when the search sets none; in hours when whole hours.
 $timeLimit = \App\Lib\Harvester\Domain\TimeLimit::ofBudget($b);
 [$timeN, $timeUnit] = \App\Lib\Harvester\Domain\TimeLimit::formValue($timeLimit);
 $groups = [
-    'Size and spend' => [
-        ['max_rows', 'Row cap', 1, 'rows'], ...($credited ? [['max_credits', 'Max credits', 1, 'credits']] : []),
-        ['max_cycles', 'Max runs', 1, 'runs'],
-    ],
-    'Ask me first' => [...($credited ? [['ask_credits', 'Past', 1, 'credits'], ['ask_minutes', 'Or past', 1, 'min']] : [['ask_minutes', 'Past', 1, 'min']])],
+    // The search's limits are the person's three: its rows, its credits and its time limit (below), nothing else.
+    'Size and spend' => [['max_rows', 'Row cap', 1, 'rows'], ...($credited ? [['credits', 'Credits', 1, 'credits']] : [])],
     'Each month' => $credited ? [['max_credits_monthly', 'Monthly credits', 0, '0 = none']] : [],
     'Reading' => [...($plateauRead ? [['plateau_tolerance_pct', 'Plateau tolerance', 1, '%']] : []), ['cache_ttl_days', 'Reuse saved pages for', 1, 'days', (int) ($cacheTtlMax ?? \App\Lib\Harvester\Read\PageRetention::MAX_SETTING)]],
 ];
 // Hosted, credits include AI wherever they are shown, and the search's credit limits count them that way (LimitCredits).
 $hints = [
-    'Size and spend' => 'The search stops at a cap. A run also ends at its time limit.' . ($hostedCost ? ' Credits include AI.' : ''),
-    'Ask me first' => 'The search asks you before a run would go past these.' . ($hostedCost ? ' Credits include AI.' : ''),
+    'Size and spend' => ($credited ? 'It stops at its row cap or time limit, and asks you before going past its credits.' : 'It stops at its row cap or time limit.') . ($hostedCost ? ' Credits include AI.' : ''),
     'Each month' => $hostedCost ? 'AI use is charged in credits from your balance, so the credit limits cover it.' : ($credited ? 'Both reset each month. 0 means no cap.' : 'It resets each month. 0 means no cap.'),
     'Reading' => ($plateauRead ? 'A run ends once that share of seeds finds nothing new. ' : '') . 'A page newer than this is read from its saved copy, not paid for twice; Find more and scheduled repeats read pages fresh.',
 ];
@@ -54,9 +48,8 @@ $hints = [
   <?= $card('limits', 'Limits each time it starts') ?>
     <dl class="sum">
       <dt>Rows</dt><dd>up to <span class="n"><?= $n($v['max_rows']) ?></span></dd>
-      <?php if ($credited): ?><dt>Credits</dt><dd>up to <span class="n"><?= $n($v['max_credits']) ?></span> · ask me past <span class="n"><?= $n($v['ask_credits']) ?></span></dd><?php endif ?>
-      <dt>Time</dt><dd>stops after <span class="n"><?= $h(\App\Lib\Harvester\Domain\TimeLimit::said($timeLimit)) ?></span> · ask me past <span class="n"><?= $n($v['ask_minutes']) ?></span> min</dd>
-      <dt>Runs</dt><dd>up to <span class="n"><?= $n($v['max_cycles']) ?></span></dd>
+      <?php if ($credited): ?><dt>Credits</dt><dd>up to <span class="n"><?= $n($v['credits']) ?></span>, then asks you</dd><?php endif ?>
+      <dt>Time</dt><dd>stops after <span class="n"><?= $h(\App\Lib\Harvester\Domain\TimeLimit::said($timeLimit)) ?></span></dd>
       <dt>Monthly</dt><dd><?php if ($credited): ?><?= $v['max_credits_monthly'] > 0 ? 'up to <span class="n">' . $n($v['max_credits_monthly']) . '</span> credits' : 'no credit cap' ?><?php endif ?><?php if (!$hostedCost): ?><?= $credited ? ' · ' : '' ?><?= $llmCap > 0 ? 'AI up to $' . $h(number_format($llmCap, 2)) : 'no AI cap' ?><?php endif ?></dd>
       <dt>Reading</dt><dd><?php if ($plateauRead): ?>a run ends when <span class="n"><?= (int) $v['plateau_tolerance_pct'] ?></span>% of seeds find nothing new · <?php endif ?>saved pages reused for <span class="n"><?= $n($v['cache_ttl_days']) ?></span> <?= $v['cache_ttl_days'] === 1 ? 'day' : 'days' ?></dd>
     </dl>
