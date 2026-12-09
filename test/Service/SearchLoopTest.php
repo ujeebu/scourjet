@@ -280,15 +280,32 @@ final class SearchLoopTest extends TestCase
         $this->assertSame(30, $state->rows);
     }
 
-    public function test_credit_cap_stops_search(): void
+    public function test_at_its_credit_cap_the_search_asks_to_go_on_and_go_ahead_raises_it(): void
     {
         $exec = $this->executor($this->passes(3, 10.0));
         [$svc, $id] = $this->ready($exec);
+        $loop = $this->loop($svc);
 
-        $state = $this->loop($svc)->begin($id, ['max_credits' => 20]);
-
+        // Two passes of 10 credits spend the 20-credit budget: the search waits for an OK, it does not end.
+        $state = $loop->begin($id, ['max_credits' => 20, 'ask_credits' => 20]);
         $this->assertSame(2, $exec->calls);
-        $this->assertSame('max_credits', $state->stopReason);
+        $this->assertSame(['waiting', null, 'credits'], [$state->status, $state->stopReason, $state->pending['crosses'] ?? null]);
+
+        // Go ahead: the limit rises past the next pass, the cap with it, and the search goes on.
+        $state = $loop->approve($id);
+        $this->assertGreaterThan(20, (int) $state->limits['ask_credits']);
+        $this->assertSame((int) $state->limits['ask_credits'], (int) $state->limits['max_credits']);
+        $this->assertSame(3, $exec->calls);
+    }
+
+    public function test_the_credit_cap_is_never_below_the_ask_me_past_limit(): void
+    {
+        // Seen live: 20,000 typed on the home form's "Ask me past", the hidden cap left at 3,000 ended the search with no question.
+        $exec = $this->executor($this->passes(3, 10.0));
+        [$svc, $id] = $this->ready($exec);
+        $state = $this->loop($svc)->begin($id, ['max_credits' => 20, 'ask_credits' => 45]);
+        $this->assertSame(45, (int) $state->limits['max_credits']);
+        $this->assertSame(['max_credits' => 3000, 'ask_credits' => 20000], array_intersect_key(SearchLoop::budgeted(['max_credits' => 3000, 'ask_credits' => 20000, 'allowance_credits' => 500]), ['max_credits' => 1, 'ask_credits' => 1]), 'a search made over the API keeps its own');
     }
 
     public function test_out_of_credits_stops_search_when_a_key_is_configured(): void

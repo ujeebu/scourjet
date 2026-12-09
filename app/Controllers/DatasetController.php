@@ -1542,8 +1542,18 @@ class DatasetController extends AppController
      */
     private function mergeBudget(array $budget, array $post): array
     {
+        $was = $budget;
         foreach (['max_rows', 'max_credits', 'max_cycles', 'ask_credits'] as $k) {
             if (isset($post[$k]) && is_scalar($post[$k])) { $budget[$k] = max(1, (int) $post[$k]); }
+        }
+        // The credit cap is never below "Ask me past" (SearchLoop::budgeted: the search asks there, never ends short of it). The
+        // one the person changed wins: a cap lowered under it brings "Ask me past" down with it; otherwise the cap rises to it.
+        $defaults = \App\Lib\Harvester\Domain\SearchState::defaultLimits();
+        $max = (int) ($budget['max_credits'] ?? $defaults['max_credits']);
+        $ask = (int) ($budget['ask_credits'] ?? $defaults['ask_credits']);
+        if ($ask > $max) {
+            $capLowered = (int) ($was['max_credits'] ?? $defaults['max_credits']) !== $max && (int) ($was['ask_credits'] ?? $defaults['ask_credits']) === $ask;
+            if ($capLowered) { $budget['ask_credits'] = $max; } else { $budget['max_credits'] = $ask; }
         }
         if (isset($post['max_credits_monthly']) && is_scalar($post['max_credits_monthly'])) {
             $budget['max_credits_monthly'] = max(0, (int) $post['max_credits_monthly']);

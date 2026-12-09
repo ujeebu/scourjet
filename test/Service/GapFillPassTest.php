@@ -307,7 +307,7 @@ final class GapFillPassTest extends TestCase
     {
         [$svc, $id] = $this->ready();
         $loop = $svc->searchLoop();
-        $loop->begin($id, ['max_passes' => 1, 'max_credits' => 100]);
+        $loop->begin($id, ['max_passes' => 1, 'max_credits' => 100, 'ask_credits' => 100]);
         self::addEmail($svc, $id);
         $this->reader->calls = [];
 

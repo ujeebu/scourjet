@@ -649,8 +649,8 @@ final class Workbook
             'crosses'  => $p['crosses'] ?? null,
             // The run likely stops at its time limit before its row target (the plan card says it under the limit), '' when not.
             'timeStop' => self::timeStop($share, $supply, $wanted, $maxRows),
-            // Finishing takes more than the search's credit limit allows (in the credits the limit counts): the card says the
-            // limit stops it first and offers the limit finishing takes, at one click (PlanCard's 'credits'). Null when it fits.
+            // Finishing takes more than the search's credit limit allows (in the credits the limit counts): the card says it stops
+            // there to ask, and offers the limit finishing takes, at one click (PlanCard's 'credits'). Null when it fits.
             'creditStop' => $this->creditStop($ds, $s, $p, $summary),
             'limit'    => (int) ($s->limits['ask_credits'] ?? 0),
             'rightAway' => SearchLoop::startsRightAway(new \App\Lib\Settings\SettingsStore(), $ds->workspaceId),
@@ -658,14 +658,14 @@ final class Workbook
     }
 
     /**
-     * The credit limit that stops the search before it finishes (Estimates: to_finish.within_limits false, and what it spent
+     * The credit limit the search stops at to ask, before it finishes (Estimates: to_finish.within_limits false, and what it spent
      * with what finishing takes, as the limit counts them, past its cap): [cap, the limit finishing takes, rounded up to 500
      * credits under 10,000 and to 1,000 above]. Null when finishing fits, when time is what stops it, or with no finish figure.
      * @param array<string, mixed> $p @return array{cap: int, to: int}|null
      */
     private function creditStop(Dataset $ds, SearchState $s, array $p, SpendSummary $summary): ?array
     {
-        $cap = (int) ($s->limits['max_credits'] ?? 0);
+        $cap = (int) (SearchLoop::budgeted($s->limits)['max_credits'] ?? 0);
         if (($p['to_finish']['within_limits'] ?? true) || $summary->finish === null || $summary->finish->unpriced || $cap <= 0) { return null; }
         try { $spent = (float) ($this->svc->searchLoop()?->limitCredits($ds)->spent($ds, $s) ?? $s->credits); } catch (\Throwable) { $spent = $s->credits; }
         $need = $spent + $summary->finish->credits;

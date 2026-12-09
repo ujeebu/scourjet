@@ -183,7 +183,7 @@ final class SearchLoop
             // its planning to the search it begins; a search the UI starts has none.
             $carried = $current !== null && $current->status === 'planning' ? array_intersect_key($current->limits, array_flip(self::MONEY_LIMITS))
                 : $this->nextSessionMoneyLimits($datasetId, $current);
-            $limits = array_replace($this->savedLimits($this->runs()->getDataset($datasetId)), $carried, $limits);
+            $limits = self::withGiven(array_replace($this->savedLimits($this->runs()->getDataset($datasetId)), $carried), $limits);
             // A new search starts with an empty frontier (Find more instead carries it over:
             // Frontier::fromArray rolls a frontier of an earlier search over). So does a plan made again after a first look.
             $this->runs()->resetFrontier($datasetId);
@@ -347,7 +347,7 @@ final class SearchLoop
      */
     public static function defaultBudget(array $limits = []): array
     {
-        return self::budgetFromLimits(array_replace(array_diff_key(SearchState::defaultLimits(), ['max_seconds' => true]), $limits));
+        return self::budgetFromLimits(self::withGiven(array_diff_key(SearchState::defaultLimits(), ['max_seconds' => true]), $limits));
     }
 
     /** A pass ended: it is folded into its search and the next step decided (passEnded), then the search's storage is measured again. */
@@ -845,6 +845,8 @@ final class SearchLoop
             if ($state === null || in_array($state->status, ['done', 'planning'], true)) { return $state; }
             $saved = $this->savedLimits($this->runs()->getDataset($datasetId));
             $next = $state->limits;
+            // The two credit limits go together: Setup keeps the cap at least "Ask me past", moving one with the other (budgeted).
+            if (array_intersect(['max_credits', 'ask_credits'], $limits) !== []) { $limits = array_values(array_unique([...$limits, 'max_credits', 'ask_credits'])); }
             foreach ($limits as $k) {
                 if (isset($saved[$k])) { $next[$k] = $saved[$k]; }
             }
@@ -1048,6 +1050,8 @@ final class SearchLoop
     {
         $stopped = fn(string $reason) => $state->with(['status' => 'stopped', 'stopReason' => $reason, 'pending' => null]);
         $done    = fn(string $reason) => $state->with(['status' => 'done', 'stopReason' => $reason, 'pending' => null]);
+        // A search saved before its limits were kept coherent (budgeted) reads them as they are now.
+        $state = $state->with(['limits' => self::budgeted($state->limits)]);
         $l = $state->limits;
 
         // 3. The worker died: failed, or reaped before it could finalize.
@@ -1118,10 +1122,10 @@ final class SearchLoop
         // A search with an allowance: its spend ceiling (page and AI together, the guard's record) instead of the credit cap,
         // which an allowance's passes are kept inside by their guard (it waits for more allowance, rule 9).
         if ($allowance && $this->ceilingReached($datasetId, $state)) { return $done('max_credits'); }
-        if (!$allowance && $basis->capReached($ds, $state)) { return $done('max_credits'); }
-        // What the credit limit leaves pays for too few page reads to start a pass worth it (limitLeavesTooLittle): a pass
-        // started on it would read a page or two and stop on its cap.
-        if (!$allowance && self::limitLeavesTooLittle($ds, $state, $basis)) { return $done('max_credits'); }
+        // At its credit limit (spent, or what it leaves pays for too few page reads to start a pass worth it: such a pass would
+        // read a page or two and stop on its cap), a search the person runs asks before going on (rule 9), never ends on it:
+        // its limit is the budget they gave it (budgeted), unless a rule below ends it anyway.
+        $atLimit = !$allowance && ($basis->capReached($ds, $state) || self::limitLeavesTooLittle($ds, $state, $basis));
         if ($state->passes >= (int) $l['max_passes'])         { return $done('max_passes'); }
         if ($state->activeSeconds >= (int) $l['max_seconds']) { return $done('max_time'); }   // the run's time limit (TimeLimit)
         // 8. The last two passes made no progress: no rows added and no empty field filled.
@@ -1141,6 +1145,9 @@ final class SearchLoop
         // (Estimates::nextRun), the one Retry and the plan-ready card say: its credits, time and AI.
         // The search as decided on, its latest run in it (not saved yet), so the estimate and what finishing takes read it too.
         $est        = $this->runs()->nextRunEstimate($datasetId, false, $state);
+        // The limit leaves the next run less than a whole pass: the run it asks about is the whole pass (Estimates past_limit),
+        // as Go ahead raises the limit past it. Never a pass started on what the limit leaves, read short and asked again.
+        if (is_array($est['past_limit'] ?? null)) { $est = array_replace($est, array_intersect_key($est['past_limit'], ['credits' => 1, 'seconds' => 1, 'pages' => 1, 'llm_usd' => 1])); }
         $estCredits = (float) ($est['credits'] ?? 0.0);
         $estSeconds = (float) ($est['seconds'] ?? 0.0);
         $estAi      = (float) ($est['llm_usd'] ?? 0.0);
@@ -1149,6 +1156,7 @@ final class SearchLoop
         // limit counts as LimitCredits does (hosted the AI too, at the AI shown).
         [$crosses, $sums] = $basis->crossing($ds, $state, (float) $estCredits, round($estAi, 4));
         $crosses ??= match (true) {
+            $atLimit => 'credits',
             $askAi > 0 && $this->aiSpent($datasetId, $state) + $estAi > $askAi => 'ai_cost',
             $state->activeSeconds + $estSeconds > (float) $l['ask_seconds'] => 'time',
             default => null,
@@ -1164,6 +1172,38 @@ final class SearchLoop
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * The search's limits with its credit limit the budget the person gave it: its hard cap (max_credits) never below its "ask
+     * me past" limit (ask_credits), so the search asks there and never ends short of it on a cap they did not set (seen live:
+     * 20,000 typed on the home form's "Ask me past", the hidden cap left at 3,000 ended the search with no question). A search
+     * made over the API keeps its own (its allowance, its ceiling, its first pass held).
+     * @param array<string, mixed> $limits @return array<string, mixed>
+     */
+    public static function budgeted(array $limits): array
+    {
+        foreach (['allowance_credits', 'hold_first_pass', 'ceiling_credits', 'no_approvals', 'guard_id'] as $k) {
+            if (!empty($limits[$k])) { return $limits; }
+        }
+        if (!is_numeric($limits['ask_credits'] ?? null) || !is_numeric($limits['max_credits'] ?? null)) { return $limits; }
+        if ((int) $limits['ask_credits'] > (int) $limits['max_credits']) { $limits['max_credits'] = (int) $limits['ask_credits']; }
+        return $limits;
+    }
+
+    /**
+     * The limits $given over $limits, the credit limits kept together with the one given winning, as Setup has it: a cap given
+     * under "Ask me past" (none given) brings "Ask me past" down to it; otherwise the cap rises to "Ask me past" (budgeted).
+     * @param array<string, mixed> $limits @param array<string, mixed> $given @return array<string, mixed>
+     */
+    public static function withGiven(array $limits, array $given): array
+    {
+        $out = array_replace($limits, $given);
+        if (is_numeric($given['max_credits'] ?? null) && !isset($given['ask_credits'])
+            && (int) ($out['ask_credits'] ?? SearchState::defaultLimits()['ask_credits']) > (int) $given['max_credits']) {
+            $out['ask_credits'] = (int) $given['max_credits'];
+        }
+        return self::budgeted($out);
+    }
 
     /** The fewest page reads what the credit limit leaves must pay for before a pass starts on it (decide, rule 7). */
     public const MIN_PASS_READS = 3;
@@ -1556,6 +1596,7 @@ final class SearchLoop
             // Every way a search ends as done (its rules, Stop, Finish, a fill pass) leaves its summary.
             $state = $state->with(['summary' => $this->summarize($datasetId, $state)]);
         }
+        if (($budgeted = self::budgeted($state->limits)) !== $state->limits) { $state = $state->with(['limits' => $budgeted]); }
         if (empty($state->limits['hold_first_pass'])) {
             $this->runs()->updateDataset($datasetId, ['search' => $state->toArray()]);
             return $state;

@@ -26,6 +26,8 @@ $v = [
     // Hosted, a page is reused at most as long as it is kept (PageRetention): an older setting reads as that.
     'cache_ttl_days' => min($pick('cache_ttl_days', (int) ($cacheTtl ?? 7)), (int) ($cacheTtlMax ?? \App\Lib\Harvester\Read\PageRetention::MAX_SETTING)),
 ];
+// The credit cap the search keeps: never below "Ask me past" (SearchLoop::budgeted).
+$v['max_credits'] = max($v['max_credits'], $v['ask_credits']);
 $n = static fn(int $x): string => number_format($x);
 // The run's time limit (TimeLimit): what the next run takes, the default when the search sets none; in hours when whole hours.
 $timeLimit = \App\Lib\Harvester\Domain\TimeLimit::ofBudget($b);

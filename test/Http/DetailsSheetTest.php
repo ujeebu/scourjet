@@ -452,6 +452,21 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $this->assertStringContainsString('Stops after 30 min', $this->htmx('GET', '/datasets/' . $id . '/plan-card')->getBody());
     }
 
+    public function test_setup_keeps_the_credit_cap_at_least_ask_me_past_the_field_changed_winning(): void
+    {
+        $id = $this->seed();
+        // "Ask me past" raised over the cap: the cap rises with it (the search asks there, never ends short of it).
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_credits' => '3000', 'ask_credits' => '20000']])->assertRedirect();
+        $this->assertSame([20000, 20000], [$this->budget($id)['max_credits'], $this->budget($id)['ask_credits']]);
+        $this->assertMatchesRegularExpression('#<dt>Credits</dt><dd>up to <span class="n">20,000</span> · ask me past <span class="n">20,000</span>#', $this->tab($id, 'setup')->getBody());
+        // The cap lowered under it: "Ask me past" comes down with it.
+        $this->post('/datasets/' . $id . '/settings', ['group' => 'limits', 'budget' => ['max_credits' => '500', 'ask_credits' => '20000']])->assertRedirect();
+        $this->assertSame([500, 500], [$this->budget($id)['max_credits'], $this->budget($id)['ask_credits']]);
+        // A budget saved before (cap 3,000 under 20,000) shows the cap the search keeps.
+        $this->svc->patchDataset($id, static fn(\App\Lib\Harvester\Domain\Dataset $d): array => ['budget' => array_replace($d->budget, ['max_credits' => 3000, 'ask_credits' => 20000])]);
+        $this->assertMatchesRegularExpression('#<dt>Credits</dt><dd>up to <span class="n">20,000</span>#', $this->tab($id, 'setup')->getBody());
+    }
+
     public function test_budget_patch_preserves_unknown_keys(): void
     {
         $id = $this->seed();

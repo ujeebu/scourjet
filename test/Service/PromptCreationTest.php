@@ -354,6 +354,19 @@ final class PromptCreationTest extends TestCase
         $this->assertSame(SearchState::defaultLimits()['max_passes'], $l['max_passes']);
     }
 
+    public function test_the_credits_given_on_the_home_form_are_the_search_s_budget(): void
+    {
+        // Seen live: "Ask me past 20,000" typed on the home form, the hidden cap left at 3,000 ended the search there unasked.
+        $svc = $this->service($this->synth());
+        $ds = $svc->createFromPrompt(WorkspaceContext::default(), 'dentists in Rabat', null, ['max_rows' => 10000, 'ask_credits' => 20000]);
+        $l = $this->state($svc, $ds->id)->limits;
+        $this->assertSame([20000, 20000], [$l['max_credits'], $l['ask_credits']]);
+        $this->assertSame([20000, 20000], [$svc->getDataset($ds->id)->budget['max_credits'], $svc->getDataset($ds->id)->budget['ask_credits']]);
+        // A cap given alone, under the default "Ask me past": the search asks at that cap.
+        $capped = $svc->createFromPrompt(WorkspaceContext::default(), 'dentists in Fes', null, ['max_credits' => 100]);
+        $this->assertSame([100, 100], [$this->state($svc, $capped->id)->limits['max_credits'], $this->state($svc, $capped->id)->limits['ask_credits']]);
+    }
+
     public function test_without_an_llm_the_factory_service_stops_with_llm_unavailable(): void
     {
         // RunServiceProvider with no ANTHROPIC_API_KEY builds exactly this: no LLM, default dispatcher.

@@ -233,11 +233,11 @@ final class PlanCardTimeLimitTest extends ScourjetHttpTestCase
     {
         // Seen live: 10,000 rows asked with the default credit limit, and nothing on the card said the limit would stop it.
         $ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Dentists in Casablanca', [['name' => 'name', 'type' => 'string', 'required' => true]]);
-        $this->svc->patchDataset($ds->id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget, ['max_rows' => 200, 'max_credits' => 100])]);
+        $this->svc->patchDataset($ds->id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget, ['max_rows' => 200, 'max_credits' => 100, 'ask_credits' => 100])]);
         $id = $this->planReady($ds->id);
         $card = $this->card($id);
         $this->assertFalse($this->state($id)->pending['to_finish']['within_limits']);
-        $this->assertStringContainsString('<small data-pc-credit-stop>Its 100-credit limit stops it before it finishes.</small>', $card);
+        $this->assertStringContainsString('<small data-pc-credit-stop>It stops to ask you at 100 credits, before it finishes.</small>', $card);
         $this->assertMatchesRegularExpression('#<form class="inline pc-raise"[^>]*action="/datasets/' . $id . '/plan-card/credits"[^>]*><input type="hidden" name="credits" value="500"><button class="textbtn" type="submit" data-busy="Saving…">Raise it to 500 credits</button></form>#', $card);
 
         // One click: the credit limit is what finishing takes, the "ask me past" limit with it when lower; the card says no more.

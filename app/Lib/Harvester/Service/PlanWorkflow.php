@@ -100,7 +100,7 @@ final class PlanWorkflow
             $schema = array_map(static fn(string $c): array => ['name' => $c, 'type' => 'string', 'user' => true], $columns);
         }
         $location = self::cleanLocation($location);
-        $state = SearchState::fresh($limits)->with(['planner' => self::dispatchedPlanner($review)]);
+        $state = SearchState::fresh(SearchLoop::withGiven(SearchState::defaultLimits(), $limits))->with(['planner' => self::dispatchedPlanner($review)]);
         // The content check of the request ($checked, RunService: its usd and the text it read). Its AI waits for the first planning
         // step that completes and is charged with it, or with a planning that fails is not (PlanningCharge: held); its text is kept
         // so a retry of the planning checks the same words.

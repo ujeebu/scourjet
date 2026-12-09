@@ -164,7 +164,7 @@ final class Estimates
     {
         $state = !$newSearch && is_array($ds->search) && isset($ds->search['id']) ? SearchState::fromArray($ds->search) : null;
         // A new search (Find more) starts from the dataset's saved limits; the current one from its own.
-        $limits = $state?->limits ?? array_replace(SearchState::defaultLimits(), self::savedLimits($ds));
+        $limits = SearchLoop::budgeted($state?->limits ?? array_replace(SearchState::defaultLimits(), self::savedLimits($ds)));
         $creditsLeft = max(0.0, (float) $limits['max_credits'] - ($state?->credits ?? 0.0));
         // The run's time limit (TimeLimit): what its passes have not run yet.
         $secondsLeft = max(0, TimeLimit::clamp((int) $limits['max_seconds']) - ($state?->activeSeconds ?? 0));
@@ -176,6 +176,8 @@ final class Estimates
             $perPage > 0 ? floor($credits / $perPage) : PHP_INT_MAX,
             $secondsPerPage > 0 ? floor($seconds / $secondsPerPage) : PHP_INT_MAX);
         $fits = min($fresh, $capacity(min($passCredits, $creditsLeft), $discovery));
+        // The pass the search's credit limit does not cut short: what an OK to go past the limit starts (SearchLoop rule 9).
+        $whole = min($fresh, $capacity($passCredits, $discovery));
         $perPass = max(1, $capacity($passCredits, $discovery));
         $thisPages = $pages - $fresh + $fits;
         // The share of the work the run reads before its time limit, when the time is what stops it (the credits it may spend
@@ -203,7 +205,14 @@ final class Estimates
                 // Below 1: the run likely stops at its time limit, this share of the way (the plan card says it, its rows follow).
                 'in_time' => $timeShare,
             ],
-        ];
+        ] + ($whole > $fits ? ['past_limit' => [
+            // What the run takes when the search's credit limit leaves it less than a whole pass: the whole pass, which an OK
+            // to go past the limit starts, as the limit is raised past it (SearchLoop::approvedLimits).
+            'credits' => $whole * $perPage,
+            'seconds' => $whole * $secondsPerPage,
+            'pages' => $pages - $fresh + $whole,
+            'llm_usd' => round(($pages - $fresh + $whole) * $llmPerPage, 4),
+        ]] : []);
     }
 
     /** The credits $ds's search's credit limits count (Spend\LimitCredits). */
