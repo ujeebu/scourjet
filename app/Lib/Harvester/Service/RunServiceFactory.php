@@ -234,6 +234,8 @@ final class RunServiceFactory
             // Delete removes every file of the search (the privacy notice), keeping its usage as numbers for Usage.
             purge:               new Retention\SearchPurge($storageDir),
             deletedSearches:     new \App\Lib\Harvester\Service\Usage\DeletedSearches($storageDir),
+            // Start over keeps a copy of what it deletes first, so a wrong click can be put back.
+            startOverCopies:     new Retention\StartOverCopies($storageDir),
         );
     }
 
@@ -341,6 +343,7 @@ final class RunServiceFactory
         ?\App\Lib\Harvester\Service\Usage\StorageMeter $storageMeter = null,
         ?Retention\SearchPurge $purge = null,
         ?\App\Lib\Harvester\Service\Usage\DeletedSearches $deletedSearches = null,
+        ?Retention\StartOverCopies $startOverCopies = null,
     ): RunService {
         // SearchLoop and the in-process starter drive the service they are part of, so they reach
         // it through this resolver, bound once the service exists (below).
@@ -403,7 +406,7 @@ final class RunServiceFactory
             : null;
         $coordinator = new RunCoordinator($records, $rowSvc, $planner, $review, $journal, $ledger, $front, $pageCache, $knowledge,
             $runs, $runEvents, $executor, $dispatcher, $cancellation, $costRepo, $scorer, $classifier, $notifier, $loop, $relevance, $check, $llmLog, $labels, $money,
-            $aiTallyDir !== null ? new \App\Lib\Harvester\Service\Pass\PassAiTally($aiTallyDir) : null, $passEnds, $refresh, $purge, $beforeDelete);
+            $aiTallyDir !== null ? new \App\Lib\Harvester\Service\Pass\PassAiTally($aiTallyDir) : null, $passEnds, $refresh, $purge, $beforeDelete, $startOverCopies);
         // A change to the plan read in the person's words: with the planning before the first pass, an action after it.
         $changes = $changeInterpreter !== null ? new ChangeReader($records, $planner, $actions, $changeInterpreter) : null;
         // A question about the search, answered as an action of its own (kind answer).

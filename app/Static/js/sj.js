@@ -189,7 +189,8 @@
   okBtn.addEventListener('click', function () { var fn = pending; close(false); if (fn) fn(); });
   cancel.addEventListener('click', function () { close(true); });
   overlay.addEventListener('click', function (e) { if (e.target === overlay) close(true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(true); });
+  // Its Esc is its own (defaultPrevented): a dialog under it (Apply this change) stays open.
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) { e.preventDefault(); close(true); } });
 
   function ask(el, go) {
     open({
@@ -300,7 +301,11 @@
 // A change saved while a pass runs: the server answers with the dialog instead of saving
 // (_apply_change, HX-Retarget #sj-apply). Here it opens; Apply submits the form the person saved
 // again, with their choice as apply=next|existing|restart (and the same submit button, so a column
-// menu's action goes with it); Cancel, Escape or a click beside it saves nothing.
+// menu's action goes with it); Cancel, Escape or a click beside it saves nothing. Stop and start
+// over deletes what the search found, so its Apply asks once more (window.sjConfirm, with Start
+// over's confirm and its row count from data-danger-confirm): only its OK sends apply=restart, with
+// apply_confirmed=1 beside it (the server refuses a restart without it, from a page whose script
+// never asked: ApplyChange::CONFIRMED); its Cancel or Escape goes back to this dialog with nothing sent.
 (function () {
   'use strict';
   var host = document.getElementById('sj-apply');
@@ -339,23 +344,41 @@
     if ((e.target.closest && e.target.closest('[data-apply-cancel]')) || (e.target.matches && e.target.matches('[data-apply-wrap]'))) { e.preventDefault(); close(true); }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && host.querySelector('[data-apply-form]')) { e.preventDefault(); close(true); }
+    // An Esc the confirm over it took (Stop and start over's) closes the confirm only.
+    if (e.key === 'Escape' && !e.defaultPrevented && host.querySelector('[data-apply-form]')) { e.preventDefault(); close(true); }
   });
   host.addEventListener('submit', function (e) {
     var f = e.target.closest && e.target.closest('[data-apply-form]');
     if (!f) return;
     e.preventDefault(); e.stopPropagation();
-    var sel = f.querySelector('input[name="apply"]:checked'), o = origin;
+    var sel = f.querySelector('input[name="apply"]:checked');
+    if (sel && sel.hasAttribute('data-danger')) {
+      if (!window.sjConfirm) return;   // no second question to ask: nothing is deleted
+      // Its Cancel gives the focus back to what had it: Apply, here, in every browser (Safari does not focus a clicked button).
+      var ok = f.querySelector('[data-apply-ok]');
+      if (ok && ok.focus) ok.focus();
+      window.sjConfirm(sel.getAttribute('data-danger-confirm') || '', function () { send(sel, true); },
+        { title: 'Stop and start over', okLabel: 'Delete and start over', danger: true });
+      return;
+    }
+    send(sel);
+  });
+  // The form the person saved, sent again with the choice sel names (and, confirmed, the second OK).
+  function send(sel, confirmed) {
+    var o = origin;
     close(false);
     if (!sel || !o || !o.form.isConnected) return;
-    var inp = document.createElement('input');
-    inp.type = 'hidden'; inp.name = 'apply'; inp.value = sel.value;
-    o.form.appendChild(inp);
-    var clean = function (ev) { if (ev.detail && ev.detail.elt === o.form) { inp.remove(); document.removeEventListener('htmx:afterRequest', clean); } };
+    var added = [['apply', sel.value]].concat(confirmed ? [['apply_confirmed', '1']] : []).map(function (kv) {
+      var inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = kv[0]; inp.value = kv[1];
+      o.form.appendChild(inp);
+      return inp;
+    });
+    var clean = function (ev) { if (ev.detail && ev.detail.elt === o.form) { added.forEach(function (inp) { inp.remove(); }); document.removeEventListener('htmx:afterRequest', clean); } };
     document.addEventListener('htmx:afterRequest', clean);
     var by = o.submitter && o.submitter.isConnected ? o.submitter : null;
     if (o.form.requestSubmit) { if (by) o.form.requestSubmit(by); else o.form.requestSubmit(); } else o.form.submit();
-  });
+  }
 })();
 
 // ---- busy states: every control that calls the server shows it is working ----

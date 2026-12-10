@@ -162,6 +162,12 @@
       "reason": "Views of share pages one client may make in a minute; past it the page answers 429. The design author's call (2026-11-23, section 4)."
     }
   },
+  "start_over": {
+    "keep_days": {
+      "value": 30,
+      "reason": "Days the copy a Start over keeps of what it deletes (Retention\\StartOverCopies: the search's rows, runs, marks and notes) stays before the daily retention sweep deletes it: long enough for a wrong click to be noticed and put back by hand, as saved pages are kept 30 days. A search's Delete takes its copies at once. Set with that copy (2026-12-10), after a time limit changed mid-run was applied with Stop and start over and the search lost its 1,843 rows with no way back."
+    }
+  },
   "examples": {
     "review_days": {
       "value": 90,

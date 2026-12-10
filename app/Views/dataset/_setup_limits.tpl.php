@@ -3,9 +3,9 @@
  * Setup, Limits: the hard caps, the approval threshold, the monthly caps, plateau tolerance and
  * page reuse, as a few plain lines; Edit opens the fields. Plateau tolerance only for a search engine v1 runs: engine v2's
  * action loop replaces v1's rounds and their tolerance (Engine\Run\ActionLoop, its own stop rules), so it is no option there. Saved on the dataset's budget, which
- * the next run reads; while a pass runs, Apply this change offers From the next pass (the search
- * running now takes them) or Stop and start over. Included by _details_setup.tpl.php (shares its
- * variables and helpers).
+ * the next run reads; while a pass runs, they save with no question, as From the next pass (the
+ * search running now takes them from its next decision): a limit never needs a start over
+ * (ApplyChange). Included by _details_setup.tpl.php (shares its variables and helpers).
  */
 $b = (array) ($dataset['budget'] ?? []);
 // The saved budget value, else what the search uses now (its limits / the defaults).

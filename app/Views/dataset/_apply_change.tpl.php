@@ -4,7 +4,8 @@
  * server answers the save with this instead of saving (HX-Retarget #sj-apply); sj.js opens it and,
  * on Apply, submits the form the person saved again with their choice (apply=next|existing|restart).
  * Cancel saves nothing. Choosing Stop and start over turns Apply into that danger button, its
- * warning (what Start over deletes and costs) under the option.
+ * warning (what Start over deletes and costs) under the option; pressing it asks once more, with
+ * Start over's confirm (data-danger-confirm: the rows it deletes), before anything is sent.
  *
  * Vars: $options (ApplyChange::options), $passN (the run in progress, by its number on screen).
  */
@@ -18,7 +19,7 @@ $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUB
       <legend class="sr-only">When it applies</legend>
       <?php foreach ($options as $i => $o): ?>
       <label class="apply-opt<?= $o['danger'] ? ' danger' : '' ?>">
-        <input type="radio" name="apply" value="<?= $h($o['value']) ?>"<?= $i === 0 ? ' checked' : '' ?><?= $o['danger'] ? ' data-danger' : '' ?>>
+        <input type="radio" name="apply" value="<?= $h($o['value']) ?>"<?= $i === 0 ? ' checked' : '' ?><?= $o['danger'] ? ' data-danger data-danger-confirm="' . $h($o['confirm'] ?? '') . '"' : '' ?>>
         <span><b><?= $h($o['label']) ?></b><?= $i === 0 ? ' <small class="dflt">Default</small>' : '' ?><span class="line"><?= $h($o['line']) ?></span></span>
       </label>
       <?php endforeach ?>

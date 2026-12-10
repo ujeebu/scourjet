@@ -99,6 +99,34 @@ final class SearchFilesTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->dir . '/copy');
     }
 
+    /**
+     * The search is live while Start over copies it: a temp file a repository is writing (a dot name ending in .tmp, AtomicFile)
+     * is passed over. But what can't be read stops the copy: an unreadable folder is not an empty one, nor an unreadable file
+     * a missing one.
+     */
+    public function test_temp_files_are_passed_over_and_what_cannot_be_read_stops_the_copy(): void
+    {
+        [$src, $id] = $this->source();
+        file_put_contents($src . '/rows/' . $id . '/.count.json.0a1b2c3d.tmp', '{');
+        $n = (new SearchFiles($src))->copyTo($this->dir . '/copy', $id);
+        $this->assertGreaterThan(0, $n);
+        $this->assertFileDoesNotExist($this->dir . '/copy/rows/' . $id . '/.count.json.0a1b2c3d.tmp');
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) { $this->markTestSkipped('root reads every folder'); }
+        $row = (glob($src . '/rows/' . $id . '/*.json') ?: [])[0];
+        foreach ([$src . '/rows/' . $id => 'rows/' . $id, $src . '/runs' => 'runs', $row => 'rows/' . $id . '/' . basename($row)] as $path => $said) {
+            chmod($path, 0);
+            try {
+                (new SearchFiles($src))->copyTo($this->dir . '/copy-' . md5($path), $id);
+                $this->fail($said . ' unreadable: refused');
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString($said, $e->getMessage());
+            } finally {
+                chmod($path, is_dir($path) ? 0777 : 0666);
+            }
+        }
+    }
+
     /** The live check's whole run, stopped by its cap before any call: the source storage is as it was, and its scratch copy gone. */
     public function test_the_live_check_leaves_the_source_storage_as_it_was(): void
     {

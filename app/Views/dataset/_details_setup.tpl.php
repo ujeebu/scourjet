@@ -62,7 +62,7 @@ $view = APP_VIEW_PATH . SEP . 'dataset' . SEP;
         <button class="btn ghost sm" type="submit" data-busy="Starting over…">Start over</button>
       </form>
       <?php elseif ($active): ?>
-      <p class="dz-row"><span><b>Start over</b><span class="hint">Offered once no run is in progress. To start over with a change, save it: you are asked how to apply it.</span></span></p>
+      <p class="dz-row"><span><b>Start over</b><span class="hint">Offered once no run is in progress. To start over with a change to the plan, the reading, the providers or the columns, save it while a run is going: you are asked how to apply it.</span></span></p>
       <?php endif ?>
       <form class="dz-row" method="post" action="/datasets/<?= $hid ?>/delete" data-confirm="Delete this search and all its rows? This can't be undone." data-confirm-title="Delete search" data-confirm-variant="danger" data-confirm-ok="Delete">
         <p><b>Delete search</b><span class="hint">The search and all its rows, for good.</span></p>

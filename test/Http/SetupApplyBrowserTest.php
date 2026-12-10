@@ -2,9 +2,9 @@
 
 namespace App\Test\Http;
 
-use App\Lib\Harvester\Domain\{PlanStatus, PlanVersion, Run, RunEvent, RunStage, RunStatus, SearchState, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\{FilePlanVersionRepository, FileRunEventRepository, FileRunRepository};
-use App\Lib\Harvester\Service\RunServiceFactory;
+use App\Lib\Harvester\Domain\{DatasetRow, PlanStatus, PlanVersion, Run, RunEvent, RunStage, RunStatus, SearchState, WorkspaceContext};
+use App\Lib\Harvester\Repository\File\{FilePlanVersionRepository, FileRowRepository, FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Service\{RunService, RunServiceFactory};
 use App\Test\Support\{TestDir, TestServer};
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -12,9 +12,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * Details, Setup in a real headless Chrome against a real server (php -S): summary first, Edit
  * opens just that group's form in place (a bottom sheet on a phone, with no sideways scroll),
- * Cancel puts it back unsaved, and a save while a pass runs opens "Apply this change": its options
- * with From the next pass checked, Stop and start over turning Apply into a danger button, Esc
- * saving nothing, Apply saving with the choice and focus back on the group's Edit.
+ * Cancel puts it back unsaved, a limit saved while a pass runs saves with no question, and a change
+ * that asks (Reading pages) opens "Apply this change": its options with From the next pass checked,
+ * Stop and start over turning Apply into a danger button, Esc saving nothing, Apply saving with the
+ * choice and focus back on the group's Edit. Stop and start over's Apply asks once more, over the
+ * dialog, with Start over's words and the row count: Cancel or Esc there go back to the dialog and
+ * send nothing; only its OK sends the change with apply=restart.
  * Skipped when no Chrome or Chromium binary is installed (or SJ_SKIP_BROWSER is set).
  */
 #[Group('browser')]
@@ -68,7 +71,15 @@ class SetupApplyBrowserTest extends TestCase
         $this->assertStringContainsString('up to 500', $out['cancel']['summary'], $o);
         $this->assertSame('500', $out['reopen']['rows'], $o);
 
-        // Save while the pass runs: the dialog, From the next pass checked and focused.
+        // A limit saved while the pass runs: no question, saved, said in the group and the toast, focus back on its Edit.
+        $this->assertTrue($out['saved'], $o);
+        $this->assertFalse($out['afterLimits']['dialog'], $o);
+        $this->assertStringContainsString('up to 400', $out['afterLimits']['summary'], $o);
+        $this->assertSame('Saved. The search uses them from its next run.', trim($out['afterLimits']['note']), $o);
+        $this->assertSame('Setup saved. The current run keeps its limits. The next decision and the runs after it use the new ones.', trim($out['afterLimits']['toast']), $o);
+        $this->assertTrue($out['afterLimits']['focus'], $o);
+
+        // Reading pages saved while the pass runs: the dialog, From the next pass checked and focused.
         $this->assertTrue($out['asked'], $o);
         $this->assertSame(['next*', 'restart'], $out['dialog']['options'], $o);
         $this->assertSame('Apply', $out['dialog']['ok'], $o);
@@ -80,11 +91,25 @@ class SetupApplyBrowserTest extends TestCase
         $this->assertTrue($out['afterEsc']['sheetOpen'], $o);
         $this->assertFalse($out['savedAfterEsc'], $o);
         // Apply: saved, said in the group, focus back on its Edit.
-        $this->assertTrue($out['saved'], $o);
-        $this->assertStringContainsString('up to 400', $out['afterApply']['summary'], $o);
-        $this->assertSame('Saved. The search uses them from its next run.', trim($out['afterApply']['note']), $o);
+        $this->assertTrue($out['appliedNext'], $o);
+        $this->assertStringContainsString('Off: the listing only', $out['afterApply']['summary'], $o);
+        $this->assertSame('Saved. Applies from the next run.', trim($out['afterApply']['note']), $o);
         $this->assertTrue($out['afterApply']['focus'], $o);
         $this->assertFalse($out['afterApply']['dialog'], $o);
+
+        // Stop and start over: Apply opens Start over's confirm over the dialog, with the rows it deletes, nothing sent yet.
+        $this->assertTrue($out['askedAgain'], $o);
+        $this->assertTrue($out['confirm']['open'] && $out['confirm']['onTop'] && $out['confirm']['dialog'], $o);
+        $this->assertSame(['Stop and start over', 'Delete and start over', true, 0], [$out['confirm']['title'], $out['confirm']['ok'], $out['confirm']['okDanger'], $out['confirm']['posts']], $o);
+        $this->assertStringStartsWith("Start this search over? The 2 rows found, your keep and cut marks, your notes and the run history are deleted. This can't be undone.", $out['confirm']['msg'], $o);
+        // Cancel, or Esc, there: back to the dialog, Stop and start over still chosen, its Apply focused, nothing sent.
+        foreach (['afterConfirmCancel', 'afterConfirmEsc'] as $k) {
+            $this->assertSame(['confirmOpen' => false, 'dialog' => true, 'checked' => 'restart', 'focus' => true], $out[$k], $k . ': ' . $o);
+        }
+        $this->assertSame([0, 0], [$out['postsAfterCancel'], $out['postsAfterEsc']], 'nothing is sent before the OK: ' . $o);
+        // OK: the change goes with apply=restart, once.
+        $this->assertSame([['apply' => 'restart', 'apply_confirmed' => '1', 'group' => 'reading', 'enrich' => 'auto']], $out['restartSent']['posts'], $o);
+        $this->assertFalse($out['restartSent']['dialog'] || $out['restartSent']['confirmOpen'], $o);
 
         // The section nav: a jump scrolls the pane only, the tab row and the nav stay in view, the heading
         // shows below the nav, marked and focused, at both widths.
@@ -115,14 +140,14 @@ class SetupApplyBrowserTest extends TestCase
         $this->assertSame('Stop', $out['stopButton']['text'], $o);
         $this->assertTrue($out['stopButton']['besidePause'] && $out['stopButton']['inView'], $o);
         $this->assertTrue($out['stopConfirm']['open'], $o);
-        $this->assertSame(['Stop this search?', "Nothing has been found yet. It won't run again until you press Find more.", 'Keep running', 'Stop', true, 'running'],
+        $this->assertSame(['Stop this search?', "The 2 rows found so far are kept. It won't run again until you press Find more.", 'Keep running', 'Stop', true, 'running'],
             [$out['stopConfirm']['title'], $out['stopConfirm']['msg'], $out['stopConfirm']['cancel'], $out['stopConfirm']['ok'], $out['stopConfirm']['okDanger'], $out['stopConfirm']['status']],
             'nothing is sent before the confirm: ' . $o);
         $this->assertSame('running', $out['afterKeep'], 'Keep running keeps it running');
         $this->assertSame('done', $out['afterStop']['status'], 'Stop stops it, in place: ' . $o);
     }
 
-    /** A search running its first pass (a live pass, its events fresh), no rows yet. */
+    /** A search running its first pass (a live pass, its events fresh), two rows found so far. */
     private function seed(): string
     {
         $storage = $this->tmp . '/storage';
@@ -138,6 +163,11 @@ class SetupApplyBrowserTest extends TestCase
         (new FileRunRepository($storage . '/runs'))->save($run);
         (new FileRunEventRepository($storage . '/events'))->append(new RunEvent(bin2hex(random_bytes(8)), $run->id, 0, gmdate('Y-m-d\TH:i:s\Z'),
             RunStage::Discover, 'progress', 'search: dentists casablanca', 0.0, ['credits_total' => 5.0]));
+        foreach (['Clinique Atlas', 'Cabinet Nour'] as $name) {
+            $rowId = RunService::newRowId();
+            (new FileRowRepository($storage . '/rows'))->save(new DatasetRow($rowId, $ds->id, 1, ['name' => $name, 'phone' => '+212522000001'],
+                ['host' => 'clinic.example', 'url' => 'https://clinic.example/' . $rowId], [], 80, 'pending', null, $rowId));
+        }
         return $ds->id;
     }
 

@@ -218,6 +218,9 @@ final class RunService
     /** Stop the pass running now, then start over (RunCoordinator::stopAndStartOver): a change saved while it ran, applied from scratch. */
     public function stopAndStartOver(string $id, string $user = 'local'): SearchState { return $this->coordinator->stopAndStartOver($id, $user); }
 
+    /** RunCoordinator::keepCopy: what a wipe is about to delete, kept first. @throws StartOverRefused no_copy */
+    public function keepCopy(string $id, string $by): ?string { return $this->coordinator->keepCopy($id, $by); }
+
     // ─── Rows (Rows) ──────────────────────────────────────────────────────────
 
     /** Row ids sort in arrival order. */

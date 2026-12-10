@@ -1,7 +1,8 @@
 // Drives Details, Setup in headless Chrome against a real server (php -S, started by
 // SetupApplyBrowserTest): Edit opens one group's form in place (a bottom sheet on a phone), Cancel
-// puts it back unsaved, and a save while a pass runs opens "Apply this change", whose Esc saves
-// nothing and whose Apply saves with the choice. Records what the page showed at each step.
+// puts it back unsaved, a limit saved while a pass runs saves with no question, and a change that
+// asks opens "Apply this change", whose Esc saves nothing and whose Apply saves with the choice;
+// Stop and start over asks once more before anything is sent. Records what the page showed at each step.
 // Chrome and the waits: cdp.mjs.
 // Usage: node setup-apply.mjs <chrome> <workbookUrl> <profileDir>
 import { launch, until as waitFor, within } from './cdp.mjs';
@@ -50,25 +51,80 @@ try {
   out.cancel = await js(card);
   await js(`${limits}.querySelector('[data-sgc-edit]').click()`);
   out.reopen = await js(card);
-  // A save while the pass runs asks first; Esc closes it and nothing is saved.
+  // A limit saved while the pass runs: no question, saved, said in the group, focus back on its Edit.
   await js(`(() => { const i = ${limits}.querySelector('input[name="budget[max_rows]"]'); i.value = '400'; ${limits}.querySelector('.sgc-form button[type=submit]').click(); })()`);
+  out.saved = await after(`!!document.querySelector('#sgc-limits .msg.ok')`);
+  out.afterLimits = await js(`({ summary: ${limits}.querySelector('.sum').textContent.replace(/\\s+/g, ' ').trim(), note: ${limits}.querySelector('.msg.ok').textContent,
+    toast: (document.getElementById('sj-toast') || {}).textContent || '',
+    focus: document.activeElement && document.activeElement.hasAttribute('data-sgc-edit') && !!document.activeElement.closest('#sgc-limits'), dialog: !!document.querySelector('#sj-apply [data-apply-form]') })`);
+
+  // Reading pages saved while the pass runs asks first; Esc closes it and nothing is saved.
+  const reading = `document.querySelector('#sgc-reading')`;
+  const pick = (v) => js(`(() => { const r = document.querySelector('#sj-apply input[value=${v}]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  const saveReading = (v) => js(`(() => { const c = ${reading}; if (!c.classList.contains('editing')) c.querySelector('[data-sgc-edit]').click();
+    const r = c.querySelector('input[name=enrich][value=${v}]'); r.checked = true; c.querySelector('.sgc-form button[type=submit]').click(); })()`);
+  await saveReading('off');
   out.asked = await after(`!!document.querySelector('#sj-apply [data-apply-form]')`);
   out.dialog = await js(`({ options: [...document.querySelectorAll('#sj-apply input[name=apply]')].map(i => i.value + (i.checked ? '*' : '')),
     ok: document.querySelector('#sj-apply [data-apply-ok]').textContent, focus: document.activeElement && document.activeElement.value || '' })`);
-  await js(`(() => { const r = document.querySelector('#sj-apply input[value=restart]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await pick('restart');
   out.restartOk = await js(`(() => { const b = document.querySelector('#sj-apply [data-apply-ok]'); return b.textContent + '|' + b.className; })()`);
-  await js(`(() => { const r = document.querySelector('#sj-apply input[value=next]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await pick('next');
   await key('Escape');
   await after(`!document.querySelector('#sj-apply [data-apply-form]')`, 15000);
-  out.afterEsc = await js(`({ dialog: !!document.querySelector('#sj-apply [data-apply-form]'), sheetOpen: window.sjDetails.isOpen(), editing: ${limits}.classList.contains('editing') })`);
-  out.savedAfterEsc = await js(`fetch(location.pathname + '/details/setup', { headers: { 'HX-Request': 'true' } }).then(r => r.text()).then(t => /up to <span class="n">400<\\/span>/.test(t))`);
-  // Apply, From the next pass: saved, the summary says it, focus on the group's Edit.
-  await js(`${limits}.querySelector('.sgc-form button[type=submit]').click()`);
+  out.afterEsc = await js(`({ dialog: !!document.querySelector('#sj-apply [data-apply-form]'), sheetOpen: window.sjDetails.isOpen(), editing: ${reading}.classList.contains('editing') })`);
+  const readingSaved = `fetch(location.pathname + '/details/setup', { headers: { 'HX-Request': 'true' } }).then(r => r.text()).then(t => /<dd>Off: the listing only/.test(t))`;
+  out.savedAfterEsc = await js(readingSaved);
+  // Apply, From the next run: saved, the group says it, focus on its Edit.
+  await saveReading('off');
   await after(`!!document.querySelector('#sj-apply [data-apply-form]')`);
   await js(`document.querySelector('#sj-apply [data-apply-ok]').click()`);
-  out.saved = await after(`!!document.querySelector('#sgc-limits .msg.ok')`);
-  out.afterApply = await js(`({ summary: ${limits}.querySelector('.sum').textContent.replace(/\\s+/g, ' ').trim(), note: ${limits}.querySelector('.msg.ok').textContent,
-    focus: document.activeElement && document.activeElement.hasAttribute('data-sgc-edit') && !!document.activeElement.closest('#sgc-limits'), dialog: !!document.querySelector('#sj-apply [data-apply-form]') })`);
+  out.appliedNext = await after(`!!document.querySelector('#sgc-reading .msg.ok')`);
+  out.afterApply = await js(`({ summary: ${reading}.querySelector('.sum').textContent.replace(/\\s+/g, ' ').trim(), note: ${reading}.querySelector('.msg.ok').textContent,
+    focus: document.activeElement && document.activeElement.hasAttribute('data-sgc-edit') && !!document.activeElement.closest('#sgc-reading'), dialog: !!document.querySelector('#sj-apply [data-apply-form]') })`);
+
+  // Stop and start over: Apply asks once more, over the dialog, with Start over's words and its row count. Every save the
+  // page sends from here is recorded (htmx:configRequest); once held, it is recorded and not sent, so the search runs on.
+  await js(`(() => { window.__posts = []; window.__hold = false;
+    document.addEventListener('htmx:configRequest', e => { const d = e.detail; if ((d.verb || '').toLowerCase() !== 'post' || !/\\/settings$/.test(d.path || '')) return;
+      const f = d.formData, v = (k) => f ? f.get(k) : d.parameters[k];
+      window.__posts.push({ apply: v('apply'), apply_confirmed: v('apply_confirmed'), group: v('group'), enrich: v('enrich') });
+      if (window.__hold) { e.preventDefault(); d.elt.querySelectorAll('input[type=hidden][name=apply], input[type=hidden][name=apply_confirmed]').forEach(i => i.remove()); } }); })()`);
+  await saveReading('auto');
+  out.askedAgain = await after(`!!document.querySelector('#sj-apply [data-apply-form]')`);
+  await js(`window.__posts = []`);   // the save that asked
+  await pick('restart');
+  const confirmShown = `(() => { const o = document.getElementById('sj-confirm'), r = o.querySelector('.modal').getBoundingClientRect();
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + 12);
+    return { open: !o.hidden, title: document.getElementById('sj-confirm-title').textContent, msg: document.getElementById('sj-confirm-msg').textContent,
+      ok: document.getElementById('sj-confirm-ok').textContent, okDanger: document.getElementById('sj-confirm-ok').classList.contains('danger'),
+      onTop: !!at && !!at.closest('#sj-confirm'), dialog: !!document.querySelector('#sj-apply [data-apply-form]'), posts: window.__posts.length }; })()`;
+  const afterConfirm = `({ confirmOpen: !document.getElementById('sj-confirm').hidden, dialog: !!document.querySelector('#sj-apply [data-apply-form]'),
+    checked: (document.querySelector('#sj-apply input[name=apply]:checked') || {}).value || '', focus: !!document.activeElement && document.activeElement.hasAttribute('data-apply-ok') })`;
+  await js(`document.querySelector('#sj-apply [data-apply-ok]').click()`);
+  await after(`!document.getElementById('sj-confirm').hidden`, 15000);
+  out.confirm = await js(confirmShown);
+  // Cancel: back to the dialog, nothing sent.
+  await js(`document.getElementById('sj-confirm-cancel').click()`);
+  await after(`document.getElementById('sj-confirm').hidden`, 15000);
+  await sleep(600);   // a window to watch for a save that must not be sent
+  out.afterConfirmCancel = await js(afterConfirm);
+  out.postsAfterCancel = await js(`window.__posts.length`);
+  // Esc on the confirm: the same, the dialog stays.
+  await js(`document.querySelector('#sj-apply [data-apply-ok]').click()`);
+  await after(`!document.getElementById('sj-confirm').hidden`, 15000);
+  await key('Escape');
+  await after(`document.getElementById('sj-confirm').hidden`, 15000);
+  await sleep(600);
+  out.afterConfirmEsc = await js(afterConfirm);
+  out.postsAfterEsc = await js(`window.__posts.length`);
+  // OK: the change is sent with apply=restart and apply_confirmed=1 (held here: the search's start over itself is the server tests').
+  await js(`window.__hold = true; document.querySelector('#sj-apply [data-apply-ok]').click()`);
+  await after(`!document.getElementById('sj-confirm').hidden`, 15000);
+  await js(`document.getElementById('sj-confirm-ok').click()`);
+  await until(`window.__posts.length > 0`, 15000);
+  out.restartSent = await js(`({ posts: window.__posts, dialog: !!document.querySelector('#sj-apply [data-apply-form]'), confirmOpen: !document.getElementById('sj-confirm').hidden })`);
+  await js(`window.__hold = false`);
 
   // The section nav: each jump scrolls the pane only; the tab row and the nav stay in view, the
   // section's heading shows below the nav, the nav marks it and the focus is on it.

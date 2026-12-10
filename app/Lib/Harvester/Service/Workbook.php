@@ -535,11 +535,15 @@ final class Workbook
     /**
      * What "Stop and start over with it" deletes and costs (Apply this change), while a pass runs:
      * the rows found so far (cut ones aside) and the first pass's estimate, as Start over says them.
+     * [the option's warning, the confirm asked once Apply is pressed (Start over's own)].
+     *
+     * @return array{0: string, 1: string}
      */
-    public function restartWarning(string $datasetId): string
+    public function restartWords(string $datasetId): array
     {
         $found = count(array_filter($this->svc->rows($datasetId, ['includeCut' => true]), static fn(DatasetRow $r): bool => $r->reviewState !== 'cut'));
-        return SearchCopy::startOverWarning($found, $this->firstPassCredits($datasetId));
+        $credits = $this->firstPassCredits($datasetId);
+        return [SearchCopy::startOverWarning($found, $credits), SearchCopy::startOverConfirm($found, $credits)];
     }
 
     /** A new search's first pass, in credits (hosted: scraping plus AI as one number); null when not estimated. */

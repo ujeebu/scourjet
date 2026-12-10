@@ -388,9 +388,9 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $id = $this->seed(['status' => 'running']);
         $this->addRun($id, 1, 'x', RunStatus::Running);   // saving is allowed while a pass runs
 
-        // While a pass runs a change asks how to apply it first (ApplyChangeTest); From the next pass here.
-        $this->htmx('POST', '/datasets/' . $id . '/settings', ['budget' => ['max_rows' => '250']])->assertOk()->assertSee('Apply this change');
-        $this->assertArrayNotHasKey('max_rows', $this->budget($id), 'nothing saved before the choice');
+        // A limit saved while a pass runs never asks how to apply it (ApplyChangeTest): it saves as From the next pass does.
+        $this->htmx('POST', '/datasets/' . $id . '/settings', ['budget' => ['max_rows' => '250']])->assertOk()->assertDontSee('Apply this change');
+        $this->assertSame(250, $this->budget($id)['max_rows'] ?? null, 'saved with no question');
         $this->htmx('POST', '/datasets/' . $id . '/settings', ['apply' => 'next', 'budget' => [
             'max_rows' => '250', 'credits' => '2000', 'max_credits_monthly' => '5000', 'max_cycles' => '6',
             'llm_budget_monthly_usd' => '12.5', 'ask_minutes' => '10',

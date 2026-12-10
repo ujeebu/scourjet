@@ -30,6 +30,7 @@ use App\Lib\Share\ShareStore;
  *   cancel/<run>.cancel                   each run's stop flag
  *   ai-tally/<run>.usd                    each run's AI dollars so far
  *   crawl/jobs/<id>--<host>--<fp>.json    its crawl jobs (their addresses, patterns and words)
+ *   start-over/<id>/                      the copies its Start overs kept (StartOverCopies)
  *   assist/limits/search_{h,d}-<sha256>.json  its message counts (the hash of its id)
  *   locks/{search,record,change}-<id>.lock, locks/ai-<kind>-<id>.lock  its locks, once let go
  *
@@ -55,6 +56,7 @@ final class SearchPurge
         'datasets/%s.json', 'datasets/%s.json.lock', 'rows/%s', 'plans/%s', 'steering/%s.steering.json', 'steering/%s.steering.json.lock',
         'frontier/%s.json', 'frontier/%s.json.lock', 'engine-v2/%s.json', 'engine-v2/%s.json.lock', 'cache/%s', 'llm-log/%s', 'refresh/%s',
         'events/' . PlanningLog::PREFIX . '%s.events.jsonl', 'events/' . AssistLog::PREFIX . '%s.events.jsonl', '%s.plan.log',
+        StartOverCopies::DIR . '/%s',
     ];
 
     /** The files each of its runs' ids names (%s: the run's id). */
@@ -320,7 +322,7 @@ final class SearchPurge
      * A file, a link or a whole folder deleted (or, $dryRun, counted), never above the storage: a link is removed as a link,
      * a folder's links too, never followed. @return array{0: int, 1: int} files and bytes
      */
-    private function remove(string $path, bool $dryRun): array
+    public function remove(string $path, bool $dryRun): array
     {
         if (!str_starts_with($path, $this->root . '/') || str_contains(substr($path, strlen($this->root)), '/../')) { return [0, 0]; }
         if (is_link($path) || is_file($path)) {

@@ -10,7 +10,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The daily retention sweep on fixture files with a fake clock (Sunday 29 November 2026, 12:00 UTC): saved pages go 30 days
  * after they were read in a search that never runs again, AI recordings past 90 days, share copies once their link expired
- * (or was revoked), what a deleted search left, and runs' worker logs past 8 weeks; the rest stays. Once a day, a dry run deletes nothing, and the log line
+ * (or was revoked), what a deleted search left, runs' worker logs past 8 weeks, and the copies Start over kept past 30
+ * days; the rest stays. Once a day, a dry run deletes nothing, and the log line
  * says counts and bytes only.
  */
 final class RetentionSweepTest extends TestCase
@@ -198,6 +199,43 @@ final class RetentionSweepTest extends TestCase
         $this->assertSame(56, RetentionSweep::LOG_DAYS, 'the privacy notice: application logs, 8 weeks');
     }
 
+    public function test_start_over_copies_go_30_days_after_they_were_made_and_a_newer_one_stays(): void
+    {
+        $this->search(self::A);
+        $stamp = fn(float $daysAgo): string => gmdate('Ymd\THis\Z', (int) round($this->now - $daysAgo * self::DAY));
+        $old = $this->dir . '/start-over/' . self::A . '/' . $stamp(31);
+        $young = $this->dir . '/start-over/' . self::A . '/' . $stamp(29);
+        $this->file('start-over/' . self::A . '/' . $stamp(31) . '/rows/' . self::A . '/r1.json', 100, 31);
+        $this->file('start-over/' . self::A . '/' . $stamp(31) . '/labels/default.jsonl', 50, 31);
+        $this->file('start-over/' . self::A . '/' . $stamp(29) . '/rows/' . self::A . '/r1.json', 70, 29);
+        // Not named as a copy is: never looked at, whatever its age.
+        $odd = $this->file('start-over/' . self::A . '/notes/readme.txt', 10, 400);
+        // Copies on their way (keep() renames them once complete): one begun 2 days ago was left by a copy that died and goes,
+        // one begun an hour ago may still be written and stays.
+        $part = fn(float $daysAgo, string $hex): string => '.' . $stamp($daysAgo) . '-' . $hex . '.part';
+        $this->file('start-over/' . self::A . '/' . $part(2, '0a1b2c3d') . '/rows/' . self::A . '/r1.json', 30, 2);
+        $writing = $this->dir . '/start-over/' . self::A . '/' . $part(1 / 24, '4e5f6a7b');
+        $this->file('start-over/' . self::A . '/' . $part(1 / 24, '4e5f6a7b') . '/rows/' . self::A . '/r1.json', 20, 1 / 24);
+
+        $dry = $this->sweep()->run(true);
+        $this->assertSame(['copies' => 1, 'files' => 3, 'bytes' => 180], $dry['start_over'], 'the dead one counted in files, not as a copy');
+        $this->assertDirectoryExists($old, 'a dry run deletes nothing');
+        $r = $this->sweep()->run();
+        $this->assertSame($dry['start_over'], $r['start_over']);
+        $this->assertDirectoryDoesNotExist($old, 'made 31 days ago: deleted');
+        $this->assertDirectoryDoesNotExist($this->dir . '/start-over/' . self::A . '/' . $part(2, '0a1b2c3d'), 'left by a copy that died');
+        $this->assertDirectoryExists($writing, 'still being written');
+        $this->assertDirectoryExists($young, 'made 29 days ago: a day left');
+        $this->assertFileExists($young . '/rows/' . self::A . '/r1.json');
+        $this->assertFileExists($odd);
+        $this->assertStringContainsString('start over copies 1 (3 file(s), 0.0 MB)', RetentionSweep::said($r));
+
+        // The last copy of a search gone: its folder goes with it.
+        $this->sweep(false, $this->now + 2 * self::DAY)->run();
+        $this->assertDirectoryDoesNotExist($young);
+        $this->assertDirectoryExists($this->dir . '/start-over/' . self::A, 'still holds a folder that is not a copy');
+    }
+
     public function test_once_a_day_and_its_log_line_says_counts_and_bytes_only(): void
     {
         $this->search(self::A);
@@ -207,7 +245,7 @@ final class RetentionSweepTest extends TestCase
         $this->assertNull($this->sweep(false, $this->now + 3600)->daily(), 'not again within the day');
         $this->assertNotNull($this->sweep(false, $this->now + 23 * 3600)->daily());
         $line = RetentionSweep::said($first);
-        $this->assertSame("retention sweep removed: saved pages 1 file(s), 2.0 MB, in 1 search(es); AI recordings 0 file(s), 0.0 MB; share links 0 (0 file(s), 0.0 MB); deleted searches' files 0 file(s), 0.0 MB, of 0 search(es), with 0 mark(s) and 0 notification(s); worker logs 0 file(s), 0.0 MB", $line);
+        $this->assertSame("retention sweep removed: saved pages 1 file(s), 2.0 MB, in 1 search(es); AI recordings 0 file(s), 0.0 MB; share links 0 (0 file(s), 0.0 MB); deleted searches' files 0 file(s), 0.0 MB, of 0 search(es), with 0 mark(s) and 0 notification(s); worker logs 0 file(s), 0.0 MB; start over copies 0 (0 file(s), 0.0 MB)", $line);
         $this->assertStringNotContainsString(self::A, $line, 'no search is named');
         $this->assertStringStartsWith('retention sweep (dry run, nothing deleted) would remove:', RetentionSweep::said($first, true));
     }

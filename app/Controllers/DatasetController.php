@@ -501,34 +501,54 @@ class DatasetController extends AppController
     /**
      * While a pass runs, a change saved from a page (HTMX) without a choice is not saved yet: the
      * answer is the "Apply this change" dialog (into #sj-apply), with the options the engine has for
-     * $kind (ApplyChange). Null when there is nothing to ask: no pass runs, the choice came with
-     * the save, or the request is a plain form post (which saves as From the next pass does).
+     * $kind (ApplyChange). Null when there is nothing to ask: $kind has no option but From the next
+     * pass (ApplyChange::asks), no pass runs, the choice came with the save, or the request is a
+     * plain form post; each then saves as From the next pass does. Stop and start over carries Start
+     * over's confirm (its row count), asked once more when Apply is pressed (sj.js): it deletes them.
+     * A restart posted without that question's OK never gets here: aChange refuses it (staleRestart).
      */
     private function askApply(\App\Lib\Harvester\Service\RunService $svc, string $id, string $kind): ?string
     {
-        if (!$this->isHtmx() || ApplyChange::posted($_POST) !== '' || !$this->passRuns($svc, $id)) { return null; }
+        if (!ApplyChange::asks($kind) || !$this->isHtmx() || ApplyChange::posted($_POST) !== '' || !$this->passRuns($svc, $id)) { return null; }
         $passes = (int) ($svc->getDataset($id)->search['passes'] ?? 0);
+        [$warning, $confirm] = ApplyChange::offersRestart($kind) ? (new Workbook($svc))->restartWords($id) : ['', ''];
         $this->header('HX-Retarget', '#sj-apply');
         $this->header('HX-Reswap', 'innerHTML');
         http_response_code(200);
         return (string) $this->renderPartial('_apply_change', [
-            'options' => ApplyChange::options($kind, (new Workbook($svc))->restartWarning($id)),
+            'options' => ApplyChange::options($kind, $warning, $confirm),
             'passN'   => (int) (($svc->runs($id)[0] ?? null)?->cycle ?? $passes + 1),   // the current run, by its number on screen
         ], false);
     }
 
     /**
+     * A restart posted without the OK of Start over's second question (ApplyChange::CONFIRMED) comes from a page whose
+     * script predates that question, a tab opened before the deploy: with it, Stop and start over would wipe in one click.
+     * Nothing is saved. HTMX reloads the page (HX-Refresh), which loads the script that asks; a plain post goes back to the
+     * search with the reason.
+     */
+    private function staleRestart(string $id): string
+    {
+        if (!$this->isHtmx()) { return $this->redirectTo('/datasets/' . rawurlencode($id) . '?err=stale_page'); }
+        $this->header('HX-Refresh', 'true');
+        http_response_code(200);
+        return '';
+    }
+
+    /**
      * What the choice asks for, once the change is saved. restart: Stop, then Start over (its
      * plan-ready card next), as one step; the page reloads onto it. existing: the rows found so far
-     * (ApplyChange: a new column's fill, a steering note's rules). next: limits are taken by the
-     * search running now from its next pass. Returns a message for the person ('' when there is
+     * (ApplyChange: a new column's fill, a steering note's rules). next, or no choice: limits are
+     * taken by the search running now from its next pass (a limit change never asks, and a plain
+     * form post has no choice either). Only a choice $kind offers counts (ApplyChange::chosen): a
+     * restart posted for a limit deletes nothing. Returns a message for the person ('' when there is
      * nothing to add) and, for restart, sends HX-Redirect; an error code in $err.
      *
      * @param array{field?: string, limits?: list<string>} $ctx
      */
     private function applyChoice(\App\Lib\Harvester\Service\RunService $svc, string $id, string $kind, array $ctx, string &$err = ''): string
     {
-        $choice = ApplyChange::posted($_POST);
+        $choice = ApplyChange::chosen($_POST, $kind);
         $loop = $svc->searchLoop();
         if ($choice === ApplyChange::RESTART) {
             if (\App\Lib\Edition\Extensions::operations()->readinessRefuse('start over ' . $id)) { $err = 'unavailable'; return ''; }
@@ -538,7 +558,8 @@ class DatasetController extends AppController
                 $svc->reapStaleRuns($id);
                 $svc->stopAndStartOver($id, $this->markUser());
             } catch (\App\Lib\Harvester\Service\StartOverRefused $e) {
-                $err = $e->reason === 'running' ? 'start_over_running' : 'start_over_plan';
+                // No copy: the run was stopped first and the change is saved; only the wipe was refused. Said so.
+                $err = $e->reason === 'no_copy' ? 'start_over_copy_stopped' : $e->code();
                 return '';
             } catch (\Throwable $e) {
                 error_log('SJ stop and start over failed for ' . $id . ': ' . $e::class . ': ' . $e->getMessage());
@@ -565,8 +586,12 @@ class DatasetController extends AppController
                 : ($n === 1 ? '1 row found so far is cut by it. Put it back from Cut rows if it should stay.'
                 : number_format($n) . ' rows found so far are cut by it. Put any back from Cut rows.');
         }
-        if ($choice === ApplyChange::NEXT && $kind === 'limits' && ($ctx['limits'] ?? []) !== [] && $loop !== null) {
+        if (($choice === ApplyChange::NEXT || $choice === '') && $kind === 'limits' && ($ctx['limits'] ?? []) !== [] && $loop !== null) {
             $loop->adoptLimits($id, $ctx['limits']);
+        }
+        // A kind that no longer asks (a limit, a removed column, a duplicate rule) says what From the next pass does while a pass runs.
+        if (!ApplyChange::asks($kind) && $this->passRuns($svc, $id)) {
+            return ($kind === 'remove' ? 'Column removed.' : 'Setup saved.') . ' ' . ApplyChange::nextLine($kind);
         }
         return '';
     }
@@ -645,7 +670,9 @@ class DatasetController extends AppController
             } elseif (($ask = $this->askApply($svc, $id, 'steer')) !== null) {
                 // asked first: "Apply this change"
             } else {
-                $restart = ApplyChange::posted($_POST) === ApplyChange::RESTART;
+                // A note offers no Stop and start over (ApplyChange: the next run reads it in full), so a restart posted with
+                // one is no restart and this stays false; the reading against an empty profile below is kept for a kind that does.
+                $restart = ApplyChange::chosen($_POST, 'steer') === ApplyChange::RESTART;
                 $profile = null;
                 if ($beforeRead !== null) { $beforeRead(); }
                 try {
@@ -1156,6 +1183,8 @@ class DatasetController extends AppController
     {
         $svc = RunServiceProvider::resolve();
         $this->requireDataset($svc, $id);
+        // Every save that can carry Stop and start over comes through here: one posted without its second OK saves nothing.
+        if (ApplyChange::unconfirmedRestart($_POST)) { return $this->staleRestart($id); }
         return $this->oneChange($svc, $id, $action, $kind);
     }
 
@@ -1733,7 +1762,7 @@ class DatasetController extends AppController
             try {
                 $svc->startOver($id, $this->markUser());
             } catch (\App\Lib\Harvester\Service\StartOverRefused $e) {
-                $err = $e->reason === 'running' ? 'start_over_running' : 'start_over_plan';
+                $err = $e->code();
             } catch (\Throwable $e) {
                 error_log('SJ start over failed for ' . $id . ': ' . $e::class . ': ' . $e->getMessage());
                 $err = 'search';
@@ -2390,6 +2419,9 @@ class DatasetController extends AppController
         if ($this->llmBudgetReached($svc)) { return $this->redirectTo($back . '?err=llm_budget'); }
         if ($this->datasetLlmBudgetReached($svc, $dsId)) { return $this->redirectTo($back . '?err=llm_budget_project'); }
         if (!empty($_POST['clear_data'])) {
+            // The rows are kept first, as Start over keeps them (StartOverCopies): no copy, nothing cleared and no run.
+            try { $svc->keepCopy($dsId, 'Approve and run'); }
+            catch (\App\Lib\Harvester\Service\StartOverRefused) { return $this->redirectTo($back . '?err=clear_copy'); }
             try { $svc->clearRows($dsId); } catch (\Throwable $e) {}
         }
         try {

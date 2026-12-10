@@ -66,6 +66,8 @@ final class RunCoordinator
         private readonly ?Retention\SearchPurge $purge = null,
         /** Called with a search about to be deleted and its runs, once it is stopped (its usage kept: Usage\DeletedSearches). */
         private readonly ?\Closure $beforeDelete = null,
+        /** Where Start over keeps a copy of what it deletes before it deletes it (file-backed); null: no copy (in-memory tests). */
+        private readonly ?Retention\StartOverCopies $startOverCopies = null,
     ) {
         $this->finalizer = new PassFinalizer($runs, $records, $notifier);
         $this->knowledge = $hostKnowledge instanceof KnowledgeScope ? $hostKnowledge : KnowledgeScope::single($hostKnowledge);
@@ -161,6 +163,10 @@ final class RunCoordinator
      *
      * Under the search lock, so no pass can start in between. Refused (StartOverRefused, nothing
      * deleted) while a pass is running or planning, or when there is no approved plan.
+     *
+     * What it deletes is kept first (Retention\StartOverCopies: the search's files with its rows, runs
+     * and their events, notes and messages, and its lines of the workspace's marks), so a wrong click
+     * can be put back by hand: a copy that cannot be made refuses it (no_copy), with nothing deleted.
      */
     public function startOver(string $datasetId, string $user = 'local'): SearchState
     {
@@ -178,6 +184,7 @@ final class RunCoordinator
             if ($this->plans->approvedPlan($datasetId) === null) {
                 throw new StartOverRefused('no_plan');
             }
+            $this->keepCopy($datasetId, 'Start over');
 
             // A search made over the API keeps its money limits across the start over (its hold, a paid run's no_approvals, and
             // what its spend ceiling leaves after what was spent): read before its state is wiped.
@@ -203,6 +210,25 @@ final class RunCoordinator
                 + (is_array($p) && !isset($p['pass']) ? ['planning' => $p] : [])
                 + (is_array($stats['planning_ai'] ?? null) ? ['planning_ai' => $stats['planning_ai']] : [])]);
             return $loop->begin($datasetId, $carried, false, true);   // the person's start: the plan-ready card first (a held one: its decision)
+        });
+    }
+
+    /**
+     * What a wipe is about to delete (Start over, Approve and run with clear_data), kept first in Retention\StartOverCopies,
+     * under the search lock as Start over's other steps are; $by names the action in the copy's README. Returns the copy's
+     * folder, null when this service keeps none (in-memory tests).
+     * @throws StartOverRefused no_copy: the copy could not be made, so the wipe must not run
+     */
+    public function keepCopy(string $datasetId, string $by): ?string
+    {
+        if ($this->startOverCopies === null) { return null; }
+        return SearchLoop::withLockOf($this->searchLoop, $datasetId, function () use ($datasetId, $by): string {
+            try {
+                return $this->startOverCopies->keep($datasetId, $this->records->get($datasetId)->workspaceId, $by);
+            } catch (\Throwable $e) {
+                error_log('SJ ' . $by . ' of ' . $datasetId . ' refused, its copy could not be kept: ' . $e::class . ': ' . $e->getMessage());
+                throw new StartOverRefused('no_copy');
+            }
         });
     }
 

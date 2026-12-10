@@ -53,6 +53,10 @@ final class DatasetErrors
             'start_over_plan' => "This search has no plan to run again yet, so it can't start over.",
             // Self-hosted: an update is going on (LocalGate, maintenance mode); nothing new starts until it is done.
             'maintenance' => \App\Lib\Local\Maintenance::MESSAGE,
+            'start_over_copy' => "Start over could not keep a copy of what it deletes, so it did not run and nothing was deleted. Try again in a moment.",
+            'start_over_copy_stopped' => 'Start over could not keep a copy of what it deletes, so nothing was deleted. Your change is saved and the run is stopped.',
+            'clear_copy' => 'A copy of the rows could not be kept before clearing them, so nothing was deleted and the run did not start. Try again in a moment.',
+            'stale_page' => 'This page is out of date. Reload it and try again.',
             default => '',
         };
     }

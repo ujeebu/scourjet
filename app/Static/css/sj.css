@@ -993,7 +993,8 @@ details.rm[open] { flex-basis: 100%; }
 .grid col.actc { width: 74px; }
 /* A partly confirmed row's three marks (✎, Confirm, Cut), on the views that show it (wb-filters.js: data-has-partly). */
 #workbook[data-has-partly]:not([data-view-now="confirmed"]):not([data-view-now="cut"]) .grid col.actc { width: 92px; }
-.confirm-wrap { z-index: 1000; }
+/* Above Apply this change (z-index 1000, later in the page): Stop and start over's confirm opens over that dialog. */
+.confirm-wrap { z-index: 1001; }
 .confirm h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
 .confirm p { margin: 0 0 20px; color: var(--ink-2); }
 .onboard-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin: 0 max(28px, env(safe-area-inset-left, 0px)); padding: 8px 10px 8px 16px; border: var(--b); border-radius: 14px; background: var(--paper); font-size: 13px; }
