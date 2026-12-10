@@ -60,6 +60,16 @@ class SearchesController extends AppController
      * POST body). Used by the refusals here and by HostedGate's refusal of a start the balance can't cover.
      * @param array<string,mixed> $post
      */
+    /**
+     * Whether the home form's $k field (max_rows, ask_credits) asks for no limit: sent, with no figure in it (emptied, or a word
+     * such as "no limit"). A form that did not send the field keeps the default.
+     * @param array<string, mixed> $limits
+     */
+    public static function noLimit(array $limits, string $k): bool
+    {
+        return array_key_exists($k, $limits) && is_scalar($limits[$k]) && preg_match('/[1-9]/', (string) $limits[$k]) !== 1;
+    }
+
     public static function backUrl(string $error, array $post): string
     {
         $q = ['error' => $error];
@@ -68,7 +78,7 @@ class SearchesController extends AppController
         $limits = is_array($post['limits'] ?? null) ? $post['limits'] : [];
         foreach (['max_rows', 'ask_credits'] as $k) {
             $n = (int) preg_replace('/[^\d]/', '', (string) ($limits[$k] ?? ''));
-            if ($n > 0) { $q[$k] = $n; }
+            if ($n > 0) { $q[$k] = $n; } elseif (self::noLimit($limits, $k)) { $q[$k] = 'none'; }
         }
         $seconds = self::postedSeconds($limits);
         if (is_int($seconds) && $seconds !== \App\Lib\Harvester\Domain\TimeLimit::DEFAULT_SECONDS) { $q['max_seconds'] = $seconds; }
@@ -134,6 +144,8 @@ class SearchesController extends AppController
         foreach (['max_rows', 'ask_credits'] as $k) {
             $n = (int) preg_replace('/[^\d]/', '', (string) ($posted[$k] ?? ''));
             if ($n > 0) { $limits[$k] = $n; }
+            // The field emptied (or "no limit" typed): that limit lifted (SearchState::NO_ROW_LIMIT, NO_CREDIT_LIMIT); time never is.
+            elseif (self::noLimit($posted, $k)) { $limits[$k === 'max_rows' ? \App\Lib\Harvester\Domain\SearchState::NO_ROW_LIMIT : \App\Lib\Harvester\Domain\SearchState::NO_CREDIT_LIMIT] = true; }
         }
         // The run's time limit ("Stop after"): refused when it cannot be read or is not from a minute to 72 hours, as the API
         // refuses it; saved (marked as set: TimeLimit::onBudget) only when it is not the default, so a search left at the

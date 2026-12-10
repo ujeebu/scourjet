@@ -106,6 +106,20 @@ final class Workbook
     }
 
     /**
+     * True when every column of $columns has a value its page showed (an unverified value never makes a row complete): the
+     * grid row's `complete`, without building the row (the counts and the feed ask it of every row on each read).
+     *
+     * @param list<string> $columns all schema columns
+     */
+    public static function complete(DatasetRow $r, array $columns): bool
+    {
+        foreach ($columns as $c) {
+            if (self::cell($r->fields[$c] ?? null) === '' || !RowPages::isVerified($r, $c)) { return false; }
+        }
+        return true;
+    }
+
+    /**
      * One grid row as plain strings: the stream's `rows` payload and the `_grid_row` input.
      *
      * Hidden columns are left out of `cells` but still count toward `complete`.
@@ -127,11 +141,9 @@ final class Workbook
         $cells = [];
         $cellSources = [];
         $cellFlags = [];
-        $complete = true;
+        $complete = self::complete($r, $columns);
         foreach ($columns as $c) {
             $v = self::cell($r->fields[$c] ?? null);
-            // An unverified value (its page did not show it) never makes a row complete.
-            if ($v === '' || !RowPages::isVerified($r, $c)) { $complete = false; }
             if (!in_array($c, $hidden, true)) {
                 $cells[] = $v;
                 $behind = $v === '' ? [] : array_filter((array) ($r->fieldSources[$c] ?? []),
@@ -623,7 +635,7 @@ final class Workbook
         $price = (string) ($spend['nextPrice'] ?? '');
         // The rows it divides by: what this search's runs measured, else the plan's guess, never more than are still wanted,
         // and of the share of the work the run reads before its time limit (Estimates: to_finish.in_time, 1 for all of it).
-        $maxRows = (int) ($s->limits['max_rows'] ?? 0);
+        $maxRows = (int) (SearchState::rowLimit($s->limits) ?? 0);   // 0: lifted (SearchState::NO_ROW_LIMIT)
         $wanted = $maxRows > 0 ? max(0, $maxRows - $found) : null;
         $share = max(0.0, min(1.0, (float) ($p['to_finish']['in_time'] ?? 1.0)));
         $supply = Spend\ExpectedRows::of((array) ($plan?->feasibility['supplyRange'] ?? []), Spend\ExpectedRows::measured($runs, $summary),
@@ -687,8 +699,9 @@ final class Workbook
         $l = SearchLoop::budgeted($s->limits);
         try { $spent = (float) ($this->svc->searchLoop()?->limitCredits($ds)->spent($ds, $s) ?? $s->credits); } catch (\Throwable) { $spent = $s->credits; }
         return [
-            'rows'    => [(int) ($s->kept ?? $s->rows), (int) ($l['max_rows'] ?? 0)],
-            'credits' => [$spent, (int) ($l['ask_credits'] ?? $l['max_credits'] ?? 0)],
+            // A limit the person lifted has no gauge (0: the command center leaves it out); time always has one.
+            'rows'    => [(int) ($s->kept ?? $s->rows), (int) (SearchState::rowLimit($l) ?? 0)],
+            'credits' => [$spent, SearchState::creditsLimited($l) ? (int) ($l['ask_credits'] ?? $l['max_credits'] ?? 0) : 0],
             'time'    => [$elapsed, (int) ($l['max_seconds'] ?? 0)],
         ];
     }
@@ -815,7 +828,7 @@ final class Workbook
             $count++;
             if (is_scalar($r->fields[$identity] ?? null) && ($k = \App\Lib\Harvester\Campaign\LeadBook::key((string) $r->fields[$identity])) !== '') { $named[$k] = true; }
             $isConfirmed = RowConfirmation::confirmed($r);
-            $isComplete = self::gridRow($r, $columns)['complete'];
+            $isComplete = self::complete($r, $columns);
             if ($isConfirmed) { $confirmed++; }
             if ($isComplete) { $complete++; }
             if ($isComplete && $isConfirmed) { $completeConfirmed++; }

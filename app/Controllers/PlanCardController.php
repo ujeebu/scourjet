@@ -153,7 +153,7 @@ class PlanCardController extends AppController
     private static function typed(string $part): array
     {
         $keys = ['row' => ['kind', 'criteria'], 'columns' => ['name'], 'where' => ['where'], 'sites' => ['text'], 'searches' => ['text'], 'change' => ['text'],
-            'assumed' => ['id', 'other'], 'time' => ['time', 'unit']][$part] ?? [];
+            'assumed' => ['id', 'other'], 'time' => ['time', 'unit'], 'credits' => ['credits']][$part] ?? [];
         $out = [];
         foreach ($keys as $k) { $out[$k] = mb_substr(is_scalar($_POST[$k] ?? null) ? (string) $_POST[$k] : '', 0, \App\Lib\Harvester\Understanding\Assignment::MAX_CRITERIA); }
         return $out;
@@ -195,9 +195,16 @@ class PlanCardController extends AppController
                 return ['', $where === '' ? 'It searches anywhere now.' : 'Saved where it searches.'];
 
             case 'rows':
+                // No limit (SearchState::NO_ROW_LIMIT): the figure saved stays under it, for when a limit is set again.
+                $lift = \App\Lib\Harvester\Domain\SearchState::NO_ROW_LIMIT;
+                if ((string) ($_POST['no_limit'] ?? '') === '1') {
+                    $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget, [$lift => true])]);
+                    $svc->searchLoop()?->adoptLimits($id, ['max_rows']);
+                    return ['', 'Saved: no row limit.'];
+                }
                 $rows = (int) $text('rows', 10);
-                if ($rows < 1 || $rows > self::MAX_ROWS) { return ['Give a number of rows from 1 to ' . number_format(self::MAX_ROWS) . '.', '']; }
-                $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget, ['max_rows' => $rows])]);
+                if ($rows < 1 || $rows > self::MAX_ROWS) { return ['Give a number of rows from 1 to ' . number_format(self::MAX_ROWS) . ', or pick No limit.', '']; }
+                $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace(array_diff_key($d->budget, [$lift => true]), ['max_rows' => $rows])]);
                 $svc->searchLoop()?->adoptLimits($id, ['max_rows']);
                 return ['', 'Saved how many rows.'];
 
@@ -205,14 +212,22 @@ class PlanCardController extends AppController
                 return $this->time($svc, $id);
 
             case 'credits':
-                // The limit finishing takes (Workbook::creditStop), raised at one click: the credit limit, and the "ask me past"
-                // limit with it when it was lower, so the runs finishing takes go on without asking again before it.
-                $credits = (int) $text('credits', 12);
-                if ($credits < 1 || $credits > self::MAX_CREDITS) { return ['Give a credit limit from 1 to ' . number_format(self::MAX_CREDITS) . '.', '']; }
-                $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget,
-                    ['max_credits' => $credits, 'ask_credits' => max((int) ($d->budget['ask_credits'] ?? 0), $credits)])]);
+                // The credit limit line (a figure, or No limit: SearchState::NO_CREDIT_LIMIT, the figure kept under it), and the
+                // limit finishing takes raised at one click (Workbook::creditStop): the credit limit and the "ask me past" limit
+                // with it when it was lower, so the runs finishing takes go on without asking again before it.
+                $lift = \App\Lib\Harvester\Domain\SearchState::NO_CREDIT_LIMIT;
+                if ((string) ($_POST['no_limit'] ?? '') === '1') {
+                    $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace($d->budget, [$lift => true])]);
+                    $svc->searchLoop()?->adoptLimits($id, ['max_credits', 'ask_credits']);
+                    return ['', 'Saved: no credit limit. It still stops at your plan\'s credits.'];
+                }
+                $credits = (int) preg_replace('/[^\d]/', '', mb_substr(is_scalar($_POST['credits'] ?? null) ? (string) $_POST['credits'] : '', 0, 16));
+                if ($credits < 1 || $credits > self::MAX_CREDITS) { return ['Give a credit limit from 1 to ' . number_format(self::MAX_CREDITS) . ', or pick No limit.', '']; }
+                $was = (int) ($svc->getDataset($id)->budget['ask_credits'] ?? 0);
+                $svc->patchDataset($id, static fn(Dataset $d): array => ['budget' => array_replace(array_diff_key($d->budget, [$lift => true]),
+                    ['max_credits' => $credits, 'ask_credits' => $credits])]);
                 $svc->searchLoop()?->adoptLimits($id, ['max_credits', 'ask_credits']);
-                return ['', 'Raised the credit limit to ' . number_format($credits) . ' credits.'];
+                return ['', ($credits > $was ? 'Raised the credit limit to ' : 'Saved the credit limit: ') . number_format($credits) . ' credits.'];
 
             case 'searches':
                 $plan = $this->plan($svc, $planId);

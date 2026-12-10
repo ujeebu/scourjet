@@ -80,6 +80,28 @@ final class FileRowRepository implements RowRepository
     }
 
     /**
+     * Stored in {dataset}/.memo.json by $what with the stamp read before computing and $key: a change to the rows made while
+     * computing moves the stamp, a change to what else it reads moves $key, and either is worked out again. A value JSON cannot
+     * hold, or one not stored, is computed again next time.
+     */
+    public function cachedValue(string $datasetId, string $what, string $key, callable $compute): mixed
+    {
+        if (!self::safeId($datasetId)) { return $compute(); }
+        $dir = $this->baseDir . '/' . $datasetId;
+        if (!is_dir($dir)) { return $compute(); }
+        $stamp = $this->stamp($datasetId);
+        $path = $dir . '/.memo.json';
+        $stored = is_file($path) ? json_decode((string) @file_get_contents($path), true) : null;
+        $entry = is_array($stored) ? ($stored[$what] ?? null) : null;
+        if (is_array($entry) && ($entry['stamp'] ?? null) === $stamp && ($entry['key'] ?? null) === $key && array_key_exists('v', $entry)) { return $entry['v']; }
+        $v = $compute();
+        $all = is_array($stored) ? $stored : [];
+        $all[$what] = ['stamp' => $stamp, 'key' => $key, 'v' => $v];
+        try { AtomicFile::writeJson($path, $all); } catch (\Throwable) {}
+        return $v;
+    }
+
+    /**
      * The counter is {dataset}/.rev (a dotfile, so the *.json globs and deleteForDataset
      * never touch it: Clear rows keeps revs growing), written atomically and incremented under
      * an flock on {dataset}/.rev.lock. A missing counter starts from the highest rev on the
@@ -261,15 +283,42 @@ final class FileRowRepository implements RowRepository
     {
         $dir = $this->baseDir . '/' . $datasetId;
         if (!is_dir($dir)) { return []; }
+        $rows = $this->allRows($datasetId, $dir);
+        if ($filters === []) { return $rows; }
+        return array_values(array_filter($rows, fn(DatasetRow $row): bool => $this->matchesFilters($row, $filters)));
+    }
 
-        $out = [];
-        foreach (AtomicFile::readAll($dir . '/*.json', static fn(array $a) => DatasetRow::fromArray($a)) as $row) {
-            if ($this->matchesFilters($row, $filters)) {
-                $out[] = $row;
-            }
-        }
+    /**
+     * The last rows read, by folder (READ_KEPT folders at most): a page and its live stream read a search's rows many times
+     * while nothing changes, and reading them (one file a row) is most of a page's work on a large search.
+     *
+     * @var array<string, array{key: string, rows: list<DatasetRow>}>
+     */
+    private static array $read = [];
 
-        return $out;
+    private const READ_KEPT = 2;
+
+    /**
+     * Every row of $dir, read from the files only when they may have changed since the last read: the key is the change
+     * stamp (read before the files, so a change made while reading moves it and the next read reads again), the folder's
+     * row file count and its time (a file written or removed straight in the folder, not through this store).
+     *
+     * @return list<DatasetRow>
+     */
+    private function allRows(string $datasetId, string $dir): array
+    {
+        clearstatcache(true, $dir);
+        $files = glob($dir . '/*.json') ?: [];
+        $key = $this->stamp($datasetId) . '|' . count($files) . '|' . (string) @filemtime($dir);
+        $kept = self::$read[$dir] ?? null;
+        if ($kept !== null && $kept['key'] === $key) { return $kept['rows']; }
+        $rows = AtomicFile::readAll($dir . '/*.json', static fn(array $a) => DatasetRow::fromArray($a));
+        unset(self::$read[$dir]);
+        // Kept only when every file listed was read: a record skipped as unreadable is tried again next time.
+        if (count($rows) !== count($files)) { return $rows; }
+        self::$read[$dir] = ['key' => $key, 'rows' => $rows];
+        if (count(self::$read) > self::READ_KEPT) { array_shift(self::$read); }
+        return $rows;
     }
 
     public function dedupKeys(string $datasetId): array

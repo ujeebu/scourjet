@@ -883,7 +883,7 @@ final class RelevanceCuts
     private function applyRowLimit(string $datasetId): ?array
     {
         $ds = $this->records->get($datasetId);
-        $cap = (int) ($ds->search['limits']['max_rows'] ?? $ds->budget['max_rows'] ?? 0);
+        $cap = (int) (\App\Lib\Harvester\Domain\SearchState::rowLimitOf($ds->search, $ds->budget) ?? 0);   // 0: none, or lifted
         if ($cap <= 0) { return null; }
         $wanted = KeptRows::wanted($ds->schema);
         $userKept = 0;

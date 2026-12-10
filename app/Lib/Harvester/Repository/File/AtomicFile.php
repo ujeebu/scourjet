@@ -51,14 +51,15 @@ final class AtomicFile
      *
      * @template T
      * @param callable(array):T $build
+     * @param ?callable(string):array $read how a file is read (a test counts the reads); readJson by default
      * @return list<T>
      */
-    public static function readAll(string $pattern, callable $build): array
+    public static function readAll(string $pattern, callable $build, ?callable $read = null): array
     {
         $out = [];
         foreach (glob($pattern) ?: [] as $f) {
             try {
-                $out[] = $build(self::readJson($f));
+                $out[] = $build($read !== null ? $read($f) : self::readJson($f));
             } catch (\Throwable $e) {
                 error_log('SJ skipped unreadable record ' . $f . ': ' . $e->getMessage());
             }

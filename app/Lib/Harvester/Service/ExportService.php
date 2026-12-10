@@ -48,7 +48,7 @@ final class ExportService
         if (!$all) { $rows = array_values(array_filter($rows, [RowConfirmation::class, 'confirmed'])); }
         if (!$completeOnly) { return $rows; }
         $columns = Workbook::columns($this->records->get($datasetId));
-        return array_values(array_filter($rows, static fn(DatasetRow $r): bool => Workbook::gridRow($r, $columns)['complete']));
+        return array_values(array_filter($rows, static fn(DatasetRow $r): bool => Workbook::complete($r, $columns)));
     }
 
     /**

@@ -59,6 +59,12 @@ final class RunJournal
         return $this->runs->forDataset($datasetId);
     }
 
+    /** Every search's runs in one read, each newest first (a list of many searches). @return array<string, list<Run>> */
+    public function runsByDataset(): array
+    {
+        return $this->runs->byDataset();
+    }
+
     /**
      * The dataset's earlier runs that recorded their pages: their credits, pages and seconds
      * added up, and how many they are.

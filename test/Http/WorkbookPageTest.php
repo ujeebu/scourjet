@@ -226,7 +226,7 @@ class WorkbookPageTest extends ScourjetHttpTestCase
 
         $body = $this->get('/datasets/' . $id)->assertOk()
             ->assertSee('>Needs you</span>')
-            ->assertSee('class="strip"')
+            ->assertSee('class="strip decide"')
             ->assertSee('<b>Waiting for your OK to start run 3</b>')
             ->assertSee('<dt>Run 3:</dt> <dd>about 1,200 credits, AI cost not estimated, 10 min</dd>')
             ->assertSee('<dt>Credits:</dt> <dd>900 spent, about 2,100 with run 3, 1,100 past this search&#039;s 1,000-credit limit</dd>')
@@ -517,7 +517,13 @@ class WorkbookPageTest extends ScourjetHttpTestCase
             [],                                                                                          // website: empty
             [['dir-one.example', 'https://dir-one.example/list'], ['dir-two.example', 'https://dir-two.example/p/2']],   // Sources cell
         ], $g['cell_sources']);
-        $this->assertStringContainsString('data-cell-sources="' . htmlspecialchars(json_encode($g['cell_sources'], JSON_UNESCAPED_SLASHES), ENT_QUOTES) . '"', $body);
+        // On the page, a cell whose only source is the row's own is written [] (the cell bar reads [] as the row's source), and
+        // the empty ones at the end are left out: a large table carried each row's own source once per cell. A row whose every
+        // cell is so carries no list at all.
+        $own = [$g['source_host'], $g['source_url']];
+        $this->assertSame(['dir-one.example', 'https://dir-one.example/list'], $own);
+        $this->assertStringContainsString('data-cell-sources="' . htmlspecialchars(json_encode([[], $g['cell_sources'][1], [], $g['cell_sources'][3]], JSON_UNESCAPED_SLASHES), ENT_QUOTES) . '"', $body);
+        $this->assertDoesNotMatchRegularExpression('#<tr id="r-' . $old . '"[^>]*data-cell-sources#', $body, 'an old row: every cell from its own source');
         // workbook.js words it "host1, host2 (N sources)", N counting distinct hosts like the
         // Sources column: the pairs it reads for two pages of one host name that host twice.
         $js = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Static/js/workbook.js');

@@ -1072,8 +1072,11 @@ final class RunCoordinator
         // Hosted, the run's credit limit holds its AI with its pages: the pass's cap is what the limit leaves the run, and the
         // pass's meter holds its AI in credits at the account's rate (null rate: pages alone, as self-hosted and over the API).
         $rate = $basis?->aiRate();
-        $cap = (float) ($searchState?->limits['max_credits'] ?? 0);
-        $executor->useRunCreditLimit($rate, $rate !== null && $cap > 0 ? $cap - $basis->spent($ds, $searchState) : null);
+        // No credit limit (SearchState::NO_CREDIT_LIMIT): the pass's own credits, its AI with its pages (EngineRunExecutor::passBudget).
+        $lifted = $searchState !== null && !SearchState::creditsLimited($searchState->limits);
+        $cap = $lifted ? 0.0 : (float) ($searchState?->limits['max_credits'] ?? 0);
+        $executor->useRunCreditLimit($rate, $rate !== null && $lifted ? (float) \App\Lib\Harvester\JobConfig::DEFAULT_MAX_CREDITS
+            : ($rate !== null && $cap > 0 ? $cap - $basis->spent($ds, $searchState) : null));
     }
 
     /**
@@ -1445,7 +1448,7 @@ final class RunCoordinator
      *
      * @return int number of runs reaped
      */
-    public function reapStaleRuns(string $datasetId, int $maxIdleSec = self::STALE_SECONDS): int
+    public function reapStaleRuns(string $datasetId, int $maxIdleSec = self::STALE_SECONDS, ?array $runs = null): int
     {
         $this->plans->reapStalePlanning($datasetId);   // a dead planning worker leaves no run to reap
         $now = Clock::now();
@@ -1458,7 +1461,7 @@ final class RunCoordinator
             $ref = $lastTs ?? $run->startedAt;
             $refTime = $ref ? strtotime($ref, Clock::now()) : false;
             return $refTime !== false && ($now - $refTime) > $maxIdleSec;
-        }, "reaped (no activity for {$maxIdleSec} s)");
+        }, "reaped (no activity for {$maxIdleSec} s)", $runs);
     }
 
     /**
@@ -1490,10 +1493,11 @@ final class RunCoordinator
      * Marks halted (interrupted) every running or queued run of $datasetId that $dead says is dead, with its pass end, as one
      * whose worker died. @param callable(Run): bool $dead @return int the runs reaped
      */
-    private function reap(string $datasetId, callable $dead, string $why): int
+    private function reap(string $datasetId, callable $dead, string $why, ?array $runs = null): int
     {
         $reaped = 0;
-        foreach ($this->runs->forDataset($datasetId) as $run) {
+        // The runs a list read for every search at once, else this search's; a dead one is taken over under the lock (takeOver).
+        foreach ($runs ?? $this->runs->forDataset($datasetId) as $run) {
             if (!in_array($run->status, [RunStatus::Running, RunStatus::Queued], true)) {
                 continue;
             }

@@ -69,6 +69,12 @@ interface RowRepository
      */
     public function cachedCount(string $datasetId, string $what, callable $compute): int;
 
+    /**
+     * $compute()'s value (anything JSON holds) for the dataset's rows as they are now and $key (what else it reads), stored
+     * beside them and given again while neither changes: a costly figure over the rows is worked out once per change.
+     */
+    public function cachedValue(string $datasetId, string $what, string $key, callable $compute): mixed;
+
     /** Delete every row for a dataset. Returns the number deleted. */
     public function deleteForDataset(string $datasetId): int;
 

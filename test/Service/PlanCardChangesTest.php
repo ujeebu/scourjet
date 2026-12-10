@@ -84,7 +84,7 @@ final class PlanCardChangesTest extends TestCase
         $this->assertSame('2 added', PlanCard::changes(self::card(), self::card(['searches' => [...self::card()['searches'], 'a', 'b']]))[0]['to']);
         $this->assertSame('1 search replaced by 2', PlanCard::changes(self::card(), self::card(['searches' => ['dentists casablanca', 'a', 'b']]))[0]['to']);
         $this->assertSame('Order changed', PlanCard::changes(self::card(), self::card(['columns' => array_reverse(self::card()['columns'])]))[0]['to']);
-        $this->assertSame(['Up to 200 rows', 'No cap'], array_slice(array_values(PlanCard::changes(self::card(), self::card(['rows' => 0]))[0]), 2, 2));
+        $this->assertSame(['Up to 200 rows', 'No limit'], array_slice(array_values(PlanCard::changes(self::card(), self::card(['rows' => 0]))[0]), 2, 2));
     }
 
     public function test_keep_says_a_rule_that_changed_beside_a_changed_place(): void

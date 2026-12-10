@@ -60,7 +60,7 @@ final class AssistContext
         $complete = 0;
         $filled = array_fill_keys($columns, 0);
         foreach ($found as $r) {
-            if (Workbook::gridRow($r, $columns)['complete']) { $complete++; }
+            if (Workbook::complete($r, $columns)) { $complete++; }
             foreach ($columns as $c) { if (self::cell($r->fields[$c] ?? null) !== '') { $filled[$c]++; } }
         }
         $context = [

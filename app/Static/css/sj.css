@@ -1444,9 +1444,9 @@ body.errpage { min-height: 100vh; display: flex; flex-direction: column; margin:
 .pc-head .hint { margin: 2px 0 0; }
 .pc-sec { margin: 6px 0 0; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--grey); }
 .pc-lines { margin: 0; display: flex; flex-direction: column; }
-.pc-line { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 2px 10px; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; border-top: 1px solid var(--grey-3); }
+.pc-line { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: baseline; gap: 2px 10px; padding: 8px 8px; margin: 0 -8px; border-radius: 0; border-top: 1px solid var(--grey-3); }
 .pc-line:first-child { border-top: 0; }
-.pc-line dt { color: var(--grey); font-weight: 600; font-size: 12.5px; padding-top: 2px; }
+.pc-line dt { color: var(--ink-2); font-weight: 500; font-size: 12px; }
 .pc-line dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; overflow-wrap: anywhere; }
 .pc-line .pc-v { flex: 1 1 auto; min-width: 0; }
 /* The cost line's words: one run of text (its price bold inside it), so the line's gaps never split "about 3,217 credits". */
@@ -1778,6 +1778,7 @@ summary.cc-spend-row--run:focus-visible, .cc-spend-more__s:focus-visible { outli
 .seg button[aria-selected="true"] { background: var(--st-pause-bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .act-log[hidden], .act-only[hidden] { display: none; }
 .act-only { margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+#act-what > * + .dgroup { margin-top: 28px; }
 .cc-plan .plancard { padding: 13px 14px; background: var(--paper); }
 /* In the feed, Proceed and the prompt line close the card where it ends, scrolling with it (operator, 2026-11-23: no
    sticky buttons in the command center); the Plan view over the table keeps them at its foot. */
@@ -1787,10 +1788,24 @@ summary.cc-spend-row--run:focus-visible, .cc-spend-more__s:focus-visible { outli
 .cc-card-t { margin: 0; font-size: inherit; font-weight: 600; overflow-wrap: anywhere; }
 .cc-card .hint { margin: 0; }
 .cc-opts { display: flex; gap: 8px; flex-wrap: wrap; }
-.cc-plan .plancard { border: 1.5px solid var(--ink); border-radius: 14px; }
+.cc-plan .plancard { border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 12px 0 2px; background: transparent; }
+/* The plan card's type, on four steps (Simo, 2026-12-10: its right side read too big beside the rest): the title, the lines'
+   figures and words at the feed's 13px, their labels and notes at 12px, the section names at 11px. */
+.cc-plan .pc-head h3 { font-size: 15px; }
+/* Its lines' rules end where the card's own rule does. */
+.cc-plan .pc-line { margin: 0; padding: 8px 0; }
+.cc-plan .pc-line.changed { padding-inline: 8px; }
+.plancard .pc-line dd { font-size: 13px; line-height: 1.45; }
+.plancard .pc-line .pc-v small, .plancard .pc-line dd small { font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.plancard .pc-line .pc-price b { font-weight: 600; }
+.plancard .pc-src-n { font-size: 13px; }
+.plancard .pc-sec { font-size: 11px; }
+.plancard .pc-go label.check { font-size: 12.5px; color: var(--ink-2); }
+/* In the feed, Advanced setup is in the buttons under it already: the card keeps Proceed only. */
+.cc-plan .pc-go .btns > .pc-adv { display: none; }
 /* The questions a change typed after a run asks first (SteerAsk), in the feed: the new search's question card, framed as the plan
    card is there; once answered, each question with its answer. */
-.cc-askcard { padding: 13px 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--paper); }
+.cc-askcard { padding: 12px 0 2px; border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: transparent; }
 .cc-askcard .pc-qs { padding: 0; border: 0; }
 .cc-askcard .pc-head h3 { font-size: 16px; }
 .cc-askcard .pc-head .hint { color: var(--ink-2); }   /* the grey hint is under 4.5:1 on paper */
@@ -1945,23 +1960,22 @@ html[data-edition="hosted"] .wl-comp:focus-within { outline: 0; }
 .sx .sx-comp { margin-top: 0; }
 .sx .sx-comp textarea { min-height: 128px; padding: 26px 28px 10px; font-size: 26px; line-height: 1.32; }
 .sx-comp > .msg { margin: 18px 20px 0; }
-.sx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px 16px 20px; border-top: 1px solid var(--lb-line2); }
+.sx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding: 12px 16px 14px 24px; border-top: 1px solid var(--lb-line2); }
 .sx-bar .grow { flex: 1 1 0; }
 .sx-bar .go-why { font-size: 13px; color: var(--lb-muted); }
-/* An option: a pill like the landing's limits, its number typed in place */
-.sx-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--lb-line); border-radius: 999px; background: #F7F8FA;
-  font-size: 14px; font-weight: 500; color: var(--lb-ink2); white-space: nowrap; cursor: text; transition: border-color .15s, background-color .15s; }
-.sx-opt:hover { border-color: #C4C9D2; }
-.sx-opt:focus-within { border-color: var(--lb-navy); background: var(--lb-surface); }
-.sx-opt input { width: 4.4ch; min-width: 0; padding: 0; border: 0; background: transparent; font: 600 14px/1 var(--uj-sans, var(--font)); color: var(--lb-navy); text-align: right; font-variant-numeric: tabular-nums; }
+/* An option: its label and its figure typed in place on a rule, no box (Simo, 2026-12-10: no rounded borders, less clutter) */
+.sx-opt { display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 8px 0; border: 0; border-radius: 0; background: transparent;
+  font-size: 14px; font-weight: 500; color: var(--lb-ink2); white-space: nowrap; cursor: text; }
+.sx-opt input { width: 4.4ch; min-width: 0; padding: 0 0 2px; border: 0; border-bottom: 1px solid var(--lb-line); border-radius: 0; background: transparent;
+  font: 600 14px/1.2 var(--uj-sans, var(--font)); color: var(--lb-navy); text-align: right; font-variant-numeric: tabular-nums; transition: border-color .15s; }
 .sx-opt input.t { width: 5.4ch; text-align: left; }
-.sx-opt input:focus { outline: 0; }
-.sx-opt input[aria-invalid="true"] { color: var(--red); }
-.sx-opt:has(input[aria-invalid="true"]) { border-color: var(--red); }
-button.sx-opt { cursor: pointer; padding: 0 14px 0 11px; font-family: inherit; }
-button.sx-opt svg { width: 14px; height: 14px; color: var(--lb-muted); transition: transform .15s; }
-button.sx-opt[aria-expanded="true"] { background: var(--lb-navy); border-color: var(--lb-navy); color: #fff; }
-button.sx-opt[aria-expanded="true"] svg { color: #fff; transform: rotate(45deg); }
+.sx-opt:hover input { border-bottom-color: #9AA3B2; }
+.sx-opt input:focus { outline: 0; border-bottom: 2px solid var(--lb-navy); padding-bottom: 1px; }
+.sx-opt input[aria-invalid="true"] { color: var(--red); border-bottom-color: var(--red); }
+button.sx-opt { cursor: pointer; padding: 8px 0; font-family: inherit; align-items: center; color: var(--lb-navy); font-weight: 600; }
+button.sx-opt svg { width: 14px; height: 14px; color: var(--lb-navy); transition: transform .15s; }
+button.sx-opt:hover { text-decoration: underline; text-underline-offset: 4px; }
+button.sx-opt[aria-expanded="true"] svg { transform: rotate(45deg); }
 .sx .sx-go { gap: 10px; }
 .sx .sx-go svg { width: 16px; height: 16px; }
 .sx .sx-go:disabled { opacity: .42; }
@@ -2055,11 +2069,10 @@ button.sx-opt[aria-expanded="true"] svg { color: #fff; transform: rotate(45deg);
   .sx-now { margin: 22px -8px 0; padding: 14px 12px 18px; border-radius: 24px; }
   .sx .sx-comp { border-radius: 18px; }
   .sx .sx-comp textarea { min-height: 112px; padding: 18px 18px 8px; font-size: 20px; }
-  .sx-bar { gap: 6px; padding: 12px; }
+  .sx-bar { gap: 2px 22px; padding: 10px 16px 14px; }
   .sx-bar .grow { display: none; }
-  .sx-opt { min-height: 38px; padding: 0 9px; gap: 4px; font-size: 13px; }
+  .sx-opt { min-height: 34px; gap: 5px; font-size: 13px; }
   .sx-opt input { font-size: 13px; }
-  button.sx-opt { padding: 0 11px 0 9px; }
   .sx .sx-go { flex: 1 1 100%; justify-content: center; margin-top: 4px; }
   .sx-cols { padding: 0 18px 14px; }
   .sx .sx-note, .sx .slots { margin-top: 12px; padding: 0 6px; font-size: 13px; }
@@ -2096,3 +2109,66 @@ button.sx-opt[aria-expanded="true"] svg { color: #fff; transform: rotate(45deg);
   .sx-empty, .sx-empty-rows span { --sx-cols: minmax(0, 1fr) 64px 40px; }
   .sx-empty-rows i:nth-child(n+4) { display: none; }
 }
+
+/* The limit forms (Setup's Limits, the decision strip's New limit, the plan card's How many and time): a figure on a rule, no
+   box; label, figure and "No limit" on one line, in columns shared by the lines of a form. Ticked, No limit greys the figure
+   it keeps (posted, so unticking brings it back). Time always has a limit. */
+:is(.lf, #sgc-limits-f) :is(input[type="number"], input[type="text"], select) { width: 8ch; min-width: 0; border: 0; border-bottom: 1px solid var(--grey-2); border-radius: 0;
+  background: transparent; padding: 4px 0 3px; font: 600 14px/1.3 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+:is(.lf, #sgc-limits-f) :is(input[type="number"], input[type="text"]) { text-align: right; }
+:is(.lf, #sgc-limits-f) select { width: 6ch; padding-right: 0; cursor: pointer; }
+:is(.lf, #sgc-limits-f) :is(input[type="number"], input[type="text"], select):hover { border-bottom-color: var(--ink-2); }
+:is(.lf, #sgc-limits-f) :is(input[type="number"], input[type="text"], select):focus { outline: 0; border-bottom: 2px solid var(--ink); padding-bottom: 2px; }
+:is(.lf, #sgc-limits-f) [aria-invalid="true"] { border-bottom: 2px solid var(--red); padding-bottom: 2px; }
+.lrows { display: grid; grid-template-columns: 10rem max-content 1fr; align-items: baseline; gap: 12px 24px; }
+.lrow { display: contents; }
+.lrow-l { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 720px) {
+  /* Two columns on a phone, the same in every section: the label, the figure; No limit on its own line under the figure. */
+  .lrows { grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 14px; row-gap: 8px; }
+  .lrows .lim-none { grid-column: 2; margin-bottom: 6px; }
+  .lrows .lrow > span:empty { display: none; }
+  /* A touch target as tall as a finger, its figure down on its rule. */
+  :is(.lf, #sgc-limits-f) :is(input[type="number"], input[type="text"], select) { min-height: 40px; padding: 14px 0 3px; }
+  :is(.lf, #sgc-limits-f) :is(input[type="number"], input[type="text"], select):focus { padding-bottom: 2px; }
+}
+.lrow-v { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.lrow-v small { font-size: 13px; color: var(--grey); }
+.lim-none { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.lim-none input { margin: 0; width: 15px; height: 15px; accent-color: var(--ink); }
+.lrow:has(.lim-none input:checked) .lrow-v { opacity: .35; }
+.lrows > .msg { grid-column: 1 / -1; margin: -4px 0 0; }   /* a field's error, under its line */
+.pc-form .lrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.lf input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.lf input[type="number"]::-webkit-inner-spin-button, .lf input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* The plan card's editors: Save, and Cancel as text. Its time presets as plain choices, the one picked underlined. */
+.pc-acts { align-items: center; gap: 16px; }
+.pc-acts .textbtn { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.seg.pc-time-presets { border: 0; padding: 0; gap: 14px; border-radius: 0; }
+.seg.pc-time-presets button { padding: 4px 0; border-radius: 0; color: var(--ink-2); background: none; box-shadow: none; }
+.seg.pc-time-presets button:hover { color: var(--ink); }
+.seg.pc-time-presets button[aria-pressed="true"] { color: var(--ink); background: none; box-shadow: inset 0 -2px 0 var(--ink); }
+/* Home, a limit's option emptied: no limit, and it says so ("Rows no limit", "Credits no limit"). */
+.sx-opt.lim .lim-off { display: none; }
+.sx-opt.lim:has(input:placeholder-shown) .lim-on { display: none; }
+.sx-opt.lim:has(input:placeholder-shown) .lim-off { display: inline; }
+.sx-opt.lim input::placeholder { color: var(--lb-navy); font-weight: 600; opacity: 1; }
+/* The decision strip's New limit: opened, its line (the figure, No limit) and its own Cancel and Go ahead take the strip's
+   actions' place. */
+.newlim > summary { list-style: none; cursor: pointer; }
+.newlim > summary::-webkit-details-marker { display: none; }
+.strip .newlim[open] { flex-basis: 100%; order: 9; }
+.newlim[open] > summary { display: none; }
+.strip:has(.newlim[open]) > form.inline { display: none; }
+.newlim-f { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.newlim-f .lrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.newlim-f .lrow-l { color: var(--ink); font-weight: 600; }
+.newlim-f .lrow-v small, .newlim-f .lim-none { color: var(--ink); }
+.newlim-f input[name="credits"] { width: 9ch; border-bottom-color: var(--ink); }
+.newlim-acts { display: flex; align-items: center; gap: 20px; margin-left: auto; }
+/* The decision strip: what it asks, then its answers on a line of their own, Go ahead at the end. */
+.strip.decide { gap: 14px 22px; }
+.strip.decide .strip-what { flex-basis: 100%; }
+.strip.decide > form.inline:last-child { margin-left: auto; }
+.strip .textbtn { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.strip .textbtn:hover { text-decoration-thickness: 2px; }

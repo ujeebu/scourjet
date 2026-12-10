@@ -37,7 +37,8 @@ final class LiveScoutSource implements ScoutSource
      */
     public static function prompt(Dataset $d, array $columns, int $maxRows): string
     {
-        $rows = max(1, min($maxRows, (int) ($d->budget['max_rows'] ?? $maxRows) ?: $maxRows));
+        $rows = !empty($d->budget[\App\Lib\Harvester\Domain\SearchState::NO_ROW_LIMIT]) ? $maxRows   // no row limit: the scout's most
+            : max(1, min($maxRows, (int) ($d->budget['max_rows'] ?? $maxRows) ?: $maxRows));
         $quoted = implode(', ', array_map(static fn(string $c): string => (string) json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $columns));
         $request = trim($d->request !== '' ? $d->request : $d->objective);
         return implode("\n", [

@@ -210,11 +210,29 @@ final class ConfigDatasetSynthesizer implements UnderstoodSynthesizer, ScopedSyn
         // Drafted from the assignment read first (understand_first, its question answered or not): the reading and an answer
         // narrow the search terms and criteria, never add a cut of rows the request's own wording accepts.
         if ($assignment !== null) { $item = \App\Lib\Harvester\Entity\ItemQualifiers::statedBy($item, $prompt); }
-        unset($sources['item']);
+        // A qualifier a range of the request already holds goes (parked: fixed_columns): the range checks it as a number.
+        unset($sources['item'], $sources['qualifiers_ranged']);
+        if (\App\Lib\Harvester\Parked::on(\App\Lib\Harvester\Validators\FixedColumns::SWITCH)) {
+            [$item, $ranged] = \App\Lib\Harvester\Entity\ItemQualifiers::withoutRanged($item, $schema, $constraints);
+            if ($ranged !== []) { $sources['qualifiers_ranged'] = $ranged; }
+        }
         if ($item !== null) {
             $sources['item'] = $item;
             array_push($schema, ...\App\Lib\Harvester\Entity\ItemQualifiers::columns($item, $schema));
             $schema = self::oneColumnEach($schema);
+        }
+
+        // The columns the request fixes for every row (parked: fixed_columns, Validators\FixedColumns): a column the drafter
+        // marked fixed is dropped, said in the plan (sources.fixed_columns), unless the user, a condition, a range, the dedup
+        // key or the named item needs it. Off, no mark is read.
+        unset($sources['fixed_columns']);
+        if (\App\Lib\Harvester\Parked::on(\App\Lib\Harvester\Validators\FixedColumns::SWITCH)) {
+            $keep = array_merge($requiredColumns, array_column($constraints, 'column'),
+                array_column(array_filter($schema, static fn(array $f): bool => isset($f['condition'])), 'name'),
+                \App\Lib\Harvester\Validators\FixedColumns::dedupColumns(array_map('strval', (array) $config->dedupKey())),
+                array_map('strval', array_keys((array) ($item['qualifiers'] ?? []))));
+            [$schema, $fixed] = \App\Lib\Harvester\Validators\FixedColumns::dropped($schema, $drafted, $keep);
+            if ($fixed !== []) { $sources['fixed_columns'] = $fixed; }
         }
 
         return [

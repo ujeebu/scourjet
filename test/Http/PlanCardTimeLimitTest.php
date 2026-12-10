@@ -249,7 +249,7 @@ final class PlanCardTimeLimitTest extends ScourjetHttpTestCase
         $this->assertStringNotContainsString('data-pc-credit-stop', $after);
 
         // A limit out of range is refused, nothing saved.
-        $this->htmx('POST', '/datasets/' . $id . '/plan-card/credits', ['credits' => '0'])->assertOk()->assertSee('Give a credit limit from 1 to 10,000,000.');
+        $this->htmx('POST', '/datasets/' . $id . '/plan-card/credits', ['credits' => '0'])->assertOk()->assertSee('Give a credit limit from 1 to 10,000,000, or pick No limit.');
         $this->assertSame(500, (int) $this->state($id)->limits['max_credits']);
     }
 

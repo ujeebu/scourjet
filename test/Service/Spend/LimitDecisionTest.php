@@ -34,7 +34,7 @@ final class LimitDecisionTest extends TestCase
             ['Run 2:', 'about 640 credits and $0.31 of AI, 22 min'],
             ['Credits:', "570 spent, about 1,210 with run 2, 210 past this search's 1,000-credit limit"],
             ['To finish:', 'about 1,900 credits and $0.90 of AI more over 3 runs, 65 min'],
-        ]], $this->decide($this->self));
+        ], 'newLimit' => ['min' => 571, 'offer' => 2000]], $this->decide($this->self), 'a new limit offered: above what it spent, twice the limit');
     }
 
     /**
@@ -50,7 +50,7 @@ final class LimitDecisionTest extends TestCase
             ['Run 2:', 'about 1,260 credits (about $1.26), 22 min'],
             ['Credits:', "1,410 spent, about 2,670 with run 2, 1,670 past this search's 1,000-credit limit"],
             ['To finish:', 'about 3,700 credits (about $3.70) more over 3 runs, 65 min'],
-        ]], $this->decide($this->hosted, [], $limit));
+        ], 'newLimit' => ['min' => 1411, 'offer' => 3000]], $this->decide($this->hosted, [], $limit));
         // Its limit raised while it waits (SearchLoop::adoptLimits): the kept sums against the limit as it is now, 17,330 under 20,000.
         $this->assertSame(['Credits:', "1,410 spent, about 2,670 with run 2, 17,330 under this search's 20,000-credit limit"],
             $this->decide($this->hosted, ['limits' => array_replace(SearchState::defaultLimits(), ['ask_credits' => 20000])], $limit)['lines'][1]);
@@ -128,7 +128,7 @@ final class LimitDecisionTest extends TestCase
         $this->assertSame(['head' => 'Waiting for your OK to fill Phone', 'lines' => [
             ['The fill:', 'about 120 credits and $0.05 of AI, 3 min'],
             ['Credits:', "570 spent, about 690 with the fill, 90 past this search's 600-credit limit"],
-        ]], $fill);
+        ], 'newLimit' => ['min' => 571, 'offer' => 2000]], $fill);
         // 999.6 spent and 0.6 more: past the limit by less than a credit, said as at it, never "0 past".
         $edge = $this->decide($this->self, ['credits' => 999.6], ['est_credits' => 0.6]);
         $this->assertSame(['Credits:', "1,000 spent, about 1,000 with run 2, at this search's 1,000-credit limit"], $edge['lines'][1]);

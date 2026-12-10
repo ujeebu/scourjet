@@ -54,6 +54,34 @@ final class ItemQualifiers
     }
 
     /**
+     * The item without the qualifiers a range of the request already holds (the parked change fixed_columns): "Cars for around
+     * 8000 nis" was drafted with a range on its price column (מחיר, at least 6,000, at most 10,000) and an item qualifier
+     * "price: around 8000 NIS" too, which added a second price column ("price") and could cut a row by its words. A qualifier
+     * is held by a range when the range's column is named for it or typed as it ("price" and a column typed price). The
+     * qualifiers dropped come back with it, said in the plan.
+     *
+     * @param ?array{name: string, qualifiers: array<string,string>} $item
+     * @param list<array<string,mixed>> $schema
+     * @param list<array{column: string}> $constraints
+     * @return array{0: ?array{name: string, qualifiers: array<string,string>}, 1: list<string>}
+     */
+    public static function withoutRanged(?array $item, array $schema, array $constraints): array
+    {
+        if ($item === null || $item['qualifiers'] === [] || $constraints === []) { return [$item, []]; }
+        $types = [];
+        foreach ($schema as $f) { $types[(string) ($f['name'] ?? '')] = strtolower((string) ($f['type'] ?? '')); }
+        $held = [];
+        foreach ($constraints as $c) {
+            $col = (string) ($c['column'] ?? '');
+            $held[trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($col)), '_')] = true;
+            if (($types[$col] ?? '') !== '' && ($types[$col] ?? '') !== 'string') { $held[$types[$col]] = true; }
+        }
+        $dropped = array_values(array_filter(array_keys($item['qualifiers']), static fn(string $q): bool => isset($held[$q])));
+        $item['qualifiers'] = array_diff_key($item['qualifiers'], array_flip($dropped));
+        return [$item['name'] === '' && $item['qualifiers'] === [] ? null : $item, $dropped];
+    }
+
+    /**
      * The qualifier columns the schema lacks, as stored fields (wanted, never required).
      *
      * @param ?array{name: string, qualifiers: array<string,string>} $item

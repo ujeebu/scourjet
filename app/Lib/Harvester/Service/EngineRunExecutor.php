@@ -385,13 +385,17 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
             // A pass of a search may spend what is left of the search's credit budget (SearchLoop::budgeted), never a cap of
             // its own: the saved budget's figure was the whole search's, read as each pass's (3,000 a pass, ten passes).
             // With less than one whole credit left that is nothing (0 stops it before any read).
+            // A search with no credit limit (SearchState::NO_CREDIT_LIMIT) reads in passes of the engine's default credits: it goes
+            // on pass after pass until its time limit, the account's balance or its sources end it (SearchLoop), never asking.
             $state = \App\Lib\Harvester\Domain\SearchState::fromArray($d->search);
-            $budget['max_credits'] = max(0, (int) floor((float) SearchLoop::budgeted($state->limits)['max_credits'] - $state->credits));
+            $budget['max_credits'] = \App\Lib\Harvester\Domain\SearchState::creditsLimited($state->limits)
+                ? max(0, (int) floor((float) SearchLoop::budgeted($state->limits)['max_credits'] - $state->credits))
+                : JobConfig::DEFAULT_MAX_CREDITS;
         }
         if ($monthLeft !== null) {
             $budget['max_credits'] = max(0, min($monthLeft, (int) ($budget['max_credits'] ?? JobConfig::DEFAULT_MAX_CREDITS)));
         }
-        $cap = (int) ($d->search['limits']['max_rows'] ?? $d->budget['max_rows'] ?? 0);
+        $cap = (int) (\App\Lib\Harvester\Domain\SearchState::rowLimitOf($d->search, $d->budget) ?? 0);   // 0: none, or lifted
         if ($cap > 0) {
             // What is left of the row limit: the confirmed rows kept so far count, cut and unconfirmed ones do not (KeptRows).
             $left   = max(1, $cap - (int) ($d->search['kept'] ?? $d->search['rows'] ?? 0));

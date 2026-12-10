@@ -35,6 +35,74 @@ final class FileRowRepositoryTest extends TestCase
         $this->assertSame((string) (1 + 6 * 40), trim((string) file_get_contents($this->dir . '/ds1/.gen')), 'every save counted');
     }
 
+    /**
+     * A page and its live stream read a search's rows many times while nothing changes: the rows read are kept, keyed on the
+     * rows' change stamp and their folder, and read again from the files only after a change, whoever made it (this process,
+     * another one, or a file written straight into the folder).
+     */
+    /**
+     * A costly figure over the rows (the next search's estimate) is worked out once per change: given again while the rows and
+     * its key stay as they were, worked out again after a row changes or its key moves; null is a value like any other.
+     */
+    public function test_a_stored_value_is_worked_out_again_only_after_a_change(): void
+    {
+        $repo = new FileRowRepository($this->dir);
+        $repo->save($this->row('r1'));
+        $calls = 0;
+        $value = function (string $key, mixed $v = ['pages' => 3]) use ($repo, &$calls): mixed {
+            return (new FileRowRepository($this->dir))->cachedValue('ds1', 'estimate', $key, function () use (&$calls, $v): mixed { $calls++; return $v; });
+        };
+        $this->assertSame(['pages' => 3], $value('k1'));
+        $this->assertSame(['pages' => 3], $value('k1', ['pages' => 9]), 'nothing changed: the stored value');
+        $this->assertSame(1, $calls);
+        $this->assertSame(['pages' => 9], $value('k2', ['pages' => 9]), 'its key moved');
+        $repo->save($this->row('r2'));
+        $this->assertSame(['pages' => 4], $value('k2', ['pages' => 4]), 'a row added');
+        $repo->modify('ds1', 'r1', static fn(DatasetRow $r): DatasetRow => $r->with(['reviewState' => 'cut']), false);
+        $this->assertSame(['pages' => 5], $value('k2', ['pages' => 5]), 'a row changed in place');
+        $this->assertSame(4, $calls);
+        $this->assertNull($value('k3', null));
+        $this->assertNull($value('k3', ['pages' => 1]), 'null is stored too');
+        $this->assertSame(5, $calls);
+        $this->assertSame(['r1', 'r2'], array_map(static fn(DatasetRow $r): string => $r->id, $repo->forDataset('ds1')), 'never read as a row');
+    }
+
+    public function test_rows_are_read_again_only_after_a_change(): void
+    {
+        $repo = new FileRowRepository($this->dir);
+        $repo->save($this->row('r1'));
+        $repo->save($this->row('r2'));
+        $ids = static function (array $rows): array { $a = array_map(static fn(DatasetRow $r): string => $r->id, $rows); sort($a); return $a; };
+        $first = $repo->forDataset('ds1');
+        $again = (new FileRowRepository($this->dir))->forDataset('ds1');
+        $this->assertSame($first[0], $again[0], 'nothing changed: the rows already read, not read again');
+        $this->assertSame(['r1', 'r2'], $ids($repo->forDataset('ds1', ['cycle' => 1])), 'a filter, on the rows kept');
+        $this->assertSame([], $repo->forDataset('ds1', ['cycle' => 9]));
+
+        $other = new FileRowRepository($this->dir);
+        $other->save($this->row('r3'));
+        $this->assertSame(['r1', 'r2', 'r3'], $ids($repo->forDataset('ds1')), 'a save, by another reader');
+        $other->modify('ds1', 'r1', static fn(DatasetRow $r) => $r->with(['fields' => ['name' => 'B']]), false);
+        $this->assertSame('B', array_values(array_filter($repo->forDataset('ds1'), static fn(DatasetRow $r): bool => $r->id === 'r1'))[0]->fields['name'], 'a change in place');
+        $other->saveWithNextRev($this->row('r1', ['name' => 'C']));
+        $this->assertSame('C', array_values(array_filter($repo->forDataset('ds1'), static fn(DatasetRow $r): bool => $r->id === 'r1'))[0]->fields['name'], 'a save with a rev');
+        $other->delete('r2');
+        $this->assertSame(['r1', 'r3'], $ids($repo->forDataset('ds1')), 'a delete');
+
+        // Another process saves: the stamp on disk moved.
+        $code = 'require ' . var_export(dirname(__DIR__, 2) . '/vendor/autoload.php', true) . ';'
+            . '(new App\Lib\Harvester\Repository\File\FileRowRepository(' . var_export($this->dir, true) . '))->save(new App\Lib\Harvester\Domain\DatasetRow("r4", "ds1", 1, ["name" => "D"], [], [], 50, "pending", null, "k:r4"));';
+        $this->assertSame(0, proc_close(proc_open([PHP_BINARY, '-r', $code], [], $pipes)));
+        $this->assertSame(['r1', 'r3', 'r4'], $ids($repo->forDataset('ds1')), 'a save by another process');
+
+        // A row file written straight into the folder (no stamp moved): the folder's count says so.
+        file_put_contents($this->dir . '/ds1/r5.json', json_encode($this->row('r5')->toArray()));
+        $this->assertSame(['r1', 'r3', 'r4', 'r5'], $ids($repo->forDataset('ds1')), 'a file written straight in');
+
+        $other->deleteForDataset('ds1');
+        $this->assertSame([], $repo->forDataset('ds1'), 'Clear rows');
+    }
+
     /** The filters RunService::rows passes on (the cut sheet's reviewState among them), kept under test when /v1's rows route went. */
     public function test_rows_filter_by_quality_missing_field_review_state_and_pass(): void
     {

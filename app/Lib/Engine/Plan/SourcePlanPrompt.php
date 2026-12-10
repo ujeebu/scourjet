@@ -184,7 +184,9 @@ TXT;
             'PLACE: ' . self::join((array) ($s['serp_location'] ?? $s['location'] ?? [])),
             'LANGUAGE OF THE SEARCH: ' . self::join([is_array($s['serp_lang'] ?? null) ? reset($s['serp_lang']) : ($s['serp_lang'] ?? null)])
                 . '; languages of its sources: ' . self::join((array) ($s['languages'] ?? [])),
-            'ROWS WANTED: ' . (int) ($d->budget['max_rows'] ?? 0) . '; credits for one pass: ' . (int) ($d->budget['max_credits'] ?? 0),
+            // A limit the person lifted (SearchState::NO_ROW_LIMIT, NO_CREDIT_LIMIT): every one there is; a pass's default credits.
+            'ROWS WANTED: ' . (!empty($d->budget[\App\Lib\Harvester\Domain\SearchState::NO_ROW_LIMIT]) ? 'every one there is, no limit' : (int) ($d->budget['max_rows'] ?? 0))
+                . '; credits for one pass: ' . (!empty($d->budget[\App\Lib\Harvester\Domain\SearchState::NO_CREDIT_LIMIT]) ? \App\Lib\Harvester\JobConfig::DEFAULT_MAX_CREDITS : (int) ($d->budget['max_credits'] ?? 0)),
         ];
         // A place that is a group of countries (multi_country_reading): its countries and their languages, after the place.
         $places = self::placeRules();

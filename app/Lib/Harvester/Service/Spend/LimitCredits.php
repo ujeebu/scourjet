@@ -174,18 +174,23 @@ final class LimitCredits
     public function crossing(Dataset $ds, SearchState $s, float $pageCredits, float $aiUsd): array
     {
         $sums = $this->sums($ds, $s, $pageCredits, $aiUsd, (float) $s->limits['ask_credits']);
-        return [$sums->past() ? 'credits' : null, $sums];
+        // A search whose credit limit the person lifted never asks about credits (SearchState::NO_CREDIT_LIMIT).
+        return [SearchState::creditsLimited($s->limits) && $sums->past() ? 'credits' : null, $sums];
     }
 
     /** Whether the search session $s has spent its credit cap (max_credits). */
     public function capReached(Dataset $ds, SearchState $s): bool
     {
-        return $this->spent($ds, $s) >= (float) $s->limits['max_credits'];
+        return SearchState::creditsLimited($s->limits) && $this->spent($ds, $s) >= (float) $s->limits['max_credits'];
     }
 
-    /** What a pass of the search session $s may spend before the search asks: its "ask me past" limit less what it spent. */
-    public function beforeAsking(Dataset $ds, SearchState $s): float
+    /**
+     * What a pass of the search session $s may spend before the search asks: its "ask me past" limit less what it spent; null
+     * with no credit limit (it never asks).
+     */
+    public function beforeAsking(Dataset $ds, SearchState $s): ?float
     {
+        if (!SearchState::creditsLimited($s->limits)) { return null; }
         return (float) $s->limits['ask_credits'] - $this->spent($ds, $s);
     }
 

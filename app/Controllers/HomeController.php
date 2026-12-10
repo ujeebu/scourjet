@@ -80,8 +80,9 @@ class HomeController extends AppController
             // A start that was refused comes back with what was typed, so nothing has to be typed again.
             // A request the check refused, could not check or found too long comes back whole (from its flash), to be changed.
             'prompt'   => mb_substr(trim(is_scalar($in['prompt'] ?? null) ? (string) $in['prompt'] : ''), 0, $flashed ? SearchesController::FLASH_PROMPT_MAX : SearchesController::PROMPT_BACK_MAX),
-            'maxRows'  => max(0, (int) (is_scalar($in['max_rows'] ?? null) ? $in['max_rows'] : 0)),
-            'askCredits' => max(0, (int) (is_scalar($in['ask_credits'] ?? null) ? $in['ask_credits'] : 0)),
+            // 'none': the limit was lifted (the field emptied), so the field comes back empty.
+            'maxRows'  => ($in['max_rows'] ?? null) === 'none' ? 'none' : max(0, (int) (is_scalar($in['max_rows'] ?? null) ? $in['max_rows'] : 0)),
+            'askCredits' => ($in['ask_credits'] ?? null) === 'none' ? 'none' : max(0, (int) (is_scalar($in['ask_credits'] ?? null) ? $in['ask_credits'] : 0)),
             // Credits mean something here (hosted, or a Ujeebu key): else no "Ask me past N credits" (CreditsService::apply).
             'creditsApply' => \App\Lib\Credits\CreditsService::apply($this->resolveWorkspace()->id),
             // The run's time limit a refused start chose (one of the form's choices, else the default: the view decides).

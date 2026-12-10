@@ -37,6 +37,7 @@ final class DatasetErrors
             'search' => "That didn't work. Check the search's state and try again.",
             'answer_empty' => 'Pick one of the options, or write what should count.',
             'answers_missing' => 'Pick an answer, write your own, or use the best guesses.',
+            'limit_low' => 'Give a credit limit above what this search has spent, or tick No limit.',
             'look_funds' => 'The credits left do not cover a first look. Proceed works as before.',
             'steer'  => "Couldn't save that. Try again.",
             'columns' => "Couldn't save that column. Check the name and try again.",

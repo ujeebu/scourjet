@@ -142,6 +142,7 @@ final class ConfigSynthesizer
             . 'the functionality they offer" REQUIRES a functionality/features field; "venues, shops or offices and '
             . 'their opening hours" REQUIRES an hours field; "events with their dates" REQUIRES a date field. Never drop the objective\'s stated attributes in favor of '
             . 'generic template columns. '
+            . (Parked::on(\App\Lib\Harvester\Validators\FixedColumns::SWITCH) ? self::FIXED_RULES : '')
             . "\n\n"
             . 'SOURCES: Emit a "sources" object using these keys: '
             . 'search_terms (array of broad starting queries matching the objective and any location/filter context). '
@@ -289,6 +290,16 @@ final class ConfigSynthesizer
         . '("along with their <attribute>", "and whether they <do something>"), what one row is (its kind), its place, a date '
         . 'or a range (those are constraints) is no condition column. Omit condition and expected on every other column.';
 
+    /**
+     * How the drafter is told to leave out the columns the request fixes for every row, and to mark any it drafts
+     * (Validators\FixedColumns, the parked change fixed_columns). Off, the prompt is as it was (the recorded drafts replay by it).
+     */
+    public const FIXED_RULES = 'FIXED COLUMNS: a column holds what differs from one row to the next. Never add a column whose value the '
+        . 'request already fixes for every row: the one place the request is limited to (a country, a region, a city: "<things> in '
+        . '<a country>" has no country column; a city column only when the rows can be in more than one city), or the one kind, '
+        . 'category, year or language it names. Mark every column "fixed": true when every row would hold the same value in it '
+        . 'because the request says so, else false. A column the request asks for by name ("with their country") is never fixed. ';
+
     /** The draft's answer schema: with the condition marks on its columns only while condition_columns is on (as it was otherwise). @return array<string,mixed> */
     private static function schema(): array
     {
@@ -298,6 +309,10 @@ final class ConfigSynthesizer
                 'condition' => ['type' => 'string'],
                 'expected' => ['type' => 'string', 'enum' => ['yes', 'no']],
             ];
+        }
+        // Each column marked fixed or not (fixed_columns on: FIXED_RULES).
+        if (Parked::on(\App\Lib\Harvester\Validators\FixedColumns::SWITCH)) {
+            $schema['properties']['schema']['items']['properties']['fixed'] = ['type' => 'boolean'];
         }
         // The relation the request asks its rows by, with its direction (relation_direction on: RELATION_RULES).
         if (Parked::on(\App\Lib\Harvester\Understanding\Assignment::SWITCH)) {

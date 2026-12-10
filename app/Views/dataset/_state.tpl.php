@@ -121,7 +121,7 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
   <?php elseif ($status === 'waiting' && ($wb['ready'] ?? null) !== null): /* the plan-ready card stands above the grid (region ready), not in the bottom bar */ ?>
   <?php elseif ($status === 'waiting' && is_array($wb['decision'] ?? null)): $d = $wb['decision']; ?>
     <?php /* The limit decision, in compact labelled lines with its sums (LimitDecision): the run's price, the limit, finishing. */ ?>
-    <div class="strip" role="region" aria-label="Needs your decision">
+    <div class="strip decide" role="region" aria-label="Needs your decision">
       <div class="strip-what">
         <p class="strip-h"><b><?= $h($d['head']) ?></b></p>
         <dl class="strip-lines"><?php foreach ($d['lines'] as [$k, $v]): ?>
@@ -129,7 +129,26 @@ $findMore = 'Find more' . ($waiting > 0 ? ' · uses your ' . $waiting . ($waitin
         </dl>
         <?php if (($d['note'] ?? '') !== ''): ?><p class="strip-note"><?= $h($d['note']) ?></p><?php endif ?>
       </div>
-      <?= $action('finish', 'Finish here', 'btn ghost') ?>
+      <?php /* One button, Go ahead; the other answers are text (Finish here, New limit). */ ?>
+      <?= $action('finish', 'Finish here', 'textbtn') ?>
+      <?php if (is_array($d['newLimit'] ?? null)): $nl = $d['newLimit']; $nlUrl = '/datasets/' . $id . '/search/approve'; ?>
+      <?php /* A new credit limit, or none, so it stops asking at each run (LimitDecision::newLimit, SearchLoop::approve). */ ?>
+      <details class="newlim">
+        <summary class="textbtn">New limit</summary>
+        <form class="newlim-f lf" novalidate method="post" action="<?= $h($nlUrl) ?>" hx-post="<?= $h($nlUrl) ?>" hx-target="#wb-state" hx-swap="outerHTML">
+          <input type="hidden" name="new_limit" value="1">
+          <span class="lrow">
+            <label class="lrow-l" for="newlim-n">New credit limit</label>
+            <span class="lrow-v"><input id="newlim-n" type="text" name="credits" value="<?= $h(number_format((int) $nl['offer'])) ?>" inputmode="numeric" autocomplete="off" data-min="<?= (int) $nl['min'] ?>" aria-label="New credit limit, above <?= $h(number_format((int) $nl['min'] - 1)) ?> spent"><small>credits</small></span>
+            <label class="lim-none"><input type="checkbox" name="no_limit" value="1"> No limit</label>
+          </span>
+          <span class="newlim-acts">
+            <button class="textbtn" type="button" data-newlim-cancel>Cancel</button>
+            <button class="btn primary" type="submit" data-busy="Starting…">Go ahead</button>
+          </span>
+        </form>
+      </details>
+      <?php endif ?>
       <?= $action('approve', 'Go ahead', 'btn primary') ?>
     </div>
   <?php elseif ($status === 'done' && !$wb['legacy'] && !$wb['zero']): ?>

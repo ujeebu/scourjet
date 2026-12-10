@@ -18,8 +18,10 @@ $recent   = $recent ?? [];
 $total    = (int) ($total ?? count($recent));
 $error    = $error ?? '';
 $prompt   = $prompt ?? '';   // what was typed, back after a refused start
-$maxRows  = (int) ($maxRows ?? 0) ?: 500;
-$askCredits = (int) ($askCredits ?? 0) ?: 1000;
+// A limit the person lifted ('none': the field emptied) comes back empty, its pill saying "no limit".
+// Shown with their thousands separators ("1,000"): the server reads the digits (SearchesController::create).
+$maxRows  = ($maxRows ?? null) === 'none' ? '' : number_format((int) ($maxRows ?? 0) ?: 500);
+$askCredits = ($askCredits ?? null) === 'none' ? '' : number_format((int) ($askCredits ?? 0) ?: 1000);
 // The run's time limit ("Stop after", TimeLimit): typed in free form, from a minute to 72 hours; the default unless a refused
 // start chose another, or what was typed when the time itself was refused.
 $maxSeconds = (int) ($maxSeconds ?? 0);
@@ -54,9 +56,10 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
       </div>
       <div class="sx-bar">
         <button type="button" class="sx-opt" id="colToggle" aria-expanded="false" aria-controls="colBox" title="Name the columns you want, in order. The first says what each row is."><?= $plus ?>Columns</button>
-        <label class="sx-opt">Up to <input class="n" type="text" inputmode="numeric" name="limits[max_rows]" value="<?= $maxRows ?>" size="5" style="width: <?= strlen((string) $maxRows) + .6 ?>ch" aria-label="Maximum rows"> rows</label>
+        <?php /* Rows and credits may have no limit: the field emptied, its pill says so ("Rows no limit"); time always has one. */ ?>
+        <label class="sx-opt lim" title="Empty for no limit"><span class="lim-on">Up to</span><span class="lim-off">Rows</span> <input class="n" type="text" inputmode="numeric" name="limits[max_rows]" value="<?= $maxRows ?>" placeholder="no limit" size="5" style="width: <?= (strlen((string) $maxRows) ?: 7) + .6 ?>ch" aria-label="Maximum rows, empty for no limit"> <span class="lim-on">rows</span></label>
         <?php if ($creditsApply ?? true): /* self-hosted on providers that bill in their own units: no credit to ask past */ ?>
-        <label class="sx-opt">Ask me past <input class="n" type="text" inputmode="numeric" name="limits[ask_credits]" value="<?= $askCredits ?>" size="5" style="width: <?= strlen((string) $askCredits) + .6 ?>ch" aria-label="Ask me past this many credits"> credits</label>
+        <label class="sx-opt lim" title="Empty for no limit"><span class="lim-on">Ask me past</span><span class="lim-off">Credits</span> <input class="n" type="text" inputmode="numeric" name="limits[ask_credits]" value="<?= $askCredits ?>" placeholder="no limit" size="5" style="width: <?= (strlen((string) $askCredits) ?: 7) + .6 ?>ch" aria-label="Ask me past this many credits, empty for no limit"> <span class="lim-on">credits</span></label>
         <?php endif ?>
         <label class="sx-opt">Stop after <input class="n t" type="text" name="limits[stop_after]" value="<?= $h($stopAfter) ?>" size="7" maxlength="24" placeholder="20 min" autocomplete="off" aria-label="Stop after, a time from 1 minute to 72 hours"<?= !empty($timeRefused) ? ' aria-invalid="true"' : '' ?>></label>
         <span class="grow"></span>
@@ -134,8 +137,9 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
     try { d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!d || !d.p) return;
     prompt.value = d.p;
-    if (d.r) form.elements['limits[max_rows]'].value = d.r;
-    if (d.c && form.elements['limits[ask_credits]']) form.elements['limits[ask_credits]'].value = d.c;
+    // An empty limit is kept empty: no limit.
+    if (typeof d.r === 'string') form.elements['limits[max_rows]'].value = d.r;
+    if (typeof d.c === 'string' && form.elements['limits[ask_credits]']) form.elements['limits[ask_credits]'].value = d.c;
     // The time limit as it was typed (st; the server reads it: a time it cannot read is refused, with the request kept). A
     // draft from before it was typed (t, in seconds) leaves the one shown.
     if (typeof d.st === 'string' && d.st.trim()) time.value = d.st.slice(0, 24);
@@ -198,10 +202,14 @@ $arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-widt
   // A limit's pill fits what is typed in it, measured (a digit or a letter is narrower than a ch), within 2 and 10 ch.
   form.querySelectorAll('.sx-opt input.n').forEach(function (i) {
     function size() {
+      // Empty (no limit): sized to its "no limit".
+      var v = i.value;
+      if (v === '' && i.placeholder) i.value = i.placeholder;
       i.style.width = '2ch';
       var min = i.offsetWidth, max = min * 5;
       i.style.width = '0';
       i.style.width = Math.min(Math.max(i.scrollWidth + 2, min), max) + 'px';
+      i.value = v;
     }
     i.addEventListener('input', size); size();
   });

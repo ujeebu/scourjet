@@ -105,6 +105,40 @@ final class SearchState
      * allowance_spent), planning_budget ({hard, soft}: its planning's guard) and guard_id (the search session
      * its spend guard is kept under: its planning's, kept through begin).
      */
+    /**
+     * Limits the person lifted (Simo, 2026-12-10: "unlimited credits (limited by plan limits), or unlimited rows. The only
+     * thing the user would always have to constrain would be time."): Setup's No limit, the home form's emptied field, a
+     * decision's New limit. A search with no row limit never ends on rows; one with no credit limit never asks about credits and
+     * never ends on them (hosted, the account's balance and plan still stop it; self-hosted, the Ujeebu key's balance). Its time
+     * limit is never lifted. The figure stays saved beside the flag, so setting the limit again offers the last one.
+     */
+    public const NO_ROW_LIMIT = 'no_row_limit';
+    public const NO_CREDIT_LIMIT = 'no_credit_limit';
+
+    /** The row limit in $limits, null when the person lifted it. */
+    public static function rowLimit(array $limits): ?int
+    {
+        return !empty($limits[self::NO_ROW_LIMIT]) ? null : max(0, (int) ($limits['max_rows'] ?? 0));
+    }
+
+    /** Whether $limits hold a credit limit (none when the person lifted it). */
+    public static function creditsLimited(array $limits): bool
+    {
+        return empty($limits[self::NO_CREDIT_LIMIT]);
+    }
+
+    /**
+     * A search's row limit from its dataset's search record and saved budget: the session's when it has begun, else the
+     * budget's; null when lifted or none is set (0).
+     * @param array<string, mixed> $search @param array<string, mixed> $budget
+     */
+    public static function rowLimitOf(array $search, array $budget): ?int
+    {
+        $l = is_array($search['limits'] ?? null) ? $search['limits'] : [];
+        $n = isset($l['max_rows']) ? self::rowLimit($l) : (!empty($budget[self::NO_ROW_LIMIT]) ? null : (int) ($budget['max_rows'] ?? 0));
+        return $n !== null && $n > 0 ? $n : null;
+    }
+
     public static function defaultLimits(): array
     {
         return ['max_rows' => 500, 'max_credits' => 3000, 'max_passes' => self::MAX_PASSES,

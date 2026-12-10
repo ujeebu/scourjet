@@ -59,7 +59,7 @@ final class CommandFeed
                 if (!ResultRows::is($r)) { continue; }
                 $byCycle[$r->cycle]['rows'] = ($byCycle[$r->cycle]['rows'] ?? 0) + 1;
                 if (ResultRows::confirmed($r)) { $byCycle[$r->cycle]['confirmed'] = ($byCycle[$r->cycle]['confirmed'] ?? 0) + 1; }
-                if (Workbook::gridRow($r, $columns)['complete']) { $byCycle[$r->cycle]['complete'] = ($byCycle[$r->cycle]['complete'] ?? 0) + 1; }
+                if (Workbook::complete($r, $columns)) { $byCycle[$r->cycle]['complete'] = ($byCycle[$r->cycle]['complete'] ?? 0) + 1; }
             }
         }
         $redactor = null;

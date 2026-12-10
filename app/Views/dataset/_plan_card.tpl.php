@@ -56,7 +56,7 @@ $line = static function (string $key, string $name, string $shown, ?string $edit
         . ($edit ? '<div class="pc-ed" id="pc-' . $key . '-f"' . ($openNow ? '' : ' hidden') . '>' . $editor . '</div>' : '')
         . '</dd></div>';
 };
-$acts = static fn(string $busy = 'Saving…'): string => '<span class="pc-acts"><button class="btn sm" type="submit" data-busy="' . $busy . '">Save</button><button class="btn ghost sm" type="button" data-pc-cancel>Cancel</button></span>';
+$acts = static fn(string $busy = 'Saving…'): string => '<span class="pc-acts"><button class="btn sm" type="submit" data-busy="' . $busy . '">Save</button><button class="textbtn" type="button" data-pc-cancel>Cancel</button></span>';
 $remove = static function (string $part, array $fields, string $label) use ($form, $h, $x): string {
     $in = '';
     foreach ($fields as $k => $v) { $in .= '<input type="hidden" name="' . $h($k) . '" value="' . $h($v) . '">'; }
@@ -211,8 +211,11 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
         . '<label class="field"><span>Where to look <small>empty for anywhere</small></span><input type="text" name="where" maxlength="120" value="' . $h($tv('where', 'where', $card['where'])) . '" placeholder="Anywhere" dir="auto"></label>'
         . $acts() . '</form>' : null);
 
-      echo $line('rows', 'How many', $card['rows'] > 0 ? 'Up to ' . number_format($card['rows']) . ($card['rows'] === 1 ? ' row' : ' rows') : 'No cap', $editable ? '<form ' . $form('rows', 'pc-form') . '>'
-        . '<label class="field"><span>Up to</span><span class="unit"><input type="number" name="rows" min="1" max="100000" step="1" required value="' . (int) $card['rows'] . '" inputmode="numeric"><small>rows</small></span></label>'
+      // No limit (SearchState::NO_ROW_LIMIT, rows 0 on the card): ticked, it greys the figure it keeps (sj.css .lrow).
+      $rowsShown = $card['rows'] > 0 ? (int) $card['rows'] : (int) ($card['rowsSaved'] ?? 500);
+      echo $line('rows', 'How many', $card['rows'] > 0 ? 'Up to ' . number_format($card['rows']) . ($card['rows'] === 1 ? ' row' : ' rows') : 'No limit', $editable ? '<form ' . $form('rows', 'pc-form lf') . '>'
+        . '<span class="lrow"><label class="lrow-l" for="pc-rows-n">Up to</label><span class="lrow-v"><input id="pc-rows-n" type="number" name="rows" min="1" max="100000" step="1" value="' . $rowsShown . '" inputmode="numeric"><small>rows</small></span>'
+        . '<label class="lim-none"><input type="checkbox" name="no_limit" value="1"' . ($card['rows'] > 0 ? '' : ' checked') . '> No limit</label></span>'
         . $acts() . '</form>' : null);
     ?>
   </dl>
@@ -309,6 +312,16 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
        "not run before" only before any run (Estimates::nextRun estimates every search that ran from its runs). */ ?>
     <div class="pc-line" id="pc-cost"><dt>Cost</dt><dd><?php if ($cost !== null): ?><span class="pc-price"><b class="n"><?= $h($cost['price']) ?></b>, <?= $h($mins((float) $cost['seconds'])) ?></span><?php if ($cost['rows'] !== ''): ?><small data-pc-rows><?= $h($cost['rows']) ?></small><?php endif ?><?php if ($cost['finish'] !== ''): ?><small data-pc-finish><?= $h($cost['finish']) ?></small><?php endif ?><?php if (is_array($card['creditStop'] ?? null)): $cs = $card['creditStop']; ?><small data-pc-credit-stop>It stops to ask you at <?= number_format((int) $cs['cap']) ?> credits, before it finishes.</small><?php if ($review): ?><form <?= $form('credits', 'inline pc-raise') ?>><input type="hidden" name="credits" value="<?= (int) $cs['to'] ?>"><button class="textbtn" type="submit" data-busy="Saving…">Raise it to <?= number_format((int) $cs['to']) ?> credits</button></form><?php endif ?><?php endif ?><?php elseif ($review): ?><?= (int) ($card['wb']['passes'] ?? 0) === 0 && $next <= 1 ? 'Not estimated yet: this search has not run before.' : 'Not estimated: the runs so far left too little to estimate from.' ?><?php else: ?><span class="hint">Set in Advanced setup</span><?php endif ?><?php if ((string) ($card['planningUsed'] ?? '') !== ''): ?><small data-pc-planning><?= $h($card['planningUsed']) ?></small><?php endif ?></dd></div>
     <?php
+      // The credit limit it asks you past (PlanCard: credits, 0 for No limit), changed in place as How many is: a figure with its
+      // separators, read back as typed, or No limit (the figure kept under it: ticked, it greys). A run past it waits for your OK.
+      $cr = (int) ($card['credits'] ?? 0);
+      $crFigure = $tv('credits', 'credits', number_format($cr > 0 ? $cr : max(1, (int) ($card['creditsSaved'] ?? 1000))));
+      echo $line('credits', 'Credit limit', $cr > 0 ? 'Asks you past ' . number_format($cr) . ' credits' : 'No limit', $editable ? '<form ' . $form('credits', 'pc-form lf') . '>'
+        . '<span class="lrow"><label class="lrow-l" for="pc-credits-n">Ask past</label><span class="lrow-v"><input id="pc-credits-n" type="text" name="credits" value="' . $h($crFigure) . '" inputmode="numeric" autocomplete="off"' . ($open === 'credits' ? ' aria-invalid="true"' : '') . '><small>credits</small></span>'
+        . '<label class="lim-none"><input type="checkbox" name="no_limit" value="1"' . ($cr > 0 ? '' : ' checked') . '> No limit</label></span>'
+        . $acts() . '</form>' : null);
+    ?>
+    <?php
       // The run's time limit (TimeLimit), beside the cost: changed in place before the first run and between runs (PlanCard::time),
       // a preset at one click or a whole number in minutes or hours; it plans nothing. Under it, when the plan's work takes longer,
       // that the run likely stops there before its row target.
@@ -324,7 +337,7 @@ $mins = static fn(float $sec): string => $sec < 60 ? 'under a minute' : number_f
           $num = $tv('time', 'time', (string) $num);
           $unit = $tv('time', 'unit', $unit);
           $timeEditor = '<div class="seg pc-time-presets" role="group" aria-label="Time limit">' . $presets . '</div>'
-            . '<form ' . $form('time', 'pc-form pc-time-own') . '><span class="unit"><label class="sr-only" for="pc-time-n">Time limit</label>'
+            . '<form ' . $form('time', 'pc-form pc-time-own lf') . '><span class="unit"><label class="sr-only" for="pc-time-n">Time limit</label>'
             . '<input id="pc-time-n" type="number" name="time" min="1" max="4320" step="1" required value="' . $h($num) . '" inputmode="numeric"' . ($open === 'time' ? ' aria-invalid="true"' : '') . '>'
             . '<label class="sr-only" for="pc-time-u">Unit</label><select id="pc-time-u" name="unit">'
             . '<option value="min"' . ($unit === 'min' ? ' selected' : '') . '>min</option><option value="h"' . ($unit === 'h' ? ' selected' : '') . '>h</option></select></span>'

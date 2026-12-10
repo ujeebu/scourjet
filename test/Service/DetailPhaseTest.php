@@ -609,6 +609,28 @@ final class DetailPhaseTest extends TestCase
         $this->assertNull(AttemptRecord::state(self::byName($svc, $id)['Entry 12'], 'phone', AttemptRecord::DETAIL));
     }
 
+    /**
+     * The next search's estimate reads every row with its saved pages (seconds on a search of thousands of rows, on every page
+     * that says its price): its detail and reveal pages are worked out once per change and read back until one.
+     */
+    public function test_the_next_search_estimates_pages_are_worked_out_once_per_change(): void
+    {
+        [$svc, $id] = $this->ready();
+        $this->detail = null;
+        $this->fillShare = 0.0;
+        $svc->searchLoop()->begin($id, ['max_passes' => 1]);
+        $first = $svc->passEstimate($id, true);
+        $memo = (string) (glob($this->dir . '/*/' . $id . '/.memo.json')[0] ?? '');
+        $this->assertFileExists($memo);
+        $stored = json_decode((string) file_get_contents($memo), true);
+        $stored['estimate_new']['v'][0] += 100;   // as if 100 more detail pages were counted: read back, not counted again
+        file_put_contents($memo, json_encode($stored));
+        $this->assertSame($first['pages'] + 100, $svc->passEstimate($id, true)['pages']);
+        $row = $svc->rows($id)[0];
+        $svc->updateRow($id, $row->id, static fn($r) => $r->with(['fields' => ['name' => $r->fields['name'] . ' Ltd'] + $r->fields]));
+        $this->assertSame($first['pages'], $svc->passEstimate($id, true)['pages'], 'a row changed: counted again');
+    }
+
     public function test_the_backlog_estimate_and_the_backlog_reads_agree(): void
     {
         // A first search read no detail pages. Later the host is known to hold prices on them:

@@ -30,7 +30,7 @@ final class LimitDecision
      * @param array<string,mixed> $view SpendSummary::view() of the search
      * @param int $run the run it starts (its number on screen)
      * @param float $aiSpentUsd the AI its "ask before more AI" limit counts (SearchLoop::aiSpent: its passes' and its actions')
-     * @return array{head: string, lines: list<array{0: string, 1: string}>, note?: string}|null
+     * @return array{head: string, lines: list<array{0: string, 1: string}>, note?: string, newLimit?: array{min: int, offer: int}}|null
      */
     public static function of(SearchState $s, array $view, int $run, float $aiSpentUsd, SpendPricing $p): ?array
     {
@@ -54,7 +54,24 @@ final class LimitDecision
             $lines[] = ['To finish:', $finish . ' more over ' . $passes . ($passes === 1 ? ' run' : ' runs') . ', ' . self::minutes((float) ($to['seconds'] ?? 0))
                 . (empty($to['within_limits']) ? ", more than this search's limits allow" : '')];
         }
-        return ['head' => 'Waiting for your OK to ' . $head, 'lines' => $lines] + self::note($pending);
+        return ['head' => 'Waiting for your OK to ' . $head, 'lines' => $lines] + self::note($pending) + self::newLimit($s, $pending);
+    }
+
+    /**
+     * At the credit limit the person may give the search a new one, or none (the strip's New limit; SearchLoop::approve): the
+     * least it may be (a credit past what the search spent) and the figure offered, twice the limit rounded up to a thousand,
+     * at least what the run takes it to. Not for a search made over the API (it asks by its allowance).
+     * @param array<string,mixed> $pending @return array{newLimit?: array{min: int, offer: int}}
+     */
+    private static function newLimit(SearchState $s, array $pending): array
+    {
+        if (($pending['crosses'] ?? null) !== 'credits' || isset($pending['decision_id'])) { return []; }
+        $kept = is_array($pending['limit'] ?? null) ? $pending['limit'] : [];
+        $spent = (float) ($kept['spent'] ?? $s->credits);
+        $cap = (float) ($kept['cap'] ?? $s->limits['ask_credits'] ?? 0);
+        $with = (float) ($kept['with'] ?? $spent + (float) ($pending['est_credits'] ?? 0));
+        $offer = (int) (ceil(max(2 * $cap, $with + 1, $spent + 1) / 1000) * 1000);
+        return ['newLimit' => ['min' => (int) floor($spent) + 1, 'offer' => $offer]];
     }
 
     /** @param array<string,mixed> $pending @return array{note?: string} */

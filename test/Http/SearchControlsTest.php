@@ -220,6 +220,47 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $this->assertCount(1, $this->dispatcher->dispatched);
     }
 
+    /**
+     * At its credit limit the strip offers a New limit (a figure past what it spent, or No limit), so the search is not asked
+     * at every run (Simo, 2026-12-10). Go ahead with it saves it on the search and its Setup; a figure not above what it spent
+     * starts nothing and says why.
+     */
+    public function test_at_its_credit_limit_a_new_limit_or_none_can_be_given(): void
+    {
+        $id = $this->seed([
+            'status' => 'waiting', 'passes' => 2, 'credits' => 900.0, 'limits' => ['ask_credits' => 1000, 'max_credits' => 1000] + SearchState::defaultLimits(),
+            'pending' => ['step' => 'Pass 3', 'est_credits' => 450.0, 'est_seconds' => 60, 'crosses' => 'credits'],
+        ]);
+        $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
+        $this->assertMatchesRegularExpression('#<summary class="textbtn">New limit</summary>#', $page);
+        $this->assertMatchesRegularExpression('#name="credits" value="2,000" inputmode="numeric" autocomplete="off" data-min="901"#', $page, 'past what it spent; twice the limit offered');
+        $this->assertStringContainsString('name="no_limit" value="1"> No limit', $page);
+
+        $this->htmx('/datasets/' . $id . '/search/approve', ['new_limit' => '1', 'credits' => '900'])->assertOk();
+        $this->assertSame('waiting', $this->state($id)->status, 'not above what it spent: nothing starts');
+        $this->assertCount(0, $this->dispatcher->dispatched);
+
+        $this->htmx('/datasets/' . $id . '/search/approve', ['new_limit' => '1', 'credits' => '5,000'])->assertOk();
+        $s = $this->state($id);
+        $this->assertSame(['running', 5000, 5000], [$s->status, (int) $s->limits['ask_credits'], (int) $s->limits['max_credits']]);
+        $this->assertSame([5000, 5000], [(int) $this->svc->getDataset($id)->budget['ask_credits'], (int) $this->svc->getDataset($id)->budget['max_credits']]);
+        $this->assertCount(1, $this->dispatcher->dispatched);
+    }
+
+    public function test_at_its_credit_limit_no_limit_lifts_it_for_good(): void
+    {
+        $id = $this->seed([
+            'status' => 'waiting', 'passes' => 2, 'credits' => 900.0,
+            'pending' => ['step' => 'Pass 3', 'est_credits' => 450.0, 'est_seconds' => 60, 'crosses' => 'credits'],
+        ]);
+        $this->htmx('/datasets/' . $id . '/search/approve', ['new_limit' => '1', 'credits' => '10', 'no_limit' => '1'])->assertOk();
+        $s = $this->state($id);
+        $this->assertSame('running', $s->status);
+        $this->assertFalse(SearchState::creditsLimited($s->limits));
+        $this->assertTrue($this->svc->getDataset($id)->budget[SearchState::NO_CREDIT_LIMIT]);
+        $this->assertCount(1, $this->dispatcher->dispatched);
+    }
+
     public function test_finish_marks_done(): void
     {
         $id = $this->seed([

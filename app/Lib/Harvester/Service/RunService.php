@@ -731,7 +731,8 @@ final class RunService
     public function forgetAiTally(string $runId): void { $this->coordinator->forgetAiTally($runId); }
 
     /** Reap orphaned runs (and a dead planning worker); returns the number of runs reaped. */
-    public function reapStaleRuns(string $datasetId, int $maxIdleSec = 600): int { return $this->coordinator->reapStaleRuns($datasetId, $maxIdleSec); }
+    /** @param ?list<Run> $runs the search's runs when already read (a list of searches reads them all at once) */
+    public function reapStaleRuns(string $datasetId, int $maxIdleSec = 600, ?array $runs = null): int { return $this->coordinator->reapStaleRuns($datasetId, $maxIdleSec, $runs); }
 
     /** At start: runs and planning whose worker is not alive here, marked interrupted now (RunCoordinator::reapDeadWorkers). */
     public function reapDeadWorkers(string $datasetId): int { return $this->coordinator->reapDeadWorkers($datasetId); }
@@ -752,6 +753,9 @@ final class RunService
     }
 
     public function runs(string $datasetId): array { return $this->journal->runs($datasetId); }
+
+    /** Every search's runs in one read of the runs, each newest first: for a list of many searches (Home, Searches). @return array<string, list<Run>> */
+    public function runsByDataset(): array { return $this->journal->runsByDataset(); }
 
     /** Announce a search event through the workspace's notification settings. */
     public function notifySearchEvent(string $event, string $datasetId, array $run): void { $this->journal->notifySearchEvent($event, $datasetId, $run); }

@@ -88,7 +88,9 @@ final class SourcePlanDrafter implements PlanDrafter
         $scout = $this->scoutAnswer($d);
         $messages = SourcePlanPrompt::messages($d, $arsenal, $this->memory?->lines($d) ?? [], $max, $previous, $hints, $this->examples($d),
             $this->reads?->lines() ?? [], $this->playbooks?->promptText(), $scout);
-        $check = new PlanCheck($arsenal, $max, $this->reads, (int) ($d->budget['max_credits'] ?? 0), $scout !== null && $scout->searched ? $scout->citedKeys() : []);
+        // A pass's credits: the search's credit limit, or the engine's default pass with no limit (SearchState::NO_CREDIT_LIMIT).
+        $passCredits = !empty($d->budget[\App\Lib\Harvester\Domain\SearchState::NO_CREDIT_LIMIT]) ? \App\Lib\Harvester\JobConfig::DEFAULT_MAX_CREDITS : (int) ($d->budget['max_credits'] ?? 0);
+        $check = new PlanCheck($arsenal, $max, $this->reads, $passCredits, $scout !== null && $scout->searched ? $scout->citedKeys() : []);
         $request = $d->objective . ' ' . implode(' ', array_map('strval', (array) ($d->sources['seed_urls'] ?? [])));
         // Its output room, so its worst cost is a real one (plan.max_output_tokens): an answer cut there fails and v1's planner drafts.
         $opts = ['model' => $this->model, 'temperature' => 0.0, 'max_tokens' => max(1, (int) Thresholds::get('plan.max_output_tokens'))];

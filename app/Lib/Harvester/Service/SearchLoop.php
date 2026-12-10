@@ -320,6 +320,9 @@ final class SearchLoop
     /** Limits of a search made over the API that go with it from planning to its first pass (SearchState). */
     private const MONEY_LIMITS = ['hold_first_pass', 'ceiling_credits', 'no_approvals', 'planning_budget', 'guard_id'];
 
+    /** The limits the person may lift (SearchState::NO_ROW_LIMIT, NO_CREDIT_LIMIT), kept under the same names on the budget. */
+    private const LIFTED = [SearchState::NO_ROW_LIMIT, SearchState::NO_CREDIT_LIMIT];
+
     /** SearchState limit => the dataset budget key that stores it (Setup, Limits). */
     private const BUDGET_KEYS = [
         // No max_passes: the count of passes is a guardrail (SearchState::MAX_PASSES), never read from a saved budget (every
@@ -338,6 +341,7 @@ final class SearchLoop
         foreach (self::BUDGET_KEYS as $limit => $key) {
             if (isset($limits[$limit]) && is_numeric($limits[$limit]) && $limits[$limit] > 0) { $out[$key] = (int) $limits[$limit]; }
         }
+        foreach (self::LIFTED as $k) { if (!empty($limits[$k])) { $out[$k] = true; } }
         return isset($out['max_seconds']) ? TimeLimit::onBudget($out, $out['max_seconds']) : $out;
     }
 
@@ -580,9 +584,15 @@ final class SearchLoop
         });
     }
 
-    public function approve(string $datasetId): SearchState
+    /**
+     * Go ahead: the search goes on past what it asked about. On a credit decision the person may give it a new credit limit
+     * ($newLimit, the decision strip's New limit): $credits, or none ($credits null, the limit lifted: SearchState::NO_CREDIT_LIMIT).
+     * That is the search's limit from here, this run's and the next ones' (saved on its budget as Setup saves it), so it asks
+     * again only past it, or never. The caller has checked $credits is above what the search spent (DatasetController).
+     */
+    public function approve(string $datasetId, bool $newLimit = false, ?int $credits = null): SearchState
     {
-        return $this->locked($datasetId, function () use ($datasetId): SearchState {
+        return $this->locked($datasetId, function () use ($datasetId, $newLimit, $credits): SearchState {
             $state = $this->requireState($datasetId);
             if ($state->status !== 'waiting' || $state->pending === null || $this->activePass($datasetId) !== null) {
                 return $state;   // double click / stale button
@@ -599,6 +609,7 @@ final class SearchLoop
                 }
             }
             $limits = $this->approvedLimits($datasetId, $state, $state->pending);
+            if ($newLimit) { $limits = $this->newCreditLimit($datasetId, $limits, $credits); }
             $fill = is_array($state->pending['fill'] ?? null) ? $state->pending['fill'] : null;
             if ($fill === null && self::timeUp($state->with(['limits' => $limits]))) {
                 // Its time limit was lowered below what its passes ran (the plan card, Setup): the run ends, Find more goes on.
@@ -609,6 +620,18 @@ final class SearchLoop
             $this->launch($datasetId, $state->id, $fill);
             return $this->load($datasetId);
         });
+    }
+
+    /**
+     * $limits with the credit limit the person gave on a decision ($credits, or lifted with null), saved on the search's budget
+     * too (Setup shows it; Find more and the scheduled runs start with it). Its two credit figures are one (Setup's Credits).
+     * @param array<string, mixed> $limits @return array<string, mixed>
+     */
+    private function newCreditLimit(string $datasetId, array $limits, ?int $credits): array
+    {
+        $set = $credits === null ? [SearchState::NO_CREDIT_LIMIT => true] : ['ask_credits' => $credits, 'max_credits' => $credits];
+        $this->runs()->patchDataset($datasetId, static fn(Dataset $d): array => ['budget' => array_replace(array_diff_key($d->budget, [SearchState::NO_CREDIT_LIMIT => true]), $set)]);
+        return array_replace($limits, [SearchState::NO_CREDIT_LIMIT => $credits === null], $credits === null ? [] : $set);
     }
 
     /**
@@ -846,7 +869,8 @@ final class SearchLoop
             $saved = $this->savedLimits($this->runs()->getDataset($datasetId));
             $next = $state->limits;
             // The two credit limits go together: Setup keeps the cap at least "Ask me past", moving one with the other (budgeted).
-            if (array_intersect(['max_credits', 'ask_credits'], $limits) !== []) { $limits = array_values(array_unique([...$limits, 'max_credits', 'ask_credits'])); }
+            if (array_intersect(['max_credits', 'ask_credits', SearchState::NO_CREDIT_LIMIT], $limits) !== []) { $limits = array_values(array_unique([...$limits, 'max_credits', 'ask_credits', SearchState::NO_CREDIT_LIMIT])); }
+            if (array_intersect(['max_rows', SearchState::NO_ROW_LIMIT], $limits) !== []) { $limits = array_values(array_unique([...$limits, 'max_rows', SearchState::NO_ROW_LIMIT])); }
             foreach ($limits as $k) {
                 if (isset($saved[$k])) { $next[$k] = $saved[$k]; }
             }
@@ -890,6 +914,7 @@ final class SearchLoop
     /** The SearchState limit a Setup budget key sets (max_cycles: max_passes), or null. */
     public static function limitOf(string $budgetKey): ?string
     {
+        if (in_array($budgetKey, self::LIFTED, true)) { return $budgetKey; }
         $limit = array_search($budgetKey, self::BUDGET_KEYS, true);
         return $limit === false ? null : (string) $limit;
     }
@@ -926,7 +951,7 @@ final class SearchLoop
      */
     public static function creditCapReached(SearchState $state): bool
     {
-        return (float) $state->limits['max_credits'] - $state->credits < 1.0;
+        return SearchState::creditsLimited($state->limits) && (float) $state->limits['max_credits'] - $state->credits < 1.0;
     }
 
     public function finish(string $datasetId): SearchState
@@ -1113,7 +1138,9 @@ final class SearchLoop
         }
         // 7. Hard caps.
         // The row limit counts the confirmed rows kept (KeptRows): cut rows, leads and unconfirmed rows are none of them.
-        if (($state->kept ?? $state->rows) >= (int) $l['max_rows']) { return $done('max_rows'); }
+        // A row limit the person lifted (SearchState::NO_ROW_LIMIT) never ends it.
+        $rowCap = SearchState::rowLimit($l);
+        if ($rowCap !== null && ($state->kept ?? $state->rows) >= $rowCap) { return $done('max_rows'); }
         $allowance = \App\Lib\Harvester\Money\SearchMoney::hasAllowance($state) && $this->money !== null;
         // The credits this search's credit limits count, for this decision (LimitCredits: hosted the AI too, at the account's rate;
         // the page credits when the balance cannot be read, as before).
@@ -1125,7 +1152,8 @@ final class SearchLoop
         // At its credit limit (spent, or what it leaves pays for too few page reads to start a pass worth it: such a pass would
         // read a page or two and stop on its cap), a search the person runs asks before going on (rule 9), never ends on it:
         // its limit is the budget they gave it (budgeted), unless a rule below ends it anyway.
-        $atLimit = !$allowance && ($basis->capReached($ds, $state) || self::limitLeavesTooLittle($ds, $state, $basis));
+        // A credit limit the person lifted (SearchState::NO_CREDIT_LIMIT) is never reached: the account's balance and plan stop it (6).
+        $atLimit = !$allowance && SearchState::creditsLimited($l) && ($basis->capReached($ds, $state) || self::limitLeavesTooLittle($ds, $state, $basis));
         // The search's limits are the person's: its rows (above), its credits (asked at, rule 9) and its time limit. The count of
         // passes is a guardrail only (SearchState::MAX_PASSES, against a loop that never ends), never a setting of theirs.
         if ($state->passes >= (int) $l['max_passes'])         { return $done('max_passes'); }
@@ -1522,8 +1550,9 @@ final class SearchLoop
 
     /**
      * The search limits a dataset budget sets (positive values only; 0 or absent = not set), and always the run's time limit:
-     * the one it sets, else the default (TimeLimit::ofBudget), so a new run never carries an earlier run's.
-     * @param array<string, mixed> $budget @return array<string, int>
+     * the one it sets, else the default (TimeLimit::ofBudget), so a new run never carries an earlier run's. Whether the row and
+     * credit limits are lifted is always said (true or false), so a limit set again replaces an earlier session's lifted one.
+     * @param array<string, mixed> $budget @return array<string, int|bool>
      */
     public static function limitsOfBudget(array $budget): array
     {
@@ -1532,6 +1561,7 @@ final class SearchLoop
             $v = $budget[$key] ?? null;
             if (is_numeric($v) && $v > 0) { $out[$limit] = (int) $v; }
         }
+        foreach (self::LIFTED as $k) { $out[$k] = !empty($budget[$k]); }
         return ['max_seconds' => TimeLimit::ofBudget($budget)] + $out;
     }
 

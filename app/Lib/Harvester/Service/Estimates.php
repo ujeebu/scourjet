@@ -85,11 +85,17 @@ final class Estimates
                 return null;
             }
             $listing = (int) round($history['pages'] / $history['runs']);
-            $detail = $this->detailPages($ds, $newSearch);
-            $revealed = $this->revealPages($ds, $newSearch);
-            $reveal = $revealed['fresh'];
-            $pages = $listing + $detail['pages'] + $revealed['pages'];
-            $fresh = $listing + $detail['fresh'] + $reveal;
+            // The detail and reveal pages read every row with its saved pages (seconds on a large search): worked out once per
+            // change to what they read (the rows, the runs, the frontier, the columns, the day for pages that expire), not on
+            // every page that says the price (Start over's confirm, the Find more card).
+            [$detailN, $detailFresh, $revealN, $reveal] = $this->rows->cached($datasetId, $newSearch ? 'estimate_new' : 'estimate', self::pagesKey($ds, $newSearch, $history, $this->frontiers->frontier($datasetId)), function () use ($ds, $newSearch): array {
+                $prepared = $this->prepared($ds, $newSearch);
+                $detail = $this->detailPages($ds, $newSearch, $prepared);
+                $revealed = $this->revealPages($ds, $newSearch, $prepared);
+                return [$detail['pages'], $detail['fresh'], $revealed['pages'], $revealed['fresh']];
+            });
+            $pages = $listing + (int) $detailN + (int) $revealN;
+            $fresh = $listing + (int) $detailFresh + (int) $reveal;
         }
         [$perPage, $secondsPerPage] = $this->perPage($ds);
         if ($reveal > 0 && $fresh > 0) {
@@ -165,12 +171,14 @@ final class Estimates
         $state = !$newSearch && is_array($ds->search) && isset($ds->search['id']) ? SearchState::fromArray($ds->search) : null;
         // A new search (Find more) starts from the dataset's saved limits; the current one from its own.
         $limits = SearchLoop::budgeted($state?->limits ?? array_replace(SearchState::defaultLimits(), self::savedLimits($ds)));
-        $creditsLeft = max(0.0, (float) $limits['max_credits'] - ($state?->credits ?? 0.0));
+        // No credit limit (SearchState::NO_CREDIT_LIMIT): nothing ends it on credits, its passes read in the engine's default credits.
+        $limited = SearchState::creditsLimited($limits);
+        $creditsLeft = $limited ? max(0.0, (float) $limits['max_credits'] - ($state?->credits ?? 0.0)) : INF;
         // The run's time limit (TimeLimit): what its passes have not run yet.
         $secondsLeft = max(0, TimeLimit::clamp((int) $limits['max_seconds']) - ($state?->activeSeconds ?? 0));
         // A pass's own caps (EngineRunExecutor): its credit cap, and its deadline (the time its run has left) less the share
         // of time kept for the closing gap fill (discovery, detail reads included, stops before it).
-        $passCredits = (float) (EngineRunExecutor::engineBudget($ds->budget)['max_credits'] ?? JobConfig::DEFAULT_MAX_CREDITS);
+        $passCredits = $limited ? (float) (EngineRunExecutor::engineBudget($ds->budget)['max_credits'] ?? JobConfig::DEFAULT_MAX_CREDITS) : (float) JobConfig::DEFAULT_MAX_CREDITS;
         $discovery = $secondsLeft * (1 - CampaignScheduler::FILL_RESERVE);
         $capacity = static fn(float $credits, float $seconds): int => (int) min(
             $perPage > 0 ? floor($credits / $perPage) : PHP_INT_MAX,
@@ -200,7 +208,7 @@ final class Estimates
                 'passes' => max(1, (int) ceil($fresh / $perPass)),
                 // Finishing against the search's credit cap in the credits its limits count (hosted the AI too: the card says
                 // what finishing takes in those credits, so it says whether the limits allow it in them).
-                'within_limits' => $this->limitsOf($ds)->fitsCap($ds, $state, $fresh * $perPage, $pages * $llmPerPage, (float) $limits['max_credits'])
+                'within_limits' => (!$limited || $this->limitsOf($ds)->fitsCap($ds, $state, $fresh * $perPage, $pages * $llmPerPage, (float) $limits['max_credits']))
                     && $fresh * $secondsPerPage <= $secondsLeft,
                 // Below 1: the run likely stops at its time limit, this share of the way (the plan card says it, its rows follow).
                 'in_time' => $timeShare,
@@ -345,9 +353,9 @@ final class Estimates
      *
      * @return array{pages: int, fresh: int}
      */
-    public function detailPages(Dataset $ds, bool $newSearch = false): array
+    public function detailPages(Dataset $ds, bool $newSearch = false, ?array $prepared = null): array
     {
-        [$phase, $rows] = $this->prepared($ds, $newSearch);
+        [$phase, $rows] = $prepared ?? $this->prepared($ds, $newSearch);
         $relink = $phase->rolledOver() ? $phase->relinkLinks($rows) : ['pages' => 0, 'details' => []];
         $byHost = $phase->backlogLinks($rows);
         foreach ($relink['details'] as $h => $links) {
@@ -381,13 +389,13 @@ final class Estimates
      *
      * @return array{pages: int, fresh: int}
      */
-    public function revealPages(Dataset $ds, bool $newSearch = false): array
+    public function revealPages(Dataset $ds, bool $newSearch = false, ?array $prepared = null): array
     {
         $out = ['pages' => 0, 'fresh' => 0];
         if (!$this->config->revealEnabled()) {
             return $out;
         }
-        [$phase, $rows] = $this->prepared($ds, $newSearch);
+        [$phase, $rows] = $prepared ?? $this->prepared($ds, $newSearch);
         if ($phase->candidates() === []) {
             return $out;
         }
@@ -522,6 +530,22 @@ final class Estimates
         $phase = $this->detailPhase($ds, $newSearch);
         $rows = $phase->start($this->rows->rows($ds->id))['rows'];
         return [$phase, $phase->attachBacklog($rows)['rows']];
+    }
+
+    /**
+     * What the detail and reveal pages of an estimate read besides the rows: the runs so far ($history), the frontier, the
+     * host knowledge (its file as written: any search's pass may teach a host), the columns and the settings the phases take,
+     * the search it is for, and the day (saved pages expire).
+     * @param array<string, mixed> $history @param array<string, mixed> $frontier
+     */
+    private function pagesKey(Dataset $ds, bool $newSearch, array $history, array $frontier): string
+    {
+        $file = $this->knowledgeOf($ds)->rules()->file();
+        if ($file !== null) { clearstatcache(true, $file); }
+        $knowledge = $file !== null && is_file($file) ? @filemtime($file) . ':' . @filesize($file) : '';
+        return md5((string) json_encode([$newSearch, $newSearch ? null : ($ds->search['id'] ?? null), $history, $frontier, $knowledge, $ds->schema,
+            $this->config->detailMaxPerHostPass(), $this->config->revealEnabled(), $this->config->detailLearnAfter(), $this->config->detailMissingShare(),
+            gmdate('Y-m-d', \App\Lib\Clock::now())], JSON_PARTIAL_OUTPUT_ON_ERROR));
     }
 
     /** The dataset's detail phase for a pass of its search ($newSearch: of the next search). */

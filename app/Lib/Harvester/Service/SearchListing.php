@@ -30,9 +30,11 @@ final class SearchListing
     {
         $out = [];
         $read = [];   // id => [the dataset as read, its runs]: what a kept row's spend is read from
+        // Every search's runs in one read of the runs (not two per search listed: Home was slow signed in, Simo 2026-12-10).
+        try { $byDataset = $this->svc->runsByDataset(); } catch (\Throwable) { $byDataset = null; }
         foreach ($this->svc->datasets($w) as $ds) {
             try {
-                [$row, $read[$ds->id]] = $this->row($ds);
+                [$row, $read[$ds->id]] = $this->row($ds, $byDataset === null ? null : ($byDataset[$ds->id] ?? []));
             } catch (\Throwable $e) {
                 // One unreadable search must not take Home/Searches/the palette down.
                 error_log('SJ search listing skipped ' . $ds->id . ': ' . $e::class . ': ' . $e->getMessage());
@@ -89,19 +91,25 @@ final class SearchListing
 
     /**
      * One search's row but what it spent ('' until a list fills it), and the dataset and runs that is read from.
+     * @param ?list<Run> $runs its runs when the list read them all at once (newest first); read here when null
      * @return array{0: array<string,mixed>, 1: array{0: Dataset, 1: list<Run>}}
      */
-    private function row(Dataset $ds): array
+    private function row(Dataset $ds, ?array $runs = null): array
     {
-        // Unstick searches whose worker died, so a list never shows Running/Planning forever.
+        $runs ??= $this->svc->runs($ds->id);
+        // Unstick searches whose worker died, so a list never shows Running/Planning forever; read again only what that changed.
         try {
-            $this->svc->reapStaleRuns($ds->id);
-            $ds = $this->svc->getDataset($ds->id);
+            $planning = ($ds->search['status'] ?? null) === 'planning';
+            if ($this->svc->reapStaleRuns($ds->id, runs: $runs) > 0) {
+                $ds = $this->svc->getDataset($ds->id);
+                $runs = $this->svc->runs($ds->id);
+            } elseif ($planning) {
+                $ds = $this->svc->getDataset($ds->id);
+            }
         } catch (\RuntimeException) {
             // deleted meanwhile, or the run deps are unavailable: show what we had
         }
         $latest = null;
-        $runs = $this->svc->runs($ds->id);
         if ($runs !== []) {
             usort($runs, static fn($a, $b) => strcmp($b->startedAt ?? '', $a->startedAt ?? ''));
             $latest = $runs[0];
@@ -121,7 +129,7 @@ final class SearchListing
             $status  = $s->status;
             // The dataset's visible rows now (cut ones hidden), as the workbook counts them — not
             // the search's per-run tally, which resets on Find more and keeps rows cut later.
-            $rows    = count($this->svc->rows($ds->id));
+            $rows    = $this->svc->visibleRowCount($ds->id);   // stored, keyed on the rows' change stamp: no row read
             $at      = $latest !== null ? ($latest->finishedAt ?? $latest->startedAt) : null;
             $at      = $at ?: $s->startedAt;
             $passes  = $s->passes;

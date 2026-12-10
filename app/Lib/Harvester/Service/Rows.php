@@ -300,6 +300,12 @@ final class Rows
         return $this->rows->currentRev($datasetId);
     }
 
+    /** $compute()'s value for the rows as they are and $key, worked out once per change (RowRepository::cachedValue). */
+    public function cached(string $datasetId, string $what, string $key, callable $compute): mixed
+    {
+        return $this->rows->cachedValue($datasetId, $what, $key, $compute);
+    }
+
     /**
      * How many rows are in the table: those rows() shows (cut ones hidden), confirmed or partly confirmed (RowConfirmation),
      * as the workbook's count says them. From the store's stored count: no row is read while the rows stay as they are.

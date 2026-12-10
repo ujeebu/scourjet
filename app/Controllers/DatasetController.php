@@ -456,11 +456,21 @@ class DatasetController extends AppController
         if ($action === 'approve' && !empty($_POST['start_right_away_shown'])) {
             (new \App\Lib\Settings\SettingsStore())->save($svc->getDataset($id)->workspaceId, ['search' => ['start_right_away' => !empty($_POST['start_right_away'])]]);
         }
+        // Go ahead with a new credit limit, or none (the decision strip's New limit): a figure must be above what the search
+        // spent, else nothing starts and the person is told.
+        $newLimit = $action === 'approve' && (string) ($_POST['new_limit'] ?? '') === '1';
+        $credits = null;
+        if ($newLimit && (string) ($_POST['no_limit'] ?? '') !== '1') {
+            $credits = (int) preg_replace('/[^\d]/', '', (string) ($_POST['credits'] ?? ''));
+            $ds = $svc->getDataset($id);
+            $st = isset($ds->search['id'], $ds->search['status']) ? \App\Lib\Harvester\Domain\SearchState::fromArray($ds->search) : null;
+            if ($st === null || $credits <= $loop->limitCredits($ds)->spent($ds, $st)) { return 'limit_low'; }
+        }
         $result = match ($action) {
             'pause'     => $loop->pause($id),
             'resume'    => $loop->resume($id, $retry),
             'stop'      => $loop->stop($id),
-            'approve'   => $loop->approve($id),
+            'approve'   => $loop->approve($id, $newLimit, $credits),
             'skip-look' => $loop->skipLook($id),   // the plan card's "Skip the look" (FirstLook): the run goes on without waiting for it
             'finish'    => $loop->finish($id),
             'find-more' => $loop->findMore($id, true),   // the person's start: the plan-ready card first
@@ -1533,6 +1543,10 @@ class DatasetController extends AppController
             $shown = is_numeric($was) && ($was > 0 || in_array($k, ['max_credits_monthly', 'llm_budget_monthly_usd'], true)) ? (float) $was : (float) $default;
             if (abs((float) $budget[$k] - $shown) > 0.0001) { $out[] = $k; }
         }
+        // No limit on rows or credits, ticked or unticked (SearchState::NO_ROW_LIMIT, NO_CREDIT_LIMIT).
+        foreach ([\App\Lib\Harvester\Domain\SearchState::NO_ROW_LIMIT, \App\Lib\Harvester\Domain\SearchState::NO_CREDIT_LIMIT] as $k) {
+            if (array_key_exists($k, $posted) && !empty($budget[$k]) !== !empty($ds->budget[$k])) { $out[] = $k; }
+        }
         return $out;
     }
 
@@ -1543,6 +1557,10 @@ class DatasetController extends AppController
     private function mergeBudget(array $budget, array $post): array
     {
         $was = $budget;
+        // The figures as the form shows them ("10,000"): their digits, as the home form reads its own (SearchesController::create).
+        foreach (['max_rows', 'max_credits', 'ask_credits', 'credits', 'max_credits_monthly', 'plateau_tolerance_pct', 'cache_ttl_days'] as $k) {
+            if (isset($post[$k]) && is_scalar($post[$k])) { $post[$k] = (int) preg_replace('/[^\d]/', '', (string) $post[$k]); }
+        }
         foreach (['max_rows', 'max_credits', 'ask_credits'] as $k) {
             if (isset($post[$k]) && is_scalar($post[$k])) { $budget[$k] = max(1, (int) $post[$k]); }
         }
@@ -1558,6 +1576,12 @@ class DatasetController extends AppController
         if ($ask > $max) {
             $capLowered = (int) ($was['max_credits'] ?? $defaults['max_credits']) !== $max && (int) ($was['ask_credits'] ?? $defaults['ask_credits']) === $ask;
             if ($capLowered) { $budget['ask_credits'] = $max; } else { $budget['max_credits'] = $ask; }
+        }
+        // No limit on rows, on credits (SearchState::NO_ROW_LIMIT, NO_CREDIT_LIMIT: the form sends 0 unticked, 1 ticked). The
+        // figure stays saved under it, so unticking it brings the last one back.
+        foreach ([\App\Lib\Harvester\Domain\SearchState::NO_ROW_LIMIT, \App\Lib\Harvester\Domain\SearchState::NO_CREDIT_LIMIT] as $k) {
+            if (!isset($post[$k]) || !is_scalar($post[$k])) { continue; }
+            if ((string) $post[$k] === '1') { $budget[$k] = true; } else { unset($budget[$k]); }
         }
         if (isset($post['max_credits_monthly']) && is_scalar($post['max_credits_monthly'])) {
             $budget['max_credits_monthly'] = max(0, (int) $post['max_credits_monthly']);

@@ -70,4 +70,24 @@ final class SearchListingSpendTest extends TestCase
         $none = (new SearchListing($this->svc))->all($w, '', 5);
         $this->assertSame(array_fill(0, 5, ''), array_column($none, 'spend'), 'a list with no spend source says none');
     }
+
+    /**
+     * Home's count of a search's rows is the table's (its visible rows, cut ones hidden), from the stored count keyed on the
+     * rows' change stamp: Home lists every search, and reading each one's rows to count them made it slow.
+     */
+    public function test_a_searchs_row_count_is_the_tables_and_follows_a_change(): void
+    {
+        $w = WorkspaceContext::default();
+        $ds = $this->svc->createCustomDataset($w, 'Counted', [['name' => 'name', 'type' => 'string', 'required' => true]]);
+        $this->svc->updateDataset($ds->id, ['search' => SearchState::fresh([])->with(['status' => 'done'])->toArray()]);
+        $repo = new \App\Lib\Harvester\Repository\File\FileRowRepository($this->dir . '/rows');
+        foreach (['a' => 'pending', 'b' => 'pending', 'c' => 'cut'] as $id => $state) {
+            $repo->save(new \App\Lib\Harvester\Domain\DatasetRow($id, $ds->id, 1, ['name' => strtoupper($id)], [], [], 50, $state, $state === 'cut' ? 'no' : null, 'k:' . $id));
+        }
+        $count = fn(): int => (new SearchListing($this->svc, $this->counting()))->all($w)[0]['rows'];
+        $this->assertSame(2, $count());
+        $this->assertSame($this->svc->visibleRowCount($ds->id), $count());
+        $repo->modify($ds->id, 'b', static fn($r) => $r->with(['reviewState' => 'cut']), false);
+        $this->assertSame(1, $count(), 'a cut: counted again');
+    }
 }

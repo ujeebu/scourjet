@@ -1,7 +1,7 @@
 <?php
 namespace App\Lib\Harvester\Service;
 
-use App\Lib\Harvester\Domain\{Dataset, PlanVersion, TimeLimit};
+use App\Lib\Harvester\Domain\{Dataset, PlanVersion, SearchState, TimeLimit};
 use App\Lib\Harvester\Steering\{ChangeReading, SteeringProfile};
 use App\Lib\Harvester\Understanding\Assignment;
 
@@ -73,7 +73,12 @@ final class PlanCard
             $shown[] = (array) $f;
         }
         $where = self::where($ds->sources);
-        $rows = (int) ($ds->budget['max_rows'] ?? $search['limits']['max_rows'] ?? 0);
+        // 0: no row limit (lifted on the card, in Setup or on the home form: SearchState::NO_ROW_LIMIT).
+        $rowsSaved = (int) ($ds->budget['max_rows'] ?? $search['limits']['max_rows'] ?? 0);
+        $rows = !empty($ds->budget[SearchState::NO_ROW_LIMIT]) ? 0 : $rowsSaved;
+        // The credit limit it asks you past (Setup's Credits: ask_credits), 0 when lifted (No limit); the figure stays under it.
+        $creditsSaved = (int) ($ds->budget['ask_credits'] ?? $search['limits']['ask_credits'] ?? SearchState::defaultLimits()['ask_credits']);
+        $credits = !empty($ds->budget[SearchState::NO_CREDIT_LIMIT]) ? 0 : $creditsSaved;
 
         $queries = array_values(array_filter(array_map(static fn($q) => is_scalar($q) ? trim((string) $q) : '', (array) ($body['queries'] ?? [])), 'strlen'));
         $seeds = array_values(array_filter(array_map(static fn($s) => is_scalar($s) ? trim((string) $s) : '', (array) ($body['seeds'] ?? [])), 'strlen'));
@@ -121,6 +126,7 @@ final class PlanCard
             'columns'  => $columns,
             'where'    => $where,
             'rows'     => $rows,
+            'rowsSaved' => $rowsSaved,   // the figure kept under No limit, offered when a limit is set again
             'sites'    => $sites,
             'searches' => $queries,
             'sources'  => $sourceLines,
@@ -131,6 +137,8 @@ final class PlanCard
             'keep'     => $keep,
             'cost'     => $cost,
             'time'     => self::time($ds, $ready),
+            'credits'  => $credits,
+            'creditsSaved' => $creditsSaved,
             // The credit limit that stops it before it finishes, and the limit finishing takes (Workbook::creditStop); null: it fits.
             'creditStop' => is_array($ready['creditStop'] ?? null) ? $ready['creditStop'] : null,
             // What planning used, said under the cost while the card waits on Proceed ('' for none).
@@ -318,7 +326,7 @@ final class PlanCard
         $whereChanged = $where($b) !== $where($a);
         if ($whereChanged) { $line('where', 'Where', $where($b), $where($a)); }
 
-        $rows = static fn(array $c): string => (int) ($c['rows'] ?? 0) > 0 ? 'Up to ' . number_format((int) $c['rows']) . ((int) $c['rows'] === 1 ? ' row' : ' rows') : 'No cap';
+        $rows = static fn(array $c): string => (int) ($c['rows'] ?? 0) > 0 ? 'Up to ' . number_format((int) $c['rows']) . ((int) $c['rows'] === 1 ? ' row' : ' rows') : 'No limit';
         if ($rows($b) !== $rows($a)) { $line('rows', 'How many', $rows($b), $rows($a)); }
         $time = static fn(array $c): string => (string) ($c['time']['said'] ?? '');
         if ($time($b) !== '' && $time($a) !== '' && $time($b) !== $time($a)) { $line('time', 'Time limit', $time($b), $time($a)); }

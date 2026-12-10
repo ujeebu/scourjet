@@ -357,9 +357,11 @@ final class PlanWorkflow
         }
         $prior = \App\Lib\Harvester\Understanding\Assignment::fromArray($ds->sources['understanding'] ?? null);
         $state = $this->records->searchState($ds->id);
+        // No credit limit (SearchState::NO_CREDIT_LIMIT): no room is named, so its look-ups are not held to one.
         $room = $state !== null ? max(0.0, (float) ($state->limits['max_credits'] ?? 0) - $state->credits) : 0.0;
+        $lifted = $state !== null && !SearchState::creditsLimited($state->limits);
         try {
-            $a = $this->understander->understand($ds->objective, $prior, ['workspace' => $ds->workspaceId, 'credit_room' => $room]);
+            $a = $this->understander->understand($ds->objective, $prior, ['workspace' => $ds->workspaceId] + ($lifted ? [] : ['credit_room' => $room]));
         } catch (\Throwable $e) {
             error_log('SJ understanding the request of ' . $ds->id . ' failed: ' . $e::class . ': ' . $e->getMessage());
             return null;

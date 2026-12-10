@@ -628,6 +628,19 @@
   }
   // The toggle in the sheet's corner (#wb-head, drawn again when a column changes) says whether Select is on.
   function syncSelect() { var btn = root.querySelector('[data-select-mode]'); if (btn) btn.setAttribute('aria-pressed', String(selecting)); }
+  // The decision strip's New limit: its field takes the focus when it opens; Cancel or Escape closes it.
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d.classList && d.classList.contains('newlim') && d.open) { var n = d.querySelector('input[name="credits"]'); if (n) n.focus(); }
+  }, true);
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('[data-newlim-cancel]');
+    if (c) { var d = c.closest('details.newlim'); if (d) { d.open = false; var s = d.querySelector('summary'); if (s) s.focus(); } }
+  });
+  document.addEventListener('keydown', function (e) {
+    var d = e.key === 'Escape' && e.target.closest && e.target.closest('details.newlim[open]');
+    if (d) { d.open = false; var s = d.querySelector('summary'); if (s) s.focus(); }
+  });
   // The small menu beside Pause closes on an outside click or Escape.
   document.addEventListener('click', function (e) {
     root.querySelectorAll('details.ctl-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });

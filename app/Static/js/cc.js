@@ -111,12 +111,39 @@
         // Where the reader is stays (read as the feed is now, not as it was when this was asked).
         var end = atEnd(), top = feed.scrollTop;
         feed.innerHTML = html;
+        releasePills();   // the status and the card it speaks of, in the same step
         if (window.htmx) window.htmx.process(feed);
         if (end) toEnd(); else feed.scrollTop = top;
         // Said on the document (preflight C1): what follows the feed's blocks puts its own back (cc-spend-live.js).
         document.dispatchEvent(new CustomEvent('sj:feed-refresh'));
       }, function () {})
-      .then(function () { refreshing = false; if (again) refresh(); });
+      .then(function () { refreshing = false; releasePills(); if (again) refresh(); });
+  }
+  // The status says what the feed shows (Simo, 2026-12-10: "Plan ready" showed before the plan did, its card taking a few
+  // seconds to draw): when the state moves on to a plan or question waiting that the feed has not got yet, the two status
+  // pills keep what they said until the feed comes.
+  // A pill held carries data-held; the state drawn again puts a new one in its place, whose words are kept as the real ones.
+  function pills() { return [document.getElementById('cc-pill'), document.querySelector('#wb-state > .st')]; }
+  function pillsNow() { return pills().map(function (p) { return p ? { t: p.textContent, c: p.className } : null; }); }
+  var shownPills = pillsNow(), heldPills = null;
+  function holdPills() {
+    heldPills = heldPills || [null, null];
+    pills().forEach(function (p, i) {
+      if (!p || p.hasAttribute('data-held')) return;   // the one held still: nothing new from the server
+      heldPills[i] = { t: p.textContent, c: p.className };
+      if (shownPills[i]) { p.textContent = shownPills[i].t; p.className = shownPills[i].c; }
+      p.setAttribute('data-held', '1');
+    });
+  }
+  function releasePills() {
+    if (!heldPills) return;
+    var real = heldPills; heldPills = null;
+    pills().forEach(function (p, i) {
+      if (!p || !p.hasAttribute('data-held')) return;
+      if (real[i]) { p.textContent = real[i].t; p.className = real[i].c; }
+      p.removeAttribute('data-held');
+    });
+    shownPills = pillsNow();
   }
   // What the feed shows of the state: its status, its run, a plan or question waiting, planning's step. When it moves
   // on, the feed comes again.
@@ -128,8 +155,14 @@
   }
   var shownKey = feedKey();
   document.addEventListener('sj:state', function () {
-    var k = feedKey();
-    if (k !== shownKey) { shownKey = k; refresh(); }
+    var k = feedKey(), s = document.getElementById('wb-state');
+    if (k !== shownKey) {
+      shownKey = k;
+      if (s && s.getAttribute('data-plan-waits') === '1' && !feed.querySelector('[data-plan-card]')) holdPills();
+      else if (!heldPills) shownPills = pillsNow();
+      refresh();
+    } else if (heldPills) holdPills();   // the state drawn again while the feed comes: its words held too
+    else shownPills = pillsNow();
   });
   // Something changed the feed's items without moving the state (a note deleted: cc-note-delete.js): it comes again.
   document.addEventListener('sj:feed-stale', refresh);

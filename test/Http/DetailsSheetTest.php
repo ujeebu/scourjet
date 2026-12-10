@@ -395,8 +395,8 @@ class DetailsSheetTest extends ScourjetHttpTestCase
             'max_rows' => '250', 'credits' => '2000', 'max_credits_monthly' => '5000', 'max_cycles' => '6',
             'llm_budget_monthly_usd' => '12.5', 'ask_minutes' => '10',
             'time_limit' => '45', 'time_unit' => 'min', 'plateau_tolerance_pct' => '40', 'cache_ttl_days' => '3',
-        ]])->assertOk()->assertSee('Limits')->assertSee('value="250"')->assertSee('apply each time this search starts')
-            ->assertSee('Reuse saved pages for')->assertSee('name="budget[cache_ttl_days]" min="1" step="1" value="3"');
+        ]])->assertOk()->assertSee('Limits')->assertSee('value="250"')->assertSee('Limits each time it starts')
+            ->assertSee('Reuse saved pages for')->assertSee('type="text" name="budget[cache_ttl_days]" value="3" inputmode="numeric"');
 
         $b = $this->budget($id);
         $this->assertSame(250, $b['max_rows']);
@@ -420,7 +420,7 @@ class DetailsSheetTest extends ScourjetHttpTestCase
         $id = $this->seed();
         // A search that set none: the default, 20 minutes, one field (the old Max time is gone).
         $pane = $this->tab($id, 'setup')->assertOk()->getBody();
-        $this->assertStringContainsString('<label class="field"><span>Time limit</span>', $pane);
+        $this->assertStringContainsString('<label class="lrow-l" for="lim-time">Time</label>', $pane);
         $this->assertStringContainsString('name="budget[time_limit]" min="1" max="4320" step="1" value="20"', $pane);
         $this->assertStringContainsString('<option value="min" selected>min</option><option value="h">h</option>', $pane);
         $this->assertStringNotContainsString('Max time', $pane);
