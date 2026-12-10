@@ -4,7 +4,8 @@ namespace App\Test\Eval\Replay;
 use App\Lib\Clock;
 use App\Lib\Harvester\Domain\{DatasetRow, Run};
 use App\Lib\Harvester\Llm\{ActiveLlmTape, LlmRecorder, LlmReplay, TaphraLlm};
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FileDatasetRepository, FileRowRepository, FileRunRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FileDatasetRepository, FileRunRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Steering\SteeringProfile;
 use App\Lib\Harvester\Service\RunServiceFactory;
 use App\Test\Eval\PublicSets;
@@ -76,7 +77,7 @@ final class RunReplay
         $firstTape = $unrecorded === [] || $unrecorded[0] !== $passes[0]->id ? LlmReplay::fromFiles(array_slice($files, 0, 1)) : null;
         // An engine older than the clock (an effect table's base, --engine-at) reads the wall clock whatever the replay runs.
         $clock = self::engineReadsClock() ? self::runClock($firstTape, $passes[0]) : ['at' => null, 'from' => 'the wall clock: this engine predates App\\Lib\\Clock'];
-        $allRows = (new FileRowRepository("$storage/rows"))->forDataset($datasetId);
+        $allRows = (new RowStores("$storage/rows"))->forDataset($datasetId);
         $originalRows = array_values(array_filter($allRows, static fn(DatasetRow $r): bool => $r->cycle <= $run->cycle));
         $priorRows = array_values(array_filter($allRows, static fn(DatasetRow $r): bool => $r->cycle < $first));
         $priorRuns = array_values(array_filter((new FileRunRepository("$storage/runs"))->forDataset($datasetId), static fn(Run $r): bool => $r->cycle < $first));
@@ -128,7 +129,7 @@ final class RunReplay
                 @mkdir(dirname("$dir/$p"), 0777, true);
                 exec('cp -a ' . escapeshellarg("$storage/$p") . ' ' . escapeshellarg("$dir/$p"));
             }
-            $rowsRepo = new FileRowRepository("$dir/rows");
+            $rowsRepo = new RowStores("$dir/rows");
             foreach ($priorRows as $r) { $rowsRepo->save($r); }
             $runsRepo = new FileRunRepository("$dir/runs");
             foreach ($priorRuns as $r) { $runsRepo->save($r); }
@@ -168,7 +169,7 @@ final class RunReplay
                 new FileCancellationStore("$dir/cancel"));
             $svc->searchLoop()->begin($datasetId, ['max_passes' => count($passes)] + $limits);
 
-            $replayRows = (new FileRowRepository("$dir/rows"))->forDataset($datasetId);
+            $replayRows = (new RowStores("$dir/rows"))->forDataset($datasetId);
             $replayRuns = array_values(array_filter($svc->runs($datasetId), static fn(Run $r): bool => $r->cycle >= $first));
             usort($replayRuns, static fn(Run $a, Run $b): int => $a->cycle <=> $b->cycle);
             $after = $svc->getDataset($datasetId);

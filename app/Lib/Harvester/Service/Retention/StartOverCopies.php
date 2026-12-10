@@ -95,6 +95,10 @@ final class StartOverCopies
             To put it back by hand, with no run going on the search:
 
             1. Copy rows/, runs/, events/, plans/, steering/ and frontier/ back to the same paths in the storage, over what is there.
+               But never copy rows/{$id}/rows.db (the search's rows kept in its database) over the live rows.db: remove
+               rows.db-wal and rows.db-shm beside the live file first, copy rows.db in as rows.db.restoring, then mv it to
+               rows.db. Where the copy holds row files (*.json) and no rows.db, move a live rows.db (with its -wal and -shm)
+               out of the folder first: the search reads its database whenever there is one.
             2. Add the lines of labels/{$workspaceId}.jsonl to the end of the live labels/{$workspaceId}.jsonl. Never replace the
                live file: it holds the marks of every search of the workspace.
             3. Copy datasets/{$id}.json back only if the change saved with {$by} should be undone too. Without it the search

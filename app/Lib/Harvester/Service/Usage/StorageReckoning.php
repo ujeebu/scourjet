@@ -5,6 +5,7 @@ use App\Lib\Clock;
 use App\Lib\Harvester\Domain\Dataset;
 use App\Lib\Harvester\HarvesterConfig;
 use App\Lib\Harvester\Read\PageRetention;
+use App\Lib\Harvester\Repository\RowStoreConversion;
 use App\Lib\Harvester\Service\{AssistLog, PlanningLog, ScheduleEvaluator};
 use App\Lib\Share\ShareStore;
 
@@ -31,8 +32,9 @@ use App\Lib\Share\ShareStore;
  *   revoked one at once (one already past it: now); the search's list with its last link. A record that cannot be read
  *   is kept.
  *
- * Not counted: what is the workspace's and no one search's (site knowledge, settings, notifications), and the server's
- * own process logs, locks and markers.
+ * Not counted: what is the workspace's and no one search's (site knowledge, settings, notifications), the server's own
+ * process logs, locks and markers, and the files a search's rows were kept in before they moved into its database
+ * (rows/<id>/.files/: the same rows again, kept aside by the server, never read; they go with the search).
  */
 final class StorageReckoning
 {
@@ -91,7 +93,7 @@ final class StorageReckoning
             $next = $next === null ? $at : min($next, $at);
         };
 
-        $data = self::size("$s/datasets/$id.json") + self::tree("$s/rows/$id") + self::tree("$s/plans/$id") + self::tree("$s/refresh/$id")
+        $data = self::size("$s/datasets/$id.json") + self::tree("$s/rows/$id", RowStoreConversion::ARCHIVE) + self::tree("$s/plans/$id") + self::tree("$s/refresh/$id")
             + self::size("$s/frontier/$id.json") + self::size("$s/steering/$id.steering.json") + self::size("$s/engine-v2/$id.json")
             + self::size("$s/events/" . PlanningLog::PREFIX . "$id.events.jsonl") + self::size("$s/events/" . AssistLog::PREFIX . "$id.events.jsonl")
             + $this->costLines($s, $id);
@@ -202,13 +204,16 @@ final class StorageReckoning
         return $n === false || !is_file($file) ? 0 : (int) $n;
     }
 
-    /** Every file under $dir, its subfolders' too. */
-    private static function tree(string $dir): int
+    /** Every file under $dir, its subfolders' too, but the subfolder $except of $dir itself. */
+    private static function tree(string $dir, ?string $except = null): int
     {
         if (!is_dir($dir)) { return 0; }
         $bytes = 0;
         try {
-            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+            $all = new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS);
+            $kept = $except === null ? $all : new \RecursiveCallbackFilterIterator($all,
+                static fn(\SplFileInfo $f): bool => !($f->getFilename() === $except && $f->getPath() === $dir));
+            $it = new \RecursiveIteratorIterator($kept);
             foreach ($it as $f) {
                 if ($f->isFile()) { $bytes += (int) $f->getSize(); }
             }

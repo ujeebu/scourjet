@@ -5,7 +5,7 @@ use App\Lib\Harvester\Domain\{Dataset, DatasetRow, WorkspaceContext};
 use App\Lib\Harvester\Judge\KindCheck;
 use App\Lib\Harvester\Llm\{ActiveLlmTape, FakeLlm, LlmAnswer, LlmCall, LlmTape};
 use App\Lib\Harvester\Parked;
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RelevanceCuts, RunService, RunServiceFactory};
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +23,7 @@ final class KindNetTest extends TestCase
 
     private string $dir;
     private RunService $svc;
-    private FileRowRepository $repo;
+    private RowStores $repo;
     private string $ds;
     private object $tape;
 
@@ -32,7 +32,7 @@ final class KindNetTest extends TestCase
         $this->dir = sys_get_temp_dir() . '/sj_kindnet_' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0777, true);
         $this->svc = RunServiceFactory::fileBacked($this->dir, new FakeLlm(), null, false);
-        $this->repo = new FileRowRepository($this->dir . '/rows');
+        $this->repo = new RowStores($this->dir . '/rows');
         $this->ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Find competitors to Ujeebu with their company name, website, and what they offer', [
             ['name' => 'company', 'type' => 'string', 'required' => true, 'role' => 'identity'],
             ['name' => 'website', 'type' => 'url', 'role' => 'contact'],

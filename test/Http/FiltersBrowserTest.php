@@ -4,7 +4,7 @@ namespace App\Test\Http;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanVersion};
 use App\Lib\Harvester\Judge\KindCheck;
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunDispatcher, RunExecutor, RunService, RunServiceFactory, Workbook};
 use App\Test\Support\{SearchStates, TestDir, TestServer};
 use PHPUnit\Framework\Attributes\Group;
@@ -277,7 +277,7 @@ JS;
     /** $rowId's name as a check left it: read with the flag that says it is unconfirmed (KindCheck), so it waits for the person. */
     private function needsACheck(string $storage, string $id, string $rowId, string $name): void
     {
-        (new FileRowRepository($storage . '/rows'))->modify($id, $rowId, static fn(DatasetRow $r): DatasetRow => $r->with(['fieldSources' => ['name' => [
+        (new RowStores($storage . '/rows'))->modify($id, $rowId, static fn(DatasetRow $r): DatasetRow => $r->with(['fieldSources' => ['name' => [
             ['value' => $name, 'host' => 'rows.example', 'url' => 'https://rows.example/', 'flags' => [KindCheck::UNCONFIRMED]],
         ]]]));
     }

@@ -1,6 +1,8 @@
 <?php
 namespace App\Test\Eval\Battery;
 
+use App\Test\Eval\StoredRows;
+
 /**
  * One finished search as the scorer reads it: its dataset (request, columns, planning AI, search state), its passes' summaries
  * (credits, AI dollars) and its rows (values, sources, review state), each as the storage writes it (Domain\Dataset,
@@ -27,7 +29,7 @@ final class StoredSearch
         return new self($j['dataset'], array_values((array) ($j['runs'] ?? [])), array_values($j['rows']));
     }
 
-    /** From a storage folder (datasets/<id>.json, runs/*.json, rows/<id>/*.json, its passes' recordings in llm-log/), read only. */
+    /** From a storage folder (datasets/<id>.json, runs/*.json, rows/<id>/, its passes' recordings in llm-log/), read only. */
     public static function fromStorage(string $storage, string $datasetId): self
     {
         $s = rtrim($storage, '/');
@@ -39,11 +41,7 @@ final class StoredSearch
             $r = json_decode((string) file_get_contents($f), true);
             if (is_array($r) && ($r['datasetId'] ?? null) === $datasetId) { $runs[] = $r; }
         }
-        $rows = [];
-        foreach (glob("$s/rows/$datasetId/*.json") ?: [] as $f) {
-            $r = json_decode((string) file_get_contents($f), true);
-            if (is_array($r) && isset($r['fields'])) { $rows[] = $r; }
-        }
+        $rows = StoredRows::of($s, $datasetId);   // where they are kept, its database or its files
         $rec = self::recorded($s, $datasetId, array_values(array_filter(array_map(static fn(array $r): string => (string) ($r['id'] ?? ''), $runs), 'strlen')));
         return self::ordered($d, $runs, $rows, $rec['total'] ?? null, $rec['deciding'] ?? null);
     }

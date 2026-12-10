@@ -11,13 +11,12 @@ use App\Lib\Harvester\Port\Default\PricingCostEstimator;
 use App\Lib\Harvester\Port\Default\CoverageScorer;
 use App\Lib\Harvester\Port\Default\RuleSourceClassifier;
 use App\Lib\Harvester\Port\{CostEstimator, FeasibilityEstimator, Scorer, SourceClassifier};
-use App\Lib\Harvester\Repository\{CancellationStore, CostRepository, DatasetRepository, PlanVersionRepository, RowRepository, RunEventRepository, RunRepository, SteeringProfileRepository};
+use App\Lib\Harvester\Repository\{CancellationStore, CostRepository, DatasetRepository, PlanVersionRepository, RowRepository, RowStores, RunEventRepository, RunRepository, SteeringProfileRepository};
 use App\Lib\Harvester\Repository\File\FileCancellationStore;
 use App\Lib\Harvester\Repository\File\FileCostRepository;
 use App\Lib\Harvester\Repository\File\FileDatasetRepository;
 use App\Lib\Harvester\Repository\File\FileFrontierRepository;
 use App\Lib\Harvester\Repository\File\FilePlanVersionRepository;
-use App\Lib\Harvester\Repository\File\FileRowRepository;
 use App\Lib\Harvester\Repository\File\FileRunEventRepository;
 use App\Lib\Harvester\Repository\File\FileRunRepository;
 use App\Lib\Harvester\Repository\File\FileSteeringProfileRepository;
@@ -79,7 +78,8 @@ final class RunServiceFactory
         $plans       = new FilePlanVersionRepository($storageDir . '/plans');
         $runs        = new FileRunRepository($storageDir . '/runs');
         $runEvents   = new FileRunEventRepository($storageDir . '/events');
-        $rows        = new FileRowRepository($storageDir . '/rows');
+        // Each search's rows where they are kept: its SQLite file, else its JSON files (parked: row_db moves them on a write).
+        $rows        = new RowStores($storageDir . '/rows');
         $costRepo    = new FileCostRepository($storageDir . '/cost');
         $steering    = new FileSteeringProfileRepository($storageDir . '/steering');
 

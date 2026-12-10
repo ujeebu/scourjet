@@ -3,7 +3,7 @@ namespace App\Test\Feedback;
 
 use App\Lib\Harvester\Domain\{DatasetRow, WorkspaceContext};
 use App\Lib\Harvester\Feedback\{LabelStore, MarkMigration};
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\RunServiceFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -26,7 +26,7 @@ class MarkMigrationTest extends TestCase
     {
         $svc = RunServiceFactory::fileBacked($this->dir, null, null, false);
         $ds = $svc->createCustomDataset(new WorkspaceContext('ws7'), 'Things', [['name' => 'name', 'type' => 'string', 'role' => 'identity']]);
-        $repo = new FileRowRepository($this->dir . '/rows');
+        $repo = new RowStores($this->dir . '/rows');
         $row = fn(string $id, string $state, ?string $reason, array $notes = []) => $repo->save(new DatasetRow($id, $ds->id, 1, ['name' => "N$id"],
             ['url' => 'https://x.example/a'], [], 0, $state, $reason, $id, notes: $notes));
         $row('a1', 'cut', 'duplicate of a2');

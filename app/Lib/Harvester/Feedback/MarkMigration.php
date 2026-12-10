@@ -2,7 +2,8 @@
 namespace App\Lib\Harvester\Feedback;
 
 use App\Lib\Harvester\Domain\DatasetRow;
-use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\FileDatasetRepository;
+use App\Lib\Harvester\Repository\RowStores;
 
 /**
  * Marks saved before reason codes existed, migrated in place (bin/marks-migrate.php): each
@@ -17,7 +18,7 @@ final class MarkMigration
     public static function run(string $storage, bool $write): array
     {
         $datasets = new FileDatasetRepository($storage . '/datasets');
-        $rows = new FileRowRepository($storage . '/rows');
+        $rows = new RowStores($storage . '/rows');   // each search's rows where they are kept, as the app writes them
         $labels = new LabelStore($storage . '/labels');
         $out = ['rows' => 0, 'labels' => 0];
         $known = [];

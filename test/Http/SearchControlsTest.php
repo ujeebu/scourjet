@@ -4,7 +4,8 @@ namespace App\Test\Http;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanStatus, PlanVersion, Run, RunStatus, SearchState, WorkspaceContext};
 use App\Lib\Harvester\Llm\FakeLlm;
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository, FileRunRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRunRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunDispatcher, RunExecutor, RunService, RunServiceFactory, RunServiceProvider, SearchStarter, SearchStream};
 
 /**
@@ -74,7 +75,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
     private function addRow(string $dsId, string $name, string $reviewState = 'pending'): string
     {
         $id = RunService::newRowId();   // increasing, so rows sort in the order they were added
-        (new FileRowRepository($this->tmpDir . '/rows'))->save(new DatasetRow(
+        (new RowStores($this->tmpDir . '/rows'))->save(new DatasetRow(
             $id, $dsId, 1, ['name' => $name, 'phone' => '+212522000001'],
             ['host' => 'clinic.example', 'url' => 'https://clinic.example/'], [], 80, $reviewState, null, $id,
         ));
@@ -88,7 +89,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
 
     private function reviewState(string $rowId): string
     {
-        return (new FileRowRepository($this->tmpDir . '/rows'))->find($rowId)->reviewState;
+        return (new RowStores($this->tmpDir . '/rows'))->find($rowId)->reviewState;
     }
 
     /** POST as HTMX does (HX-Request: true). */
@@ -540,7 +541,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $kept = $this->addRow($id, 'Dr Kept', 'kept');
         // A row a check left unconfirmed (RowChecks: its address names several places): partly confirmed; Confirm vouches for it.
         $check = $this->addRow($id, 'Dr Check');
-        (new FileRowRepository($this->tmpDir . '/rows'))->modify($id, $check, static fn(DatasetRow $r): DatasetRow => $r->with(['fieldSources' => ['name' => [
+        (new RowStores($this->tmpDir . '/rows'))->modify($id, $check, static fn(DatasetRow $r): DatasetRow => $r->with(['fieldSources' => ['name' => [
             ['value' => 'Dr Check', 'host' => 'clinic.example', 'url' => 'https://clinic.example/', 'flags' => [\App\Lib\Harvester\Entity\PlaceList::FLAG]]]]]));
 
         $page = $this->get('/datasets/' . $id)->assertOk()->getBody();
@@ -584,7 +585,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
 
         // A reason or a code sent with it is not kept: a restore asks none, and the cut's goes with the cut.
         $body = $this->htmx('/datasets/' . $id . '/rows/mark', ['ids' => [$a], 'mark' => 'restore', 'reasons' => [$a => 'typed anyway'], 'codes' => [$a => 'verified']])->assertOk()->getBody();
-        $row = (new FileRowRepository($this->tmpDir . '/rows'))->find($a);
+        $row = (new RowStores($this->tmpDir . '/rows'))->find($a);
         $this->assertSame(['kept', null, null], [$row->reviewState, $row->reviewReason, $row->reviewCode]);
         $this->assertArrayNotHasKey('mark', $row->notes, 'no reason of the person\'s to check');
         $this->assertMatchesRegularExpression('#<p id="wb-marks"[^>]*><span>1 row restored</span><span aria-hidden="true"> · </span><button[^>]*>Undo</button></p>#', $body);
@@ -601,7 +602,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
 
     private function reviewReason(string $rowId): ?string
     {
-        return (new \App\Lib\Harvester\Repository\File\FileRowRepository($this->tmpDir . '/rows'))->find($rowId)?->reviewReason;
+        return (new \App\Lib\Harvester\Repository\RowStores($this->tmpDir . '/rows'))->find($rowId)?->reviewReason;
     }
 
     public function test_mark_stores_the_reason_and_shows_it_on_the_row(): void
@@ -792,7 +793,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
     /** A row the kind check cut at a pass end: the engine's, never the person's. */
     private function engineCut(string $id, string $name): string
     {
-        $repo = new FileRowRepository($this->tmpDir . '/rows');
+        $repo = new RowStores($this->tmpDir . '/rows');
         $row = $this->addRow($id, $name);
         $why = 'another kind of thing: an espresso machine seller, not a cafe';
         $repo->save($repo->find($row)->with(['reviewState' => 'cut', 'reviewReason' => $why, 'notes' => ['relevance' => ['cut' => true, 'reason' => $why]]]));
@@ -1022,7 +1023,7 @@ class SearchControlsTest extends ScourjetHttpTestCase
         $llm = (new FakeLlm())->pushExtract($this->profile('x'));
         $this->useService($llm);
         $id = $this->seed(['status' => 'done']);
-        $repo = new FileRowRepository($this->tmpDir . '/rows');
+        $repo = new RowStores($this->tmpDir . '/rows');
         // A row the row-kind check cut at a pass end, and one held over the row limit: the engine's, not the person's.
         $kind = $this->addRow($id, 'Dr Kind');
         $why = 'another kind of thing: website or status message, not dentist';

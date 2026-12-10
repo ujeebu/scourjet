@@ -120,8 +120,7 @@ final class RecipeEval
         $ds = (array) json_decode((string) file_get_contents("$storage/datasets/$datasetId.json"), true);
         $identity = \App\Lib\Harvester\Entity\Normalizer::identityFieldName((array) ($ds['schema'] ?? []));
         $reads = [];
-        foreach (glob("$storage/rows/$datasetId/*.json") ?: [] as $f) {
-            $row = (array) json_decode((string) file_get_contents($f), true);
+        foreach (StoredRows::of($storage, $datasetId) as $row) {   // by id, where they are kept
             $byUrl = [];
             foreach ((array) ($row['fieldSources'] ?? []) as $field => $srcs) {
                 foreach ((array) $srcs as $src) {

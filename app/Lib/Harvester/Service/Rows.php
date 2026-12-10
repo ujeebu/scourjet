@@ -11,7 +11,7 @@ use App\Lib\Harvester\Repository\{RowRepository, RunRepository};
 
 /**
  * A dataset's rows: ids in arrival order, the row rev (the workbook stream's update cursor),
- * inserts and in-place changes under the row lock (FileRowRepository owns it), and the row
+ * inserts and in-place changes under the row lock (RowLock, taken by the row stores), and the row
  * queries (rows, dedup collisions, the Sources view). A row change never runs inside the record
  * lock; the dataset record is read here without it.
  */
@@ -278,9 +278,9 @@ final class Rows
         }
     }
 
-    public function find(string $rowId): ?DatasetRow
+    public function find(string $datasetId, string $rowId): ?DatasetRow
     {
-        return $this->rows->find($rowId);
+        return $this->rows->findIn($datasetId, $rowId);
     }
 
     /** Delete every row of the dataset. @return int the rows deleted */

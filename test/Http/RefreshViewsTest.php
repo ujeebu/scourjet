@@ -4,7 +4,8 @@ namespace App\Test\Http;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanVersion, SearchState, WorkspaceContext};
 use App\Lib\Harvester\Refresh\RefreshSessions;
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FileRowRepository};
+use App\Lib\Harvester\Repository\File\FileCancellationStore;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunDispatcher, RunExecutor, RunService, RunServiceFactory, RunServiceProvider};
 
 /**
@@ -53,7 +54,7 @@ class RefreshViewsTest extends ScourjetHttpTestCase
             'pending', null, $id, ['name' => [['value' => $name, 'url' => $url, 'host' => parse_url($url, PHP_URL_HOST), 'at' => '2026-11-20T09:00:00Z']],
                 'price' => [['value' => $price, 'url' => $url, 'host' => parse_url($url, PHP_URL_HOST), 'at' => '2026-11-20T09:00:00Z']]],
             [['url' => $url, 'host' => parse_url($url, PHP_URL_HOST), 'at' => '2026-11-20T09:00:00Z']]);
-        (new FileRowRepository($this->tmpDir . '/rows'))->save($r);
+        (new RowStores($this->tmpDir . '/rows'))->save($r);
         return $r;
     }
 
@@ -110,7 +111,7 @@ class RefreshViewsTest extends ScourjetHttpTestCase
 
         $back = $this->htmx('POST', '/datasets/' . $id . '/cells/restore', ['row' => $rowId, 'column' => 'price', 'version' => '0'])->assertOk()->getBody();
         $this->assertStringContainsString('id="r-' . $rowId . '"', $back, 'the row comes back in place');
-        $this->assertSame('399', (new FileRowRepository($this->tmpDir . '/rows'))->find($rowId)->fields['price']);
+        $this->assertSame('399', (new RowStores($this->tmpDir . '/rows'))->find($rowId)->fields['price']);
         $this->htmx('POST', '/datasets/' . $id . '/cells/restore', ['row' => $rowId, 'column' => 'price', 'version' => '9'])->assertStatus(422);
     }
 

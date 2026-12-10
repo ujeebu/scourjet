@@ -3,7 +3,12 @@ namespace App\Test\Knowledge;
 
 use App\Lib\Harvester\Campaign\ToolLedger;
 use App\Lib\Harvester\Domain\DatasetRow;
-use App\Lib\Harvester\Knowledge\{RulesStore, ToolBackfill, ToolMarks, ToolOutcomes};
+use App\Lib\Harvester\Frontier\Cursor;
+use App\Lib\Harvester\Knowledge\{RulesStore, ToolBackfill, ToolCatalog, ToolMarks, ToolOutcomes};
+use App\Lib\Harvester\Repository\RowStores;
+use App\Lib\Harvester\Repository\Sqlite\SqliteRowRepository;
+use App\Test\Support\TestDir;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -93,5 +98,33 @@ final class ToolMarksTest extends TestCase
             ['source' => $src, 'reviewState' => 'pending', 'cellMarks' => ['name' => ['code' => 'other_entity']]],
         ]);
         $this->assertSame([4, 3, 1, 2], [$out['serp:search']['rows'], $out['serp:search']['kept'], $out['serp:search']['cut'], $out['serp:search']['wrong']]);
+    }
+
+    /** The backfill reads a stored search's rows where they are kept: here its database, the files it moved from kept aside. */
+    #[RequiresPhpExtension('pdo_sqlite')]
+    public function test_the_backfill_reads_the_rows_of_a_search_kept_in_its_database(): void
+    {
+        $dir = TestDir::make('sj_toolbackfill_');
+        try {
+            $q = new Cursor(Cursor::SERP_QUERY, 'x alternatives', '', []);
+            $listing = new Cursor(Cursor::LISTING, 'https://dir.test/alt', 'dir.test', [], 'plan', $q->id());
+            mkdir("$dir/datasets");
+            mkdir("$dir/frontier");
+            file_put_contents("$dir/datasets/ds1.json", json_encode(['id' => 'ds1', 'sources' => ['entity_type' => 'competitor'], 'schema' => []]));
+            file_put_contents("$dir/frontier/ds1.json", json_encode(['cursors' => [$q->toArray(), $listing->toArray()]]));
+            $stores = new RowStores("$dir/rows", true);
+            foreach ([self::row('a', 1, 'https://dir.test/alt'), self::row('b', 1, 'https://dir.test/alt', 'cut')->with(['reviewCode' => 'wrong_entity']),
+                self::row('c', 1, 'https://dir.test/alt')] as $r) {
+                $stores->save($r);
+            }
+            $this->assertSame('db', $stores->storeOf('ds1'));
+            $this->assertSame([], glob("$dir/rows/ds1/*.json"), 'no row file where the backfill used to look');
+
+            $out = ToolBackfill::fromStorage($dir, ToolCatalog::fromParts(null, []))['by_dataset']['ds1']['tools']['serp:search'];
+            $this->assertSame([3, 3, 0, 1], [$out['rows'], $out['kept'], $out['cut'], $out['wrong']]);
+        } finally {
+            (new SqliteRowRepository("$dir/rows"))->forget('ds1');
+            TestDir::remove($dir, 'sj_toolbackfill_');
+        }
     }
 }

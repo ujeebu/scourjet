@@ -2,7 +2,7 @@
 namespace Test\Service;
 
 use App\Lib\Harvester\Domain\{DatasetRow, SearchState, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunService, RunServiceFactory, SearchStream};
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +15,7 @@ final class RematchTest extends TestCase
 {
     private string $dir;
     private RunService $svc;
-    private FileRowRepository $repo;
+    private RowStores $repo;
     private string $ds;
 
     protected function setUp(): void
@@ -23,7 +23,7 @@ final class RematchTest extends TestCase
         $this->dir = sys_get_temp_dir() . '/sj_rematch_' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0777, true);
         $this->svc = RunServiceFactory::fileBacked($this->dir);
-        $this->repo = new FileRowRepository($this->dir . '/rows');
+        $this->repo = new RowStores($this->dir . '/rows');
         $this->ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Ateliers', [
             ['name' => 'name', 'type' => 'string', 'required' => true, 'role' => 'identity'],
             ['name' => 'phone', 'type' => 'phone', 'role' => 'contact'],
@@ -106,7 +106,9 @@ final class RematchTest extends TestCase
         $this->row('r1', ['name' => 'Atelier Karim Benali', 'phone' => '0522 12 34 56', 'email' => '', 'website' => ''], 'dir-a.example');
         $this->row('r2', ['name' => 'Karim Benali', 'phone' => '+212522123456', 'email' => '', 'website' => ''], 'dir-b.example');
         $this->row('r3', ['name' => 'Sara Haddad', 'phone' => '0522 99 99 99', 'email' => '', 'website' => ''], 'dir-b.example');
-        $files = static fn(string $d): array => array_map(static fn($f) => [$f, md5_file($f)], glob($d . '/rows/*/*') ?: []);
+        // SQLite's -shm is left out: a reader writes its read marks there (a database's rows, -wal and counters are in).
+        $files = static fn(string $d): array => array_map(static fn($f) => [$f, md5_file($f)],
+            array_values(array_filter(glob($d . '/rows/*/*') ?: [], static fn(string $f): bool => !str_ends_with($f, '.db-shm'))));
         $before = $files($this->dir);
         $rev = $this->svc->rowRev($this->ds);
 

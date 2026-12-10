@@ -3,7 +3,8 @@ namespace Test\Service;
 
 use App\Lib\Harvester\Service\RowConfirmation;
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanStatus, PlanVersion, RunStage, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunExecutor, RunService, RunServiceFactory};
 use PHPUnit\Framework\TestCase;
 
@@ -16,7 +17,7 @@ final class RelevanceCutsTest extends TestCase
 {
     private string $dir;
     private RunService $svc;
-    private FileRowRepository $repo;
+    private RowStores $repo;
     private string $ds;
 
     protected function setUp(): void
@@ -24,7 +25,7 @@ final class RelevanceCutsTest extends TestCase
         $this->dir = sys_get_temp_dir() . '/sj_relevance_' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0777, true);
         $this->svc = RunServiceFactory::fileBacked($this->dir);
-        $this->repo = new FileRowRepository($this->dir . '/rows');
+        $this->repo = new RowStores($this->dir . '/rows');
         $this->ds = $this->dataset($this->svc, 'Morocco');
     }
 

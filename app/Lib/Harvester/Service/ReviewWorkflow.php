@@ -1027,7 +1027,7 @@ final class ReviewWorkflow
         foreach ($rowFlags as $rowId => $flag) {
             $action = (string) ($flag['action'] ?? 'kept');
             $reason = (string) ($flag['reason'] ?? '');
-            $row = $this->rows->find((string) $rowId);
+            $row = $this->rows->find($datasetId, (string) $rowId);
             $feedback[] = [
                 'verdict' => $action === 'cut' ? 'exclude' : 'keep',
                 'reason'  => $reason,

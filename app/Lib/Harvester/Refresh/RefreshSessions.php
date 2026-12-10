@@ -234,7 +234,7 @@ final class RefreshSessions
     /** @return list<array<string, mixed>> the versions of one value, oldest first (ValueHistory::cell) */
     public function cellHistory(string $datasetId, string $rowId, string $field): array
     {
-        $r = $this->rows->find($this->rows->resolveId($datasetId, $rowId));
+        $r = $this->rows->find($datasetId, $this->rows->resolveId($datasetId, $rowId));
         if ($r === null || $r->datasetId !== $datasetId) { return []; }
         $ds = $this->records->get($datasetId);
         return (new ValueHistory($this->store))->cell($datasetId, $r, $field, ValueCompare::forSchema($ds->schema, $ds->sources['serp_location'] ?? null));
@@ -252,7 +252,7 @@ final class RefreshSessions
             $versions = $this->cellHistory($datasetId, $id, $field);
             $v = $versions[$index] ?? null;
             if ($v === null) { return null; }
-            $row = $this->rows->find($id);
+            $row = $this->rows->find($datasetId, $id);
             if ($row === null) { return null; }
             if (!empty($v['current'])) { return $row; }
             $was = $row->fields[$field] ?? null;
@@ -266,7 +266,7 @@ final class RefreshSessions
             $this->store->appendVersions($datasetId, [['row' => $id, 'field' => $field, 'value' => $v['value'], 'kind' => 'restored', 'was' => $was,
                 'url' => (string) ($v['url'] ?? ''), 'host' => (string) ($v['host'] ?? ''), 'at' => gmdate('Y-m-d\TH:i:s\Z', Clock::now()), 'by' => $by]]);
             $this->noteVersions($datasetId, [$id]);
-            return $this->rows->find($id) ?? $saved;
+            return $this->rows->find($datasetId, $id) ?? $saved;
         });
     }
 

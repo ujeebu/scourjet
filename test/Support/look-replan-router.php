@@ -26,7 +26,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Lib\Credits\CreditsService;
 use App\Lib\Harvester\Domain\{Dataset, PlanVersion, RunStage, Template};
 use App\Lib\Harvester\Port\Default\{CoverageScorer, HeuristicFeasibilityEstimator, PricingCostEstimator, RuleSourceClassifier};
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FileCostRepository, FileDatasetRepository, FileFrontierRepository, FilePlanVersionRepository, FileRowRepository, FileRunEventRepository, FileRunRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FileCostRepository, FileDatasetRepository, FileFrontierRepository, FilePlanVersionRepository, FileRunEventRepository, FileRunRepository, FileSteeringProfileRepository};
 use App\Lib\Harvester\Service\{ConfigTemplateStore, InlineSearchStarter, PageCacheService, PlanDrafter, RunExecutor, RunServiceFactory, RunServiceProvider, UnderstoodSynthesizer};
 use App\Lib\Harvester\Understanding\{Assignment, AssignmentReader, Understander};
 use App\Lib\Settings\SettingsStore;
@@ -91,7 +91,7 @@ $svc = RunServiceFactory::compose(
     plans: new FilePlanVersionRepository($storage . '/plans'),
     runs: new FileRunRepository($storage . '/runs'),
     runEvents: new FileRunEventRepository($storage . '/events'),
-    rows: new FileRowRepository($storage . '/rows'),
+    rows: new \App\Lib\Harvester\Repository\RowStores($storage . '/rows'),
     drafter: $drafter,
     feasibility: new HeuristicFeasibilityEstimator(),
     cost: new PricingCostEstimator(),

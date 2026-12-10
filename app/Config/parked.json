@@ -201,6 +201,10 @@
     "fixed_columns": {
       "on": false,
       "what": "a column the request fixes for every row is not drafted (Validators\\FixedColumns): the drafter is told never to add one (the one country, region or city the request is limited to, the one kind, category, year or language it names) and marks each column it drafts fixed or not (ConfigSynthesizer::FIXED_RULES); a column marked fixed is dropped, said in sources.fixed_columns, unless it is the identity or required, the user named it, a condition or range of the request applies to it, the dedup key reads it or it is a qualifier of the named item (ConfigDatasetSynthesizer); and an item qualifier a range of the request already holds is dropped, said in sources.qualifiers_ranged (ItemQualifiers::withoutRanged: 'Cars for around 8000 nis' drafted a price range on its מחיר column and a qualifier 'price: around 8000 NIS' that added a second price column and could cut rows by its words). Found live: 'Dentistes au Maroc' drafted a high-priority pays column, empty in all 1,759 rows; three of the four single-country searches on prod had such a country column, none asked for. Off, no mark is asked for or read and every prompt is as before"
+    },
+    "row_db": {
+      "on": false,
+      "what": "a search's rows in one SQLite file (rows/{search}/rows.db) instead of one JSON file a row: a search converts on its first write, its JSON kept in rows/{search}/.files/; bin/rows-db.php back <search> puts one back on files (design 2026-12-10-large-searches)"
     }
   }
 }

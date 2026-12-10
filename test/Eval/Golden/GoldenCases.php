@@ -4,7 +4,8 @@ namespace App\Test\Eval\Golden;
 use App\Lib\Harvester\Domain\{PlanStatus, PlanVersion, WorkspaceContext};
 use App\Lib\Harvester\Http\{HttpResponse, HttpTransport};
 use App\Lib\Harvester\Llm\TaphraLlm;
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileSteeringProfileRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\RunServiceFactory;
 use App\Test\Eval\PublicSets;
 use App\Test\Eval\Replay\{ReplayExecutor, RunReplay};
@@ -139,7 +140,7 @@ final class GoldenCases
             }
             $svc->searchLoop()->begin($ds->id, ['max_passes' => 1] + (array) ($case['limits'] ?? []));
             $after = $svc->getDataset($ds->id);
-            $rows = (new FileRowRepository("$storage/rows"))->forDataset($ds->id);
+            $rows = (new RowStores("$storage/rows"))->forDataset($ds->id);
             // The export: the confirmed rows unless all are asked for (Service\RowConfirmation).
             $exported = count($svc->exportRows($ds->id, false, true));
             $confirmed = count($svc->exportRows($ds->id));

@@ -2,7 +2,8 @@
 namespace Test\Service;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanStatus, PlanVersion, RunStatus, SearchState, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunDispatcher, RunExecutor, RunService, RunServiceFactory, SearchCopy, WorkerFailure};
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +47,7 @@ final class WorkerCrashTest extends TestCase
         $svc->approvePlan($pv->id);
         $svc->searchLoop()->begin($ds->id, ['max_rows' => 2]);
         $run = $svc->runs($ds->id)[0];
-        $repo = new FileRowRepository($this->dir . '/rows');
+        $repo = new RowStores($this->dir . '/rows');
         $seen = ['host' => 'events.test', 'url' => 'https://events.test/2027', 'at' => '2026-11-10T09:00:00Z'];
         foreach (['a' => '2027-03-02', 'b' => '2027-05-10', 'c' => '2026-04-01', 'd' => '2027-09-21'] as $id => $date) {
             $fields = ['conference_name' => "Conf $id", 'start_date' => $date, 'city' => $id === 'd' ? '' : 'Lisbon'];
@@ -59,7 +60,7 @@ final class WorkerCrashTest extends TestCase
     private function states(string $ds): array
     {
         $out = [];
-        foreach ((new FileRowRepository($this->dir . '/rows'))->forDataset($ds) as $r) { $out[$r->id] = $r->reviewState; }
+        foreach ((new RowStores($this->dir . '/rows'))->forDataset($ds) as $r) { $out[$r->id] = $r->reviewState; }
         ksort($out);
         return $out;
     }

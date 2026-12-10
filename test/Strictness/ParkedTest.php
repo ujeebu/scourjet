@@ -9,6 +9,12 @@ final class ParkedTest extends TestCase
 {
     use \App\Test\Support\CommittedSwitches;
 
+    /**
+     * Changes of where a search's data is kept, not of what a search does (its searches, prompts and rows are the same):
+     * the check that turns one on is the whole suite run with it on, never a paid canary.
+     */
+    private const SUITE_CHECKED = ['row_db'];
+
     protected function setUp(): void
     {
         // The switches as committed, whatever the suite's environment says (SJ_PARKED_ON, SJ_PARKED_OFF): put back after.
@@ -42,7 +48,8 @@ final class ParkedTest extends TestCase
         foreach (Parked::switches() as $name => $s) {
             $this->assertNotSame('', $s['what'], $name);
             if ($records === null) { continue; }
-            $this->assertStringContainsString('bin/canary.php --paid', $s['canary'], "$name says which live check turns it on");
+            $check = in_array($name, self::SUITE_CHECKED, true) ? "SJ_PARKED_ON=$name php bin/test-parallel.php" : 'bin/canary.php --paid';
+            $this->assertStringContainsString($check, $s['canary'], "$name says which live check turns it on");
             if (!Parked::on($name)) { continue; }
             $this->assertNotSame('', trim((string) ($config[$name]['since'] ?? '')), "$name is on: parked.json says since when and on what evidence");
             if (($config[$name]['proved'] ?? null) === 'production') { continue; }

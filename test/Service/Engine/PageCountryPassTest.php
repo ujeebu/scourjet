@@ -6,7 +6,8 @@ use App\Lib\Harvester\HarvesterConfig;
 use App\Lib\Harvester\Http\{HttpResponse, HttpTransport, RetryingTransport};
 use App\Lib\Harvester\JobConfig;
 use App\Lib\Harvester\Llm\{ActiveLlmTape, LlmRecorder, LlmReplay, TaphraLlm};
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\Engine\OrchestratorRunner;
 use App\Lib\Harvester\Service\{EngineRunExecutor, RunServiceFactory};
 use App\Lib\Harvester\Store\RowSink;
@@ -63,7 +64,7 @@ final class PageCountryPassTest extends TestCase
                 $file = LlmRecorder::file("$tmp/llm-log", 'ds', 'run');
             }
             $svc->searchLoop()->begin($ds->id, ['max_passes' => 1, 'max_rows' => 10]);
-            $rows = array_map(static fn($r): string => (string) ($r->fields['name'] ?? ''), (new FileRowRepository("$storage/rows"))->forDataset($ds->id));
+            $rows = array_map(static fn($r): string => (string) ($r->fields['name'] ?? ''), (new RowStores("$storage/rows"))->forDataset($ds->id));
             sort($rows);
             $markdown = [];
             foreach ($web->asked as $u) {

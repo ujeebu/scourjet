@@ -2,7 +2,7 @@
 namespace Test\Service;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RelevanceCuts, RunService, RunServiceFactory};
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +15,7 @@ final class RowLimitHoldTest extends TestCase
 {
     private string $dir;
     private RunService $svc;
-    private FileRowRepository $repo;
+    private RowStores $repo;
     private string $ds;
 
     protected function setUp(): void
@@ -23,7 +23,7 @@ final class RowLimitHoldTest extends TestCase
         $this->dir = sys_get_temp_dir() . '/sj_rowlimit_' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0777, true);
         $this->svc = RunServiceFactory::fileBacked($this->dir);
-        $this->repo = new FileRowRepository($this->dir . '/rows');
+        $this->repo = new RowStores($this->dir . '/rows');
         $this->ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Find recycling startups with their city and founding year', [
             ['name' => 'name', 'type' => 'string', 'required' => true, 'role' => 'identity'],
             ['name' => 'city', 'type' => 'string'],

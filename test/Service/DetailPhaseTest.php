@@ -13,6 +13,8 @@ use App\Lib\Harvester\Llm\FakeLlm;
 use App\Lib\Harvester\Paginate\Paginator;
 use App\Lib\Harvester\Provider\{ScrapeProvider, SerpProvider};
 use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository};
+use App\Lib\Harvester\Repository\RowStores;
+use App\Lib\Harvester\Repository\Sqlite\SqliteRowRepository;
 use App\Lib\Harvester\Service\{EngineRunExecutor, RunService, RunServiceFactory};
 use App\Lib\Harvester\Service\Engine\OrchestratorRunner;
 use App\Lib\Harvester\Store\{ArrayRunRecorder, RowSink};
@@ -620,15 +622,35 @@ final class DetailPhaseTest extends TestCase
         $this->fillShare = 0.0;
         $svc->searchLoop()->begin($id, ['max_passes' => 1]);
         $first = $svc->passEstimate($id, true);
-        $memo = (string) (glob($this->dir . '/*/' . $id . '/.memo.json')[0] ?? '');
-        $this->assertFileExists($memo);
-        $stored = json_decode((string) file_get_contents($memo), true);
-        $stored['estimate_new']['v'][0] += 100;   // as if 100 more detail pages were counted: read back, not counted again
-        file_put_contents($memo, json_encode($stored));
+        // As if 100 more detail pages were counted: read back, not counted again.
+        $this->changeStoredEstimate($id, static function (array $v): array { $v[0] += 100; return $v; });
         $this->assertSame($first['pages'] + 100, $svc->passEstimate($id, true)['pages']);
         $row = $svc->rows($id)[0];
         $svc->updateRow($id, $row->id, static fn($r) => $r->with(['fields' => ['name' => $r->fields['name'] . ' Ltd'] + $r->fields]));
         $this->assertSame($first['pages'], $svc->passEstimate($id, true)['pages'], 'a row changed: counted again');
+    }
+
+    /**
+     * The next search's stored estimate ([detail pages, fresh ones, reveal pages, fresh ones]) changed by $change where the
+     * search keeps it, whichever store holds its rows (RowStores says): its database's memo, else its files' .memo.json.
+     */
+    private function changeStoredEstimate(string $id, callable $change): void
+    {
+        $rows = $this->dir . '/rows';
+        if ((new RowStores($rows))->storeOf($id) === 'db') {
+            $pdo = new \PDO('sqlite:' . "$rows/$id/" . SqliteRowRepository::FILE, null, null,
+                [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION, \PDO::SQLITE_ATTR_OPEN_FLAGS => \PDO::SQLITE_OPEN_READWRITE]);
+            $pdo->exec('PRAGMA busy_timeout=5000');
+            $v = $pdo->query("SELECT v FROM memo WHERE what = 'value:estimate_new'")->fetchColumn();
+            $this->assertIsString($v, 'the estimate is stored');
+            $pdo->prepare("UPDATE memo SET v = ? WHERE what = 'value:estimate_new'")->execute([json_encode($change(json_decode($v, true)))]);
+            return;
+        }
+        $memo = "$rows/$id/.memo.json";
+        $this->assertFileExists($memo, 'the estimate is stored');
+        $stored = json_decode((string) file_get_contents($memo), true);
+        $stored['estimate_new']['v'] = $change($stored['estimate_new']['v']);
+        file_put_contents($memo, json_encode($stored));
     }
 
     public function test_the_backlog_estimate_and_the_backlog_reads_agree(): void

@@ -2,13 +2,14 @@
 namespace App\Test\Eval;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow};
-use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\FileDatasetRepository;
+use App\Lib\Harvester\Repository\RowStores;
 
 /**
  * Run 3 (the Morocco dentists search, dataset 1f4cea5d9bf73617) frozen for the regression suite:
  * a copy of what the run left in the storage, taken once into the git-ignored benchmarks folder
  * (storage/benchmarks/scourjet-run3/snapshot), so the suite measures against the same run every
- * time even when the live storage moves on. Taking it only reads storage/scourjet.
+ * time even when the live storage moves on. Taking it reads storage/scourjet (a database as RowsCopy says).
  *
  * Every check works on a fresh /tmp copy of the snapshot (copyTo()), never on the snapshot itself.
  *
@@ -38,11 +39,7 @@ final class Run3Snapshot
         $id = self::DATASET;
         $paths = ["datasets/$id.json", "rows/$id", "plans/$id", "frontier/$id.json", "cache/$id", 'knowledge/ujeebu'];
         foreach (self::RUNS as $run) { array_push($paths, "runs/$run.json", "events/$run.events.jsonl", "llm-log/$id/$run.jsonl.gz"); }
-        foreach ($paths as $p) {
-            if (!file_exists("$liveStorage/$p")) { continue; }
-            @mkdir(dirname("$tmp/scourjet/$p"), 0777, true);
-            self::copy("$liveStorage/$p", "$tmp/scourjet/$p");
-        }
+        foreach ($paths as $p) { StorageCopy::path($liveStorage, "$tmp/scourjet", $p); }   // its rows whole as of one moment
         file_put_contents("$tmp/TAKEN", gmdate('Y-m-d\TH:i:s\Z') . " from $liveStorage\n");
         rename($tmp, $dir);
         return new self($dir);
@@ -72,7 +69,7 @@ final class Run3Snapshot
     /** @return list<DatasetRow> every stored row, cut ones included */
     public static function rows(string $storage): array
     {
-        return (new FileRowRepository("$storage/rows"))->forDataset(self::DATASET);
+        return (new RowStores("$storage/rows"))->forDataset(self::DATASET);   // where they are kept (a read never moves them)
     }
 
     private static function copy(string $from, string $to): void

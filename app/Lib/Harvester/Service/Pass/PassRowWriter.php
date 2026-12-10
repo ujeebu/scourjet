@@ -164,18 +164,18 @@ final class PassRowWriter
         // A search for one item's offers: a seller's offer in another condition (refurbished, used, renewed against a plain
         // one) is another item, never a sighting of the row (Entity\ItemQualifiers::conditionsOf): it is a row of its own.
         if ($match->kind === MatchResult::MERGE && is_array($this->dataset->sources['item'] ?? null)
-            && ($into = $this->rows->find((string) $match->rowId)) !== null
+            && ($into = $this->rows->find($this->dataset->id, (string) $match->rowId)) !== null
             && \App\Lib\Harvester\Entity\ItemQualifiers::conditionsOf($fields, $this->dataset->objective, \App\Lib\Harvester\Entity\Normalizer::identityFieldName($this->dataset->schema))
                 !== \App\Lib\Harvester\Entity\ItemQualifiers::conditionsOf($into->fields, $this->dataset->objective, \App\Lib\Harvester\Entity\Normalizer::identityFieldName($this->dataset->schema))) {
             $match = MatchResult::new();
         }
         // A refresh session (the parked refresh_core): the listing's own id (a data API record, a Maps place, the entity's own page)
         // says which row it is when it named one row as the session began, where the name and place matching found none.
-        if (!$masked && $match->kind !== MatchResult::MERGE && ($byId = RefreshTape::identityFor($seen, $fields)) !== null && $this->rows->find($byId) !== null) {
+        if (!$masked && $match->kind !== MatchResult::MERGE && ($byId = RefreshTape::identityFor($seen, $fields)) !== null && $this->rows->find($this->dataset->id, $byId) !== null) {
             $match = MatchResult::merge($byId, 'refresh_identity');
         }
         // A value the listing's pages did not show may be on a page read for the row it merges into: cited to it there.
-        if ($gate !== null && $gate['dropped'] !== [] && $match->kind === MatchResult::MERGE && ($stored = $this->rows->find((string) $match->rowId)) !== null) {
+        if ($gate !== null && $gate['dropped'] !== [] && $match->kind === MatchResult::MERGE && ($stored = $this->rows->find($this->dataset->id, (string) $match->rowId)) !== null) {
             $back = $this->evidence->onRow($gate['dropped'], $source, $stored);
             if ($back['fields'] !== []) {
                 [$fields, $source] = [$fields + $back['fields'], $back['source']];

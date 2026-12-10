@@ -2,7 +2,8 @@
 namespace App\Test\Eval;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow};
-use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\FileDatasetRepository;
+use App\Lib\Harvester\Repository\RowStores;
 
 /**
  * What the attribution rules change in a dataset's stored cells, measured offline
@@ -104,7 +105,7 @@ final class AttributionEval
         if (!is_dir("$snap/datasets")) { return $out; }
         $others = new AttributionPages("$bench/attribution-pages");
         $dsr = new FileDatasetRepository("$snap/datasets");
-        $rr = new FileRowRepository("$snap/rows");
+        $rr = new RowStores("$snap/rows");   // where each search's rows are kept (a read never moves them)
         foreach (glob("$snap/datasets/*.json") ?: [] as $f) {
             $id = basename($f, '.json');
             if ($id === Run3Snapshot::DATASET) { continue; }
@@ -126,8 +127,8 @@ final class AttributionEval
             @mkdir("$snap/datasets", 0777, true);
             @mkdir("$snap/rows", 0777, true);
             copy($f, "$snap/datasets/$id.json");
-            exec('rm -rf ' . escapeshellarg("$snap/rows/$id") . ' && cp -a ' . escapeshellarg("$live/rows/$id") . ' ' . escapeshellarg("$snap/rows/$id"), $o, $code);
-            if ($code !== 0) { throw new \RuntimeException("could not copy the rows of $id"); }
+            PublicSets::removeTree("$snap/rows/$id");
+            StorageCopy::path($live, $snap, "rows/$id");
             $n++;
         }
         return $n;

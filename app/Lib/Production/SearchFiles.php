@@ -1,13 +1,15 @@
 <?php
 namespace App\Lib\Production;
 
+use App\Lib\Harvester\Repository\RowsCopy;
 use App\Lib\Harvester\Service\{AssistLog, PlanningLog};
 
 /**
  * One search's files in a storage ($from), copied to another storage as plain files, for an operator's check to run on a
- * copy (bin/assist-answer-check.php), and for the copy Start over keeps of what it deletes (Retention\StartOverCopies). The
- * source is only read: no repository is built over it (their constructors make folders, and the cost ledger's read keeps
- * its index), so not one of its files or folders is written, made or touched.
+ * copy (bin/assist-answer-check.php), and for the copy Start over keeps of what it deletes (Retention\StartOverCopies). No
+ * repository is built over the source (their constructors make folders, and the cost ledger's read keeps its index), so
+ * not one of its files or folders is written, made or touched, but a search's database (rows/ID/rows.db): SQLite may make
+ * and remove its -wal and -shm, and fold into it a -wal a stopped writer left (the same rows; RowsCopy says when).
  *
  * Copied: datasets/ID.json, plans/ID/, rows/ID/, steering/ID.steering.json, frontier/ID.json (where its searches stand,
  * when it has one), the runs whose datasetId is ID, the events of
@@ -17,6 +19,10 @@ use App\Lib\Harvester\Service\{AssistLog, PlanningLog};
  * unreadable folder is not an empty one. Two things are passed over because the search is live while it is copied: the temp
  * files the repositories write before renaming them (dot names ending in .tmp, AtomicFile), and a file that was there when
  * listed and is gone when copied (renamed or deleted meanwhile, so nothing of it is lost).
+ *
+ * The rows folder is copied by RowsCopy, by the same rules: a search whose rows are in its database (rows/ID/rows.db) has it
+ * copied by SQLite, whole as of one moment while it may be written, and the files its rows were kept in before
+ * (rows/ID/.files/) are left out.
  */
 final class SearchFiles
 {
@@ -32,7 +38,8 @@ final class SearchFiles
         if (!preg_match('/^[A-Za-z0-9_-]{1,64}$/', $id) || !is_file($this->from . '/datasets/' . $id . '.json')) {
             throw new \InvalidArgumentException('No search ' . $id . ' in ' . $this->from);
         }
-        $n = $this->file('datasets/' . $id . '.json', $to) + $this->dir('plans/' . $id, $to) + $this->dir('rows/' . $id, $to)
+        $n = $this->file('datasets/' . $id . '.json', $to) + $this->dir('plans/' . $id, $to)
+            + RowsCopy::folder($this->from . '/rows/' . $id, $to . '/rows/' . $id)
             + $this->file('steering/' . $id . '.steering.json', $to) + $this->file('frontier/' . $id . '.json', $to);
         $logs = [PlanningLog::runId($id), AssistLog::runId($id)];
         foreach ($this->ofSearch('runs/*.json', $id) as $rel => $run) {

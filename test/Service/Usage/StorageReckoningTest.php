@@ -185,6 +185,20 @@ final class StorageReckoningTest extends TestCase
         $this->assertSame(0, $m->kept);
     }
 
+    /** A search whose rows moved into its database: the database and its -wal are its rows; the files the move kept are not counted. */
+    public function test_rows_in_a_database_are_counted_and_the_files_kept_from_before_are_not(): void
+    {
+        $g = self::dataset('gggg7777');
+        $rows = $this->file('datasets/gggg7777.json', 1000) + $this->file('rows/gggg7777/rows.db', 40960) + $this->file('rows/gggg7777/rows.db-wal', 8272)
+            + $this->file('rows/gggg7777/.rev.lock', 0);
+        $this->file('rows/gggg7777/.files/20261201T000000Z/r1.json', 300);
+        $this->file('rows/gggg7777/.files/20261201T000000Z/.rev', 2);
+
+        $m = $this->reckoning()->search($g, []);
+        $this->assertSame($rows, $m->parts['data']);
+        $this->assertSame($rows, $m->kept);
+    }
+
     public function test_a_search_with_nothing_on_disk_and_an_id_that_is_no_path(): void
     {
         $m = $this->reckoning()->search(self::dataset('eeee5555'), ['../../etc']);

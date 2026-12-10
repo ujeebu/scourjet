@@ -1,12 +1,15 @@
 <?php
 namespace App\Test\Production;
 
-use App\Lib\Harvester\Domain\CostEntry;
+use App\Lib\Harvester\Domain\{CostEntry, DatasetRow};
 use App\Lib\Harvester\Repository\File\FileCostRepository;
+use App\Lib\Harvester\Repository\{RowStoreConversion, RowStores};
+use App\Lib\Harvester\Repository\Sqlite\SqliteRowRepository;
 use App\Lib\Harvester\Service\RunServiceFactory;
 use App\Lib\Harvester\Steering\SteeringProfile;
 use App\Lib\Production\SearchFiles;
 use App\Test\Support\{SearchStates, TestDir};
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,18 +34,32 @@ final class SearchFilesTest extends TestCase
         TestDir::remove($this->dir, self::PREFIX);
     }
 
-    /** Every path under $root, folders too => [its modification time, its size, its contents' md5]. @return array<string, array{0: int, 1: int, 2: string}> */
-    private static function snapshot(string $root): array
+    /**
+     * Every path under $root, folders too => [its modification time, its size, its contents' md5]. A database's -wal and -shm
+     * are SQLite's own and left out: any reader of the database may make, change and remove them (the copy's VACUUM INTO
+     * reads it). Without $folderTimes, folders are listed without their time, which a -wal made and removed moves.
+     *
+     * @return array<string, array{0: int, 1: int, 2: string}>
+     */
+    private static function snapshot(string $root, bool $folderTimes = true): array
     {
         clearstatcache();
         $out = [];
         $all = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
         foreach ($all as $f) {
             $p = $f->getPathname();
-            $out[substr($p, strlen($root))] = [(int) filemtime($p), $f->isDir() ? 0 : (int) filesize($p), $f->isDir() ? '' : (string) md5_file($p)];
+            if (preg_match('/\.db-(wal|shm)$/', $p) === 1) { continue; }
+            $out[substr($p, strlen($root))] = [$f->isDir() && !$folderTimes ? 0 : (int) filemtime($p), $f->isDir() ? 0 : (int) filesize($p), $f->isDir() ? '' : (string) md5_file($p)];
         }
         ksort($out);
         return $out;
+    }
+
+    /** Every file and folder under $dir an hour old, so that a write, even within this second, would show in its time. */
+    private static function age(string $dir): void
+    {
+        $all = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($all as $f) { touch($f->getPathname(), time() - 3600); }
     }
 
     /** A storage with a done search (its run, lines, rows, a note, a message and an answer's cost line) and another search: [storage, id, other id]. */
@@ -56,9 +73,7 @@ final class SearchFilesTest extends TestCase
         $svc->saveSteering($id, new SteeringProfile('Only rows with a phone'), 'Only rows with a phone');
         $svc->noteAssist($id, 'Why only 12 rows?', ['kind' => 'answer', 'text' => 'Run 1 reached its row limit.'], 0.002, 900);
         (new FileCostRepository($src . '/cost'))->record(new CostEntry('ai_answer1', $id, '', 'LLM', 'llm:assist:answer', 2.0, gmdate('Y-m-d\TH:i:s\Z')));
-        // Every file and folder an hour old, so that a write, even within this second, would show in its time.
-        $all = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
-        foreach ($all as $f) { touch($f->getPathname(), time() - 3600); }
+        self::age($src);
         return [$src, $id, $other];
     }
 
@@ -86,6 +101,46 @@ final class SearchFilesTest extends TestCase
         $ids = static fn($s): array => array_map(static fn($e) => $e->id, $s->cost('dataset', $id)->entries);
         $this->assertSame($ids($svc), $ids($copy), 'its cost lines, the answer\'s among them');
         $this->assertContains('ai_answer1', $ids($copy));
+    }
+
+    /**
+     * A search whose rows moved into its database: the copy holds the database as SQLite reads it (VACUUM INTO, never the
+     * file), so a row still only in its -wal is in it, without the files the move kept (.files/); the source's files are as
+     * they were, SQLite's own -wal and -shm aside, whether a writer has the database open or not.
+     */
+    #[RequiresPhpExtension('pdo_sqlite')]
+    public function test_a_search_whose_rows_are_in_its_database_is_copied_through_sqlite(): void
+    {
+        [$src, $id, $other] = $this->source();
+        (new RowStoreConversion($src . '/rows'))->toDb($id);
+        // This process keeps the database open: the newest row is in its -wal until a checkpoint.
+        (new RowStores($src . '/rows'))->saveWithNextRev(new DatasetRow('newest1', $id, 2, ['name' => 'Newest clinic'], [], [], 80, 'pending', null, 'newest1'));
+        $this->assertGreaterThan(0, filesize($src . '/rows/' . $id . '/rows.db-wal'), 'the newest row is in the -wal only');
+        $this->assertDirectoryExists($src . '/rows/' . $id . '/.files');
+        self::age($src);
+        $before = self::snapshot($src);
+
+        $n = (new SearchFiles($src))->copyTo($this->dir . '/copy', $id);
+
+        $this->assertSame($before, self::snapshot($src), 'not one file or folder of the source written, made or touched, while a writer has it open');
+        $rows = $this->dir . '/copy/rows/' . $id;
+        $this->assertFileExists($rows . '/rows.db');
+        $this->assertFileDoesNotExist($rows . '/rows.db-wal');
+        $this->assertDirectoryDoesNotExist($rows . '/.files', 'the files the move kept stay behind');
+        $this->assertSame(count(array_filter(self::snapshot($this->dir . '/copy'), static fn(array $f): bool => $f[2] !== '')), $n, 'the files it says it copied');
+        $copied = RunServiceFactory::fileBacked($this->dir . '/copy')->rows($id, ['includeCut' => true]);
+        $this->assertCount(15, $copied, 'its 12 rows, the 2 cut and the newest');
+        $this->assertContains('Newest clinic', array_map(static fn(DatasetRow $r): string => (string) $r->fields['name'], $copied));
+        $this->assertDirectoryDoesNotExist($this->dir . '/copy/rows/' . $other);
+
+        // No connection open: the copy's own makes the -wal and -shm and removes them again.
+        (new SqliteRowRepository($src . '/rows'))->forget($id);
+        $this->assertFileDoesNotExist($src . '/rows/' . $id . '/rows.db-wal', 'the last connection closed');
+        $before = self::snapshot($src, false);
+        (new SearchFiles($src))->copyTo($this->dir . '/copy2', $id);
+        $this->assertSame($before, self::snapshot($src, false), 'the source\'s files as they were');
+        $this->assertFileDoesNotExist($src . '/rows/' . $id . '/rows.db-wal');
+        $this->assertCount(15, RunServiceFactory::fileBacked($this->dir . '/copy2')->rows($id, ['includeCut' => true]));
     }
 
     public function test_an_unknown_search_is_refused_and_nothing_is_copied(): void

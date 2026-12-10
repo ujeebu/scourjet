@@ -22,6 +22,9 @@ interface RowRepository
 
     public function find(string $id): ?DatasetRow;
 
+    /** Row $id of dataset $datasetId, null when that dataset has no such row: a row is looked up in its search, never across all of them. */
+    public function findIn(string $datasetId, string $id): ?DatasetRow;
+
     /**
      * Save a row (insert or in-place update) with the dataset's next row rev, and return it
      * as saved. The rev counter is the repository's own, per dataset, and only grows: it is

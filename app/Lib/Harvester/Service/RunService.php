@@ -13,7 +13,7 @@ use App\Lib\Settings\SettingsStore;
  * work; RunServiceFactory builds them all, complete, and this facade over them.
  *
  * Locks, each with one owner: the search lock (SearchLoop, taken by RunCoordinator and the
- * workflows), the record lock (DatasetRecords), the row lock (FileRowRepository), the frontier
+ * workflows), the record lock (DatasetRecords), the row lock (RowLock, the row stores), the frontier
  * lock (FileFrontierRepository) and the host-knowledge lock (HostKnowledge, a leaf). The order is
  * search, then record; nothing is locked inside the record lock (LockOrder checks it).
  */
@@ -241,7 +241,7 @@ final class RunService
      */
     public function row(string $datasetId, string $rowId): ?DatasetRow
     {
-        $r = $this->rows->find($this->rows->resolveId($datasetId, $rowId));
+        $r = $this->rows->find($datasetId, $this->rows->resolveId($datasetId, $rowId));
         return $r !== null && $r->datasetId === $datasetId ? $this->rows->checked($datasetId, [$r])[0] : null;
     }
 

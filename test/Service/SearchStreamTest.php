@@ -3,7 +3,8 @@
 namespace Test\Service;
 
 use App\Lib\Harvester\Domain\{DatasetRow, Run, RunEvent, RunStage, RunStatus, SearchState, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\{FileRowRepository, FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Repository\File\{FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunService, RunServiceFactory, SearchStream, Workbook};
 use PHPUnit\Framework\TestCase;
 
@@ -60,7 +61,7 @@ final class SearchStreamTest extends TestCase
     {
         $id = sprintf('%013x', (int) (microtime(true) * 1e6)) . substr(bin2hex(random_bytes(2)), 0, 3);
         usleep(2);
-        (new FileRowRepository($this->dir . '/rows'))->save(new DatasetRow(
+        (new RowStores($this->dir . '/rows'))->save(new DatasetRow(
             $id, $dsId, $cycle, ['name' => $name, 'phone' => $phone],
             ['host' => 'clinic.example', 'url' => 'https://clinic.example/' . rawurlencode($name)], [], 80, 'pending', null, $id,
         ));
@@ -93,7 +94,7 @@ final class SearchStreamTest extends TestCase
     /** Update a stored row in place the way a merge does (RunService::updateRow: next rev). */
     private function updateRow(string $rowId, array $fieldPatch): DatasetRow
     {
-        $row = (new FileRowRepository($this->dir . '/rows'))->find($rowId);
+        $row = (new RowStores($this->dir . '/rows'))->find($rowId);
         $this->assertNotNull($row);
         return $this->svc->updateRow($row->datasetId, $rowId, static fn(DatasetRow $r) => $r->with(['fields' => array_replace($r->fields, $fieldPatch)]));
     }
@@ -460,7 +461,7 @@ final class SearchStreamTest extends TestCase
         $this->assertSame(3, $u->rev);
         $this->assertNotNull($u->updatedAt);
         $this->assertSame(3, $svc->rowRev($ds->id));
-        $stored = (new FileRowRepository($this->dir . '/rows'))->find($one->id);
+        $stored = (new RowStores($this->dir . '/rows'))->find($one->id);
         $this->assertSame(3, $stored->rev);
         $this->assertSame('+1 555 0101', $stored->fields['phone']);
         $this->assertCount(2, $svc->rows($ds->id));
@@ -518,7 +519,7 @@ final class SearchStreamTest extends TestCase
             $svc = RunServiceFactory::compose(
                 templates: new \App\Lib\Harvester\Service\ConfigTemplateStore(), datasets: $datasets, plans: $plans,
                 feasibility: new \App\Lib\Harvester\Port\Default\HeuristicFeasibilityEstimator(), cost: new \App\Lib\Harvester\Port\Default\PricingCostEstimator(1.0),
-                runs: new FileRunRepository($dir . '/runs'), runEvents: new FileRunEventRepository($dir . '/events'), rows: new FileRowRepository($dir . '/rows'),
+                runs: new FileRunRepository($dir . '/runs'), runEvents: new FileRunEventRepository($dir . '/events'), rows: new RowStores($dir . '/rows'),
                 scorer: new \App\Lib\Harvester\Port\Default\CoverageScorer(), classifier: new \App\Lib\Harvester\Port\Default\RuleSourceClassifier(), executor: $exec,
             );
             $ds = $svc->createCustomDataset(WorkspaceContext::default(), 'find things', [['name' => 'name', 'type' => 'string', 'required' => true]]);
@@ -602,7 +603,7 @@ final class SearchStreamTest extends TestCase
     /** A row saved under a given id (what RunService::newRowId made once, so the case is fixed). */
     private function rowWithId(string $dsId, string $id, string $name): string
     {
-        (new FileRowRepository($this->dir . '/rows'))->save(new DatasetRow(
+        (new \App\Lib\Harvester\Repository\File\FileRowRepository($this->dir . '/rows'))->save(new DatasetRow(
             $id, $dsId, 1, ['name' => $name, 'phone' => ''],
             ['host' => 'clinic.example', 'url' => 'https://clinic.example/'], [], 80, 'pending', null, $id,
         ));

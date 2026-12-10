@@ -4,7 +4,8 @@ namespace App\Test\Http;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanStatus, PlanVersion, SearchState, WorkspaceContext};
 use App\Lib\Harvester\Llm\FakeLlm;
-use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\{FileCancellationStore, FilePlanVersionRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunDispatcher, RunExecutor, RunService, RunServiceFactory, RunServiceProvider};
 
 /**
@@ -72,7 +73,7 @@ final class MarkUndoRunTest extends ScourjetHttpTestCase
         $this->assertStringStartsWith('<span>1 row restored</span><span aria-hidden="true"> · </span><button', $this->line($id));
 
         $this->htmx('/datasets/' . $id . '/rows/undo', ['undo' => $this->undoId($id)])->assertOk();
-        $row = (new FileRowRepository($this->tmpDir . '/rows'))->find($chain);
+        $row = (new RowStores($this->tmpDir . '/rows'))->find($chain);
         $this->assertSame(['cut', 'A chain', 'wrong_entity'], [$row->reviewState, $row->reviewReason, $row->reviewCode], 'the cut as it was');
         $this->assertSame('<span>Undone.</span>', $this->line($id));
     }
@@ -95,7 +96,7 @@ final class MarkUndoRunTest extends ScourjetHttpTestCase
         $this->svc->approvePlan($pv->id);
         $this->svc->updateDataset($ds->id, ['search' => SearchState::fresh([])->with(['status' => 'done'])->toArray()]);
         $row = RunService::newRowId();
-        (new FileRowRepository($this->tmpDir . '/rows'))->save(new DatasetRow($row, $ds->id, 1, ['name' => 'Dr Chain'],
+        (new RowStores($this->tmpDir . '/rows'))->save(new DatasetRow($row, $ds->id, 1, ['name' => 'Dr Chain'],
             ['host' => 'clinic.example', 'url' => 'https://clinic.example/'], [], 80, 'pending', null, $row));
         return [$ds->id, $row];
     }
@@ -113,7 +114,7 @@ final class MarkUndoRunTest extends ScourjetHttpTestCase
 
     private function state(string $row): string
     {
-        return (new FileRowRepository($this->tmpDir . '/rows'))->find($row)->reviewState;
+        return (new RowStores($this->tmpDir . '/rows'))->find($row)->reviewState;
     }
 
     /** The line under the toolbar as the page has it: what is inside #wb-marks. */

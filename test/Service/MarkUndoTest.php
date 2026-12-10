@@ -4,7 +4,7 @@ namespace App\Test\Service;
 use App\Lib\Clock;
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanVersion, WorkspaceContext};
 use App\Lib\Harvester\Feedback\LabelStore;
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunExecutor, RunService, RunServiceFactory};
 use App\Lib\Harvester\Service\Marks\MarkUndo;
 use App\Test\Support\TestDir;
@@ -41,7 +41,7 @@ final class MarkUndoTest extends TestCase
     private function row(string $name, string $phone = '0522112233'): string
     {
         $id = RunService::newRowId();
-        (new FileRowRepository($this->dir . '/rows'))->save(new DatasetRow($id, $this->ds, 1, ['name' => $name, 'phone' => $phone],
+        (new RowStores($this->dir . '/rows'))->save(new DatasetRow($id, $this->ds, 1, ['name' => $name, 'phone' => $phone],
             ['host' => 'dir.example', 'url' => 'https://dir.example/' . $id], [], 80, 'pending', null, $id));
         return $id;
     }

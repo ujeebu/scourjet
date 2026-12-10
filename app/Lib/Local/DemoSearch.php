@@ -3,7 +3,8 @@ namespace App\Lib\Local;
 
 use App\Lib\Clock;
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, DatasetStatus, PlanStatus, PlanVersion, Run, RunEvent, RunStage, RunStatus, SearchState};
-use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FilePlanVersionRepository, FileRowRepository, FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Repository\File\{FileDatasetRepository, FilePlanVersionRepository, FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Repository\RowStores;
 
 /**
  * The demo search shipped with the self-hosted edition: a finished search of 40 research papers recorded from OpenAlex
@@ -104,7 +105,7 @@ final class DemoSearch
                 $k === 0 ? RunStage::Discover : RunStage::Extract, 'progress', $line, 0.0, []));
         }
 
-        $repo = new FileRowRepository($this->storage . '/rows');
+        $repo = new RowStores($this->storage . '/rows');   // where the app keeps the search's rows (its files, or its database)
         foreach ($rows as $r) {
             $work = (string) ($r['openalex_id'] ?? '');
             $page = 'https://openalex.org/' . $work;

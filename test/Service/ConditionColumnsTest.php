@@ -4,7 +4,7 @@ namespace Test\Service;
 use App\Lib\Harvester\Domain\{DatasetRow, WorkspaceContext};
 use App\Lib\Harvester\Llm\FakeLlm;
 use App\Lib\Harvester\Parked;
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{KeptRows, RelevanceCuts, RowConfirmation, RunService, RunServiceFactory};
 use App\Lib\Harvester\Validators\RequestConditions;
 use PHPUnit\Framework\TestCase;
@@ -23,14 +23,14 @@ final class ConditionColumnsTest extends TestCase
 
     private string $dir;
     private RunService $svc;
-    private FileRowRepository $repo;
+    private RowStores $repo;
 
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/sj_conditions_' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0777, true);
         $this->svc = RunServiceFactory::fileBacked($this->dir, new FakeLlm(), null, false);
-        $this->repo = new FileRowRepository($this->dir . '/rows');
+        $this->repo = new RowStores($this->dir . '/rows');
         $this->clearSwitches();
         putenv(Parked::ENV . '=' . RequestConditions::SWITCH);
         // The row-kind net (on as committed) would ask a model at the pass end: these rows are of the search's kind, and no call is made.

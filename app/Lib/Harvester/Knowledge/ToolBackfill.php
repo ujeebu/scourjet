@@ -2,7 +2,9 @@
 namespace App\Lib\Harvester\Knowledge;
 
 use App\Lib\Harvester\Campaign\ToolLedger;
+use App\Lib\Harvester\Domain\DatasetRow;
 use App\Lib\Harvester\Frontier\Cursor;
+use App\Lib\Harvester\Repository\RowStores;
 
 /**
  * What each tool gave the searches a storage already holds, read offline from their own records:
@@ -102,18 +104,18 @@ final class ToolBackfill
         return $out;
     }
 
-    /** @return list<array<string,mixed>> */
+    /**
+     * The search's rows where they are kept, its database or its files (RowStores: a read never moves them). A storage with no
+     * rows folder has none, and gets none made.
+     *
+     * @return list<array<string,mixed>>
+     */
     private static function rows(string $storage, string $id): array
     {
-        $out = [];
-        foreach (glob(rtrim($storage, '/') . "/rows/{$id}/*.json") ?: [] as $f) {
-            $r = json_decode((string) file_get_contents($f), true);
-            if (is_array($r)) {
-                $out[] = ['source' => (array) ($r['source'] ?? []), 'reviewState' => (string) ($r['reviewState'] ?? ''), 'reviewCode' => $r['reviewCode'] ?? null,
-                    'cellMarks' => (array) ($r['cellMarks'] ?? [])];
-            }
-        }
-        return $out;
+        $dir = rtrim($storage, '/') . '/rows';
+        if (!is_dir($dir)) { return []; }
+        return array_map(static fn(DatasetRow $r): array => ['source' => $r->source, 'reviewState' => $r->reviewState, 'reviewCode' => $r->reviewCode,
+            'cellMarks' => $r->cellMarks], (new RowStores($dir))->forDataset($id));
     }
 
     /** The newest plan's entity type of a dataset ('' when none says). */

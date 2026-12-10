@@ -3,7 +3,8 @@
 namespace App\Test\Http;
 
 use App\Lib\Harvester\Domain\{DatasetRow, PlanStatus, PlanVersion, Run, RunEvent, RunStage, RunStatus, SearchState, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\{FilePlanVersionRepository, FileRowRepository, FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Repository\File\{FilePlanVersionRepository, FileRunEventRepository, FileRunRepository};
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunService, RunServiceFactory};
 use App\Test\Support\{TestDir, TestServer};
 use PHPUnit\Framework\Attributes\Group;
@@ -154,7 +155,7 @@ class WorkbookHeaderBrowserTest extends TestCase
     /** One step of the search, played on the server's storage as the engine (or the person elsewhere) would. */
     private function play(string $id, string $step): void
     {
-        $rows = new FileRowRepository($this->storage . '/rows');
+        $rows = new RowStores($this->storage . '/rows');
         $all = static fn(): array => $rows->forDataset($id);
         match ($step) {
             // The planner writes the columns it chose, the plan is approved and pass 1 runs.
@@ -190,7 +191,7 @@ class WorkbookHeaderBrowserTest extends TestCase
             RunStage::Discover, 'progress', 'search: dentists casablanca', 0.0, ['credits_total' => 5.0]));
     }
 
-    private function qualifiers(string $id, FileRowRepository $rows): void
+    private function qualifiers(string $id, RowStores $rows): void
     {
         $this->svc->patchDataset($id, static fn($d): array => ['schema' => [...$d->schema, ...array_map(static fn(string $c): array => ['name' => $c, 'type' => 'string'], self::QUALIFIERS)]]);
         foreach ($rows->forDataset($id) as $r) {
@@ -201,7 +202,7 @@ class WorkbookHeaderBrowserTest extends TestCase
     /** $n rows of pass $cycle, every column the dataset has now filled (the first row's rating left for a merge). */
     private function rows(string $id, int $n, int $cycle): void
     {
-        $repo = new FileRowRepository($this->storage . '/rows');
+        $repo = new RowStores($this->storage . '/rows');
         $columns = array_column($this->svc->getDataset($id)->schema, 'name');
         for ($i = 0; $i < $n; $i++) {
             $k = $this->added[$id]++;

@@ -2,7 +2,7 @@
 namespace App\Test\Eval\Wins;
 
 use App\Lib\Harvester\Llm\LlmReplay;
-use App\Test\Eval\PublicSets;
+use App\Test\Eval\{PublicSets, StorageCopy};
 use App\Test\Eval\Replay\{NetworkGuard, RunReplay};
 
 /**
@@ -65,12 +65,8 @@ final class FrozenSearches
                 }
             }
         }
-        foreach (array_unique($paths) as $p) {
-            if (!file_exists("$liveStorage/$p")) { continue; }
-            @mkdir(dirname("$tmp/scourjet/$p"), 0777, true);
-            exec('cp -a ' . escapeshellarg("$liveStorage/$p") . ' ' . escapeshellarg("$tmp/scourjet/$p"), $out, $code);
-            if ($code !== 0) { throw new \RuntimeException("could not copy $p"); }
-        }
+        // Its rows whole as of one moment, a database too (StorageCopy), while the live search may be written.
+        foreach (array_unique($paths) as $p) { StorageCopy::path($liveStorage, "$tmp/scourjet", $p); }
         file_put_contents("$tmp/TAKEN", gmdate('Y-m-d\TH:i:s\Z') . " from $liveStorage\n");
         @mkdir(dirname($dir), 0777, true);
         rename($tmp, $dir);

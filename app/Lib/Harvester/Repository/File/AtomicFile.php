@@ -23,10 +23,10 @@ final class AtomicFile
         }
     }
 
-    /** JSON-encode $value and write it atomically. */
-    public static function writeJson(string $path, mixed $value): void
+    /** JSON-encode $value and write it atomically; $flags are added to json_encode's (JSON_PRETTY_PRINT). */
+    public static function writeJson(string $path, mixed $value, int $flags = 0): void
     {
-        self::write($path, (string) json_encode($value, JSON_PRETTY_PRINT));
+        self::write($path, (string) json_encode($value, JSON_PRETTY_PRINT | $flags));
     }
 
     /**

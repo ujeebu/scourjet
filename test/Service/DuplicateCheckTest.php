@@ -2,7 +2,8 @@
 namespace Test\Service;
 
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanStatus, PlanVersion, SearchState, WorkspaceContext};
-use App\Lib\Harvester\Repository\File\{FilePlanVersionRepository, FileRowRepository};
+use App\Lib\Harvester\Repository\File\FilePlanVersionRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{DuplicateCheck, RunExecutor, RunService, RunServiceFactory, Workbook};
 use App\Test\Support\TestDir;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +18,7 @@ final class DuplicateCheckTest extends TestCase
 {
     private string $dir;
     private RunService $svc;
-    private FileRowRepository $repo;
+    private RowStores $repo;
     private string $ds;
 
     protected function setUp(): void
@@ -35,7 +36,7 @@ final class DuplicateCheckTest extends TestCase
     private function start(?RunExecutor $exec): void
     {
         $this->svc = RunServiceFactory::fileBacked($this->dir, null, $exec, false);
-        $this->repo = new FileRowRepository($this->dir . '/rows');
+        $this->repo = new RowStores($this->dir . '/rows');
         $this->ds = $this->svc->createCustomDataset(WorkspaceContext::default(), 'Ateliers', [
             ['name' => 'name', 'type' => 'string', 'required' => true, 'role' => 'identity'],
             ['name' => 'phone', 'type' => 'phone', 'role' => 'contact'],

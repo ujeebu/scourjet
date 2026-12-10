@@ -4,7 +4,7 @@ namespace App\Test\Service;
 use App\Lib\Harvester\Domain\{Dataset, DatasetRow, PlanVersion, WorkspaceContext};
 use App\Lib\Harvester\Entity\{MatchResult, MergePolicy};
 use App\Lib\Harvester\Feedback\LabelStore;
-use App\Lib\Harvester\Repository\File\FileRowRepository;
+use App\Lib\Harvester\Repository\RowStores;
 use App\Lib\Harvester\Service\{RunExecutor, RunService, RunServiceFactory};
 use PHPUnit\Framework\TestCase;
 
@@ -50,7 +50,7 @@ final class MarkLabelsTest extends TestCase
         $url = 'https://dir.example/shops/city/shop-' . substr($id, -4);
         $sources = [];
         foreach ($fields as $k => $v) { $sources[$k] = [['value' => $v, 'host' => 'dir.example', 'url' => $url, 'at' => '2026-11-01T00:00:00Z']]; }
-        (new FileRowRepository($this->dir . '/rows'))->save(new DatasetRow(
+        (new RowStores($this->dir . '/rows'))->save(new DatasetRow(
             $id, $dsId, 1, $fields, ['host' => 'dir.example', 'url' => $url], [], 80, 'pending', null, $id, $sources,
         ));
         return $id;
@@ -187,7 +187,7 @@ final class MarkLabelsTest extends TestCase
         $r = $this->addRow($ds, ['shop_name' => 'A', 'phone' => '0522 11 22 33']);
         $this->svc->markCell($ds, $r, 'phone', 'wrong_value');
 
-        $rows = new \App\Lib\Harvester\Service\Rows(new FileRowRepository($this->dir . '/rows'),
+        $rows = new \App\Lib\Harvester\Service\Rows(new RowStores($this->dir . '/rows'),
             new \App\Lib\Harvester\Repository\File\FileRunRepository($this->dir . '/runs'), $this->recordsOf(), $this->frontOf());
         $changed = null; $filled = null;
         $after = $rows->mergeIntoRow(new MergePolicy($this->svc->getDataset($ds)->schema, \App\Lib\Harvester\Entity\Normalizer::forLocation(null)), $ds, $r,

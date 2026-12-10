@@ -2,7 +2,8 @@
 namespace App\Lib\Harvester\Repository\File;
 
 use App\Lib\Harvester\Domain\DatasetRow;
-use App\Lib\Harvester\Repository\LockOrder;
+use App\Lib\Harvester\Repository\RowFilters;
+use App\Lib\Harvester\Repository\RowLock;
 use App\Lib\Harvester\Repository\RowRepository;
 
 final class FileRowRepository implements RowRepository
@@ -20,17 +21,18 @@ final class FileRowRepository implements RowRepository
     /** A row saved as it is (no rev), and the change counted, under the row lock (review N3: no count lost). */
     public function save(DatasetRow $r): void
     {
-        $this->underRowLock($r->datasetId, function () use ($r): void {
+        RowLock::under($this->baseDir . '/' . $r->datasetId, function () use ($r): void {
             $this->put($r);
             $this->changed($r->datasetId);
         });
     }
 
+    /** Text that is not UTF-8 is written with U+FFFD in its place, as the database writes it: never an empty file. */
     private function put(DatasetRow $r): void
     {
         $dir = $this->baseDir . '/' . $r->datasetId;
         if (!is_dir($dir)) { mkdir($dir, 0777, true); }
-        AtomicFile::writeJson($dir . '/' . $r->id . '.json', $r->toArray());
+        AtomicFile::writeJson($dir . '/' . $r->id . '.json', $r->toArray(), JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     /**
@@ -109,7 +111,7 @@ final class FileRowRepository implements RowRepository
      */
     public function saveWithNextRev(DatasetRow $r): DatasetRow
     {
-        return $this->underRowLock($r->datasetId, fn(): DatasetRow => $this->writeWithNextRev($r));
+        return RowLock::under($this->baseDir . '/' . $r->datasetId, fn(): DatasetRow => $this->writeWithNextRev($r));
     }
 
     /**
@@ -123,7 +125,7 @@ final class FileRowRepository implements RowRepository
         if (!self::safeId($datasetId) || !self::safeId($rowId)) { return null; }
         $path = $this->baseDir . '/' . $datasetId . '/' . $rowId . '.json';
         if (!is_file($path)) { return null; }
-        return $this->underRowLock($datasetId, function () use ($path, $datasetId, $rowId, $change, $nextRev): ?DatasetRow {
+        return RowLock::under($this->baseDir . '/' . $datasetId, function () use ($path, $datasetId, $rowId, $change, $nextRev): ?DatasetRow {
             if (!is_file($path)) { return null; }   // cleared meanwhile
             $fresh = DatasetRow::fromArray(AtomicFile::readJson($path));
             $changed = $change($fresh);
@@ -144,7 +146,7 @@ final class FileRowRepository implements RowRepository
     {
         if (!self::safeId($datasetId) || !self::safeId($idA) || !self::safeId($idB) || $idA === $idB) { return null; }
         $dir = $this->baseDir . '/' . $datasetId;
-        return $this->underRowLock($datasetId, function () use ($dir, $datasetId, $idA, $idB, $merge): ?array {
+        return RowLock::under($dir, function () use ($dir, $datasetId, $idA, $idB, $merge): ?array {
             $pa = $dir . '/' . $idA . '.json';
             $pb = $dir . '/' . $idB . '.json';
             if (!is_file($pa) || !is_file($pb)) { return null; }
@@ -201,24 +203,6 @@ final class FileRowRepository implements RowRepository
         return $r;
     }
 
-    private function underRowLock(string $datasetId, callable $fn): mixed
-    {
-        LockOrder::beforeTaking('row');
-        $dir = $this->baseDir . '/' . $datasetId;
-        if (!is_dir($dir)) { mkdir($dir, 0777, true); }
-        // 'e' = close-on-exec, so a worker spawned meanwhile never inherits the lock.
-        $h = fopen($dir . '/.rev.lock', 'ce');
-        if ($h === false || !flock($h, LOCK_EX)) {
-            throw new \RuntimeException("Could not lock the row counter for dataset: {$datasetId}");
-        }
-        try {
-            return $fn();
-        } finally {
-            flock($h, LOCK_UN);
-            fclose($h);
-        }
-    }
-
     private static function safeId(string $id): bool
     {
         return preg_match('/^[A-Za-z0-9_-]+$/', $id) === 1;
@@ -249,6 +233,13 @@ final class FileRowRepository implements RowRepository
         return DatasetRow::fromArray(AtomicFile::readJson($files[0]));
     }
 
+    public function findIn(string $datasetId, string $id): ?DatasetRow
+    {
+        if (!self::safeId($datasetId) || !self::safeId($id)) { return null; }
+        $path = $this->baseDir . '/' . $datasetId . '/' . $id . '.json';
+        return is_file($path) ? DatasetRow::fromArray(AtomicFile::readJson($path)) : null;
+    }
+
     /**
      * Under the row lock, so an in-place change (modify) running meanwhile either lands before
      * the delete or finds the row gone: it can never write a cleared row back.
@@ -256,7 +247,7 @@ final class FileRowRepository implements RowRepository
     public function deleteForDataset(string $datasetId): int
     {
         if (!is_dir($this->baseDir . '/' . $datasetId)) { return 0; }
-        return $this->underRowLock($datasetId, function () use ($datasetId): int {
+        return RowLock::under($this->baseDir . '/' . $datasetId, function () use ($datasetId): int {
             $n = 0;
             foreach (glob($this->baseDir . '/' . $datasetId . '/*.json') ?: [] as $f) { if (@unlink($f)) { $n++; } }
             @unlink($this->baseDir . '/' . $datasetId . '/.tombstones.json');   // nothing left to point at
@@ -270,7 +261,7 @@ final class FileRowRepository implements RowRepository
         $ok = false;
         foreach (glob($this->baseDir . '/*/' . $id . '.json') ?: [] as $f) {
             $ds = basename(dirname($f));
-            if ($this->underRowLock($ds, function () use ($f, $ds): bool {
+            if (RowLock::under($this->baseDir . '/' . $ds, function () use ($f, $ds): bool {
                 if (!@unlink($f)) { return false; }
                 $this->changed($ds);
                 return true;
@@ -285,7 +276,7 @@ final class FileRowRepository implements RowRepository
         if (!is_dir($dir)) { return []; }
         $rows = $this->allRows($datasetId, $dir);
         if ($filters === []) { return $rows; }
-        return array_values(array_filter($rows, fn(DatasetRow $row): bool => $this->matchesFilters($row, $filters)));
+        return array_values(array_filter($rows, fn(DatasetRow $row): bool => RowFilters::matches($row, $filters)));
     }
 
     /**
@@ -332,39 +323,5 @@ final class FileRowRepository implements RowRepository
         }
 
         return array_values(array_unique($keys));
-    }
-
-    private function matchesFilters(DatasetRow $row, array $filters): bool
-    {
-        // minQuality filter: keep rows with qualityScore >= minQuality
-        if (array_key_exists('minQuality', $filters)) {
-            if ($row->qualityScore < $filters['minQuality']) {
-                return false;
-            }
-        }
-
-        // missingField filter: keep rows where empty($fields[$name])
-        if (array_key_exists('missingField', $filters)) {
-            $fieldName = $filters['missingField'];
-            if (!empty($row->fields[$fieldName])) {
-                return false;
-            }
-        }
-
-        // reviewState filter: exact match on reviewState
-        if (array_key_exists('reviewState', $filters)) {
-            if ($row->reviewState !== $filters['reviewState']) {
-                return false;
-            }
-        }
-
-        // cycle filter: exact match on cycle
-        if (array_key_exists('cycle', $filters)) {
-            if ($row->cycle !== $filters['cycle']) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }
