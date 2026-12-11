@@ -22,8 +22,8 @@ final class NoBilling implements BillingLedger
     public const BALANCE_UNREAD = "We couldn't read your balance just now. Try again in a moment.";
 
     public function passSettle(Dataset $ds, Run $pass, float $planningUsd = 0.0): bool { return false; }
-    public function passRefusal(Dataset $ds, RunService $svc): ?string { return null; }
-    public function passRefusalFor(Dataset $ds, RunService $svc, int $credits): ?string { return null; }
+    public function passRefusal(Dataset $ds, RunService $svc, bool $readNow = false): ?string { return null; }
+    public function passRefusalFor(Dataset $ds, RunService $svc, int $credits, ?int $maxAge = null): ?string { return null; }
     public function passRetryDue(bool $now): void {}
     public function searchDeleted(string $datasetId, array $runIds): void {}
     public function withinPassEnd(\Closure $work): mixed { return $work(); }
@@ -50,7 +50,6 @@ final class NoBilling implements BillingLedger
     public function passBudgets(): ?PassBudgets { return null; }
     public function balance(string $accountId): ?Balance { return null; }
     public function lastKnownBalance(string $accountId): ?Balance { return null; }
-    public function aiCreditsForCurrentAccount(float $usd): ?int { return null; }
     public function aiPassCapFallbackUsd(): float { return self::AI_PASS_CAP_USD; }
     public function balanceUnreadMessage(): string { return self::BALANCE_UNREAD; }
     public function apiKeyMonths(string $workspaceId): array { return []; }

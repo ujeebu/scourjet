@@ -64,6 +64,75 @@ final class AttemptRecordTest extends TestCase
         $this->assertSame(AttemptRecord::FAILED, AttemptRecord::state($detail, 'phone_number', AttemptRecord::FILL));
     }
 
+    protected function tearDown(): void
+    {
+        \App\Lib\Harvester\Llm\AiProviderFailure::reset();
+    }
+
+    public function test_a_read_the_ai_provider_could_not_serve_is_no_attempt_and_is_tried_again(): void
+    {
+        // A fresh process: no AI call answered yet, no failure noted (the provider's state is the process's: AiProviderFailure).
+        \App\Lib\Harvester\Llm\AiProviderFailure::reset();
+        ['schema' => $schema, 'search' => $sid] = self::legacy();
+        $row = static fn(string $id, int $n): DatasetRow => DatasetRow::fromArray(['id' => $id, 'datasetId' => 'ds', 'cycle' => 1,
+            'fields' => ['dentist_name' => 'Cabinet ' . $id], 'validation' => [], 'qualityScore' => 50, 'reviewState' => 'pending', 'reviewReason' => null, 'dedupKey' => $id,
+            'source' => ['source' => 'extract', 'host' => 'dir.test', 'url' => 'https://dir.test/list', 'detail_url' => 'https://dir.test/p/' . $n],
+            'sources' => [['host' => 'dir.test', 'url' => 'https://dir.test/list', 'at' => '2026-12-10T19:50:00Z', 'detail_url' => 'https://dir.test/p/' . $n]]]);
+        // What the page reader throws when the AI read of the page failed on the provider (it keeps the cause).
+        $down = static fn(): \Throwable => new \RuntimeException('LLM extraction failed after a retry: AI provider error (HTTP 529): Overloaded', 0,
+            new \Taphra\Ai\AiException('AI provider error (HTTP 529): Overloaded'));
+
+        // The gap fill.
+        $store = new ArrayFillStore($schema, [$row('r-1', 1), $row('r-2', 2)], $sid, ['dir.test']);
+        $reader = new FakePageReader($down);
+        (new GapFiller($reader))->round($store);
+        $this->assertSame(['https://dir.test/p/1'], array_column($reader->calls, 'url'), 'the round stops on it: the next page would fail the same way');
+        foreach (['r-1', 'r-2'] as $id) {
+            $this->assertSame([], AttemptRecord::of($store->rows[$id]), $id . ': no attempt recorded');
+            $this->assertSame(['phone_number', 'website'], GapFillCandidates::wantedFields($store->rows[$id], $schema, $sid), $id . ': still wanted in this search');
+        }
+        $again = new FakePageReader(static fn(): \Throwable => new \RuntimeException('HTTP 502'));
+        (new GapFiller($again))->round($store);
+        $this->assertContains('https://dir.test/p/1', array_column($again->calls, 'url'), 'tried again');
+        $this->assertSame($sid, AttemptRecord::of($store->rows['r-1'])['phone_number'][AttemptRecord::FILL][AttemptRecord::FAILED] ?? null,
+            'a failure of the site itself is still an attempt');
+
+        // The detail phase (its record holds across searches).
+        $store = new ArrayFillStore($schema, [$row('r-3', 3)], $sid, ['dir.test']);
+        (new GapFiller(new FakePageReader($down)))->detailReads($store, 'dir.test', ['phone_number'], null, 5);
+        $this->assertNull(AttemptRecord::state($store->rows['r-3'], 'phone_number', AttemptRecord::DETAIL), 'no detail attempt either');
+        $this->assertSame(['phone_number'], DetailPhaseCandidates::wantedOf($store->rows['r-3'], ['phone_number']));
+        $again = new FakePageReader(static fn(): \Throwable => new \RuntimeException('HTTP 502'));
+        (new GapFiller($again))->detailReads($store, 'dir.test', ['phone_number'], null, 5);
+        $this->assertSame(['https://dir.test/p/3'], array_column($again->calls, 'url'), 'its detail page is read again');
+        $this->assertSame(AttemptRecord::FAILED, AttemptRecord::state($store->rows['r-3'], 'phone_number', AttemptRecord::DETAIL));
+    }
+
+    public function test_an_outage_while_the_provider_answers_is_settled_at_the_pass_end(): void
+    {
+        \App\Lib\Harvester\Llm\AiProviderFailure::reset();
+        ['schema' => $schema, 'search' => $sid] = self::legacy();
+        $row = static fn(string $id, int $n): DatasetRow => DatasetRow::fromArray(['id' => $id, 'datasetId' => 'ds', 'cycle' => 1,
+            'fields' => ['dentist_name' => 'Cabinet ' . $id], 'validation' => [], 'qualityScore' => 50, 'reviewState' => 'pending', 'reviewReason' => null, 'dedupKey' => $id,
+            'source' => ['source' => 'extract', 'host' => 'dir.test', 'url' => 'https://dir.test/list', 'detail_url' => 'https://dir.test/p/' . $n],
+            'sources' => [['host' => 'dir.test', 'url' => 'https://dir.test/list', 'at' => '2026-12-10T19:50:00Z', 'detail_url' => 'https://dir.test/p/' . $n]]]);
+        $timeout = static fn(): \Throwable => new \RuntimeException('LLM extraction failed after a retry: cURL error: Operation timed out', 0,
+            new \Taphra\Ai\AiException('cURL error: Operation timed out after 120001 milliseconds with 0 bytes received'));
+        foreach ([false => AttemptRecord::FAILED, true => null] as $down => $expected) {
+            // The provider answers the pass's other calls; this detail page's AI read times out.
+            \App\Lib\Harvester\Llm\AiProviderFailure::noteServed();
+            $store = new ArrayFillStore($schema, [$row('r-' . (int) $down, 1)], $sid, ['dir.test']);
+            $filler = new GapFiller(new FakePageReader($timeout));
+            $filler->detailReads($store, 'dir.test', ['phone_number'], null, 5);
+            $this->assertNull(AttemptRecord::state($store->rows['r-' . (int) $down], 'phone_number', AttemptRecord::DETAIL), 'nothing recorded before the pass ends');
+            $filler->settleAiFailures((bool) $down);
+            $this->assertSame($expected, AttemptRecord::state($store->rows['r-' . (int) $down], 'phone_number', AttemptRecord::DETAIL),
+                $down ? 'the provider was down for the pass: no attempt' : 'it served the pass: the page\'s own failure, an attempt as any');
+            $filler->settleAiFailures(false);
+            $this->assertSame($expected, AttemptRecord::state($store->rows['r-' . (int) $down], 'phone_number', AttemptRecord::DETAIL), 'settled once');
+        }
+    }
+
     public function test_detail_failures_hold_across_searches(): void
     {
         $notes = AttemptRecord::record([], AttemptRecord::DETAIL, 's1', [], ['phone']);

@@ -184,12 +184,20 @@
     if (!box && line.run && key.indexOf('assist-') !== 0) { refresh(); return; }
     if (!ul || ul.querySelector('li[data-seq="' + line.seq + '"]')) return;
     var end = atEnd();
+    // The step that was going has its result (or another step started): its live line goes, no row of its own.
+    ul.querySelectorAll('li.step-now').forEach(function (l) { l.remove(); });
     var li = document.createElement('li');
     li.setAttribute('dir', 'auto'); li.setAttribute('data-seq', String(line.seq));
     if (line.err) li.className = 'err';
     var msg = String(line.msg || '');
     li.textContent = msg.length > 140 ? msg.slice(0, 139) + '…' : msg;
+    if (/\.started$/.test(String(line.kind || '')) && line.ts) {
+      li.className = 'step-now'; li.setAttribute('data-since', String(line.ts));
+      var sp = document.createElement('span'); sp.className = 'spin'; sp.setAttribute('aria-hidden', 'true');
+      li.insertBefore(sp, li.firstChild);
+    }
     ul.appendChild(li);
+    if (window.sjSince) window.sjSince();
     while (ul.children.length > 3) ul.removeChild(ul.firstChild);
     if (end) toEnd();
   });
@@ -422,6 +430,70 @@
     var s = document.getElementById('wb-state'); if (!s) return;
     document.querySelectorAll('[data-cc-count]').forEach(function (n) { n.textContent = Number(s.getAttribute('data-count') || 0).toLocaleString('en-US'); });
     document.querySelectorAll('[data-cc-complete]').forEach(function (n) { n.textContent = Number(s.getAttribute('data-complete') || 0).toLocaleString('en-US'); });
+  });
+
+  // ---- a search action shows its effect at once (snappy, 2026-12-10) ----
+  // Proceed, Find more, Resume, Stop and Pause: the moment the request leaves, the two status pills say what is happening in
+  // the button's own words (its busy label: "Starting", "Stopping", "Pausing") with the spinner, and Proceed's plan card
+  // steps aside with its label in the feed. The answer draws the state again in their place. One that does not start it (an error, or the plan still
+  // waiting) brings the card back as it was, the answer's message with it as before. The button itself takes no second
+  // click meanwhile (sj.js busy states).
+  var ACT = /\/search\/(approve|find-more|resume|stop|pause|skip-look|look|retry)$/;
+  var acting = null;   // the request on its way: its form, the card it hid, its word, the pills as they were
+  function showActing() {
+    pills().forEach(function (p) {
+      if (!p) return;
+      p.className = 'st run';
+      p.textContent = acting.word;
+      var sp = document.createElement('span'); sp.className = 'spin'; sp.setAttribute('aria-hidden', 'true');
+      p.insertBefore(sp, p.firstChild);
+    });
+  }
+  function endActing(restore) {
+    var a = acting; acting = null;
+    if (!a) return;
+    // Over the pills on the page now, by place: a state drawn while it was on its way (the same state) put new ones there.
+    if (restore) { var now = pills(); a.pills.forEach(function (p, i) { if (p && now[i]) { now[i].innerHTML = p.html; now[i].className = p.cls; } }); }
+    var s = document.getElementById('wb-state');
+    if (a.card && (restore || (s && s.getAttribute('data-plan-waits') === '1'))) {
+      a.card.hidden = false;
+      feed.scrollTop = a.scroll;   // where the reader was, the card in its place
+    }
+  }
+  document.addEventListener('htmx:beforeRequest', function (e) {
+    var d = e.detail || {}, elt = d.elt, path = (d.requestConfig && d.requestConfig.path) || (elt && elt.getAttribute('hx-post')) || '';
+    if (e.defaultPrevented || acting || !elt || elt.tagName !== 'FORM' || !ACT.test(path)) return;
+    var ctl = elt.__sjReq && elt.__sjReq.ctl, s = document.getElementById('wb-state');
+    var word = (ctl && ctl.getAttribute('data-busy')) || (/\/stop$/.test(path) ? 'Stopping' : /\/pause$/.test(path) ? 'Pausing' : 'Starting');
+    acting = { elt: elt, card: /\/(approve|skip-look)$/.test(path) ? elt.closest('.cc-plan') || elt.closest('[data-plan-card]') : null, word: word.replace(/…$/, ''),
+      scroll: feed.scrollTop,
+      status: s ? s.getAttribute('data-status') : '', pills: pills().map(function (p) { return p ? { el: p, html: p.innerHTML, cls: p.className } : null; }) };
+    showActing();
+    if (acting.card) acting.card.hidden = true;
+    // Heard on the form itself: an answer that replaced it (its region drawn again) tells no one up the document.
+    elt.addEventListener('htmx:afterRequest', answered, { once: true });
+  });
+  function answered(e) {
+    if (!acting || !e.detail || e.detail.elt !== acting.elt) return;
+    if (!e.detail.successful) { endActing(true); return; }
+    var a = acting;
+    a.answered = true;
+    // An answer that draws nothing (no state in it): the pills say again what they said.
+    setTimeout(function () { if (acting === a) endActing(true); }, 1500);
+  }
+  // Setup's "Approve and run" (a plain form: the page that follows draws the state): the pills say it at once too.
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || acting || !(f instanceof HTMLFormElement) || f.hasAttribute('hx-post') || !/\/plans\/[^/]+\/approve$/.test(f.getAttribute('action') || '')) return;
+    acting = { elt: f, card: null, word: 'Starting', scroll: feed.scrollTop, status: '', pills: [] };
+    showActing();
+  });
+  document.addEventListener('sj:state', function () {
+    if (!acting) return;
+    // The answer is drawn, or the state moved on and drew the form away (its region came again): the state is the server's.
+    if (acting.answered || !acting.elt.isConnected) { endActing(false); return; }
+    var s = document.getElementById('wb-state');   // drawn again by the stream meanwhile, as it was: still on its way
+    if (s && s.getAttribute('data-status') === acting.status) showActing();
   });
 
   grow();

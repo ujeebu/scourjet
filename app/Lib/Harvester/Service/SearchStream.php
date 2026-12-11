@@ -190,7 +190,9 @@ final class SearchStream
                 foreach ($snap['events'] as $e) {
                     if ($e['seq'] <= $eventsAfter) { continue; }
                     yield self::json(['kind' => 'activity', 'text' => ($e['type'] ?? '') === 'notice' ? SearchCopy::notice((string) $e['message']) : (string) $e['message'], 'ts' => (string) $e['ts'],
-                        'run' => $pass->id, 'seq' => $e['seq'], 'log' => self::logLine($e, $pass->id, $pass->cycle)]);
+                        'run' => $pass->id, 'seq' => $e['seq'], 'log' => self::logLine($e, $pass->id, $pass->cycle)]
+                        + (\App\Lib\Harvester\Campaign\StepStarted::isStarted($e) ? ['started' => true] : [])
+                        + ['now' => gmdate('Y-m-d\TH:i:s\Z', \App\Lib\Clock::now())]);   // the server's clock, for a step's time going (sj.js)
                     $eventsAfter = $e['seq'];
                     $sent++;
                 }

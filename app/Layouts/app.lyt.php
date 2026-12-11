@@ -93,7 +93,7 @@ $nav = [
   <script src="/js/palette.js?v=<?= @filemtime(dirname(__DIR__) . '/Static/js/palette.js') ?: '1' ?>" defer></script>
   <script src="/js/sj.js?v=<?= @filemtime(dirname(__DIR__) . '/Static/js/sj.js') ?: '1' ?>" defer></script>
 </head>
-<body>
+<body data-now="<?= gmdate('Y-m-d\TH:i:s\Z', \App\Lib\Clock::now()) /* the server's time: a step's time going counts on it (sj.js) */ ?>">
 <a class="skip" href="#main-content">Skip to content</a>
 <?php /* A page with the command center beside its main area (the workbook, spec 6.4): the view renders its own main,
          the command center an aside beside it, not inside it; a second skip link reaches its prompt (cc.js). */ ?>

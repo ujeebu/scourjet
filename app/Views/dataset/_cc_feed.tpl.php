@@ -42,8 +42,8 @@ $n = static fn(int $v, string $one, string $many): string => number_format($v) .
         <details class="adj-what"><summary>What changed</summary><ul><?php foreach ($adj['changes'] as $c): ?><li dir="auto"><?= $h($c) ?></li><?php endforeach ?></ul></details>
       </div>
       <?php endif ?>
-      <?php if ($it['live']): ?>
-      <ul class="cc-lines" data-cc-lines><?php foreach ($it['lines'] as $l): ?><li dir="auto"<?= $l['err'] ? ' class="err"' : '' ?> data-seq="<?= (int) $l['seq'] ?>"><?= $h(mb_strimwidth($l['msg'], 0, 140, '…')) ?></li><?php endforeach ?></ul>
+      <?php if ($it['live'] || !empty($it['ending'])): /* ending: its pass end's lines still come */ ?>
+      <ul class="cc-lines" data-cc-lines><?php foreach ($it['lines'] as $l): $since = (string) ($l['since'] ?? ''); /* a step still going: the live line, its time going (sj.js) */ ?><li dir="auto"<?= $l['err'] ? ' class="err"' : ($since !== '' ? ' class="step-now" data-since="' . $h($since) . '"' : '') ?> data-seq="<?= (int) $l['seq'] ?>"><?= $since !== '' ? '<span class="spin" aria-hidden="true"></span>' : '' ?><?= $h(mb_strimwidth($l['msg'], 0, 140, '…')) ?></li><?php endforeach ?></ul>
       <?php endif ?>
       <button class="textbtn cc-log-btn" type="button" data-cc-log="<?= $h($it['id']) ?>" aria-controls="details"><?= $it['live'] ? 'Show the full log' : 'Show the log' ?></button>
     </section>

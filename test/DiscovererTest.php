@@ -62,6 +62,20 @@ class DiscovererTest extends TestCase
         };
     }
 
+    /** Activity says what the pass is doing now (StepStarted): a web search says it started, then each page's read. */
+    public function test_a_web_search_and_each_page_read_say_they_started(): void
+    {
+        $said = [];
+        $before = \App\Lib\Harvester\Campaign\StepStarted::use(static function (string $w) use (&$said): void { $said[] = $w; });
+        try {
+            $reader = new FakePageReader([[['name' => 'Austin Dental', 'contact' => '100 Main St, Austin', 'url' => 'https://dir.test/a']]]);
+            (new Discoverer($this->ujeebuSerp($this->serpOf('https://www.dir.test/dentists')), $reader, $this->noNext()))->discover(['dentist directory Austin'], [], 3);
+        } finally {
+            \App\Lib\Harvester\Campaign\StepStarted::use($before);
+        }
+        $this->assertSame(['Searching for "dentist directory Austin"', 'Reading page 1 of dir.test'], $said);
+    }
+
     public function test_search_then_extract_yields_candidate_rows(): void
     {
         $meter = new CostMeter();

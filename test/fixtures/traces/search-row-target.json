@@ -18,6 +18,17 @@
         },
         {
             "phase": "harvesting",
+            "activity": "Searching for \"q1\"",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 0,
+            "credits_by_step": [],
+            "coverage": [],
+            "type": "started"
+        },
+        {
+            "phase": "harvesting",
             "activity": "search: q2",
             "iteration": 1,
             "rows": 0,
@@ -27,6 +38,32 @@
                 "serp": 25
             },
             "coverage": []
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Searching for \"q2\"",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 25,
+            "credits_by_step": {
+                "serp": 25
+            },
+            "coverage": [],
+            "type": "started"
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 1 of a.test",
+            "iteration": 1,
+            "rows": 0,
+            "target": 5,
+            "credits_total": 50,
+            "credits_by_step": {
+                "serp": 50
+            },
+            "coverage": [],
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -56,7 +93,7 @@
         },
         {
             "phase": "harvesting",
-            "activity": "page 1 of a.test: 3 new",
+            "activity": "Page 1 of a.test: 3 new",
             "iteration": 1,
             "rows": 3,
             "target": 5,
@@ -69,6 +106,23 @@
                 "name": 1,
                 "phone": 1
             }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 2 of a.test",
+            "iteration": 1,
+            "rows": 3,
+            "target": 5,
+            "credits_total": 60,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 10
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -138,7 +192,7 @@
         },
         {
             "phase": "harvesting",
-            "activity": "page 2 of a.test: 2 new",
+            "activity": "Page 2 of a.test: 2 new",
             "iteration": 1,
             "rows": 5,
             "target": 5,

@@ -2567,7 +2567,7 @@ class DatasetController extends AppController
         foreach (array_reverse($passes) as $r) {
             foreach ($svc->runEvents($r->id, 0) as $e) { $events[] = $e->toArray(); }
         }
-        return array_slice($events, -400);
+        return array_slice(\App\Lib\Harvester\Campaign\StepStarted::history($events, \App\Lib\Harvester\Campaign\StepStarted::goingRuns((array) $ds->search, $passes)), -400);
     }
 
     /**

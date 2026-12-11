@@ -296,8 +296,9 @@ final class CampaignScheduler
      * read nothing while nothing new is left to search stops on no moves.
      *
      * @param callable(Cursor):bool $eligible
+     * @param ?callable(Cursor):bool $unread a cursor whose read this round says nothing of it (the AI provider failed it: Discoverer::aiFailed): never dry
      */
-    public function stopAfterRound(int $pages, bool $evaluated, Frontier $frontier, callable $eligible): ?string
+    public function stopAfterRound(int $pages, bool $evaluated, Frontier $frontier, callable $eligible, ?callable $unread = null): ?string
     {
         if ($this->isHalted()) { return 'halted'; }
         if ($this->targetRows > 0 && $this->tally->counted() >= $this->targetRows) { return 'target_rows'; }
@@ -306,7 +307,8 @@ final class CampaignScheduler
         $read = $frontier->roundCursors();
         // A pass does not end as unproductive while leads wait to be followed and its budget lasts.
         if ($read !== [] && $frontier->breadthDone($eligible) && $frontier->openLeads($eligible) === 0) {
-            $dry = array_values(array_filter($read, static fn(Cursor $c) => $c->roundNew + $c->roundMerged === 0 && !self::readOnward($c)));
+            $dry = array_values(array_filter($read, static fn(Cursor $c) => $c->roundNew + $c->roundMerged === 0 && !self::readOnward($c)
+                && ($unread === null || !$unread($c))));
             $this->roundRead = count($read);
             $this->roundDry = array_map(static fn(Cursor $c) => $c->value, $dry);
             if (count($dry) >= max(1, (int) ceil(count($read) * $this->tolerancePct / 100))) {

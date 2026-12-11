@@ -528,11 +528,15 @@
     if (!log || root.querySelector('[data-log-earlier].is-busy')) return;
     if (log.querySelector(':scope > li[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"][data-seq="' + seq + '"]')) return;
     var sc = scrollerOf(root), atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6;
+    // The run's step that was going has its result (or another one started): its live line goes, no row of its own. A step
+    // another run said it started is over too (that run is over: this one goes on): its line stays, its time stopped.
+    log.querySelectorAll(':scope > li.step-now').forEach(function (l) { if (l.getAttribute('data-key') === key) l.remove(); else stepOver(l); });
     var msg = String(line.msg || ''), time = hhmmss(line.ts);
     var credits = line.credits > 0 ? 'credits=+' + String(Math.round(line.credits * 100) / 100) : (line.ai ? 'AI: ' + line.ai : '');
     var li = el('li', (line.err ? 'err ' : '') + (msg.length > FOLD ? 'long' : ''));
     if (!li.className.trim()) li.removeAttribute('class');
     li.setAttribute('data-key', key); li.setAttribute('data-seq', seq);
+    if (/\.started$/.test(String(line.kind || '')) && line.ts) { li.classList.add('step-now'); li.setAttribute('data-since', String(line.ts)); }
     li.setAttribute('data-copy', (time + ' ' + (line.kind || '') + ' ' + msg + (credits ? ' ' + credits : '')).trim());
     var meta = el('span', 'lmeta'); meta.appendChild(el('i', null, time)); meta.appendChild(document.createTextNode(' ' + (line.kind || '')));
     li.appendChild(meta);
@@ -556,6 +560,7 @@
     var tpl = root.querySelector('[data-log] .lcopy'); if (tpl) cp.innerHTML = tpl.innerHTML;
     li.appendChild(cp);
     log.appendChild(li);
+    if (window.sjSince) window.sjSince();
     log.hidden = false;
     var bar = root.querySelector('.log-bar'); if (bar) bar.hidden = false;
     var empty = root.querySelector('[data-log-empty]'); if (empty) empty.remove();
@@ -600,6 +605,22 @@
       }, function () { btn.classList.remove('is-busy'); btn.textContent = 'Show earlier lines'; });
   }
   document.addEventListener('sj:activity', function (e) { if (e.detail && e.detail.log) appendLog(e.detail.log); });
+  // A step a run said it started and never said done is over once its run is (StepStarted): its line kept as it is, its time
+  // stopped. The Log drawn again leaves it out.
+  function stepOver(li) {
+    li.classList.remove('step-now'); li.removeAttribute('data-since');
+    li.querySelectorAll('.spin, .since').forEach(function (x) { x.remove(); });
+  }
+  // The search runs no more, or its next run started (the run on screen changed): every step still said going is over.
+  var runOnScreen = null;
+  document.addEventListener('sj:state', function () {
+    var s = document.getElementById('wb-state'), run = document.getElementById('wb-run');
+    var now = run ? run.textContent : '';
+    var moved = runOnScreen !== null && now !== runOnScreen;
+    runOnScreen = now;
+    if (!s || (s.getAttribute('data-status') === 'running' && !moved)) return;
+    document.querySelectorAll('#act-log li.step-now').forEach(stepOver);
+  });
   document.addEventListener('sj:log', function (e) { appendLog(e.detail); });
   document.addEventListener('scroll', function (e) {
     var sc = e.target;

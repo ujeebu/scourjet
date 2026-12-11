@@ -1260,6 +1260,9 @@ a.is-busy { pointer-events: none; }
 .live-conn[hidden] { display: none; }
 .live-conn.lost { color: var(--warn); font-weight: 600; }
 .live-conn .spin { width: 10px; height: 10px; border-width: 1.5px; }
+.st > .spin { width: 9px; height: 9px; border-width: 1.5px; margin-right: 5px; vertical-align: -1px; }   /* a search action on its way (cc.js) */
+li.step-now > .spin { width: 10px; height: 10px; border-width: 1.5px; margin-right: 6px; vertical-align: -1px; }   /* a step still going (StepStarted) */
+[data-since] .since { color: var(--grey-ink); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none !important; }
 }

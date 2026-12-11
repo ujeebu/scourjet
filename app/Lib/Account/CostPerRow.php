@@ -59,7 +59,7 @@ final class CostPerRow
         $account = \App\Lib\Edition\Extensions::accounts()->accountId();
         if ($account === null) { return 0.0; }
         try {
-            return \App\Lib\Edition\Extensions::billing()->balance($account)?->pricePerCreditUsd;
+            return \App\Lib\Edition\Extensions::billing()->lastKnownBalance($account)?->pricePerCreditUsd ?? 0.0;   // a figure: never waits past billing_wait_ms
         } catch (\Throwable) {
             return 0.0;
         }
@@ -93,7 +93,8 @@ final class CostPerRow
         if (!Edition::isHosted() || $aiUsd <= 0.0) { return $n; }
         $account = \App\Lib\Edition\Extensions::accounts()->accountId();
         try {
-            $ai = $account !== null && ($b = \App\Lib\Edition\Extensions::billing()->balance($account)) !== null ? AiCredits::fromBalance($b, $aiUsd) : null;
+            $b = $account !== null ? \App\Lib\Edition\Extensions::billing()->lastKnownBalance($account) : null;   // a figure: never waits past billing_wait_ms
+            $ai = $b !== null ? AiCredits::fromBalance($b, $aiUsd) : null;
         } catch (\Throwable) {
             $ai = null;
         }

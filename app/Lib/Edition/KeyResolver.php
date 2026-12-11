@@ -49,6 +49,24 @@ interface KeyResolver
     public function aiKeyVerdict(string $storageDir): ?array;
 
     /**
+     * The AI provider's verdict on the edition's own AI key asked now, whatever is kept (one call), and kept under $storageDir
+     * as aiKeyVerdict keeps it: a refusal for a while, so the health check and new searches see it at once (Account\AiRefusal
+     * asks it when a call of the app's own was refused). Null when the edition has no key of its own to check.
+     * @return array{verdict: string, status: int, message: string}|null
+     */
+    public function aiKeyVerdictNow(string $storageDir): ?array;
+
+    /**
+     * The provider's refusal of the edition's own AI key kept under $storageDir (aiKeyVerdict's, still in force), with no
+     * call; null when none is kept, or the edition has no key of its own.
+     * @return array{verdict: string, status: int, message: string}|null
+     */
+    public function aiKeyRefusalKept(string $storageDir): ?array;
+
+    /** $text without the edition's own AI key in it (nor any key's shape), on one line, at most 300 characters: safe for a log. */
+    public function aiKeyScrubbed(string $text): string;
+
+    /**
      * The data APIs the edition offers its searches (Engine\DataApi\DataApis::forEdition): self-hosted, the ones the person
      * turned on in Settings > Data sources (InstallSources: keyless ones on by default, keyed ones once their key is set);
      * hosted, the operator's approved list, never changed by a customer.

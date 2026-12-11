@@ -124,7 +124,7 @@ final class ActivityFeed
                 $block['pages']++;
                 continue;
             }
-            if (preg_match('/^page \d+ of (\S+): (\d+) new(?:, (\d+) merged)?$/', $msg, $m)) {
+            if (preg_match('/^page \d+ of (\S+): (\d+) new(?:, (\d+) merged)?$/i', $msg, $m)) {   // "Page 2 of x: ..." (and its older "page 2 of x")
                 $host = self::host($m[1]);
                 if ($block === null || $block['host'] !== $host) {
                     $flushBlock(); $flushSearches();

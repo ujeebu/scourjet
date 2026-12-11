@@ -140,6 +140,21 @@ final class TargetedReader
         }
     }
 
+    /** The host whose pages this reader last said it reads (StepStarted). */
+    private string $saidHost = "\0";
+
+    /**
+     * A page of a row is read (StepStarted): "Reading detail pages on <host>", said when the host changes, so a run of pages
+     * on one site is one live line whose time counts from its first page.
+     */
+    private function sayReading(string $url): void
+    {
+        $host = \App\Lib\Harvester\Campaign\StepStarted::host($url);
+        if ($this->saidHost === $host) { return; }
+        $this->saidHost = $host;
+        \App\Lib\Harvester\Campaign\StepStarted::say('Reading detail pages' . ($host !== '' ? ' on ' . $host : ''));
+    }
+
     /** @return array{rows:int, filled:int, filled_rows:int, pages:int, stopped:bool, by_field: array<string, array{0:int, 1:int}>} */
     private function round(FillStore $store, CandidateProvider $provider): array
     {
@@ -162,6 +177,15 @@ final class TargetedReader
             $refusedPhones = [];
             while (($c = $provider->next($t)) !== null && !$this->stopped()) {
                 $page = $this->page($t, $c);
+                if (array_key_exists('ai_owed', $page)) {
+                    // The AI provider failed the page's read: no attempt now; an outage is owed until the pass ends (settleAiFailures).
+                    if ($page['ai_owed']) { $this->owed[] = [$store, $row->id, $via, $ctx->key, $c->fields]; }
+                    if ($page['stopped']) {
+                        $t->stopped = true;
+                        break;
+                    }
+                    continue;
+                }
                 foreach ($page['not_a_phone'] ?? [] as $n) { $refusedPhones[$n['field'] . "\0" . $n['value'] . "\0" . $n['url']] = $n; }
                 if ($page['stopped']) {
                     $t->stopped = true;
@@ -274,8 +298,9 @@ final class TargetedReader
         if (isset($t->pages[$canonical])) {
             $page = ['fresh' => false] + $t->pages[$canonical];
         } else {
+            $this->sayReading($c->url);
             $page = $this->read($c->url, $t->ctx, $c->hint ? $c->fields : [], self::missingRanges($t, $c), $c->only ? $c->fields : null, $c->links);
-            if (!$page['stopped']) {
+            if (!$page['stopped'] && !array_key_exists('ai_owed', $page)) {   // a read the AI provider failed is asked again, never kept
                 $t->pages[$canonical] = $page;
             }
             if ($page['read'] && $this->onDetailPage !== null && in_array($c->kind, self::DETAIL_PAGES, true)) { ($this->onDetailPage)($c->url); }
@@ -339,7 +364,12 @@ final class TargetedReader
     /**
      * Read one page as a record. Off-limits hosts are not read. `attempted`: a read was made
      * (it may have cost credits); `read`: the page was read, so the fields it could give count as
-     * tried. A read that failed gives nothing and is tried again in a later round.
+     * tried. A read that failed gives nothing and is tried again in a later round. A read the AI
+     * provider could not serve (Llm\AiProviderFailure) is no attempt now (`ai_owed`): it stops the
+     * round unless the provider answered a call since its last failure (`stopped`: every read would
+     * fail the same way), and records nothing on the row; an outage is owed, and recorded as the
+     * failed attempt it was once the pass ends served by the provider (settleAiFailures). A refusal
+     * is noted (Account\AiRefusal), so a hosted pass halts.
      *
      * @param list<string> $want the fields the read is for (empty: none named)
      * @param ?list<string> $only the fields the page is read for alone, with the row's name (null: every field of the search)
@@ -375,7 +405,17 @@ final class TargetedReader
         }
         try {
             $r = $this->reader->read($url, $fields, 'record', $hints);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            if (($cause = \App\Lib\Harvester\Llm\AiProviderFailure::of($e)) !== null) {
+                \App\Lib\Account\AiRefusal::note($cause);
+                // No attempt now. A refusal or a rate limit is the provider's for everyone: never one. An outage may be the
+                // page's own (a page that always times out): owed, an attempt that failed once the pass ends served by the
+                // provider (settleAiFailures). The round stops unless the provider answered a call since its last failure.
+                $down = \App\Lib\Harvester\Llm\AiProviderFailure::excused($cause) || !\App\Lib\Harvester\Llm\AiProviderFailure::servedSinceLastFailure();
+                $owed = !\App\Lib\Harvester\Llm\AiProviderFailure::excused($cause);
+                \App\Lib\Harvester\Llm\AiProviderFailure::note($cause);
+                return ['stopped' => $down, 'ai_owed' => $owed] + $none;
+            }
             $this->countRead();
             if ($this->onUnread !== null) { ($this->onUnread)($url); }
             return ['attempted' => true] + $none;   // a page that can't be read must never stop the pass
@@ -710,6 +750,27 @@ final class TargetedReader
             if (is_scalar($v)) { $out[(string) $k] = (string) $v; }
         }
         return $out;
+    }
+
+    /** @var list<array{0: FillStore, 1: string, 2: string, 3: string, 4: list<string>}> the outages this pass's reads met: store, row, via, key, fields */
+    private array $owed = [];
+
+    /**
+     * The pass is over: the outages its reads met (read()) are recorded as the failed attempts they were, once each (the
+     * field is tried again once, then left: AttemptRecord), unless the AI provider was down for the pass ($providerDown:
+     * CampaignOrchestrator). A page that makes the provider fail every time is so left in time; an outage for everyone
+     * records nothing. @return int the attempts recorded
+     */
+    public function settleAiFailures(bool $providerDown): int
+    {
+        $owed = $this->owed;
+        $this->owed = [];
+        if ($providerDown) { return 0; }
+        $n = 0;
+        foreach ($owed as [$store, $rowId, $via, $key, $fields]) {
+            if ($store->update($rowId, static fn(DatasetRow $r): DatasetRow => $r->with(['notes' => AttemptRecord::record($r->notes, $via, $key, [], $fields)])) !== null) { $n++; }
+        }
+        return $n;
     }
 
     private function stopped(): bool

@@ -7,7 +7,8 @@ namespace App\Lib\Harvester\Campaign;
  * becomes an `error` event and each page a progress event, so a failing or walled source is
  * visible in the run, not silent. An address the site answered does not exist (404, 410:
  * Discoverer::notFound) is no error: a notice says the search found nothing there, and the host is
- * kept apart (notFound), never counted blocked for it.
+ * kept apart (notFound), never counted blocked for it. A read the AI provider could not serve
+ * (Discoverer::AI_PROVIDER) is the pass's error, under 'ai', never the host's.
  */
 final class SourceDiagnostics
 {
@@ -39,6 +40,23 @@ final class SourceDiagnostics
         if (($e['stage'] ?? '') === 'serp') {
             $this->lastErrors['serp'] = ['stage' => 'search', 'error' => $msg];
             $this->events->emit('search failed for ' . (string) ($e['query'] ?? '') . ': ' . $msg, 'error', 'search');
+            return;
+        }
+        if (($e['stage'] ?? '') === \App\Lib\Harvester\Discoverer::AI_PROVIDER) {
+            // The AI provider could not serve: the pass's failure, whatever page or search it was (no site refused us). Hosted, the
+            // provider's words are ScourJet's own account's ("Your credit balance is too low"): in the server's log only, never in
+            // what a customer reads. Self-hosted they are about the person's own key: said, so they can act on them.
+            $where = (string) ($e['url'] ?? $e['query'] ?? 'a page');
+            $said = \App\Lib\Edition\Extensions::keys()->aiKeyScrubbed((string) ($e['provider'] ?? $msg));
+            $line = 'the AI that reads the pages could not read ' . $where . ' (it is read again later)';
+            if (\App\Lib\Account\Edition::isHosted()) {
+                error_log('SJ AI provider failed a read of ' . $where . ': ' . $said);
+                $this->lastErrors['ai'] = ['stage' => \App\Lib\Harvester\Discoverer::AI_PROVIDER, 'error' => 'the AI provider could not serve a read'];
+                $this->events->emit($line, 'error', 'discover');
+            } else {
+                $this->lastErrors['ai'] = ['stage' => \App\Lib\Harvester\Discoverer::AI_PROVIDER, 'error' => $said];
+                $this->events->emit($line . '. The AI provider says: ' . $said, 'error', 'discover');
+            }
             return;
         }
         $host = (string) (parse_url((string) ($e['url'] ?? ''), PHP_URL_HOST) ?: 'unknown');

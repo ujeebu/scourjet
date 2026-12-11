@@ -96,11 +96,24 @@ final class SearchMoney
     /** @return \Closure(int): bool */
     public function alive(): \Closure { return $this->alive; }
 
-    /** Whether process $pid exists (a pid of 0 or less never does). */
+    /**
+     * Whether process $pid exists and still runs (a pid of 0 or less never does). One that ended but was not reaped (a zombie:
+     * the fold process or a pass worker a web request started, which the FPM worker never waits for, after a fatal error)
+     * is gone: every wait on a live process (a fold's claim, a pass end's mark) would otherwise last to its idle limit.
+     */
     public static function processAlive(int $pid): bool
     {
         if ($pid <= 0) { return false; }
+        if (self::zombie($pid)) { return false; }
         if (function_exists('posix_kill')) { return @posix_kill($pid, 0) || (function_exists('posix_get_last_error') && posix_get_last_error() === 1); }
         return is_dir('/proc/' . $pid);
+    }
+
+    /** Whether $pid ended and waits to be reaped (its state in /proc/<pid>/stat is Z); false where there is no /proc. */
+    private static function zombie(int $pid): bool
+    {
+        $stat = @file_get_contents('/proc/' . $pid . '/stat');
+        if (!is_string($stat) || ($end = strrpos($stat, ')')) === false) { return false; }
+        return substr($stat, $end + 2, 1) === 'Z';   // "pid (name) S ...": the state follows the name's closing parenthesis
     }
 }

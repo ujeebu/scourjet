@@ -36,6 +36,24 @@ final class FrontierStore
         return Frontier::fromArray($stored, $this->searchId);
     }
 
+    /**
+     * The frontier a pass walks (load()). The sources it reopened after the AI provider's failures (Frontier::reopenedAfterAi)
+     * are said in the log, one line each (the search, the source's host, its old error), and kept at once, so the repair holds
+     * even when the pass halts before it saves (CampaignStepper::save) and is said once.
+     */
+    public function loadForPass(): Frontier
+    {
+        $f = $this->load();
+        $reopened = $f->reopenedAfterAi();
+        if ($reopened === []) { return $f; }
+        foreach ($reopened as $r) {
+            error_log('SJ frontier: search ' . ($this->searchId !== '' ? $this->searchId : '(none)') . ': ' . ($r['host'] !== '' ? $r['host'] : $r['value'])
+                . ' opened again (blocked by an AI provider failure, not its own): ' . mb_substr($r['error'], 0, 300));
+        }
+        $this->save($f);
+        return $f;
+    }
+
     public function save(Frontier $f): void
     {
         $a = $f->toArray();

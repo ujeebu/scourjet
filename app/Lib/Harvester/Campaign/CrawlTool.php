@@ -550,6 +550,7 @@ final class CrawlTool
                     return null;
                 }
                 $idem = CrawlJobRecord::idempotencyKey($this->passId, $request->host(), $request->fingerprint());
+                StepStarted::say(($request->isSitemap() ? 'Listing the pages of ' : 'Starting a crawl of ') . StepStarted::host('https://' . $host . '/'));
                 $job = $request->isSitemap() ? $this->client->listSitemap($request, $idem) : $this->client->start($request, $idem);
                 $record = CrawlJobRecord::started($this->owner, $this->passId, $request, $job, $idem, $quote, $now);
             }
@@ -659,6 +660,7 @@ final class CrawlTool
         $polls = 0;
         $s = $this->settings();
         unset($this->unanswered[$id]);
+        StepStarted::say('Reading the crawl of ' . StepStarted::host('https://' . $j['host'] . '/'));
         while (true) {
             $calls = 0;
             $handled = 0;

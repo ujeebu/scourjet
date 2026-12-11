@@ -4,10 +4,12 @@
  * once its request has billed, debited and folded the pass, or by the fold of a pass whose own process died in its pass end.
  * It takes the pass's pass-end mark, runs the filters (the row-kind net's AI among them) under the pass's guard, debits
  * their AI apart, settles the pass's key entry, and marks the pass end done. One that dies is run again once it is gone.
+ * With `fold`: the fold alone of a pass whose pass end is done, which a web request found unfolded and handed here
+ * (RunService::foldHandedOff: its duplicate check, its debit, its decision), unless it was folded meanwhile.
  *
  * Keys come from the environment (the spawning process forwards it); never hardcode secrets here.
  *
- * Usage: php bin/scourjet-pass-end.php <runId> <storageDir>
+ * Usage: php bin/scourjet-pass-end.php <runId> <storageDir> [fold]
  */
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -37,6 +39,17 @@ if (\App\Lib\Account\Edition::isHosted()) {
 // No meter of its own: the pass end counts its AI under the pass's meter and a probe (RunCoordinator::passEndAi).
 $svc = RunServiceFactory::fileBacked($storageDir, new TaphraLlm(\App\Lib\Harvester\Llm\Models::fast(), null, 'planner'), null, null);
 try {
+    if (($argv[3] ?? '') === 'fold') {
+        try {
+            $svc->foldHandedOff($runId);
+        } catch (\Throwable $e) {
+            // Its claim goes: the next page hands the fold on again.
+            try { $svc->foldHandOffFailed($runId); } catch (\Throwable) {}
+            throw $e;
+        }
+        fwrite(STDOUT, "pass {$runId}: folded\n");
+        exit(0);
+    }
     $svc->runPassEndJob($runId);
     fwrite(STDOUT, "pass {$runId}: its end-of-pass filters ran\n");
 } catch (\Throwable $e) {

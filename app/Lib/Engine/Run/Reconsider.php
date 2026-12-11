@@ -172,6 +172,7 @@ TXT;
         $before = ($p->aiUsd)();
         $usd = 0.0;
         try {
+            \App\Lib\Harvester\Campaign\StepStarted::say('Rethinking where to look next');   // the AI weighs the sources so far
             $answer = $this->llm->extract(self::schema($this->box !== null), $this->messages($p, $m), self::callOptions($this->model));
         } catch (\Throwable $e) {
             $this->log[] = ['trigger' => $why, 'error' => $e::class];

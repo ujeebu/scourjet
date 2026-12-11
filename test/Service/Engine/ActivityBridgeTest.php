@@ -32,4 +32,18 @@ final class ActivityBridgeTest extends TestCase
         $this->assertSame(['discover', 'error', 'discover failed for x.test: boom'], $events[1]);
         $this->assertSame(['extract', 'progress', 'enriching: A'], $events[2], 'untyped activity stays a progress event');
     }
+
+    /** A started step (StepStarted) carries no credits and no metrics: what was spent before it is the next line's. */
+    public function test_a_started_step_carries_no_credits_and_no_metrics(): void
+    {
+        $events = [];
+        $b = new ActivityBridge(function (RunStage $s, string $t, string $m, float $c, array $meta) use (&$events) {
+            $events[] = [$t, $c, $meta];
+        });
+        $b->handle(['activity' => 'search: dentists', 'credits_total' => 25, 'credits_by_step' => [], 'coverage' => []]);
+        $b->handle(['activity' => 'Reading page 1 of x.test', 'type' => 'started', 'rows' => 0, 'credits_total' => 40, 'credits_by_step' => ['serp' => 40], 'coverage' => []]);
+        $b->handle(['activity' => 'Page 1 of x.test: 3 new', 'rows' => 3, 'credits_total' => 50, 'credits_by_step' => [], 'coverage' => []]);
+        $this->assertSame(['started', 0.0, []], $events[1]);
+        $this->assertSame(25.0, $events[2][1], 'the next line has the credits since the line before the step (50 - 25)');
+    }
 }

@@ -26,6 +26,29 @@ final class RunCoordinator
     /** A pass with no sign of life for this long is presumed dead (reapStaleRuns' default idle limit). */
     public const STALE_SECONDS = 600;
 
+    /** Test seam: whether this process is a web request (null: as its SAPI says). */
+    private static ?bool $webRequest = null;
+
+    /** Test seam: run as a web request (true), as a worker or a script (false), or as the SAPI says (null). */
+    public static function asWebRequest(?bool $web): void { self::$webRequest = $web; }
+
+    /**
+     * Whether this process answers a web request (any SAPI but the command line): it never does a pass's end work, its
+     * cuts and its fold (the duplicate check over every row, the decision: seconds on a large search), but hands it to a
+     * process of its own (the pass-end worker) when it has one, and answers at once (prod 2026-12-10: a Details tab took
+     * 15 s folding a pass). A worker, the scheduler and the scripts fold inline.
+     */
+    public static function inWebRequest(): bool
+    {
+        return self::$webRequest ?? PHP_SAPI !== 'cli';
+    }
+
+    /** True when a pass's end work found by this process goes to a process of its own (a web request that can start one). */
+    private function handsOff(): bool
+    {
+        return $this->passEnds !== null && self::inWebRequest();
+    }
+
     private readonly PassFinalizer $finalizer;
 
     public function __construct(
@@ -600,7 +623,17 @@ final class RunCoordinator
      */
     private function foldPass(Run $run): void
     {
-        (new DuplicateCheck($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->afterPass($run->datasetId);
+        // Said as it starts (StepStarted) and once it is done, on the run's lines: a few seconds on a large search (from
+        // DuplicateCheck::SAID_FROM_ROWS rows).
+        (new DuplicateCheck($this->rows, $this->records, RunQueries::loadConfig()->entityGenericTokens()))->afterPass($run->datasetId,
+            function (int $rows, ?array $found) use ($run): void {
+                if ($rows < DuplicateCheck::SAID_FROM_ROWS) { return; }   // a look of a few rows takes no time worth a line
+                $n = number_format($rows) . ($rows === 1 ? ' row' : ' rows');
+                if ($found === null) { $this->lateNotice($run, 'Checking for duplicates among ' . $n, \App\Lib\Harvester\Campaign\StepStarted::TYPE); return; }
+                $pairs = (int) $found['pairs'];
+                $this->lateNotice($run, 'Checked ' . $n . ' for duplicates: ' . ($pairs === 0 ? 'none found' : $pairs . ($pairs === 1 ? ' pair may be duplicates' : ' pairs may be duplicates'))
+                    . ($found['complete'] ? '' : ', stopped at its time limit'), 'progress');
+            });
         $this->searchLoop?->afterPass($run);
     }
 
@@ -626,13 +659,16 @@ final class RunCoordinator
      * The pass's end-of-pass filters go to a process of their own ($kind stop: a Stop or Pause folded it and debited what it
      * used; orphan: its own process died in its pass end, and it is folded after them). Its mark has no owner until that
      * process takes it (pid 0: run again if none does within the idle limit). The run, saved; one already pending as it is.
+     * $reaped: a pass the reaper took over in a web request, whose pass end does the rest of the reaper's work there too
+     * (its rows' count, its key entry: reapStaleRuns).
      */
-    public function beginPassEndJob(Run $run, string $kind): Run
+    public function beginPassEndJob(Run $run, string $kind, bool $reaped = false): Run
     {
         $r = $this->runs->find($run->id) ?? $run;
         if (self::pendingFilters($r)) { return $r; }
         $s = $r->summary;
-        $s['endFilters'] = ['state' => 'pending', 'kind' => $kind, 'attempts' => 0, 'billed_usd' => (float) ($s['llmUsd'] ?? 0.0), 'debited_usd' => 0.0, 'debits_usd' => []];
+        $s['endFilters'] = ['state' => 'pending', 'kind' => $kind, 'attempts' => 0, 'billed_usd' => (float) ($s['llmUsd'] ?? 0.0), 'debited_usd' => 0.0, 'debits_usd' => []]
+            + ($reaped ? ['reaped' => true] : []);
         $s[PassEnd::KEY] = ['pid' => 0, 'at' => Clock::now()];
         $r = $r->with(['summary' => $s]);
         $this->runs->save($r);
@@ -715,6 +751,8 @@ final class RunCoordinator
         $kind = (string) ($job['kind'] ?? 'stop');
         $this->settleDeadWorker($run);
         if ($kind === 'orphan') { $run = SearchLoop::withLockOf($this->searchLoop, $datasetId, fn(): Run => $this->billWorkerAi($run)); }
+        // Reaped in a web request (reapStaleRuns): its rows' count first, as the reaper does it.
+        if (!empty($job['reaped'])) { $this->records->reconcileRowStats($datasetId); }
         if ((int) $job['attempts'] <= self::PASS_END_ATTEMPTS) {
             // Not the pass's worker: the worker's halt (in a test, the same process) never stops these calls.
             $halt = \App\Lib\Harvester\Llm\ActiveHalt::swap(null);
@@ -746,6 +784,7 @@ final class RunCoordinator
             error_log('SJ ALERT pass end: the filters of pass ' . $runId . ' did not finish in ' . self::PASS_END_ATTEMPTS . ' runs; its rows are left as they are');
         }
         if ($kind === 'orphan') {
+            if (!empty($job['reaped'])) { $this->reapKeyEntry($this->journal->getRun($runId)); }
             $run = $this->passEndDone($this->filtersDone($runId, false));
             $this->foldPass($run);
             // Its fold debited the pass under its own id, unless a Stop that died had already: what that debit does not hold.
@@ -800,11 +839,87 @@ final class RunCoordinator
     {
         $mark = $run->summary[PassEnd::KEY] ?? null;
         if (is_array($mark) && empty($mark['done'])) {
-            $run = SearchLoop::withLockOf($this->searchLoop, $run->datasetId, fn(): Run => $this->beginPassEndJob($run, 'orphan'));
-            $this->dispatchPassEnd($run->id);
+            // Begun here (not by another read at the same moment): its process is started once.
+            $begun = SearchLoop::withLockOf($this->searchLoop, $run->datasetId,
+                fn(): bool => !self::pendingFilters($this->runs->find($run->id) ?? $run) && self::pendingFilters($this->beginPassEndJob($run, 'orphan')));
+            if ($begun) { $this->dispatchPassEnd($run->id); }
+            return;
+        }
+        // A web request hands the fold to a process of its own, once (its claim on the run, under the search lock, names that
+        // process), and answers at once; the run shows as ended meanwhile.
+        if ($this->handsOff()) {
+            $claimed = SearchLoop::withLockOf($this->searchLoop, $run->datasetId, function () use ($run): bool {
+                $r = $this->runs->find($run->id);
+                if ($r === null || $this->isFolded($r) || $this->foldClaimed($r)) { return false; }
+                $this->runs->save($r->with(['summary' => ['fold_sent' => ['at' => Clock::now(), 'pid' => 0]] + $r->summary]));
+                return true;
+            });
+            if ($claimed) {
+                $pid = null;
+                try {
+                    $pid = $this->passEnds?->dispatchFold($run->id);
+                } catch (\Throwable $e) {
+                    error_log('SJ pass end: handing the fold of pass ' . $run->id . ' to a process failed: ' . $e::class . ': ' . $e->getMessage());
+                }
+                // Its process, named on the claim; none started: no claim (the next page hands it on again).
+                $this->foldHandOff($run, $pid);
+            }
             return;
         }
         $this->foldPass($run);
+    }
+
+    /** How long a claim whose process was not named yet (being started) holds. */
+    private const FOLD_START_SECONDS = 60;
+
+    /**
+     * Whether a process holds the run's fold (fold_sent): its process is alive, or is being started, within the idle limit. A
+     * claim whose process is gone without the fold is none (handed on again).
+     */
+    private function foldClaimed(Run $r): bool
+    {
+        $c = $r->summary['fold_sent'] ?? null;
+        if (!is_array($c)) { return false; }
+        $age = Clock::now() - (int) ($c['at'] ?? 0);
+        if ($age > self::STALE_SECONDS) { return false; }
+        $pid = (int) ($c['pid'] ?? 0);
+        if ($pid <= 0) { return $age <= self::FOLD_START_SECONDS; }
+        return ($this->money?->alive() ?? \Closure::fromCallable([\App\Lib\Harvester\Money\SearchMoney::class, 'processAlive']))($pid);
+    }
+
+    /** The run's fold claim names $pid, its process; null: no process took it, the claim goes. */
+    public function foldHandOff(Run $run, ?int $pid): void
+    {
+        SearchLoop::withLockOf($this->searchLoop, $run->datasetId, function () use ($run, $pid): void {
+            $r = $this->runs->find($run->id);
+            if ($r === null || !is_array($r->summary['fold_sent'] ?? null)) { return; }
+            $s = $r->summary;
+            if ($pid === null || $pid <= 0) { unset($s['fold_sent']); } else { $s['fold_sent']['pid'] = $pid; }
+            $this->runs->save($r->with(['summary' => $s]));
+        });
+    }
+
+    /**
+     * The fold of a pass a web request handed to this process (foldOrphan): folded now unless its search folded it already
+     * (its pass log has it), its search moved on, or its own process is still on it (PassEnd::foldable).
+     */
+    public function foldHandedOff(string $runId): void
+    {
+        $run = $this->runs->find($runId);
+        if ($run === null || $this->isFolded($run) || in_array($run->status, [RunStatus::Running, RunStatus::Queued], true) || !$this->passEndFoldable($run)) { return; }
+        if (self::pendingFilters($run)) { $this->dispatchPassEnd($runId); return; }
+        $this->foldPass($run);
+    }
+
+    /** True when $run's search folded it: its pass log has it, or it is no pass of the search's current session. */
+    private function isFolded(Run $run): bool
+    {
+        try {
+            $state = $this->records->searchState($run->datasetId);
+        } catch (\Throwable) {
+            return true;
+        }
+        return $state === null || ($run->summary['search_id'] ?? null) !== $state->id || isset($state->passLog[$run->id]);
     }
 
     /** The pass's AI tally file goes once the pass is folded (a killed worker never cleared its own). */
@@ -1008,7 +1123,7 @@ final class RunCoordinator
     }
 
     /** A notice in a finished run's Activity (said after its pass, e.g. by the relevance cuts). */
-    private function lateNotice(Run $run, string $message): void
+    private function lateNotice(Run $run, string $message, string $type = 'notice'): void
     {
         try {
             $this->runEvents->append(new RunEvent(
@@ -1017,7 +1132,7 @@ final class RunCoordinator
                 seq: $this->runEvents->nextSeq($run->id),
                 ts: gmdate('Y-m-d\TH:i:s\Z', Clock::now()),
                 stage: RunStage::Search,
-                type: 'notice',
+                type: $type,
                 message: $message,
                 credits: 0.0,
                 metrics: [],
@@ -1177,9 +1292,12 @@ final class RunCoordinator
         // The room the pass kept for its end (pass_end_room, parked) is its end's now: its checks run within the cap.
         $meter?->releaseReserve();
         $previous = \App\Lib\Harvester\Llm\ActiveLlmMeter::swap($meter);
+        // Its slow steps (the row-kind net, the self-check) say they started on the run's lines, as the pass's own did.
+        $said = \App\Lib\Harvester\Campaign\StepStarted::use(fn(string $words) => $this->lateNotice($run, $words, \App\Lib\Harvester\Campaign\StepStarted::TYPE));
         try {
             $cuts();
         } finally {
+            \App\Lib\Harvester\Campaign\StepStarted::use($said);
             \App\Lib\Harvester\Llm\ActiveLlmMeter::swap($previous);
             $usd = $probe->stop();
         }
@@ -1541,6 +1659,14 @@ final class RunCoordinator
                     'summary'    => PassEnd::begin($r->summary),
                 ]), true);
                 if ($run === null) { continue; }
+                $reaped++;
+                // A web request: the rest of its pass end (the rows' count, the cuts, the key entry, the fold) goes to a process
+                // of its own (runPassEndJob, kind orphan, reaped), started once (the takeover above is once), and it answers now.
+                if ($this->handsOff()) {
+                    $run = SearchLoop::withLockOf($this->searchLoop, $datasetId, fn(): Run => $this->beginPassEndJob($run, 'orphan', true));
+                    $this->dispatchPassEnd($run->id);
+                    continue;
+                }
                 // Dead process never finalized; reconcile stats.rows to the persisted rows, and cut what the request excludes
                 // (the AI that asks, under the pass's guard for a search with an allowance, counted in the pass's dollars and its
                 // bill as every pass end's is: passEndAi).
@@ -1551,7 +1677,6 @@ final class RunCoordinator
                 $this->settleDeadWorker($run);
                 // A reaped pass of a search a key made keeps its whole reservation on the key until Ujeebu's usage or a day says more.
                 $this->reapKeyEntry($run);
-                $reaped++;
                 // A dead pass ends its search (worker_died) instead of leaving it 'running'.
                 $this->foldPass($this->passEndDone($run));
             }

@@ -62,6 +62,7 @@ foreach ($events as $e) {
         }
     }
     $lines[] = ['key' => $runId, 'seq' => (int) ($e['seq'] ?? 0), 'time' => $time, 'timeTag' => \App\Lib\LocalTime::tag((string) ($e['ts'] ?? ''), true), 'kind' => $kind, 'msg' => $msg, 'credits' => $credits, 'json' => $json, 'err' => ($e['type'] ?? '') === 'error',
+        'since' => \App\Lib\Harvester\Campaign\StepStarted::isStarted($e) ? (string) ($e['ts'] ?? '') : '',
         'long' => mb_strlen($msg) > $fold, 'copy' => trim($time . ' ' . $kind . ' ' . $msg . ($credits !== '' ? ' ' . $credits : ''))];
 }
 $copyIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
@@ -77,10 +78,10 @@ $items = static function () use ($lines, $h, $copyIcon, $fold): void {
         if (!empty($l['sep'])): ?>
         <li class="lsep" data-key="<?= $h($l['key']) ?>"<?= $l['run'] !== null ? ' data-run="' . (int) $l['run'] . '"' : '' ?> data-copy="<?= $h($l['label']) ?>"><span><?= $h($l['label']) ?></span><?php if ($l['time'] !== ''): ?> <small><?= !empty($l['you']) ? 'at' : 'started' ?> <?= $l['time'] /* LocalTime's tag */ ?></small><?php endif ?></li>
       <?php continue; endif;
-        $cls = trim(($l['err'] ? 'err ' : '') . ($l['long'] ? 'long' : ''));
+        $cls = trim(($l['err'] ? 'err ' : '') . ($l['long'] ? 'long ' : '') . ($l['since'] !== '' ? 'step-now' : ''));   // step-now: a step still going (StepStarted)
         $tail = $l['credits'] !== '' ? ' <i>' . $h($l['credits']) . '</i>' : '';
       ?>
-        <li<?= $cls !== '' ? ' class="' . $cls . '"' : '' ?> data-key="<?= $h($l['key']) ?>" data-seq="<?= (int) $l['seq'] ?>" data-copy="<?= $h($l['copy']) ?>">
+        <li<?= $cls !== '' ? ' class="' . $cls . '"' : '' ?> data-key="<?= $h($l['key']) ?>" data-seq="<?= (int) $l['seq'] ?>" data-copy="<?= $h($l['copy']) ?>"<?= $l['since'] !== '' ? ' data-since="' . $h($l['since']) . '"' : '' ?>>
           <span class="lmeta"><i><?= $l['timeTag'] /* LocalTime: the reader's clock */ ?></i> <?= $h($l['kind']) ?></span>
           <?php if (!$l['long']): ?>
             <span class="lmsg" dir="auto"><?= $h($l['msg']) ?><?= $tail ?></span>

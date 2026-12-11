@@ -730,6 +730,16 @@ final class RunService
     /** A pass ended without its fold, its own process done with it or gone: folded, its unfinished filters first. */
     public function foldOrphan(Run $run): void { $this->coordinator->foldOrphan($run); }
 
+    /** The fold of a pass a web request handed to this process (bin/scourjet-pass-end.php <run> <storage> fold), unless done. */
+    public function foldHandedOff(string $runId): void { $this->coordinator->foldHandedOff($runId); }
+
+    /** The fold handed to this process failed: its claim goes, so the next page hands it on again. */
+    public function foldHandOffFailed(string $runId): void
+    {
+        $run = $this->journal->getRun($runId);
+        $this->coordinator->foldHandOff($run, null);
+    }
+
     /** The pass's AI tally file goes (it is folded). */
     public function forgetAiTally(string $runId): void { $this->coordinator->forgetAiTally($runId); }
 

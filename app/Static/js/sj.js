@@ -1223,3 +1223,31 @@ document.addEventListener('htmx:confirm', function (e) {
     });
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+// ---- a step still going: its time goes on beside it ----
+// An element with data-since (the status line, a run's live line in the command center and in the Log: a step the pass
+// said it started, StepStarted) says how long it has been going, " · 24 s", each second, until the next line replaces it.
+(function () {
+  'use strict';
+  // The server's clock, not this device's: the page says the server's time as it drew it (body[data-now]), and the stream's
+  // lines say it again (sjServerNow); the time going is counted from the step's start on that clock.
+  var offset = 0;
+  function serverNow(iso) { var t = Date.parse(iso || ''); if (!isNaN(t)) offset = t - Date.now(); }
+  serverNow(document.body ? document.body.getAttribute('data-now') : '');
+  function said(sec) { sec = Math.max(0, Math.floor(sec)); return sec < 60 ? sec + ' s' : Math.floor(sec / 60) + ' min ' + (sec % 60) + ' s'; }
+  function tick() {
+    var now = Date.now() + offset;
+    document.querySelectorAll('[data-since]').forEach(function (el) {
+      var at = Date.parse(el.getAttribute('data-since') || '');
+      if (isNaN(at)) return;
+      var box = el.querySelector(':scope > .lmsg') || el;
+      var s = box.querySelector(':scope > .since');
+      if (!s) { s = document.createElement('span'); s.className = 'since'; box.appendChild(s); }
+      s.textContent = ' · ' + said((now - at) / 1000);
+    });
+  }
+  window.sjSince = tick;
+  window.sjServerNow = serverNow;
+  setInterval(tick, 1000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+})();

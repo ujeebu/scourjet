@@ -62,6 +62,20 @@ final class Discoverer
     private bool $walkStoppedOnBudget = false;
     /** True when the last walk ended on an address the site said does not exist (notFound). */
     private bool $walkNotFound = false;
+    /** True when the last walk ended on a read the AI provider could not serve (aiProviderFailed): it says nothing of its host. */
+    private bool $walkAiFailed = false;
+
+    /** The stage of an error that is the AI provider's (Llm\AiProviderFailure): the pass's, never the source's. */
+    public const AI_PROVIDER = 'ai_provider';
+
+    /** @var array<string, true> cursor ids whose AI provider failure this pass was noted (once each, a rate limit's requeues included) */
+    private array $aiNoted = [];
+    /** @var array<string, array{0: Cursor, 1: string}> cursor id => the cursor and the outage it met this pass, owed against it unless the provider was down (settleAiFailures) */
+    private array $aiOwed = [];
+    /** Provider failures in a row this pass with no AI call answered between them (aiBroken), and the answered calls at the last one. */
+    private int $aiStreak = 0;
+    private int $aiServedMark = 0;
+    private bool $aiBreakSaid = false;
 
     /** @var array<string,true> cursor ids whose read or search failed this pass (they wait for the next one) */
     private array $waiting = [];
@@ -286,9 +300,10 @@ final class Discoverer
         try {
             $reply = $this->answers->answer($engine, $c->value);
         } catch (\Throwable $e) {
+            if ($this->aiProviderFailed($c, $e, ['query' => $engine], 'answer of ' . $engine)) { return []; }
             if ($this->requeuedAfterRateLimit($c, $e->getMessage(), 'answer of ' . $engine)) { return []; }
             $this->recordError(['stage' => 'answer', 'query' => $engine, 'error' => $e->getMessage()]);
-            if (!self::isRateLimit($e->getMessage())) { $c->failed($e->getMessage()); }
+            if (!self::isRateLimit($e->getMessage())) { $this->sourceFailed($c, $e->getMessage()); }
             $this->waiting[$c->id()] = true;
             return [];
         }
@@ -395,8 +410,9 @@ final class Discoverer
     /** What a walk from $url produced, for the dead-source heuristic (not when the walk stopped on the LLM budget). */
     private function noteYield(string $url, int $produced): void
     {
-        // A walk that ended on the LLM budget, or on an address the site says does not exist, says nothing of its host.
-        if (!$this->walkStoppedOnBudget && !$this->walkNotFound) {
+        // A walk that ended on the LLM budget, on an address the site says does not exist, or on a read the AI provider could
+        // not serve, says nothing of its host.
+        if (!$this->walkStoppedOnBudget && !$this->walkNotFound && !$this->walkAiFailed) {
             $this->hosts->noteYield($url, $produced);
         }
     }
@@ -448,6 +464,7 @@ final class Discoverer
                 $this->noteYield($query, $this->walkListing($query, $query, $maxPagesPerListing, $deliver));
                 continue;
             }
+            \App\Lib\Harvester\Campaign\StepStarted::search($query);
             try {
                 $links = $this->serp->search($query, \App\Lib\Harvester\Discovery\SerpPlace::settled($serpOpts));
             } catch (\Throwable $e) {
@@ -703,9 +720,10 @@ final class Discoverer
         try {
             $result = $this->reader->read($url, $this->rows->schema(), 'record', $hints);
         } catch (\Throwable $e) {
+            if ($this->aiProviderFailed($c, $e, ['url' => $url], 'read of ' . $url)) { return []; }
             if ($this->requeuedAfterRateLimit($c, $e->getMessage(), 'read of ' . $url)) { return []; }
             $this->recordError(['stage' => 'extract', 'url' => $url, 'error' => $e->getMessage()]);
-            if (!self::isRateLimit($e->getMessage())) { $c->failed($e->getMessage()); }
+            if (!self::isRateLimit($e->getMessage())) { $this->sourceFailed($c, $e->getMessage()); }
             $this->waiting[$c->id()] = true;
             return [];
         }
@@ -727,6 +745,101 @@ final class Discoverer
         }
         $c->close(Cursor::EXHAUSTED);
         return [];
+    }
+
+    /**
+     * A search, read or answer that failed because the AI provider could not serve ScourJet (Llm\AiProviderFailure: a
+     * refusal, a rate limit, an outage, no connection, an account it cannot bill), whatever the source: the failure is the
+     * pass's. It is recorded (stage AI_PROVIDER), the cursor is left exactly as it was (its failures, state, last error and
+     * place: it is read again from there), and it waits for the next pass, or is tried again later in this one after a rate
+     * limit; its host is neither paused nor taken as barren. An outage is owed against the source at the pass's end unless the
+     * provider was down for the pass (settleAiFailures). A refusal is noted (Account\AiRefusal), so a hosted pass halts before
+     * its next page. False, and nothing done, for any other failure.
+     *
+     * @param array{url?:string, query?:string} $where
+     */
+    private function aiProviderFailed(Cursor $c, \Throwable $e, array $where, string $what): bool
+    {
+        $cause = \App\Lib\Harvester\Llm\AiProviderFailure::of($e);
+        if ($cause === null) { return false; }
+        \App\Lib\Account\AiRefusal::note($cause);
+        $id = $c->id();
+        if (!isset($this->aiNoted[$id])) {
+            // Once per source a pass (a rate limit's tries again in the pass are one), and the breaker's count (aiBroken).
+            $this->aiNoted[$id] = true;
+            \App\Lib\Harvester\Llm\AiProviderFailure::note($cause);
+            $served = \App\Lib\Harvester\Llm\AiProviderFailure::served();
+            $this->aiStreak = $served > $this->aiServedMark ? 1 : $this->aiStreak + 1;
+            $this->aiServedMark = $served;
+            if (!$this->aiBreakSaid && $this->aiBroken()) {
+                $this->aiBreakSaid = true;
+                $this->notice(['stage' => self::AI_PROVIDER, 'message' => 'the AI that reads the pages failed ' . $this->aiStreak
+                    . ' reads in a row: no further page is read in this run']);
+            }
+        }
+        // An outage may be the page's own (a long page that always times out): owed against the source unless the pass shows the
+        // provider was down (settleAiFailures). A refusal and a rate limit are the provider's for everyone: never owed.
+        if (!\App\Lib\Harvester\Llm\AiProviderFailure::excused($cause)) { $this->aiOwed[$id] = [$c, $e->getMessage()]; }
+        $this->recordError(['stage' => self::AI_PROVIDER] + $where + ['error' => $e->getMessage(), 'provider' => $cause->getMessage()]);
+        if (!$this->requeuedAfterRateLimit($c, $e->getMessage(), $what)) {
+            $this->waiting[$c->id()] = true;
+        }
+        return true;
+    }
+
+    /**
+     * The discovery breaker: this many AI provider failures in a row this pass (thresholds.json ai_provider.breaker_failures),
+     * with no AI call answered since the first of them: the provider is down for this pass, and no further source the AI
+     * must read is read in it (waits()), so no page is paid for that the AI cannot read. Any answered call closes it again;
+     * the pass counts as down all the same (aiTripped: CampaignOrchestrator).
+     */
+    public function aiBroken(): bool
+    {
+        return $this->aiStreak >= (int) \App\Lib\Engine\Thresholds::get('ai_provider.breaker_failures')
+            && \App\Lib\Harvester\Llm\AiProviderFailure::served() === $this->aiServedMark;
+    }
+
+    /** True when the breaker tripped at some point this pass (aiBroken): the provider was down for it, whatever it answered before. */
+    public function aiTripped(): bool
+    {
+        return $this->aiBreakSaid;
+    }
+
+    /** True when the AI provider failed a read of $c this pass (aiProviderFailed): a source that says nothing of itself this pass. */
+    public function aiFailed(Cursor $c): bool
+    {
+        return isset($this->aiNoted[$c->id()]);
+    }
+
+    /** A pass starts: what the last one noted of the AI provider is let go (aiProviderFailed, aiBroken, settleAiFailures). */
+    public function startPass(): void
+    {
+        $this->aiNoted = [];
+        $this->aiOwed = [];
+        $this->aiStreak = 0;
+        $this->aiServedMark = \App\Lib\Harvester\Llm\AiProviderFailure::served();
+        $this->aiBreakSaid = false;
+    }
+
+    /**
+     * The pass is over: the outages its sources met (aiProviderFailed) count against them, once each, as any failed read
+     * (Cursor::failed: blocked after repeated failures), unless the provider was down for the pass ($providerDown: it failed
+     * more than it answered, CampaignOrchestrator). A page that makes the provider fail every time is so blocked in time,
+     * while an outage for everyone is never counted. @return int the sources it counted against
+     */
+    public function settleAiFailures(bool $providerDown): int
+    {
+        $owed = $this->aiOwed;
+        $this->aiOwed = [];
+        if ($providerDown) { return 0; }
+        foreach ($owed as [$c, $error]) { $this->sourceFailed($c, $error); }
+        return count($owed);
+    }
+
+    /** A read or search failed on its source: counted against the cursor (Cursor::failed). */
+    private function sourceFailed(Cursor $c, string $error): void
+    {
+        $c->failed($error);
     }
 
     /** True when a provider said its account's rate limit was reached (HTTP 429, or the transport's cooldown). */
@@ -759,10 +872,13 @@ final class Discoverer
         return $this->hosts->isPaused($host);
     }
 
-    /** True when the cursor waits for the next pass: it failed this pass, or its host is paused. */
+    /** True when the cursor waits for the next pass: it failed this pass, its host is paused, or the AI provider is down this pass. */
     public function waits(Cursor $c): bool
     {
         return isset($this->waiting[$c->id()]) || (!$c->isQuery() && $this->isPaused($c->host))
+            // The AI provider failed reads in a row with none answered: no further source the AI must read is read this pass
+            // (aiBroken); a search whose results are rows themselves (Maps, jobs) and a data API's records still run.
+            || ($this->aiBroken() && !in_array($c->kind, [Cursor::MAPS_QUERY, Cursor::JOBS_QUERY, Cursor::DATA_API], true))
             // A web search whose results only the AI could read waits for the next pass once this one can no longer read
             // (stop_when_no_read); a search whose results are rows themselves (Maps, jobs) still runs.
             || ($c->kind === Cursor::SERP_QUERY && $this->cannotRead());
@@ -799,6 +915,7 @@ final class Discoverer
         $pageNo = max(1, $c->page);
         $multiPlace = $places !== [] && !isset($c->params['location']);
         if ($pageNo > 1 && !$multiPlace) { $params['page'] = $pageNo; }
+        \App\Lib\Harvester\Campaign\StepStarted::search($query);
         try {
             if ($multiPlace) {
                 // A search over several places: searched in each, its results joined (each link once). A place that is no place
@@ -823,12 +940,13 @@ final class Discoverer
                 $links = $this->serp->search($query, \App\Lib\Harvester\Discovery\SerpPlace::settled(array_merge($serpOpts, $params)));
             }
         } catch (\Throwable $e) {
+            if ($this->aiProviderFailed($c, $e, ['query' => $query], 'search ' . $query)) { return []; }
             if ($this->requeuedAfterRateLimit($c, $e->getMessage(), 'search ' . $query)) {
                 return [];
             }
             $this->recordError(['stage' => 'serp', 'query' => $query, 'error' => $e->getMessage()]);
             if (!self::isRateLimit($e->getMessage())) {
-                $c->failed($e->getMessage());   // open: tried again next pass (blocked after repeated failures)
+                $this->sourceFailed($c, $e->getMessage());   // open: tried again next pass (blocked after repeated failures)
             }
             $this->waiting[$c->id()] = true;
             return [];
@@ -1246,7 +1364,8 @@ final class Discoverer
      *   (pagination.max_pages) is reached, or a rechecked page 1 is unchanged;
      * - dead after two pages in a row that added nothing to the dataset (when $deliver says);
      * A read where every path failed leaves the cursor open on that page and skipped for the
-     * rest of the pass (Cursor::failed: blocked after repeated failures).
+     * rest of the pass (Cursor::failed: blocked after repeated failures); one the AI provider could
+     * not serve leaves it exactly as it was (aiProviderFailed: never counted against it).
      * Generic — not source-specific. Each page's candidates are handed to $deliver before the
      * next page is fetched; the cursor is left on the next page, ready for its next step.
      *
@@ -1268,6 +1387,7 @@ final class Discoverer
         // so does its end (RefreshTape: its rows seen again, or found gone only when the whole walk was read).
         $refreshing = $c->refreshing();
         $refreshFailed = false;
+        $this->walkAiFailed = false;
         for ($read = 0; $read < $maxPages; $read++) {
             $current = $c->next ?? $start;
             $page = $c->page;
@@ -1285,6 +1405,7 @@ final class Discoverer
             if ($read > 0 && $this->pageStopWhen !== null && ($this->pageStopWhen)($c)) { break; }
             $result = null;
             $failed = null;
+            \App\Lib\Harvester\Campaign\StepStarted::page($current, $page);
             try {
                 // A page read again for its rows' detail links is read so that entry links are kept.
                 $result = $this->reader->read($current, $this->rows->schema(), 'listing', $c->relinkLeft > 0 ? $hints + ['links' => true] : $hints);
@@ -1307,6 +1428,11 @@ final class Discoverer
                     $this->walkNotFound = true;
                     $c->close(Cursor::EXHAUSTED, 'not found: ' . mb_substr($failed, 0, 200));
                     $this->recordError(['stage' => 'not_found', 'url' => $current, 'query' => $query, 'error' => $failed]);
+                    break;
+                }
+                // The AI provider could not read the page (no single-page capture either: it is read again, whole, later).
+                if ($this->aiProviderFailed($c, $e, ['url' => $current, 'query' => $query], 'read of ' . $current)) {
+                    $this->walkAiFailed = true;
                     break;
                 }
                 $this->recordError(['stage' => 'extract', 'url' => $current, 'error' => $failed]);
@@ -1393,7 +1519,7 @@ final class Discoverer
                 if ($failed !== null && $pageRows === []) {
                     // A failed read keeps the cursor on this page, open for the next pass (blocked
                     // after repeated failures); the rest of this pass skips it.
-                    if (!self::isRateLimit($failed)) { $c->failed($failed); }   // a rate limit never moves a cursor toward blocked
+                    if (!self::isRateLimit($failed)) { $this->sourceFailed($c, $failed); }   // a rate limit never moves a cursor toward blocked
                     $this->waiting[$c->id()] = true;
                 } else {
                     if ($failed !== null) { $c->pagesRead++; }   // the page still gave its one record

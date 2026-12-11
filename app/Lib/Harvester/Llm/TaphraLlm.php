@@ -169,6 +169,8 @@ final class TaphraLlm implements Llm, NamesModels
                 })));
             $this->record($model, $answer, $ticket, isset($reached['model']));
             $answer->rethrow();
+            AiProviderFailure::noteServed();   // the provider answered: a pass tells its own failures from a page's (AiProviderFailure)
+            \App\Lib\Account\AiModelRefusal::served($sent);   // hosted: a refusal kept for this model is over
             return $answer->content;
         } finally {
             $meter?->release($hold);
@@ -245,6 +247,8 @@ final class TaphraLlm implements Llm, NamesModels
                 })));
             $this->record($model, $answer, $ticket, isset($reached['model']));
             $answer->rethrow();
+            AiProviderFailure::noteServed();
+            \App\Lib\Account\AiModelRefusal::served($sent);
             return $answer->parsed ?? [];
         } finally {
             $meter?->release($hold);

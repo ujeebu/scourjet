@@ -8,7 +8,9 @@ namespace App\Lib\Account;
  *     credits = ceil( ai_usd / ((1 - margin) * price_per_credit) )
  *
  * credits() is that formula (tests pin its rounding). The figures are always the account's own,
- * read per account (Harvester\Money\CreditRate); none is kept in code.
+ * read per account (Harvester\Money\CreditRate); none is kept in code. Every figure a page shows
+ * works the formula out from the account's shared balance (fromBalance over the edition's balance,
+ * Edition\BillingLedger::lastKnownBalance: no call per figure, snappy 2026-12-10).
  */
 final class AiCredits
 {
@@ -30,11 +32,5 @@ final class AiCredits
     {
         if ($usd <= 0) { return 0; }
         return $b->pricePerCreditUsd > 0 && $b->aiMargin < 1 ? self::credits($usd, $b->pricePerCreditUsd, $b->aiMargin) : null;
-    }
-
-    /** $usd of AI as the signed-in account's credits, by the billing side's quote; null when it cannot be read, and self-hosted. */
-    public static function forCurrentAccount(float $usd): ?int
-    {
-        return \App\Lib\Edition\Extensions::billing()->aiCreditsForCurrentAccount($usd);
     }
 }

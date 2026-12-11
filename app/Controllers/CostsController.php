@@ -57,7 +57,7 @@ class CostsController extends AppController
         $pricing = (SpendRoot::pricing())();
         $spend = SpendRoot::ledger($svc);
         $spendOf = SpendRoot::datasets($svc, $spend, $pricing);   // each search's spend as its command center says it
-        $aiCredits = static fn(float $usd): ?int => \App\Lib\Account\CostDisplay::aiCreditsAtBalance($usd) ?? \App\Lib\Account\AiCredits::forCurrentAccount($usd);
+        $aiCredits = static fn(float $usd): ?int => \App\Lib\Account\CostDisplay::aiCreditsAtBalance($usd);
         $unattributed = 0.0;   // data credits no line names a provider for (earlier runs, a run going on so far)
         $liveCredits = 0.0;    // the credits of the searches that still exist (a deleted search's rows are gone: not in "a row")
 

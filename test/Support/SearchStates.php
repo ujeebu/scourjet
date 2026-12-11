@@ -100,7 +100,7 @@ final class SearchStates
         $r2 = self::run($storage, $id, $s->id, 2, RunStatus::Running, [], $now - 20, null);
         $pass = new PassEventLog($r2, new FileRunRepository($storage . '/runs'), new FileRunEventRepository($storage . '/events'), null, new FileCostRepository($storage . '/cost'));
         foreach ([1, 2, 3] as $n) {
-            $pass->record(RunStage::Discover, 'progress', 'Reading clinics.example page ' . $n . ': ' . $n . ' new', 5.0, ['credits_total' => 5.0 * $n, 'llm_usd' => round(0.01 * $n, 4)]);
+            $pass->record(RunStage::Discover, 'progress', 'Page ' . $n . ' of clinics.example: ' . $n . ' new', 5.0, ['credits_total' => 5.0 * $n, 'llm_usd' => round(0.01 * $n, 4)]);
         }
         return $id;
     }

@@ -595,7 +595,10 @@ class EngineRunExecutor implements RunExecutor, ReportsLlmSpend, MetersPassAi
           // Hosted: the gateway said the account's ScourJet key reached its monthly cap (SearchLoop stops the search, said plainly).
           + (\App\Lib\Account\Edition::isHosted() && $this->passHttp?->keyCapReached() ? ['keyCapReached' => true] : [])
           // Hosted: the AI provider refused ScourJet's key (AiRefusal): SearchLoop stops the search, said plainly.
-          + (\App\Lib\Account\Edition::isHosted() && \App\Lib\Account\AiRefusal::tripped() !== null ? ['aiRefused' => true] : []);
+          + (\App\Lib\Account\Edition::isHosted() && \App\Lib\Account\AiRefusal::tripped() !== null ? ['aiRefused' => true] : [])
+          // Either edition: reads the AI provider could not serve this pass (Llm\AiProviderFailure), beside those that failed on their
+          // sources: a pass with nothing to show for them ends ai_unavailable (Pass\PassFinalizer), never a pass without progress.
+          + (is_array($summary->retrospective['ai_provider'] ?? null) ? ['aiUnavailable' => $summary->retrospective['ai_provider']] : []);
     }
 
     /**

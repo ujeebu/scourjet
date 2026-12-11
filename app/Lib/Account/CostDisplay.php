@@ -14,7 +14,7 @@ final class CostDisplay
     public static function ai(float $usd): string
     {
         if (Edition::isHosted()) {
-            $c = AiCredits::forCurrentAccount($usd);
+            $c = self::aiCreditsAtBalance($usd);
             return $c === null ? 'AI use in credits' : self::credits($c);
         }
         return Dollars::amount($usd);
@@ -23,13 +23,14 @@ final class CostDisplay
     /** Hosted: provider credits plus AI as credits, one number. Null when the price can't be read. */
     public static function totalCredits(float $providerCredits, float $aiUsd): ?int
     {
-        $ai = AiCredits::forCurrentAccount($aiUsd);
+        $ai = self::aiCreditsAtBalance($aiUsd);
         return $ai === null ? null : (int) round($providerCredits) + $ai;
     }
 
     /**
-     * Hosted: $usd of AI as the signed-in account's credits by Ujeebu's formula at its balance's price and margin, worked out
-     * here with no quote call (a page of many small lines: Usage's actions). Null when it can't be read.
+     * Hosted: $usd of AI as the signed-in account's credits by Ujeebu's formula at its shared balance's price and margin,
+     * worked out here with no quote call: every AI figure a page draws (the plan card, the cost lines, Start over's confirm,
+     * Usage's actions), so a page makes no billing call while the balance is fresh (BalanceCache). Null when it can't be read.
      */
     public static function aiCreditsAtBalance(float $usd): ?int
     {

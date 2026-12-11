@@ -341,6 +341,7 @@
     if (f.run) { if (f.run !== cursor.run) cursor.run = f.run; cursor.events = f.seq; }
     if (status() !== 'running') return;
     var a = $('wb-activity'); if (a && f.text) a.textContent = '· ' + f.text;
+    if (f.now && window.sjServerNow) window.sjServerNow(f.now);   // the server's clock, for a step's time going (sj.js)
     var u = $('wb-updated');
     if (u && f.ts) {
       var d = new Date(f.ts);

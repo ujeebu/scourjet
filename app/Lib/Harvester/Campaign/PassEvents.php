@@ -48,6 +48,12 @@ final class PassEvents
         ($this->activity)($a);
     }
 
+    /** A slow step starts (StepStarted): said before its result line, shown live while it runs. */
+    public function started(string $words): void
+    {
+        $this->emit($words, StepStarted::TYPE);
+    }
+
     /** A notice shown in plain words in the search's activity. */
     public function notice(string $message): void
     {

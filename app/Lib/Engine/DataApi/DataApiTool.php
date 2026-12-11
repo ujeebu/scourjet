@@ -193,6 +193,7 @@ final class DataApiTool
             // Token paging: a page after the first is the one the previous answer named (kept on the action).
             if ($token && $page > 1 && ($c->next === null || $c->next === '')) { $c->close(Cursor::EXHAUSTED); break; }
             $req = $api->request($filters, $page, $token && $page > 1 ? $c->next : null);
+            \App\Lib\Harvester\Campaign\StepStarted::say('Asking ' . $api->name() . ' for page ' . $page . ' of its records');
             [$r, $error] = $this->send($api, $req);
             $t['calls']++;
             $answer = $r !== null ? $api->decode($r->body) : null;

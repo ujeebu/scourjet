@@ -28,5 +28,5 @@ for ($n = 1; $n <= (int) $count; $n++) {
     usleep(max(0, (int) $everyMs) * 1000);
     $credits += 5.0;
     $ai = round($ai + 0.01, 4);
-    $pass->record(RunStage::Discover, 'progress', 'Reading clinics.example page ' . (int) ($credits / 5) . ': 1 new', 5.0, ['credits_total' => $credits, 'llm_usd' => $ai]);
+    $pass->record(RunStage::Discover, 'progress', 'Page ' . (int) ($credits / 5) . ' of clinics.example: 1 new', 5.0, ['credits_total' => $credits, 'llm_usd' => $ai]);
 }

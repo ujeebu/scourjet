@@ -337,5 +337,11 @@
       "value": 10,
       "reason": "Most pages the column fill reveals in a pass (with page reveals on): a page whose HTML shows a control of a still-empty column's kind, read once more with its controls clicked (a rendered scrape, about 5 credits). Starting value (2026-11-26), to tune live: a replay has no reveal to read."
     }
+  },
+  "ai_provider": {
+    "breaker_failures": {
+      "value": 4,
+      "reason": "A pass stops reading further sources once the AI provider failed this many reads in a row with no AI call answered since the first of them (Harvester\\Discoverer::aiBroken): an outage for everyone fails every read, and each read pays for its page before the AI fails it. One failure never stops a pass (a page of its own may make the provider fail); four in a row with nothing answered between them is the provider down, not the pages. Starting value (2026-12-10, after the AI account ran out of credit and every read failed), to tune on the read facts."
+    }
   }
 }

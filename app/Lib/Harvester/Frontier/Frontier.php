@@ -17,7 +17,9 @@ use App\Lib\Clock;
  * The frontier belongs to one search. Loaded for another search (Find more), it rolls over:
  * open cursors keep their place, exhausted ones are rewound to recheck page 1 (they stay closed
  * when it is unchanged), cursors blocked by failed reads are reopened, dead ones and hosts that
- * may not be read stay closed.
+ * may not be read stay closed. Loaded for any search, a cursor blocked by failures that were the AI
+ * provider's (its last error says so: Llm\AiProviderFailure::said; written before such a failure
+ * stopped counting against a source) is reopened where it stood, once (reopenedAfterAi()).
  *
  * Per host, the frontier also learns which wanted fields the host's listings leave empty while
  * their entries link a detail page (learnFields): those fields are read from the detail pages as
@@ -67,6 +69,9 @@ final class Frontier
     /** True when this frontier was carried over from an earlier search (Find more). */
     public bool $rolledOver = false;
 
+    /** @var list<array{id:string, host:string, value:string, error:string}> the cursors fromArray reopened after the AI provider's failures */
+    private array $reopenedAfterAi = [];
+
     public function __construct(
         public readonly string $searchId = '',
         public readonly ?string $epoch = null,
@@ -85,7 +90,14 @@ final class Frontier
         foreach ((array) ($stored['cursors'] ?? []) as $a) {
             if (!is_array($a)) { continue; }
             $c = Cursor::fromArray($a);
-            if ($carried && $c->state === Cursor::EXHAUSTED) {
+            if ($c->state === Cursor::BLOCKED && !$c->aiReopened && $c->lastError !== null && \App\Lib\Harvester\Llm\AiProviderFailure::said($c->lastError)) {
+                // Blocked by failures the AI provider caused, not the source: open again where it stood, once.
+                $f->reopenedAfterAi[] = ['id' => $c->id(), 'host' => $c->host, 'value' => $c->value, 'error' => $c->lastError];
+                $c->state = Cursor::OPEN;
+                $c->failures = 0;
+                $c->lastError = null;
+                $c->aiReopened = true;
+            } elseif ($carried && $c->state === Cursor::EXHAUSTED) {
                 $c->rewind();
             } elseif ($carried && $c->blockedByFailures()) {
                 $c->state = Cursor::OPEN;   // failures may have been passing: try it again
@@ -122,6 +134,12 @@ final class Frontier
             ];
         }
         return $f;
+    }
+
+    /** @return list<array{id:string, host:string, value:string, error:string}> the cursors loading reopened after the AI provider's failures (their old error) */
+    public function reopenedAfterAi(): array
+    {
+        return $this->reopenedAfterAi;
     }
 
     public function toArray(): array

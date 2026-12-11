@@ -168,6 +168,25 @@ final class StreamingPipelineTest extends TestCase
         ], $this->log->getArrayCopy());
     }
 
+    /**
+     * Activity always says what the pass is doing now (2026-12-10: the log looked frozen for up to a minute while a page was
+     * read): a "started" event when a page's read begins, before its result line.
+     */
+    public function test_each_page_says_it_started_before_its_result(): void
+    {
+        $sink = $this->sink();
+        $disc = new Discoverer($this->serp(), $this->extractor(), $this->paginator(2));
+        $o = $this->orchestrator($disc, $sink, $this->config());
+        $events = [];
+        $o->onActivity(function (array $a) use (&$events): void { $events[] = [(string) ($a['type'] ?? 'progress'), (string) $a['activity']]; });
+        $o->run($this->plan(), 'job');
+        $pages = array_values(array_filter($events, static fn(array $e): bool => preg_match('/^(Reading page \d of dir\.test|Page \d of dir\.test)/', $e[1]) === 1));
+        $this->assertSame([
+            ['started', 'Reading page 1 of dir.test'], ['progress', 'Page 1 of dir.test: 2 new'],
+            ['started', 'Reading page 2 of dir.test'], ['progress', 'Page 2 of dir.test: 2 new'],
+        ], $pages);
+    }
+
     public function test_interrupted_walk_has_already_saved_pages_one_to_three(): void
     {
         $sink = $this->sink();

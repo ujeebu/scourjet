@@ -32,6 +32,12 @@ final class GapFiller
         $this->targeted = new TargetedReader($reader, $knowledge);
     }
 
+    /** The pass is over: the outages its reads met are recorded, unless the AI provider was down for it (TargetedReader::settleAiFailures). */
+    public function settleAiFailures(bool $providerDown): int
+    {
+        return $this->targeted->settleAiFailures($providerDown);
+    }
+
     /** Hosted: the hosts of Ujeebu's unreachable feed are not read (TargetedReader::skipUnreachable). @param array<string,string> $hosts */
     public function skipUnreachable(array $hosts): void
     {

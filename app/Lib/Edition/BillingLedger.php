@@ -18,11 +18,17 @@ interface BillingLedger
     /** A pass's AI (and the planning charged with it) debited from its account once, by the pass id: true when the debit was confirmed now. */
     public function passSettle(Dataset $ds, Run $pass, float $planningUsd = 0.0): bool;
 
-    /** Why the account cannot start the next pass of $ds (out_of_credits, key_cap, account_blocked, not_verified, unavailable); null when it can. */
-    public function passRefusal(Dataset $ds, RunService $svc): ?string;
+    /**
+     * Why the account cannot start the next pass of $ds (out_of_credits, key_cap, account_blocked, not_verified, unavailable);
+     * null when it can. $readNow: on a balance read now (a pass end's decision, right after the pass's own debit).
+     */
+    public function passRefusal(Dataset $ds, RunService $svc, bool $readNow = false): ?string;
 
-    /** Why the account cannot fund an approved allowance of $credits for $ds; null when it can. */
-    public function passRefusalFor(Dataset $ds, RunService $svc, int $credits): ?string;
+    /**
+     * Why the account cannot fund $credits for $ds; null when it can. $maxAge: how old a balance the check may stand on, in
+     * seconds (0: read now, an approved allowance's money gate; null: the check at a pass's start's).
+     */
+    public function passRefusalFor(Dataset $ds, RunService $svc, int $credits, ?int $maxAge = null): ?string;
 
     /** The debits earlier passes left unconfirmed, sent now ($now: at once, else on their schedule). */
     public function passRetryDue(bool $now): void;
@@ -67,11 +73,11 @@ interface BillingLedger
     /** $accountId's balance (kept a few seconds); null when nothing is billed. @throws \Throwable when it cannot be read */
     public function balance(string $accountId): ?Balance;
 
-    /** $accountId's balance as a page shows it: the cached one, else the last one read; null when none. */
+    /**
+     * $accountId's balance as a page shows it: the shared one (no billing call while it is fresh), else the last one read;
+     * null when none. Every AI figure a page draws is worked out from it (Account\AiCredits::fromBalance), never quoted one by one.
+     */
     public function lastKnownBalance(string $accountId): ?Balance;
-
-    /** $usd of AI as the signed-in account's credits, by the billing side's quote; null when it cannot be read or nothing is billed. */
-    public function aiCreditsForCurrentAccount(float $usd): ?int;
 
     /** The AI cap of one pass when the account's balance names none. */
     public function aiPassCapFallbackUsd(): float;

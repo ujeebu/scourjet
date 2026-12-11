@@ -66,7 +66,7 @@ final class DeletedSearches
             $pricing = (\App\Lib\Harvester\Service\Spend\SpendRoot::pricing())();
             $spend = \App\Lib\Harvester\Service\Spend\SpendRoot::ledger($svc);
             $spendOf = \App\Lib\Harvester\Service\Spend\SpendRoot::datasets($svc, $spend, $pricing);
-            $aiCredits = static fn(float $usd): ?int => \App\Lib\Account\CostDisplay::aiCreditsAtBalance($usd) ?? \App\Lib\Account\AiCredits::forCurrentAccount($usd);
+            $aiCredits = static fn(float $usd): ?int => \App\Lib\Account\CostDisplay::aiCreditsAtBalance($usd);
             $led = $svc->cost('dataset', $ds->id);
             $usage = SearchUsage::of($ds, $led, $runs, count($svc->rows($ds->id)), $spendOf->of($ds, $runs), $spend, $pricing, $aiCredits, Clock::now());
             $notCharged = $spend->notCharged($ds, array_values($led->entries), $pricing->hosted);

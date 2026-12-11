@@ -1,7 +1,7 @@
 <?php
 namespace App\Lib\Harvester;
 
-use App\Lib\Harvester\Campaign\{CampaignScheduler, CampaignStepper, DetailReads, GapFillRounds, PagePipeline, PassEvents, PassTally, RevealReads, SourceDiagnostics};
+use App\Lib\Harvester\Campaign\{CampaignScheduler, CampaignStepper, DetailReads, GapFillRounds, PagePipeline, PassEvents, PassTally, RevealReads, SourceDiagnostics, StepStarted};
 use App\Lib\Harvester\Reveal\RevealSetup;
 use App\Lib\Harvester\Attribution\{Attribution, SharedPhones, SharedValues, SiteContacts};
 use App\Lib\Harvester\Domain\DatasetRow;
@@ -103,6 +103,28 @@ final class CampaignOrchestrator implements OrchestratorRunner
 
     /** The owner's halt signal: once true, the pass stops at once and leaves the frontier as it was. */
     public function haltWhen(?callable $probe): void { $this->haltProbe = $probe; }
+
+    /** @var array{0:int, 1:int} the AI provider's noted failures and answered calls when the pass began (Llm\AiProviderFailure) */
+    private array $aiBefore = [0, 0];
+
+    /**
+     * The reads the AI provider could not serve this pass (Llm\AiProviderFailure: once per source, and each row's page read)
+     * and the AI calls it answered, null when it failed none. Self-hosted, the provider's last words too (they are about the
+     * person's own key); hosted they stay in the server's log, never in what a customer reads.
+     *
+     * `down`: the provider was down for the pass: it failed more than it answered, or the discovery breaker tripped (a pass
+     * that read pages before an outage answered more calls than the breaker lets fail).
+     *
+     * @return ?array{failures:int, served:int, down:bool, error?:string}
+     */
+    private function aiProvider(): ?array
+    {
+        $failures = \App\Lib\Harvester\Llm\AiProviderFailure::noted() - $this->aiBefore[0];
+        if ($failures <= 0) { return null; }
+        $served = \App\Lib\Harvester\Llm\AiProviderFailure::served() - $this->aiBefore[1];
+        return ['failures' => $failures, 'served' => $served, 'down' => $failures > $served || $this->discoverer->aiTripped()]
+            + (\App\Lib\Account\Edition::isHosted() ? [] : ['error' => \App\Lib\Harvester\Llm\AiProviderFailure::lastNoted()]);
+    }
 
     /** Reads the stored rows' own pages for their empty fields after each round (none when not set). */
     private ?GapFiller $gapFiller = null;
@@ -214,6 +236,17 @@ final class CampaignOrchestrator implements OrchestratorRunner
      */
     public function run(Plan $plan, string $job, ?int $deadline = null, ?callable $now = null): RunSummary
     {
+        // The slow steps say they started while this pass runs (StepStarted), and nowhere once it is over.
+        $before = StepStarted::use(null);
+        try {
+            return $this->runPass($plan, $job, $deadline, $now);
+        } finally {
+            StepStarted::use($before);
+        }
+    }
+
+    private function runPass(Plan $plan, string $job, ?int $deadline, ?callable $now): RunSummary
+    {
         $budget = $this->config->budget();
 
         // monitor (P3) not yet built — behaves as collect
@@ -231,6 +264,9 @@ final class CampaignOrchestrator implements OrchestratorRunner
         }
 
         $runId = $this->recorder->startRun($job, ['discovery_mode' => $plan->discoveryMode, 'steps' => $plan->steps]);
+        // The AI provider's failures and the calls it answered so far: the pass counts its own (aiProvider()).
+        $this->aiBefore = [\App\Lib\Harvester\Llm\AiProviderFailure::noted(), \App\Lib\Harvester\Llm\AiProviderFailure::served()];
+        $this->discoverer->startPass();
         $drained = $this->drainedHosts();
         // Parked (web_beside_own_type, off until its canary passes): plain web search beside any own type, not only maps.
         $inputs = \App\Lib\Harvester\Discovery\DiscoveryComposer::fromConfig($this->config, $this->webBeside)
@@ -242,6 +278,7 @@ final class CampaignOrchestrator implements OrchestratorRunner
         $tally = new PassTally($this->config->schema());
         $scheduler = CampaignScheduler::forBudget($budget, $this->meter, $tally, $deadline, $now, $this->haltProbe, $this->approvalAllowance);
         $events = new PassEvents($this->meter, $tally, $scheduler, (int) ($budget['target_rows'] ?? 0), $this->activity, $this->noticeSource);
+        StepStarted::use(static function (string $words) use ($events): void { $events->started($words); });
         if ($this->webBeside?->active()) { $events->notice($this->webBeside->notice()); }
         $diagnostics = new SourceDiagnostics($events);
         $this->prepareDiscoverer($drained, $scheduler, $events, $diagnostics);
@@ -274,9 +311,10 @@ final class CampaignOrchestrator implements OrchestratorRunner
         }
 
         // The search's frontier: the plan's inputs are its root cursors (a new plan version
-        // adds and prunes them); the walk resumes where earlier passes left it.
+        // adds and prunes them); the walk resumes where earlier passes left it. Sources the AI
+        // provider's failures blocked open again (FrontierStore::loadForPass).
         $store = $this->frontierStore ?? FrontierStore::inMemory();
-        $frontier = $store->load();
+        $frontier = $store->loadForPass();
         $serpOpts = $this->serpOpts();
         // A place that is no place a web search can be made in (a group of countries, "worldwide"; parked: multi_country_reading):
         // where its searches run instead, said once a pass (Discovery\SerpPlace).
@@ -411,10 +449,12 @@ final class CampaignOrchestrator implements OrchestratorRunner
             $iterations[] = $this->recordRound($round, $tally, $runId, $budget);
 
             if (($stop = $this->noReadLeft($frontier, $stepper, $events)) !== null) { break; }
-            $stop = $scheduler->stopAfterRound($pages, $evaluated, $frontier, $stepper->eligible(...));
+            // A source the AI provider failed this round is never dry (Discoverer::aiFailed): it says nothing of itself.
+            $stop = $scheduler->stopAfterRound($pages, $evaluated, $frontier, $stepper->eligible(...), $this->discoverer->aiFailed(...));
             // Sources the spent AI budget left unread are no plateau (which ends the whole search): the pass goes on with what
-            // it can still do without the AI, and ends for the budget alone (stop_when_no_read).
-            if ($stop === 'unproductive_sources' && $this->discoverer->cannotRead()) { $stop = null; }
+            // it can still do without the AI, and ends for the budget alone (stop_when_no_read). So are sources the AI provider,
+            // down for the pass (its breaker), left unread.
+            if ($stop === 'unproductive_sources' && ($this->discoverer->cannotRead() || $this->discoverer->aiTripped())) { $stop = null; }
             if ($stop !== null) { break; }
         }
         // Discovery is over: one closing fill round for the rows the per-round limit didn't reach,
@@ -423,6 +463,13 @@ final class CampaignOrchestrator implements OrchestratorRunner
             $fill->round(null, null, $details->drops());
             // Parked (column_fill): the rows in hand completed with what is left of the column fill's closing share.
             $columns?->closing();
+        }
+        // The outages the pass's sources and rows' pages met count against them, unless the AI provider was down for the pass
+        // (Discoverer, Enrich\TargetedReader).
+        $ai = $this->aiProvider();
+        if ($ai !== null) {
+            $this->discoverer->settleAiFailures($ai['down']);
+            $this->gapFiller?->settleAiFailures($ai['down']);
         }
         $stepper->closeUnresolved();
         if ($this->crawl !== null) {
@@ -481,6 +528,9 @@ final class CampaignOrchestrator implements OrchestratorRunner
             // Detail pages read in discovery (saved copies included) and fetched, and what they filled.
             'detail' => $details->summary(),
         ];
+        // The reads the AI provider could not serve this pass beside the AI calls it answered: a pass it failed more than it
+        // served, with nothing to show, is no pass without progress (Pass\PassFinalizer).
+        if ($ai !== null) { $retrospective['ai_provider'] = $ai; }
         // type => documents seen but not read, and how many were pages of rows with empty wanted columns
         if ($diagnostics->unread()->summary() !== []) { $retrospective['unread_documents'] = $diagnostics->unread()->summary(); }
         if ($zeroPages !== null) { $retrospective['zero_pages'] = $zeroPages; }
@@ -674,7 +724,7 @@ final class CampaignOrchestrator implements OrchestratorRunner
             'seed_productivity' => ['planned' => 0, 'dry' => 0, 'tolerance_pct' => $scheduler->tolerancePct(), 'dry_seeds' => []],
             'tried_queries' => [], 'languages' => $this->config->sources()['languages'] ?? [],
             'pages' => $fill->pages(), 'fill' => $fill->summary(),
-        ]);
+        ] + (($ai = $this->aiProvider()) !== null ? ['ai_provider' => $ai] : []));   // an outage: the run says so, never "Finished" (PassFinalizer)
     }
 
     /**

@@ -11,7 +11,8 @@ use App\Lib\Harvester\Discovery\DiscoveryInput;
  *
  * States: open (more to read), exhausted (no next page, or a page added nothing the source had
  * not already returned), dead (pages that added nothing to the dataset, see Discoverer) and
- * blocked (MAX_FAILURES failed reads in a row, or a host that may not be read).
+ * blocked (MAX_FAILURES failed reads in a row, or a host that may not be read). A read the AI
+ * provider could not serve is not the source's failure and never counts (Discoverer).
  */
 final class Cursor
 {
@@ -55,6 +56,11 @@ final class Cursor
     public ?string $lastError = null;
     /** Failed reads (or searches) in a row; any successful read resets it. */
     public int $failures = 0;
+    /**
+     * Opened again once by Frontier::fromArray after it was blocked by failures that were the AI provider's (its last error
+     * said so, Llm\AiProviderFailure: written before such a failure stopped counting against a source); never again.
+     */
+    public bool $aiReopened = false;
     /** Hash of the entry names on page 1 (for a query: of its result links). */
     public ?string $page1Hash = null;
     /** Reopened by Find more: page 1 is read again and the cursor closes if it is unchanged. */
@@ -374,7 +380,8 @@ final class Cursor
             'relink_left' => $this->relinkLeft, 'relink_state' => $this->relinkState,
             'relink_search' => $this->relinkSearch, 'relink_share' => $this->relinkShare, 'extent' => $this->extent,
         ] + ($this->walked > 0 ? ['walked' => $this->walked] : [])
-          + ($this->refreshSearch !== null ? ['refresh_left' => $this->refreshLeft, 'refresh_state' => $this->refreshState, 'refresh_search' => $this->refreshSearch] : []);
+          + ($this->refreshSearch !== null ? ['refresh_left' => $this->refreshLeft, 'refresh_state' => $this->refreshState, 'refresh_search' => $this->refreshSearch] : [])
+          + ($this->aiReopened ? ['ai_reopened' => true] : []);
     }
 
     public static function fromArray(array $a): self
@@ -411,6 +418,7 @@ final class Cursor
         $c->refreshLeft = max(0, (int) ($a['refresh_left'] ?? 0));
         $c->refreshState = isset($a['refresh_state']) ? (string) $a['refresh_state'] : null;
         $c->refreshSearch = isset($a['refresh_search']) ? (string) $a['refresh_search'] : null;
+        $c->aiReopened = !empty($a['ai_reopened']);
         return $c;
     }
 

@@ -34,6 +34,8 @@ final class LogView
         foreach (array_reverse($passes) as $r) {
             foreach ($svc->runEvents($r->id, 0) as $e) { $runLines[] = $e->toArray(); }
         }
+        // A step that started and has its result is no line of its own; the one still going is the run's live line.
+        $runLines = \App\Lib\Harvester\Campaign\StepStarted::history($runLines, \App\Lib\Harvester\Campaign\StepStarted::goingRuns((array) $ds->search, $passes));
         // The composer's messages of this search (AssistLog), each among the runs' lines where it was sent.
         $since = (string) ($ds->search['startedAt'] ?? '');
         $mine = $ds->search === [] || $only !== null ? [] : array_values(array_filter($svc->assistEvents($ds->id), static fn(array $e): bool => (string) ($e['ts'] ?? '') >= $since));

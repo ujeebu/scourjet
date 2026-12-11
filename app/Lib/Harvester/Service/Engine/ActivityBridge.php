@@ -18,6 +18,12 @@ final class ActivityBridge
         $stage = RunStage::tryFrom((string) ($activity['stage'] ?? '')) ?? $this->deriveStage($text);
         $type = (string) ($activity['type'] ?? 'progress');
         if ($type === '') { $type = 'progress'; }
+        // A step that started (StepStarted) says only what the pass is doing: no credits, no metrics; what was spent before
+        // it is the next line's.
+        if ($type === \App\Lib\Harvester\Campaign\StepStarted::TYPE) {
+            ($this->onEvent)($stage, $type, $text, 0.0, []);
+            return;
+        }
 
         $creditsTotal = (float) ($activity['credits_total'] ?? 0);
         $delta = max(0.0, $creditsTotal - $this->lastTotal);

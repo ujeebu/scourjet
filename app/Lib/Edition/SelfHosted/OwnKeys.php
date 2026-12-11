@@ -21,6 +21,16 @@ final class OwnKeys implements KeyResolver
     public function aiPassCap(string $workspaceId, float $searchCap): float { return $searchCap; }
     public function anthropicProvider(array $config): ?ProviderInterface { return null; }
     public function aiKeyVerdict(string $storageDir): ?array { return null; }
+    public function aiKeyVerdictNow(string $storageDir): ?array { return null; }
+    public function aiKeyRefusalKept(string $storageDir): ?array { return null; }
+    /** The install's Anthropic key (ANTHROPIC_API_KEY) and any key's shape hidden, on one line, at most 300 characters. */
+    public function aiKeyScrubbed(string $text): string
+    {
+        $key = (string) (getenv('ANTHROPIC_API_KEY') ?: '');
+        if ($key !== '') { $text = str_replace($key, '[the key]', $text); }
+        $text = (string) preg_replace('/sk-ant-[A-Za-z0-9_-]+/', '[a key]', $text);
+        return mb_substr(trim((string) preg_replace('/\s+/', ' ', $text)), 0, 300);
+    }
     /** The data sources the install's Settings put in force (SelfHostedBoot), else each at its default. */
     public function dataSources(): DataSourceChoice { return InstallSources::current() ?? InstallSources::defaults(); }
 }

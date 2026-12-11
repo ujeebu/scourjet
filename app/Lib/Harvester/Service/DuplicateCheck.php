@@ -27,6 +27,11 @@ final class DuplicateCheck
      * (Rematch::check): this lets one of about 3,000 rows finish on a slower server.
      */
     public const SECONDS = 10.0;
+    /**
+     * From how many rows its pass says the look as it starts and once it is done (afterPass's $said): below it the look takes
+     * well under a second, and two lines a pass about it would only crowd the run's lines.
+     */
+    public const SAID_FROM_ROWS = 500;
     /** Most pairs kept from one look (the line says how many of them are still there). */
     private const MAX_PAIRS = 500;
     /** Most dismissed pairs kept, the latest. */
@@ -75,19 +80,32 @@ final class DuplicateCheck
         return $n;
     }
 
-    /** After a pass: looks again when a row changed since the last look, and keeps what it found. Never throws. */
-    public function afterPass(string $datasetId): void
+    /**
+     * After a pass: looks again when a row changed since the last look, and keeps what it found. Never throws. $said: told the
+     * rows' count as the look starts, and what it found once it is done (a few seconds on a large search: its pass says both,
+     * StepStarted and its result line).
+     * @param ?\Closure(int, ?array{pairs: int, complete: bool}): void $said
+     */
+    public function afterPass(string $datasetId, ?\Closure $said = null): void
     {
+        $rows = 0;
         try {
             // The rev is read before the rows: a write that lands meanwhile makes the next pass look again.
             $rev = $this->rows->rowRev($datasetId);
-            $was = self::of($this->records->get($datasetId));
+            $ds = $this->records->get($datasetId);
+            $was = self::of($ds);
             if (isset($was['rev']) && (int) $was['rev'] === $rev) { return; }
+            if ($said !== null) {
+                $rows = (int) ($ds->stats['rows'] ?? 0);
+                $rows = $rows > 0 ? $rows : $this->rows->visibleCount($datasetId);
+                $said($rows, null);
+            }
             $t = hrtime(true);
             $found = (new Rematch($this->rows, $this->records, $this->genericTokens))->check($datasetId, self::SECONDS);
             $likely = $this->likely($datasetId, $found['pairs']);
             $ms = (int) round((hrtime(true) - $t) / 1e6);
             $this->keep($datasetId, $found['pairs'], $rev, $found['complete'], $ms, $likely);
+            if ($said !== null) { $said($rows, ['pairs' => count($found['pairs']), 'complete' => (bool) $found['complete']]); }
             if (!$found['complete']) {
                 error_log('SJ duplicate check of ' . $datasetId . ' stopped at its ' . self::SECONDS . ' s limit (' . $found['rows'] . ' rows, ' . count($found['pairs']) . ' pairs so far)');
             }

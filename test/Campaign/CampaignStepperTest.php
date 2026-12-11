@@ -187,7 +187,7 @@ final class CampaignStepperTest extends TestCase
 
         $this->assertSame([2, 2], [$c->newEntities, $this->tally->total()]);
         $this->assertSame(Cursor::EXHAUSTED, $c->state, 'no next page');
-        $this->assertSame(['scoring: 2 of 2 rows passed the gate', 'page 1 of b.test: 2 new'],
+        $this->assertSame(['scoring: 2 of 2 rows passed the gate', 'Page 1 of b.test: 2 new'],
             array_column($this->events, 'activity'));
         $this->assertSame(0, $stepper->backlog('b.test')->pages, 'no detail reads: no backlog');
     }

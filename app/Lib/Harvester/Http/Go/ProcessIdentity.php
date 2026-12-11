@@ -32,6 +32,7 @@ final class ProcessIdentity
         if ($pid <= 0) { return false; }
         $now = self::startOf($pid);
         if ($now === null) { return \App\Lib\Harvester\Money\SearchMoney::processAlive($pid) && !is_dir('/proc/self'); }
-        return $start === 0 || $now === $start;
+        // The same process, and still running: one that ended and waits to be reaped (a zombie) is gone (SearchMoney::processAlive).
+        return ($start === 0 || $now === $start) && \App\Lib\Harvester\Money\SearchMoney::processAlive($pid);
     }
 }

@@ -54,6 +54,8 @@ final class SearchCopy
         'unavailable'     => 'Searches are not available right now. We have been told',
         // Hosted: the AI provider refused ScourJet's key during a pass (Account\AiRefusal).
         'ai_refused'      => 'Searches are not available right now. We have been told',
+        // Either edition: the AI provider could not serve a run's reads (an outage, an account it cannot bill), so it found nothing.
+        'ai_unavailable'  => 'The AI that reads the pages was not available, so the search stopped',
     ];
 
     /**
@@ -162,6 +164,10 @@ final class SearchCopy
         'paused'               => 'Paused by you',
         'cancelled'            => 'Stopped by you',
         'interrupted'          => 'Stopped unexpectedly',
+        // Hosted: the AI provider refused ScourJet (Account\AiRefusal), before the pass started or during it.
+        'ai_refused'           => 'Stopped: searches are not available right now',
+        // Either edition: the AI provider could not serve the run's reads, and it found nothing (Pass\PassFinalizer).
+        'ai_unavailable'       => 'Stopped: the AI that reads the pages was not available',
     ];
 
     /**

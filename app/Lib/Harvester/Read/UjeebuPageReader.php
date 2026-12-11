@@ -471,6 +471,8 @@ final class UjeebuPageReader implements PageReader
      */
     private function chunked(string $url, string $text, string $mode, array $fields, array $schema): array
     {
+        // The AI reads a listing's entries: the slow part of a page's read, said as it starts (StepStarted).
+        if ($mode === 'listing') { \App\Lib\Harvester\Campaign\StepStarted::entries($url); }
         // A page's link list (PageLinkList) is spread over its parts: each part gets its own entries' links.
         [$body, $links] = PageLinkList::split($text);
         $cap = $this->llm->maxInputChars();

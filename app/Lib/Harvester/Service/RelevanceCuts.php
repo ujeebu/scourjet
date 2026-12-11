@@ -145,6 +145,7 @@ final class RelevanceCuts
         $resolved = \App\Lib\Harvester\Judge\KindCheck::resolved($ds->sources);
         $kind = $resolved['kind'];
         if ($kind === '') { return null; }
+        \App\Lib\Harvester\Campaign\StepStarted::say('Checking that each row is what the search looks for');   // the row-kind net's AI
         $ours = static fn(DatasetRow $r): bool => !empty($r->notes['relevance']['cut']);
         // The relation the rows were checked under (relation_direction): a row checked under another (the person answered the
         // side question otherwise) is checked again, and one cut as the subject's own kind under it comes back first.

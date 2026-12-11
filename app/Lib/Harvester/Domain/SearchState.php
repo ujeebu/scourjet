@@ -33,9 +33,10 @@ final class SearchState
         public readonly ?array $pending,
         public readonly ?string $error,
         /**
-         * @var array<string, array{rows:int, credits:float, seconds:int, pages?:int, merged?:int, filled?:int}>
+         * @var array<string, array{rows:int, credits:float, seconds:int, pages?:int, merged?:int, filled?:int, ai_unavailable?:true}>
          * runId => what that pass added, in pass order (pages: pages it fetched; merged: listings
-         * merged into stored rows; filled: empty fields it filled)
+         * merged into stored rows; filled: empty fields it filled; ai_unavailable: the AI provider
+         * could not serve it, so it never counts as a pass without progress)
          */
         public readonly array $passLog = [],
         /**
@@ -184,7 +185,9 @@ final class SearchState
             array_map(static fn($p) => [
                 'rows' => (int) ($p['rows'] ?? 0), 'credits' => (float) ($p['credits'] ?? 0), 'seconds' => (int) ($p['seconds'] ?? 0),
             ] + array_map('intval', array_intersect_key((array) $p, ['pages' => 0, 'merged' => 0, 'filled' => 0]))
-              + (isset($p['llm_usd']) ? ['llm_usd' => (float) $p['llm_usd']] : []), (array) ($a['passLog'] ?? [])),
+              + (isset($p['llm_usd']) ? ['llm_usd' => (float) $p['llm_usd']] : [])
+              // A pass the AI provider could not serve (SearchLoop::fold): never a pass without progress.
+              + (!empty($p['ai_unavailable']) ? ['ai_unavailable' => true] : []), (array) ($a['passLog'] ?? [])),
             isset($a['planner']) ? (array) $a['planner'] : null,
             !empty($a['freshReads']),
             isset($a['summary']) && is_array($a['summary']) ? self::summaryFrom($a['summary']) : null,

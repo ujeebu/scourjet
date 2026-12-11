@@ -174,6 +174,9 @@ final class LlmExtractor
     /**
      * One structured call, retried once when the call throws (but not when the model declined it: AnswerRefused) or $valid rejects the answer. With $compact (a list of
      * rows), when both answers were cut at the output limit, asked once more for the first COMPACT_ROWS rows.
+     * The AI provider's refusal (Account\AiRefused: its key, or an account it cannot bill) is thrown as it is, at once: every call
+     * is refused the same way, and the read path tells it apart from the page's failure (Llm\AiProviderFailure). Any other
+     * failure is reported with the last call's failure as its cause.
      * @param callable(array):bool $valid
      * @return array<string,mixed>
      */
@@ -184,6 +187,7 @@ final class LlmExtractor
             ['role' => 'user', 'content' => $examples . "PAGE TEXT:\n" . mb_substr($text, 0, $this->maxInputChars)],
         ];
         $problem = '';
+        $cause = null;
         $cut = 0;
         for ($try = 1; $try <= 2; $try++) {
             try {
@@ -197,8 +201,12 @@ final class LlmExtractor
                     return $out;
                 }
                 $problem = 'malformed structured output: ' . mb_substr((string) json_encode($out), 0, 120);
+                $cause = null;
             } catch (\Throwable $e) {
+                // The provider refused ScourJet: no page is read until that changes, so it goes up as it is (the pass halts on it).
+                if ($e instanceof \App\Lib\Account\AiRefused) { throw $e; }
                 $problem = $e->getMessage();
+                $cause = $e;
                 if (AnswerCut::is($e)) { $cut++; }
                 // Declined (AnswerRefused): the same request would be declined and billed again, so it is not asked again.
                 if (AnswerRefused::is($e)) { throw new \RuntimeException('LLM extraction declined: ' . $problem, 0, $e); }
@@ -217,11 +225,14 @@ final class LlmExtractor
                     return ListBounds::cut($out, $bounds)[0];
                 }
                 $problem = 'malformed structured output: ' . mb_substr((string) json_encode($out), 0, 120);
+                $cause = null;
             } catch (\Throwable $e) {
+                if ($e instanceof \App\Lib\Account\AiRefused) { throw $e; }
                 $problem = $e->getMessage();
+                $cause = $e;
             }
         }
-        throw new \RuntimeException('LLM extraction failed after a retry: ' . $problem);
+        throw new \RuntimeException('LLM extraction failed after a retry: ' . $problem, 0, $cause);
     }
 
     /**

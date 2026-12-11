@@ -23,6 +23,17 @@
         },
         {
             "phase": "harvesting",
+            "activity": "Searching for \"q1\"",
+            "iteration": 1,
+            "rows": 0,
+            "target": 0,
+            "credits_total": 0,
+            "credits_by_step": [],
+            "coverage": [],
+            "type": "started"
+        },
+        {
+            "phase": "harvesting",
             "activity": "search: q2",
             "iteration": 1,
             "rows": 0,
@@ -32,6 +43,32 @@
                 "serp": 25
             },
             "coverage": []
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Searching for \"q2\"",
+            "iteration": 1,
+            "rows": 0,
+            "target": 0,
+            "credits_total": 25,
+            "credits_by_step": {
+                "serp": 25
+            },
+            "coverage": [],
+            "type": "started"
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 1 of a.test",
+            "iteration": 1,
+            "rows": 0,
+            "target": 0,
+            "credits_total": 50,
+            "credits_by_step": {
+                "serp": 50
+            },
+            "coverage": [],
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -61,7 +98,7 @@
         },
         {
             "phase": "harvesting",
-            "activity": "page 1 of a.test: 3 new",
+            "activity": "Page 1 of a.test: 3 new",
             "iteration": 1,
             "rows": 3,
             "target": 0,
@@ -74,6 +111,23 @@
                 "name": 1,
                 "phone": 1
             }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 2 of a.test",
+            "iteration": 1,
+            "rows": 3,
+            "target": 0,
+            "credits_total": 60,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 10
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -127,7 +181,7 @@
         },
         {
             "phase": "harvesting",
-            "activity": "page 2 of a.test: 3 new",
+            "activity": "Page 2 of a.test: 3 new",
             "iteration": 1,
             "rows": 6,
             "target": 0,
@@ -140,6 +194,23 @@
                 "name": 1,
                 "phone": 1
             }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 1 of b.test",
+            "iteration": 1,
+            "rows": 6,
+            "target": 0,
+            "credits_total": 70,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 20
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -175,7 +246,7 @@
         },
         {
             "phase": "harvesting",
-            "activity": "page 1 of b.test: 3 new",
+            "activity": "Page 1 of b.test: 3 new",
             "iteration": 1,
             "rows": 9,
             "target": 0,
@@ -188,6 +259,23 @@
                 "name": 1,
                 "phone": 1
             }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 2 of b.test",
+            "iteration": 1,
+            "rows": 9,
+            "target": 0,
+            "credits_total": 80,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 30
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -243,6 +331,23 @@
         },
         {
             "phase": "harvesting",
+            "activity": "Reading page 1 of c.test",
+            "iteration": 1,
+            "rows": 9,
+            "target": 0,
+            "credits_total": 90,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 40
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
+        },
+        {
+            "phase": "harvesting",
             "activity": "discover failed for c.test: HTTP 500",
             "iteration": 1,
             "rows": 9,
@@ -274,6 +379,23 @@
                 "name": 1,
                 "phone": 1
             }
+        },
+        {
+            "phase": "harvesting",
+            "activity": "Reading page 1 of e.test",
+            "iteration": 1,
+            "rows": 9,
+            "target": 0,
+            "credits_total": 90,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 40
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
         },
         {
             "phase": "harvesting",
@@ -311,6 +433,23 @@
         },
         {
             "phase": "harvesting",
+            "activity": "Reading page 3 of a.test",
+            "iteration": 2,
+            "rows": 9,
+            "target": 0,
+            "credits_total": 100,
+            "credits_by_step": {
+                "serp": 50,
+                "markdown": 50
+            },
+            "coverage": {
+                "name": 1,
+                "phone": 1
+            },
+            "type": "started"
+        },
+        {
+            "phase": "harvesting",
             "activity": "discovering https://a.test/list?page=3, page 3 (3 found)",
             "iteration": 2,
             "rows": 9,
@@ -343,7 +482,7 @@
         },
         {
             "phase": "harvesting",
-            "activity": "page 3 of a.test: 3 new",
+            "activity": "Page 3 of a.test: 3 new",
             "iteration": 2,
             "rows": 12,
             "target": 0,

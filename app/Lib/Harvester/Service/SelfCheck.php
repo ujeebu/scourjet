@@ -77,6 +77,7 @@ final class SelfCheck
         $before = array_diff(array_map('strval', array_keys((array) ($ds->search['passLog'] ?? []))), array_map('strval', (array) ($ds->search['sample']['looks'] ?? [])));
         if (($ds->search['id'] ?? null) !== $searchId || $before !== []) { return null; }
         if (($ds->stats['self_check']['search_id'] ?? null) === $searchId) { return null; }
+        \App\Lib\Harvester\Campaign\StepStarted::say('Reviewing the first run');   // its AI weighs what the run found
         $plan = $this->plans->approvedPlan($ds->id);
         if ($plan === null) { return null; }
 

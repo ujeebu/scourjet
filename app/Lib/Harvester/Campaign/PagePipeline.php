@@ -313,7 +313,8 @@ final class PagePipeline
         }
         if ($candidates !== [] && isset($meta['page'])) {
             $host = (string) (parse_url((string) ($meta['url'] ?? ''), PHP_URL_HOST) ?: 'unknown');
-            $this->events->emit('page ' . (int) $meta['page'] . ' of ' . $host . ': ' . $new . ' new'
+            // The step's result, in the words it started with (StepStarted::page: "Reading page N of <host>").
+            $this->events->emit('Page ' . (int) $meta['page'] . ' of ' . $host . ': ' . $new . ' new'
                 . ($merged > 0 ? ', ' . $merged . ' merged' : ''));
         }
         $follow = $this->leadFollows;

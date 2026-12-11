@@ -69,8 +69,8 @@ final class PricedDataApis implements BillingLedger
     }
 
     public function passSettle(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Domain\Run $pass, float $planningUsd = 0.0): bool { return $this->b->passSettle($ds, $pass, $planningUsd); }
-    public function passRefusal(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Service\RunService $svc): ?string { return $this->b->passRefusal($ds, $svc); }
-    public function passRefusalFor(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Service\RunService $svc, int $credits): ?string { return $this->b->passRefusalFor($ds, $svc, $credits); }
+    public function passRefusal(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Service\RunService $svc, bool $readNow = false): ?string { return $this->b->passRefusal($ds, $svc, $readNow); }
+    public function passRefusalFor(\App\Lib\Harvester\Domain\Dataset $ds, \App\Lib\Harvester\Service\RunService $svc, int $credits, ?int $maxAge = null): ?string { return $this->b->passRefusalFor($ds, $svc, $credits, $maxAge); }
     public function passRetryDue(bool $now): void { $this->b->passRetryDue($now); }
     public function searchDeleted(string $datasetId, array $runIds): void { $this->b->searchDeleted($datasetId, $runIds); }
     public function withinPassEnd(\Closure $work): mixed { return $this->b->withinPassEnd($work); }
@@ -84,7 +84,6 @@ final class PricedDataApis implements BillingLedger
     public function passBudgets(): ?\App\Lib\Harvester\Money\PassBudgets { return $this->b->passBudgets(); }
     public function balance(string $accountId): ?\App\Lib\Account\Balance { return $this->b->balance($accountId); }
     public function lastKnownBalance(string $accountId): ?\App\Lib\Account\Balance { return $this->b->lastKnownBalance($accountId); }
-    public function aiCreditsForCurrentAccount(float $usd): ?int { return $this->b->aiCreditsForCurrentAccount($usd); }
     public function aiPassCapFallbackUsd(): float { return $this->b->aiPassCapFallbackUsd(); }
     public function balanceUnreadMessage(): string { return $this->b->balanceUnreadMessage(); }
     public function apiKeyMonths(string $workspaceId): array { return $this->b->apiKeyMonths($workspaceId); }

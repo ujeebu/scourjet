@@ -433,8 +433,9 @@ final class SearchLoop
             if (is_array($pass->summary['fill'] ?? null)) {
                 // A fill-only pass of a finished search: the search is finished again, as it was
                 // (a pass whose worker died stops it, as any pass would).
+                // A fill the AI provider could not serve (ai_unavailable) leaves it finished too: its run says why it filled nothing.
                 $decided = $this->decide($datasetId, $state, $pass);
-                return $this->save($datasetId, $decided->error !== null ? $decided : $state->with(['status' => 'done', 'pending' => null]));
+                return $this->save($datasetId, $decided->error !== null && $decided->error !== 'ai_unavailable' ? $decided : $state->with(['status' => 'done', 'pending' => null]));
             }
 
             if ($looked) {
@@ -716,7 +717,7 @@ final class SearchLoop
             // left must hold it all (reserved now, under this lock: the search's lock first, the key's after). Nothing is granted
             // otherwise. The planning was debited and booked on the key when it was done (an old decision's: with this pass).
             if (\App\Lib\Account\Edition::isHosted()
-                && ($why = \App\Lib\Edition\Extensions::billing()->passRefusalFor($ds, $this->runs(), $amount)) !== null) {
+                && ($why = \App\Lib\Edition\Extensions::billing()->passRefusalFor($ds, $this->runs(), $amount, 0)) !== null) {
                 // A balance that cannot be read is not a short one: refused as unavailable (retry later), never out of credits.
                 throw new \App\Lib\Harvester\Money\ApprovalRefused($why === 'unavailable' ? 'unavailable' : self::hostedStopReason($why));
             }
@@ -1100,11 +1101,20 @@ final class SearchLoop
             return $state->with(['status' => 'stopped', 'error' => 'worker_died', 'pending' => null]);
         }
         // 3b. Hosted: the AI provider refused ScourJet's key (AiRefusal): nothing more can be read.
-        if ((!empty($pass->summary['aiRefused']) || $pass->haltReason === 'ai_refused') && \App\Lib\Account\Edition::isHosted()) {
+        // A limit the pass reached stands (Pass\PassFinalizer::LIMITS): the rules below decide on it; the next pass, if any, is refused before it reads.
+        if ((!empty($pass->summary['aiRefused']) || $pass->haltReason === 'ai_refused') && \App\Lib\Account\Edition::isHosted()
+            && !in_array($pass->summary['stopReason'] ?? null, ['target_rows', 'max_credits', 'credit_cap'], true)) {
             return $state->with(['status' => 'stopped', 'error' => 'ai_refused', 'pending' => null]);
         }
-        // 4. Engine plateau halt.
-        if (($pass->summary['stopReason'] ?? null) === 'unproductive_sources') {
+        // 3c. Either edition: the AI provider could not serve the pass's reads and it found nothing (Pass\PassFinalizer:
+        // ai_unavailable). No pass without progress: the search stops saying so, its sources open, and runs again (Retry, Find
+        // more, its next scheduled run); never done or used up on it.
+        if ($pass->haltReason === 'ai_unavailable') {
+            return $state->with(['status' => 'stopped', 'error' => 'ai_unavailable', 'pending' => null]);
+        }
+        // 4. Engine plateau halt. Not while the AI provider was down for the pass (its sources were left unread, not dry:
+        // CampaignOrchestrator): the search goes on, and its next pass ends ai_unavailable if the provider is still down.
+        if (($pass->summary['stopReason'] ?? null) === 'unproductive_sources' && empty($pass->summary['aiUnavailable']['down'])) {
             return $done('plateau');
         }
         // 4b. Hosted: the pass reached the AI cap of one pass (a debit carries at most $25 of AI).
@@ -1126,7 +1136,8 @@ final class SearchLoop
             return $stopped('out_of_credits');
         }
         if (\App\Lib\Account\Edition::isHosted()
-            && ($why = \App\Lib\Edition\Extensions::billing()->passRefusal($this->runs()->getDataset($datasetId), $this->runs())) !== null) {
+            // Read now: right after this pass's own debit, never on a balance read before it (a read on its way then is not kept).
+            && ($why = \App\Lib\Edition\Extensions::billing()->passRefusal($this->runs()->getDataset($datasetId), $this->runs(), true)) !== null) {
             // A balance that cannot be read is no short one: the search waits for a decision, never stopped on it (review N1).
             return $why === 'unavailable' ? $this->balanceUnknown($datasetId, $state) : $stopped(self::hostedStopReason($why));
         }
@@ -1158,8 +1169,9 @@ final class SearchLoop
         // passes is a guardrail only (SearchState::MAX_PASSES, against a loop that never ends), never a setting of theirs.
         if ($state->passes >= (int) $l['max_passes'])         { return $done('max_passes'); }
         if ($state->activeSeconds >= (int) $l['max_seconds']) { return $done('max_time'); }   // the run's time limit (TimeLimit)
-        // 8. The last two passes made no progress: no rows added and no empty field filled.
-        $recent = array_slice(array_values($state->passLog), -2);
+        // 8. The last two passes made no progress: no rows added and no empty field filled. A pass the AI provider could not
+        // serve (marked in the log, fold()) is no pass without progress: it is not counted.
+        $recent = array_slice(array_values(array_filter($state->passLog, static fn(array $p): bool => empty($p['ai_unavailable']))), -2);
         if (count($recent) === 2 && !self::progressed($recent[0]) && !self::progressed($recent[1])) {
             return $done('exhausted');
         }
@@ -1461,7 +1473,11 @@ final class SearchLoop
         $log[$pass->id] = ['rows' => $rows, 'credits' => (float) $credits, 'seconds' => $seconds, 'pages' => (int) ($s['pages'] ?? 0),
             'merged' => (int) ($s['merged'] ?? 0), 'filled' => (int) ($s['filled'] ?? 0), 'detail_pages' => (int) ($s['detailPages'] ?? 0)]
             + (isset($s['llmUsd']) ? ['llm_usd' => round((float) $s['llmUsd'], 6)] : [])
-            + (!empty($s['recipes']) ? ['recipes' => array_intersect_key((array) $s['recipes'], ['layouts' => 1, 'pages' => 1, 'spot_checks' => 1, 'agreed' => 1])] : []);
+            + (!empty($s['recipes']) ? ['recipes' => array_intersect_key((array) $s['recipes'], ['layouts' => 1, 'pages' => 1, 'spot_checks' => 1, 'agreed' => 1])] : [])
+            // The AI provider could not serve it (refused, or unavailable: Pass\PassFinalizer) and it found nothing: rule 8 never
+            // counts it. A pass that found rows or filled fields before a refusal is a pass with progress, as any other.
+            + ((in_array($pass->haltReason, ['ai_refused', 'ai_unavailable'], true) || !empty($s['aiRefused'])) && $rows === 0 && (int) ($s['filled'] ?? 0) === 0
+                ? ['ai_unavailable' => true] : []);
         return $state->with([
             'passes'        => $state->passes + 1,
             'credits'       => $state->credits + $credits,

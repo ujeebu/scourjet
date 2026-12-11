@@ -21,7 +21,7 @@ final class CommandFeed
     public const LIVE_LINES = 3;
 
     /** A search stopped by one of these stopped during its newest run ("The search stopped before it finished this run"). */
-    private const MID_RUN_ERRORS = ['worker_died', WorkerFailure::WORKER_ERROR, WorkerFailure::OUT_OF_MEMORY, 'ai_refused'];
+    private const MID_RUN_ERRORS = ['worker_died', WorkerFailure::WORKER_ERROR, WorkerFailure::OUT_OF_MEMORY, 'ai_refused', 'ai_unavailable'];
 
     /** How a run that ended on a stop says it ended, whatever its record's status (its own stop reason). */
     private const CUT_OFF = ['cancelled', 'paused', 'interrupted'];
@@ -66,13 +66,19 @@ final class CommandFeed
         $stoppedIn = self::stoppedIn($ds, $mine);
         foreach ($mine as $r) {
             $live = in_array($r->status->value, ['running', 'queued'], true);
+            // Ended, not folded yet: its pass end (cuts, self-check, duplicate check) is on its way, its lines still come.
+            $ending = \App\Lib\Harvester\Campaign\StepStarted::ending((array) $ds->search, $r);
             $s = $r->summary;
             $lines = [];
-            if ($live) {
+            if ($live || $ending) {
                 // Made safe as the Log and the stream make them (the same LogRedactor: keys, and hosted, addresses hidden).
                 $redactor ??= LogRedactor::forViewer($ds);
-                $events = $svc->runEvents($r->id, 0);
-                foreach (array_slice($events, -self::LIVE_LINES) as $e) { $lines[] = ['seq' => $e->seq, 'msg' => trim($redactor->line($e->message)), 'err' => $e->type === 'error']; }
+                // A step that started and has its result is no line of its own; the one still going is the live line (StepStarted).
+                $events = \App\Lib\Harvester\Campaign\StepStarted::history($svc->runEvents($r->id, 0));
+                foreach (array_slice($events, -self::LIVE_LINES) as $e) {
+                    $lines[] = ['seq' => $e->seq, 'msg' => trim($redactor->line($e->message)), 'err' => $e->type === 'error',
+                        'since' => \App\Lib\Harvester\Campaign\StepStarted::isStarted($e) ? $e->ts : ''];
+                }
             }
             $state = self::runState($r, $live, $r->id === $stoppedIn);
             // The search's first look (FirstLook) is named so, never as a run of its own; it says how it ended as any run does.
@@ -81,7 +87,7 @@ final class CommandFeed
                 'rows' => (int) ($byCycle[$r->cycle]['rows'] ?? 0), 'confirmed' => (int) ($byCycle[$r->cycle]['confirmed'] ?? 0), 'complete' => (int) ($byCycle[$r->cycle]['complete'] ?? 0),
                 // What the run spent, in the words of the one spend truth (the state's SpendSummary::view): '' when the state has none.
                 'spend' => (string) ($wb['spend']['runs'][$r->id] ?? ''),
-                'end' => SearchCopy::passEnd($r->haltReason ?? ($s['stopReason'] ?? null), $r->status->value, $s), 'lines' => $lines];
+                'end' => SearchCopy::passEnd($r->haltReason ?? ($s['stopReason'] ?? null), $r->status->value, $s), 'lines' => $lines, 'ending' => $ending];
         }
 
         // The reviewer's suggestion after the newest finished run (its first sentence), to use as a change.
